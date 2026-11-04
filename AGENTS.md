@@ -24,9 +24,17 @@ projects that use it. Background: https://discourse.atmosphere.community/t/websi
   route handlers, or the Next image optimizer. Route handlers and metadata routes need
   `export const dynamic = "force-static"`. If something seems to need a server, stop and
   ask; see `docs/hosting.md`.
-- **Design from scratch.** Don't copy design, styles or components from atproto.com,
-  bsky.network or the old docs.opensocial.fyi. Keep styling plain until Dame sets a
-  direction. Colors are tokens in `src/app/globals.css`.
+- **Design direction (Dame's).** Professional, sleek and memorable, and evocative of what
+  the standard is for: setting groups free from the walled gardens of big platforms. Open
+  sky above, green field below, bright and open. The landing page tells the same story as
+  the atmosphere.online tour: a group stuck indoors in someone else's app, then out under
+  open sky. Day and night are a day sky and a night sky (`src/components/sky/`). Colors and
+  type are tokens in `src/app/globals.css`. Don't copy design, styles or components from
+  atproto.com, bsky.network or the old docs.opensocial.fyi.
+- **Content lives in data files.** The audience pages and the landing page's doors read
+  `src/content/audiences.ts`; the directory reads `src/content/projects.ts`, which the team
+  (later the stewards) curates. Don't add projects on your own; the examples in
+  `src/content/groups.ts` are made up.
 - **Lexicons come from the network.** Don't edit `lexicons/` or `lexicons.json` by hand.
   Use `pnpm lexicons add <nsid>` or `pnpm lexicons update`. Show them as
   `group.opensocial.*`; they're published as `fyi.opensocial.*`. See `docs/lexicons.md`.

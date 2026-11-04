@@ -23,8 +23,13 @@ Both are read at build time, so changing one needs a rebuild.
 
 | Variable | Default | What it does |
 | --- | --- | --- |
-| `SITE_URL` | `https://opensocial.group` | The canonical origin, used in metadata and the sitemap |
+| `SITE_URL` | see below | The canonical origin, used in metadata and the sitemap |
 | `SITE_INDEXABLE` | unset | `true` lets search engines in. Anything else adds `noindex, nofollow` to every page and makes `robots.txt` disallow everything |
+
+If `SITE_URL` is unset, a build on Vercel uses the project's production domain
+(`VERCEL_PROJECT_PRODUCTION_URL`): the `vercel.app` address until opensocial.group is
+attached, then opensocial.group. Builds anywhere else default to `https://opensocial.group`,
+so set `SITE_URL` on Cloudflare or another host if the site isn't there yet.
 
 Leave `SITE_INDEXABLE` unset everywhere until launch, then set it to `true` for the
 production build on opensocial.group only. Preview builds should never have it.
@@ -33,7 +38,11 @@ production build on opensocial.group only. Preview builds should never have it.
 
 Import the repo as a new project. Vercel detects Next.js and pnpm on its own, and needs no
 `vercel.json`. The defaults (build `pnpm build`, Node from `engines`) are right. Don't set
-`SITE_INDEXABLE` yet.
+`SITE_INDEXABLE` yet. Previews and demos run on the project's `vercel.app` address until
+opensocial.group is pointed at it.
+
+The build downloads the fonts from Google Fonts, so it needs network access. Vercel and
+Cloudflare builds have it.
 
 ## Cloudflare (later)
 

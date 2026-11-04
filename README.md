@@ -23,9 +23,10 @@ It has three parts:
 
 ## Status
 
-This is a scaffold. Styling is a plain baseline until there's a design direction, the
-landing page is a placeholder that follows the order in the site plan, and no content
-from the old site has moved in yet.
+A first designed pass. The landing page, the three audience pages (friends and family,
+organizers, builders) and the projects directory are built, with draft copy. The projects
+listed are placeholders until the team picks them. The docs are a stub that points at the
+proposal and the old docs, and no content from the old site has moved in yet.
 
 ## Run it
 
@@ -47,11 +48,19 @@ HTML, CSS and JS to `out/`, so any static host can serve it.
 
 ```
 src/app/                    routes
-  layout.tsx                header, footer, theme script
-  page.mdx                  the landing page
+  layout.tsx                fonts, header, footer, theme script
+  page.tsx                  the landing page
+  for/[slug]/               the audience pages
+  projects/                 the directory
+  docs/                     the docs, in MDX
   reference/lexicons/       the lexicon reference, generated from lexicons/
   robots.ts, sitemap.ts
-src/components/             React components
+src/components/
+  sky/                      the day and night sky every page opens under
+  landing/                  the landing page's sections
+  audience/                 the audience page template
+  site/                     header, footer, logo, theme toggle
+src/content/                audiences, projects and example groups, as data
 src/lib/site.ts             site name, URL, and whether search engines may index it
 src/lib/lexicons.ts         loads the schemas for the reference pages
 src/mdx-components.tsx      components every MDX page gets
@@ -62,8 +71,12 @@ docs/                       notes for people working on the site
 
 Any `page.mdx` under `src/app/` is a page. Export `metadata` from it to set the title.
 
-Light and dark mode follow the system, with a toggle in the header. Colors are CSS
-variables at the top of `src/app/globals.css`.
+Day and night follow the system, with a toggle in the header: by day the sky is blue with
+a sun, by night it has a moon, stars and a faint aurora. Colors and type are CSS variables
+at the top of `src/app/globals.css`. Fonts are Instrument Serif and Geist, loaded with
+`next/font`, which downloads them at build time and serves them from the site.
+
+Copy for the audience pages and the projects directory is in `src/content/`.
 
 ## Hosting
 
