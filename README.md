@@ -5,8 +5,7 @@ The site for Open Social, a proposed standard for groups on atproto. It will liv
 
 This is a scaffold. Styling is a plain baseline until there's a design direction, the
 landing page is a placeholder that follows the order in the site plan, and no content
-from the old site has moved in yet. The plan for what to keep is in
-[docs/content-inventory.md](docs/content-inventory.md).
+from the old site has moved in yet.
 
 ## Run it
 
@@ -65,6 +64,7 @@ How that works, and what it found, in [docs/lexicons.md](docs/lexicons.md).
 
 ## Background
 
-The build brief and the site plan are in Dame's lab repo,
-`dame-is/atmospheric-groups-lab`, under `project/`. Much of the content to come is
-reused from [docs.opensocial.fyi](https://docs.opensocial.fyi), written by Chad Miller.
+The build brief, the site plan and an inventory of the old site's content are in Dame's
+private lab repo, `dame-is/atmospheric-groups-lab`, under `project/`. Much of the content
+to come is reused from [docs.opensocial.fyi](https://docs.opensocial.fyi), written by Chad
+Miller.

@@ -1,10 +1,11 @@
 // Loads the lexicon schemas in lexicons/ (fetched by `pnpm lexicons`, pinned
 // in lexicons.json) for the reference pages. Runs at build time only.
 //
-// The proposal names its lexicons group.opensocial.*. Until the
-// opensocial.group domain can publish them they're published as
-// fyi.opensocial.*, so pages show the proposal's name and say where the
-// schema is published. The raw JSON on each page is left as published.
+// The proposal names its lexicons group.opensocial.*. The schemas on the
+// network are the reference host's, published as fyi.opensocial.*. Pages show
+// the proposal's name and say where the schema is published, as the old site
+// did. Whether these are the right schemas to show is open (docs/lexicons.md).
+// The raw JSON on each page is left as published.
 
 import { readdirSync, readFileSync } from "node:fs";
 import { join, relative, sep } from "node:path";

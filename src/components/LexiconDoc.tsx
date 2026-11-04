@@ -44,7 +44,7 @@ function Published({ lexicon }: { lexicon: Lexicon }) {
     <p className="muted">
       {renamed && (
         <>
-          Published as <code>{lexicon.publishedId}</code> until opensocial.group can publish it.{" "}
+          Published as <code>{lexicon.publishedId}</code>.{" "}
         </>
       )}
       {lexicon.resolution && (

@@ -6,6 +6,10 @@ stack and commands.
 
 ## Rules
 
+- **This repo is public.** Don't commit anything taken from private repos, such as the
+  open-communities-prototype or Dame's lab repo: no file paths, code, commit hashes or
+  quotes from them. Facts that are public (the live docs.opensocial.fyi, lexicons on the
+  network, the proposal on tangled) are fine.
 - **Static only.** The site builds with `output: "export"` so it can move from Vercel to
   Cloudflare or any static host. Don't add middleware, server actions, ISR, request-time
   route handlers, or the Next image optimizer. Route handlers and metadata routes need
@@ -28,9 +32,12 @@ stack and commands.
 
 - `docs/hosting.md`: how it deploys, environment variables, moving hosts
 - `docs/lexicons.md`: the lexicon pipeline and open questions about the schemas
-- `docs/content-inventory.md`: what to keep, rewrite or drop from the old site
 
 A change that alters what one of those says updates it in the same change.
+
+The build brief, the site plan and the content inventory (what to keep, rewrite or drop
+from the old site) are in Dame's private lab repo, `dame-is/atmospheric-groups-lab`,
+under `project/`. They cite private material, which is why they aren't here.
 
 <!-- BEGIN:nextjs-agent-rules -->
 

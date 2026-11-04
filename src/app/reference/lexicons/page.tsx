@@ -17,13 +17,13 @@ export default function LexiconsIndex() {
     <>
       <h1>Lexicons</h1>
       <p>
-        Generated from the schemas pinned in <code>lexicons.json</code>. Open Social names its
-        lexicons <code>group.opensocial.*</code>. They are published as{" "}
-        <code>fyi.opensocial.*</code> until the opensocial.group domain can publish them.
+        Generated from the schemas pinned in <code>lexicons.json</code>: the ones the reference host
+        publishes as <code>fyi.opensocial.*</code>, shown under the <code>group.opensocial.*</code>{" "}
+        names the proposal uses.
       </p>
       <p className="muted">
-        Scaffold only: this lists a sample, not the full standard. Which schemas belong to the
-        standard is still to be confirmed.
+        Draft. This is a sample to test the pipeline. The proposal's own drafts differ from these
+        schemas in places, and which set this reference will show is still being decided.
       </p>
       <List lexicons={ours} />
       {others.length > 0 && (
