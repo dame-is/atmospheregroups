@@ -1,0 +1,281 @@
+// Everything the Orbit sketch shows: made-up groups, made-up walled gardens,
+// the apps that orbit a group, the three doors, and the draft chapter copy.
+// All names here are fictional.
+
+export type Accent = "sky" | "field" | "coral" | "gold";
+
+export const INK = "#16171b";
+export const INK_2 = "#55565c";
+export const GREY = "#9f9b92";
+export const PAPER = "#f3f0e8";
+export const INDOOR = "#e1ddd3";
+
+export const ACCENT: Record<Accent, string> = {
+  sky: "#2a62ee",
+  field: "#0f9457",
+  coral: "#ec4f33",
+  gold: "#e09d06",
+};
+
+export interface GroupDef {
+  name: string;
+  short: string;
+  members: number;
+  // Dots drawn for it, before scaling to the screen. Not one dot per member.
+  dots: number;
+  accent: Accent;
+  // Which walled garden holds it in chapter 1.
+  garden: number;
+  // Which door it hangs off in chapter 5, or -1 for none.
+  hub: number;
+}
+
+export const GROUPS: GroupDef[] = [
+  {
+    name: "Riverside Book Club",
+    short: "Riverside",
+    members: 214,
+    dots: 58,
+    accent: "sky",
+    garden: 0,
+    hub: -1,
+  },
+  {
+    name: "Harbor Wildlife Rescue",
+    short: "Harbor Rescue",
+    members: 52,
+    dots: 30,
+    accent: "field",
+    garden: 1,
+    hub: 1,
+  },
+  {
+    name: "Dawn Patrol Run Club",
+    short: "Dawn Patrol",
+    members: 38,
+    dots: 24,
+    accent: "coral",
+    garden: 2,
+    hub: 0,
+  },
+  {
+    name: "Eastgate Tenants Union",
+    short: "Eastgate",
+    members: 140,
+    dots: 36,
+    accent: "gold",
+    garden: 0,
+    hub: 1,
+  },
+  {
+    name: "Pine Hollow Parents",
+    short: "Pine Hollow",
+    members: 61,
+    dots: 28,
+    accent: "coral",
+    garden: 0,
+    hub: 0,
+  },
+  {
+    name: "Lantern Street Choir",
+    short: "Lantern Choir",
+    members: 45,
+    dots: 26,
+    accent: "sky",
+    garden: 1,
+    hub: 1,
+  },
+  {
+    name: "Saturday Chess",
+    short: "Chess",
+    members: 23,
+    dots: 18,
+    accent: "gold",
+    garden: 0,
+    hub: 0,
+  },
+  {
+    name: "Glasshouse Makers",
+    short: "Glasshouse",
+    members: 30,
+    dots: 22,
+    accent: "field",
+    garden: 2,
+    hub: -1,
+  },
+  {
+    name: "Tidepool Divers",
+    short: "Tidepool",
+    members: 19,
+    dots: 16,
+    accent: "coral",
+    garden: 1,
+    hub: -1,
+  },
+];
+
+// Groups that only form in the last chapter, out of people who had none.
+export const NEW_GROUPS: { name: string; short: string; accent: Accent; hub: number }[] = [
+  { name: "Night Owls Astronomy", short: "Night Owls", accent: "gold", hub: 0 },
+  { name: "Corner Garden Co-op", short: "Garden Co-op", accent: "field", hub: 1 },
+  { name: "Ferry Street Knitters", short: "Knitters", accent: "sky", hub: -1 },
+];
+
+export const GARDENS = [
+  { name: "FriendCorp", owner: "owner: FriendCorp Inc." },
+  { name: "ChatBarn", owner: "owner: ChatBarn LLC" },
+  { name: "MegaCircle", owner: "owner: MegaCircle" },
+];
+
+export type Glyph = "book" | "calendar" | "photo" | "chat" | "site" | "plus";
+
+export interface AppDef {
+  name: string;
+  glyph: Glyph;
+  // Groups it reads in chapter 5.
+  links: number[];
+  // Only shows up in the last chapter.
+  late?: boolean;
+}
+
+export const APPS: AppDef[] = [
+  { name: "Reading app", glyph: "book", links: [0, 6, 9] },
+  { name: "Calendar", glyph: "calendar", links: [0, 2, 3, 4] },
+  { name: "Photos", glyph: "photo", links: [0, 1, 8] },
+  { name: "Chat", glyph: "chat", links: [0, 5, 7, 10] },
+  { name: "Your own site", glyph: "site", links: [0, 1] },
+  { name: "Your app", glyph: "plus", links: [11, 7], late: true },
+];
+
+export const HUBS: { label: string; href: string; path: string; accent: Accent }[] = [
+  {
+    label: "Friends & family",
+    href: "/for/friends-and-family/",
+    path: "/for/friends-and-family",
+    accent: "coral",
+  },
+  { label: "Organizers", href: "/for/organizers/", path: "/for/organizers", accent: "field" },
+  { label: "Builders", href: "/for/builders/", path: "/for/builders", accent: "sky" },
+];
+
+// Draft copy. Short on purpose: the picture carries the story.
+export const CHAPTERS: {
+  kicker: string;
+  title: string;
+  body: string;
+  readout: [string, string][];
+}[] = [
+  {
+    kicker: "Open space",
+    title: "Groups, set free.",
+    body: "",
+    readout: [
+      ["People", "412"],
+      ["Groups", "none yet"],
+      ["Walls", "0"],
+    ],
+  },
+  {
+    kicker: "Walled gardens",
+    title: "Today a group lives inside someone else's app.",
+    body: "FriendCorp owns the room, the member list and the door. Leave the app and you leave the group behind.",
+    readout: [
+      ["Groups", "9"],
+      ["Inside an app", "9"],
+      ["Ways out", "0"],
+    ],
+  },
+  {
+    kicker: "Breakout",
+    title: "On Open Social, a group has its own account.",
+    body: "Its home is on the open network. The name, the members and the roles belong to the group.",
+    readout: [
+      ["Groups", "9"],
+      ["Own accounts", "9"],
+      ["Walls", "0"],
+    ],
+  },
+  {
+    kicker: "Apps come to the group",
+    title: "Any app that speaks the standard can show the group.",
+    body: "A reading app, a calendar, a chat, the group's own site. Members and roles come along to each one.",
+    readout: [
+      ["Group", "Riverside Book Club"],
+      ["Members", "214"],
+      ["Apps", "5"],
+    ],
+  },
+  {
+    kicker: "Moving",
+    title: "The group can change hosts and keep everything.",
+    body: "Same account, same members, same roles. It packs up, moves, and nothing gets left behind.",
+    readout: [
+      ["Moved", "214 of 214"],
+      ["Roles", "kept"],
+      ["Lost", "0"],
+    ],
+  },
+  {
+    kicker: "One network",
+    title: "Many groups. One open network.",
+    body: "Open Social is a proposed standard, open to anyone who wants to build on it. Pick a way in.",
+    readout: [
+      ["Groups", "12"],
+      ["Apps", "6"],
+      ["Gatekeepers", "0"],
+    ],
+  },
+];
+
+export const FIRST = [
+  "Maya",
+  "Sam",
+  "Priya",
+  "Jonah",
+  "Ada",
+  "Luis",
+  "Noor",
+  "Theo",
+  "Ines",
+  "Kofi",
+  "Rosa",
+  "Emil",
+  "Hana",
+  "Diego",
+  "Wren",
+  "Omar",
+  "Lena",
+  "Ravi",
+  "June",
+  "Felix",
+  "Zara",
+  "Milo",
+  "Asha",
+  "Bea",
+  "Cyrus",
+  "Dara",
+  "Eli",
+  "Fern",
+  "Gus",
+  "Iris",
+  "Jae",
+  "Kit",
+  "Lark",
+  "Nell",
+  "Otto",
+  "Pia",
+  "Quinn",
+  "Rhea",
+  "Sol",
+  "Tess",
+  "Uma",
+  "Vic",
+  "Yara",
+  "Zeke",
+  "Amos",
+  "Cleo",
+  "Dev",
+  "Esme",
+];
+
+export const LAST = "ABCDEFGHJKLMNOPRSTVWY";
