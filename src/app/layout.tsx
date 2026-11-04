@@ -1,8 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono, Instrument_Serif } from "next/font/google";
 import type { ReactNode } from "react";
-import { Footer } from "@/components/site/Footer";
-import { Header } from "@/components/site/Header";
 import { themeScript } from "@/components/site/ThemeToggle";
 import { site } from "@/lib/site";
 import "./globals.css";
@@ -42,14 +40,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         {/* biome-ignore lint/security/noDangerouslySetInnerHtml: a fixed script with no user input */}
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
-      <body>
-        <a className="skip" href="#content">
-          Skip to content
-        </a>
-        <Header />
-        <main id="content">{children}</main>
-        <Footer />
-      </body>
+      <body>{children}</body>
     </html>
   );
 }
