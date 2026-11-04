@@ -91,3 +91,15 @@ would be a bigger move than anything above, so it's worth deciding on purpose.
 
 opensocial.group points at whichever host serves production. Moving hosts means
 deploying there first, then changing DNS.
+
+The domain already does other jobs, so changing its DNS has to leave them alone. As of
+2026-11-04:
+
+- `_atproto.opensocial.group` has a TXT record (`did=did:plc:epbi6paber3mxm7237xkwvj5`)
+  that makes opensocial.group an atproto handle. Removing it breaks that account's handle.
+- There's no `_lexicon.opensocial.group` record yet. Publishing the `group.opensocial.*`
+  lexicons will need one (see `docs/lexicons.md`).
+- The apex currently points at what looks like the registrar's parking address, with an
+  SPF record for the registrar's email forwarding.
+
+Pointing the site at Vercel or Cloudflare only changes the apex (and `www`) records.

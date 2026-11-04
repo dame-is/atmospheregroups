@@ -34,6 +34,13 @@ the host's API as the standard. That needs settling with Chad before the referen
 out. If the proposal's drafts are the answer, they aren't on the network yet, so the script
 would need to read them from the proposal repo instead.
 
+The site's own purpose points one way, though it isn't settled. The site documents the
+standard and lives at the base domain of its NSIDs, as standard.site does, and
+standard.site's lexicons are published by its own account. Once opensocial.group publishes
+the `group.opensocial.*` schemas under a `_lexicon.opensocial.group` record,
+`pnpm lexicons add 'group.opensocial.*'` would fetch them directly and the rename in
+`src/lib/lexicons.ts` could go.
+
 ## Adding and updating
 
 ```sh

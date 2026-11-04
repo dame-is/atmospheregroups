@@ -3,6 +3,26 @@
 The site for Open Social, a proposed standard for groups on atproto. It will live at
 [opensocial.group](https://opensocial.group).
 
+## What the site is for
+
+opensocial.group is the home of the Open Social standard, at the base domain of its
+lexicons. The idea comes from Bryan Newbold's
+[proposal on the atmosphere community forum](https://discourse.atmosphere.community/t/website-for-opensocial-group/1308)
+(2026-10-02), with [standard.site](https://standard.site) as the model: docs and
+information about the standard, not an app or a hosting provider. Unlike standard.site,
+this site also has to sell the idea to the people it's for, not only explain it to
+developers.
+
+It has three parts:
+
+- **The standard:** the spec, the lexicons and the technical details of building on it
+- **The pitch:** a landing page, and pages for specific audiences that show what groups
+  can be and why they'd want one
+- **Projects:** a curated directory of apps and projects that use the standard, as
+  examples for anyone who wants to get involved
+
+## Status
+
 This is a scaffold. Styling is a plain baseline until there's a design direction, the
 landing page is a placeholder that follows the order in the site plan, and no content
 from the old site has moved in yet.

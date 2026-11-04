@@ -4,6 +4,15 @@ The site for Open Social, a proposed standard for groups on atproto, at opensoci
 Dame (dame-is) owns it and sets the design, layout and content. The README covers the
 stack and commands.
 
+## What the site is
+
+The home of the Open Social standard, at the base domain of its lexicons, modeled on
+standard.site. It documents the standard. It isn't an app or a host, so any one host,
+including the reference host at opensocial.fyi, shows up as one implementation among
+others, not as the standard. Three parts: the standard (spec, lexicons, how to build),
+the pitch (a landing page and pages for specific audiences), and a curated directory of
+projects that use it. Background: https://discourse.atmosphere.community/t/website-for-opensocial-group/1308
+
 ## Rules
 
 - **This repo is public.** Don't commit anything taken from private repos, such as the
