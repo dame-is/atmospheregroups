@@ -1,0 +1,66 @@
+{
+  "version": 1,
+  "lexicons": [
+    "fyi.opensocial.configure",
+    "fyi.opensocial.createInvite",
+    "fyi.opensocial.declaration",
+    "fyi.opensocial.listInvites",
+    "fyi.opensocial.members",
+    "fyi.opensocial.membership",
+    "fyi.opensocial.role"
+  ],
+  "resolutions": {
+    "community.lexicon.location.address": {
+      "uri": "at://did:plc:mtr7qrqtcyseedx3jyr5o7db/com.atproto.lexicon.schema/community.lexicon.location.address",
+      "cid": "bafyreicdvexolyvp6j6yksqiib7hihwktt6ogalbvyzvtkj6ecrtqqw5fq"
+    },
+    "community.lexicon.location.fsq": {
+      "uri": "at://did:plc:mtr7qrqtcyseedx3jyr5o7db/com.atproto.lexicon.schema/community.lexicon.location.fsq",
+      "cid": "bafyreigqx7wxb4cmz3aex6pcjs6vwqwaqldzn3xvrml3yrpq623u6cnjpe"
+    },
+    "community.lexicon.location.geo": {
+      "uri": "at://did:plc:mtr7qrqtcyseedx3jyr5o7db/com.atproto.lexicon.schema/community.lexicon.location.geo",
+      "cid": "bafyreiansycpa3ggyxqnttzb7ir3dw654s2vk7nldpss6jz65m5zh5frzu"
+    },
+    "community.lexicon.location.hthree": {
+      "uri": "at://did:plc:mtr7qrqtcyseedx3jyr5o7db/com.atproto.lexicon.schema/community.lexicon.location.hthree",
+      "cid": "bafyreic6xmiv4ycbcfvcvj5uu537ytl7hnjazcxf7hhd7g6o6s7p6tonky"
+    },
+    "fyi.opensocial.access": {
+      "uri": "at://did:plc:2gqnilpksz2e7faj3bwvo6qc/com.atproto.lexicon.schema/fyi.opensocial.access",
+      "cid": "bafyreiheqjkgpnde6n2eqo5fuyx2jg73bplo5tgeymz6bf2ekftlpspw4m"
+    },
+    "fyi.opensocial.configure": {
+      "uri": "at://did:plc:2gqnilpksz2e7faj3bwvo6qc/com.atproto.lexicon.schema/fyi.opensocial.configure",
+      "cid": "bafyreihsd76j6fcttubbcetg5jrpelzl6jqie2sz6qgbel75pd2dh77doa"
+    },
+    "fyi.opensocial.createInvite": {
+      "uri": "at://did:plc:2gqnilpksz2e7faj3bwvo6qc/com.atproto.lexicon.schema/fyi.opensocial.createInvite",
+      "cid": "bafyreicxcexybo5cn3rxeghaz5ks3n4wr2a276wnbmgvypwjlqmhwngdom"
+    },
+    "fyi.opensocial.declaration": {
+      "uri": "at://did:plc:2gqnilpksz2e7faj3bwvo6qc/com.atproto.lexicon.schema/fyi.opensocial.declaration",
+      "cid": "bafyreihfix2n6o3avcjcau7fbmmnev54hhxhgn3cgflygg4c2onxbz7qs4"
+    },
+    "fyi.opensocial.defs": {
+      "uri": "at://did:plc:2gqnilpksz2e7faj3bwvo6qc/com.atproto.lexicon.schema/fyi.opensocial.defs",
+      "cid": "bafyreidaedd4mrq5n5cqutqri4fx6ikby35hnmk5bsh7vt5nh6n4ypowta"
+    },
+    "fyi.opensocial.listInvites": {
+      "uri": "at://did:plc:2gqnilpksz2e7faj3bwvo6qc/com.atproto.lexicon.schema/fyi.opensocial.listInvites",
+      "cid": "bafyreiglvzwdoyuve76ywvh6lobwm5kkrfqvfe35soizasipohcwirbojq"
+    },
+    "fyi.opensocial.members": {
+      "uri": "at://did:plc:2gqnilpksz2e7faj3bwvo6qc/com.atproto.lexicon.schema/fyi.opensocial.members",
+      "cid": "bafyreihqj7kvzaxkjudnhftlvpvfsex65lib3wispbmqqblmx5dsc7wk6e"
+    },
+    "fyi.opensocial.membership": {
+      "uri": "at://did:plc:2gqnilpksz2e7faj3bwvo6qc/com.atproto.lexicon.schema/fyi.opensocial.membership",
+      "cid": "bafyreiabxarcra7rwzf7yov6ygtufgoe4rx6zympqvtwg2bzn2icpvng5e"
+    },
+    "fyi.opensocial.role": {
+      "uri": "at://did:plc:2gqnilpksz2e7faj3bwvo6qc/com.atproto.lexicon.schema/fyi.opensocial.role",
+      "cid": "bafyreihdismroycqryyfzi4n6564svz6kic6hokt7yrn7s5qxvdnp3ukom"
+    }
+  }
+}

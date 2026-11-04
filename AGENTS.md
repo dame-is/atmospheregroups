@@ -1,0 +1,43 @@
+# Working on the Open Social site
+
+The site for Open Social, a proposed standard for groups on atproto, at opensocial.group.
+Dame (dame-is) owns it and sets the design, layout and content. The README covers the
+stack and commands.
+
+## Rules
+
+- **Static only.** The site builds with `output: "export"` so it can move from Vercel to
+  Cloudflare or any static host. Don't add middleware, server actions, ISR, request-time
+  route handlers, or the Next image optimizer. Route handlers and metadata routes need
+  `export const dynamic = "force-static"`. If something seems to need a server, stop and
+  ask; see `docs/hosting.md`.
+- **Design from scratch.** Don't copy design, styles or components from atproto.com,
+  bsky.network or the old docs.opensocial.fyi. Keep styling plain until Dame sets a
+  direction. Colors are tokens in `src/app/globals.css`.
+- **Lexicons come from the network.** Don't edit `lexicons/` or `lexicons.json` by hand.
+  Use `pnpm lexicons add <nsid>` or `pnpm lexicons update`. Show them as
+  `group.opensocial.*`; they're published as `fyi.opensocial.*`. See `docs/lexicons.md`.
+- **Writing on the site.** Public copy must not read as AI-written: no em dashes, no stock
+  phrases, no hype words, plain sentences that end on something concrete. Anything you
+  write is a draft for Dame to rewrite, so mark it as one. Check claims against the
+  current spec before reusing old text, and credit Chad Miller for content from
+  docs.opensocial.fyi.
+- **Before committing:** `pnpm check`, `pnpm typecheck` and `pnpm build` all pass.
+
+## Where things are written down
+
+- `docs/hosting.md`: how it deploys, environment variables, moving hosts
+- `docs/lexicons.md`: the lexicon pipeline and open questions about the schemas
+- `docs/content-inventory.md`: what to keep, rewrite or drop from the old site
+
+A change that alters what one of those says updates it in the same change.
+
+<!-- BEGIN:nextjs-agent-rules -->
+
+## This is NOT the Next.js you know
+
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+
+<!-- END:nextjs-agent-rules -->

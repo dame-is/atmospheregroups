@@ -1,0 +1,20 @@
+{
+  "id": "fyi.opensocial.members",
+  "defs": {
+    "main": {
+      "key": "literal:self",
+      "name": "Group: members",
+      "type": "space",
+      "collections": [
+        "fyi.opensocial.permissions",
+        "fyi.opensocial.space",
+        "fyi.opensocial.role",
+        "fyi.opensocial.membership",
+        "fyi.opensocial.acceptance",
+        "fyi.opensocial.access"
+      ],
+      "description": "Roles, who holds them, the authz config, and the space index. Usually gated to members."
+    }
+  },
+  "lexicon": 1
+}

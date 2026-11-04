@@ -1,0 +1,28 @@
+{
+  "id": "fyi.opensocial.declaration",
+  "defs": {
+    "main": {
+      "key": "literal:self",
+      "type": "record",
+      "record": {
+        "type": "object",
+        "required": [
+          "meta"
+        ],
+        "properties": {
+          "meta": {
+            "type": "string",
+            "format": "space-ref",
+            "description": "The group's meta space."
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "datetime"
+          }
+        }
+      },
+      "description": "Marks a DID as a group. Lives in the public repo. Points at the meta space. Discovery only."
+    }
+  },
+  "lexicon": 1
+}

@@ -1,0 +1,690 @@
+{
+  "id": "fyi.opensocial.defs",
+  "defs": {
+    "file": {
+      "type": "object",
+      "required": [
+        "path",
+        "file"
+      ],
+      "properties": {
+        "file": {
+          "type": "blob",
+          "maxSize": 5000000
+        },
+        "path": {
+          "type": "string",
+          "maxLength": 256,
+          "description": "Where it is among the rest: `events/calendar.html`."
+        }
+      },
+      "description": "One file of what a site, a channel or a template is made of, by its path there: a page, a script, a stylesheet, JSON (a lexicon), an image or a font. What it is served as follows its path's extension."
+    },
+    "action": {
+      "type": "string",
+      "maxLength": 64,
+      "description": "What a holder of a role may do, as the host's methods ask: each is answered by the scope that grants it in the role's grant.",
+      "knownValues": [
+        "mod.read",
+        "mod.resolve",
+        "label",
+        "takedown",
+        "invite",
+        "admit",
+        "eject",
+        "role.assign",
+        "space.create",
+        "space.configure",
+        "space.delete",
+        "group.configure"
+      ]
+    },
+    "roleView": {
+      "type": "object",
+      "required": [
+        "key"
+      ],
+      "properties": {
+        "bot": {
+          "type": "boolean",
+          "description": "People with this role are bots."
+        },
+        "key": {
+          "type": "string",
+          "description": "The role id: its record key."
+        },
+        "name": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        }
+      }
+    },
+    "actorLink": {
+      "type": "object",
+      "required": [
+        "url"
+      ],
+      "properties": {
+        "url": {
+          "type": "string",
+          "format": "uri"
+        },
+        "title": {
+          "type": "string"
+        }
+      }
+    },
+    "actorView": {
+      "type": "object",
+      "required": [
+        "did"
+      ],
+      "properties": {
+        "bot": {
+          "type": "boolean",
+          "description": "In the group the view is of, one of their roles says its people are bots: an account that acts on its own, not a person."
+        },
+        "did": {
+          "type": "string",
+          "format": "did"
+        },
+        "links": {
+          "type": "array",
+          "items": {
+            "ref": "#actorLink",
+            "type": "ref"
+          },
+          "description": "The links on their profile in the group, in order."
+        },
+        "avatar": {
+          "type": "string",
+          "format": "uri",
+          "description": "Served renderably by the host: at /img/actor/{did}/{cid}; or their picture in the group, from its members space, through getSpaceBlob, for whoever may read it."
+        },
+        "handle": {
+          "type": "string",
+          "format": "handle"
+        },
+        "pronouns": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "displayName": {
+          "type": "string"
+        },
+        "canCreateGroup": {
+          "type": "boolean",
+          "description": "Only on the caller's own view, from getActor: whether this host lets them start a group (createGroup)."
+        }
+      },
+      "description": "A person, as a view names them: their handle from their DID document, and their name, words about themselves and face from their profile in the group the view is of, or else the Bluesky profile in their own repo, or Grain's for somebody with none."
+    },
+    "eventView": {
+      "type": "object",
+      "required": [
+        "type",
+        "createdAt"
+      ],
+      "properties": {
+        "val": {
+          "type": "string"
+        },
+        "note": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string",
+          "knownValues": [
+            "report",
+            "label",
+            "negate",
+            "resolve",
+            "escalate",
+            "note",
+            "eject"
+          ]
+        },
+        "actor": {
+          "type": "string",
+          "format": "did"
+        },
+        "reason": {
+          "type": "string"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "datetime"
+        },
+        "reasonType": {
+          "type": "string"
+        }
+      }
+    },
+    "groupRule": {
+      "type": "object",
+      "required": [
+        "rkey",
+        "title"
+      ],
+      "properties": {
+        "rkey": {
+          "type": "string"
+        },
+        "text": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "datetime"
+        }
+      }
+    },
+    "groupView": {
+      "type": "object",
+      "required": [
+        "did",
+        "handle",
+        "meta",
+        "members"
+      ],
+      "properties": {
+        "did": {
+          "type": "string",
+          "format": "did"
+        },
+        "url": {
+          "type": "string",
+          "format": "uri",
+          "description": "The group's own site, if it keeps one."
+        },
+        "meta": {
+          "type": "string",
+          "format": "space-ref"
+        },
+        "rules": {
+          "type": "array",
+          "items": {
+            "ref": "#groupRule",
+            "type": "ref"
+          }
+        },
+        "avatar": {
+          "type": "string",
+          "description": "CID of the avatar blob; the host serves it at /img/{did}/avatar."
+        },
+        "banner": {
+          "type": "string",
+          "description": "CID of the banner blob; the host serves it at /img/{did}/banner."
+        },
+        "handle": {
+          "type": "string",
+          "format": "handle"
+        },
+        "online": {
+          "type": "boolean",
+          "description": "It meets online, as well as or instead of somewhere."
+        },
+        "topics": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 640,
+            "maxGraphemes": 64
+          },
+          "maxLength": 10,
+          "description": "What it's about, a few words each, as the group puts it: climbing, choir, renters' union."
+        },
+        "address": {
+          "type": "string",
+          "description": "The hostname this host serves the group's site at: one label under its handle domain, set when the group is made or arrives. Its handle, until the group takes one of its own."
+        },
+        "members": {
+          "type": "string",
+          "format": "space-ref"
+        },
+        "location": {
+          "refs": [
+            "community.lexicon.location.address",
+            "community.lexicon.location.geo",
+            "community.lexicon.location.fsq",
+            "community.lexicon.location.hthree"
+          ],
+          "type": "union",
+          "description": "Where it meets, if it meets somewhere: a town or city is enough."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "datetime",
+          "description": "When the group was started on this host."
+        },
+        "languages": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "format": "language"
+          },
+          "maxLength": 5,
+          "description": "The languages it uses, as BCP 47 tags: en, pl, sl."
+        },
+        "joinPolicy": {
+          "type": "string",
+          "description": "How new members get in, as the profile states it."
+        },
+        "deactivated": {
+          "type": "boolean",
+          "description": "Set while a steward has the group switched off. Its spaces cannot be read until one of the stewards who could switch it off switches it back on."
+        },
+        "description": {
+          "type": "string"
+        },
+        "displayName": {
+          "type": "string"
+        }
+      }
+    },
+    "spaceView": {
+      "type": "object",
+      "required": [
+        "uri",
+        "type"
+      ],
+      "properties": {
+        "uri": {
+          "type": "string",
+          "format": "space-ref"
+        },
+        "name": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string",
+          "format": "nsid"
+        },
+        "people": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "format": "did"
+          },
+          "description": "For chosen people: who they are, when the viewer is one of them. Only they read it or write in it."
+        },
+        "readableBy": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "The space's read gate, when the viewer may read the space."
+        },
+        "writableBy": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Who may write there in their own name, when the viewer may read the space. Absent is any member."
+        },
+        "credentialScopes": {
+          "type": "array",
+          "items": {
+            "ref": "fyi.opensocial.access#roleScopes",
+            "type": "ref"
+          },
+          "description": "What each role may write there as the group, when the viewer may read the space."
+        }
+      }
+    },
+    "inviteView": {
+      "type": "object",
+      "required": [
+        "uri",
+        "invitee",
+        "createdAt"
+      ],
+      "properties": {
+        "uri": {
+          "type": "string",
+          "format": "at-uri"
+        },
+        "invitee": {
+          "type": "string",
+          "format": "did"
+        },
+        "message": {
+          "type": "string"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "datetime"
+        },
+        "expiresAt": {
+          "type": "string",
+          "format": "datetime"
+        }
+      }
+    },
+    "memberView": {
+      "type": "object",
+      "required": [
+        "actor",
+        "roles"
+      ],
+      "properties": {
+        "actor": {
+          "ref": "#actorView",
+          "type": "ref"
+        },
+        "roles": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "roleBinding": {
+      "type": "object",
+      "required": [
+        "role",
+        "actions",
+        "assignable"
+      ],
+      "properties": {
+        "role": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "scopes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "The role's grant as the permissions record has it."
+        },
+        "actions": {
+          "type": "array",
+          "items": {
+            "ref": "#action",
+            "type": "ref"
+          }
+        },
+        "assignable": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 64
+          }
+        },
+        "repoCollections": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "The public-repo collections holders may write as the group; `*` for any."
+        }
+      },
+      "description": "What one role may do, as the host reads its grant."
+    },
+    "subjectView": {
+      "type": "object",
+      "required": [
+        "subject",
+        "status",
+        "createdAt"
+      ],
+      "properties": {
+        "status": {
+          "type": "string",
+          "knownValues": [
+            "open",
+            "escalated",
+            "resolved"
+          ]
+        },
+        "subject": {
+          "type": "string",
+          "format": "uri",
+          "description": "A record's at-uri, or an account's DID."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "datetime"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "datetime"
+        },
+        "reportCount": {
+          "type": "integer"
+        },
+        "lastReportedAt": {
+          "type": "string",
+          "format": "datetime"
+        }
+      }
+    },
+    "viewerState": {
+      "type": "object",
+      "required": [
+        "member",
+        "roles",
+        "actions"
+      ],
+      "properties": {
+        "roles": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "member": {
+          "type": "boolean"
+        },
+        "actions": {
+          "type": "array",
+          "items": {
+            "ref": "fyi.opensocial.defs#action",
+            "type": "ref"
+          },
+          "description": "The union of actions across the viewer's roles: what the host would let them do."
+        },
+        "request": {
+          "ref": "#joinRequestView",
+          "type": "ref",
+          "description": "The viewer's own pending request to join, when they are not a member and have one."
+        },
+        "accepted": {
+          "type": "boolean",
+          "description": "For a member: whether their own acceptance is in the members space."
+        }
+      },
+      "description": "The requesting account's standing in the group. Only present for authed requests."
+    },
+    "groupViewBasic": {
+      "type": "object",
+      "required": [
+        "did",
+        "handle"
+      ],
+      "properties": {
+        "did": {
+          "type": "string",
+          "format": "did"
+        },
+        "url": {
+          "type": "string",
+          "format": "uri",
+          "description": "The group's own site, if not at its handle."
+        },
+        "avatar": {
+          "type": "string",
+          "description": "CID of the group's picture."
+        },
+        "handle": {
+          "type": "string",
+          "format": "handle"
+        },
+        "address": {
+          "type": "string",
+          "description": "The hostname this host serves the group's site at: one label under its handle domain, set when the group is made or arrives. Its handle, until the group takes one of its own."
+        },
+        "displayName": {
+          "type": "string"
+        },
+        "memberCount": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "How many people are in it. Only to its members."
+        },
+        "sampleMembers": {
+          "type": "array",
+          "items": {
+            "ref": "#actorView",
+            "type": "ref"
+          },
+          "maxLength": 5,
+          "description": "A few of its members, each as they are in the group, to show their faces. Only to its members."
+        }
+      }
+    },
+    "joinRequestView": {
+      "type": "object",
+      "required": [
+        "did",
+        "createdAt"
+      ],
+      "properties": {
+        "did": {
+          "type": "string",
+          "format": "did"
+        },
+        "actor": {
+          "ref": "#actorView",
+          "type": "ref",
+          "description": "Who is asking, as a view names them."
+        },
+        "invite": {
+          "type": "string",
+          "format": "at-uri"
+        },
+        "message": {
+          "type": "string"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "datetime"
+        }
+      }
+    },
+    "groupViewDetailed": {
+      "type": "object",
+      "required": [
+        "did",
+        "handle",
+        "meta",
+        "members"
+      ],
+      "properties": {
+        "did": {
+          "type": "string",
+          "format": "did"
+        },
+        "url": {
+          "type": "string",
+          "format": "uri",
+          "description": "The group's own site, if it keeps one."
+        },
+        "meta": {
+          "type": "string",
+          "format": "space-ref"
+        },
+        "rules": {
+          "type": "array",
+          "items": {
+            "ref": "#groupRule",
+            "type": "ref"
+          },
+          "description": "In the order they are presented. Absent when the meta space is closed to the viewer."
+        },
+        "avatar": {
+          "type": "string",
+          "description": "CID of the avatar blob; the host serves it at /img/{did}/avatar."
+        },
+        "banner": {
+          "type": "string",
+          "description": "CID of the banner blob; the host serves it at /img/{did}/banner."
+        },
+        "handle": {
+          "type": "string",
+          "format": "handle"
+        },
+        "online": {
+          "type": "boolean",
+          "description": "It meets online, as well as or instead of somewhere."
+        },
+        "topics": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 640,
+            "maxGraphemes": 64
+          },
+          "maxLength": 10,
+          "description": "What it's about, a few words each, as the group puts it: climbing, choir, renters' union."
+        },
+        "viewer": {
+          "ref": "#viewerState",
+          "type": "ref"
+        },
+        "address": {
+          "type": "string",
+          "description": "The hostname this host serves the group's site at: one label under its handle domain, set when the group is made or arrives. Its handle, until the group takes one of its own."
+        },
+        "members": {
+          "type": "string",
+          "format": "space-ref"
+        },
+        "location": {
+          "refs": [
+            "community.lexicon.location.address",
+            "community.lexicon.location.geo",
+            "community.lexicon.location.fsq",
+            "community.lexicon.location.hthree"
+          ],
+          "type": "union",
+          "description": "Where it meets, if it meets somewhere: a town or city is enough."
+        },
+        "languages": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "format": "language"
+          },
+          "maxLength": 5,
+          "description": "The languages it uses, as BCP 47 tags: en, pl, sl."
+        },
+        "joinPolicy": {
+          "type": "string",
+          "description": "How new members get in, as the profile states it."
+        },
+        "deactivated": {
+          "type": "boolean",
+          "description": "Set while a steward has the group switched off. Its spaces cannot be read until one of the stewards who could switch it off switches it back on."
+        },
+        "description": {
+          "type": "string"
+        },
+        "displayName": {
+          "type": "string"
+        }
+      },
+      "description": "A group in full, as the viewer may see it. Profile fields and rules are present only when the viewer may read the meta space."
+    }
+  },
+  "lexicon": 1
+}

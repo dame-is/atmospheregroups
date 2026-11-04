@@ -1,0 +1,93 @@
+# Hosting
+
+The site is hosted on Vercel during development. It needs to be able to move to
+Cloudflare, or anywhere else, without code changes. The way it does that is by being a
+plain static site.
+
+## What a build produces
+
+`pnpm build` runs `next build` with `output: "export"` and writes everything to `out/`:
+
+- every page as `path/index.html` (`trailingSlash: true`), so a host only has to serve a
+  directory's `index.html`
+- `404.html` for missing pages
+- `robots.txt` and `sitemap.xml`
+- the JS and CSS under `_next/`
+
+Nothing runs on a server at request time. `pnpm preview` serves `out/` locally the way a
+static host would.
+
+## Environment variables
+
+Both are read at build time, so changing one needs a rebuild.
+
+| Variable | Default | What it does |
+| --- | --- | --- |
+| `SITE_URL` | `https://opensocial.group` | The canonical origin, used in metadata and the sitemap |
+| `SITE_INDEXABLE` | unset | `true` lets search engines in. Anything else adds `noindex, nofollow` to every page and makes `robots.txt` disallow everything |
+
+Leave `SITE_INDEXABLE` unset everywhere until launch, then set it to `true` for the
+production build on opensocial.group only. Preview builds should never have it.
+
+## Vercel (now)
+
+Import the repo as a new project. Vercel detects Next.js and pnpm on its own, and needs no
+`vercel.json`. The defaults (build `pnpm build`, Node from `engines`) are right. Don't set
+`SITE_INDEXABLE` yet.
+
+## Cloudflare (later)
+
+Either of these should work with no code changes. Neither has been tried yet.
+
+**Workers with static assets.** Add a `wrangler.jsonc`:
+
+```jsonc
+{
+  "name": "opensocial-site",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    "directory": "./out",
+    "not_found_handling": "404-page"
+  }
+}
+```
+
+then `pnpm build && npx wrangler deploy`. Cloudflare's default `html_handling`
+(`auto-trailing-slash`) serves `path/index.html` at `path/`, which matches the build.
+
+**Pages.** Connect the repo with build command `pnpm build` and output directory `out`.
+Set the Node version with the `NODE_VERSION` variable or `.nvmrc` (already in the repo).
+
+## Anywhere else
+
+Any host that serves files from a folder works: upload `out/`, serve `index.html` for
+directories, and serve `404.html` for anything missing.
+
+## What the static build rules out
+
+Static export can't use Next features that need a server at request time:
+
+- middleware or proxy
+- server actions
+- incremental static regeneration (ISR) and on-demand revalidation
+- route handlers that read the request (static ones are fine with
+  `export const dynamic = "force-static"`)
+- the image optimizer (`images.unoptimized` is on, so `next/image` serves files as they are)
+- `redirects` and `headers` in `next.config.ts`, which static export ignores
+
+Most of what a docs and promo site needs works without these: search can run in the
+browser, data from the network can be fetched at build time, and a scheduled rebuild can
+keep it fresh.
+
+If redirects or headers are needed, they go in the host's own config (`vercel.json`
+on Vercel, `_redirects` and `_headers` on Cloudflare). Keep that list short, since it has
+to be rewritten when the site moves.
+
+If something does need a server later, the options are to stay on Vercel and drop the
+static export, or use [OpenNext](https://opennext.js.org/cloudflare) on Cloudflare. That
+would be a bigger move than anything above, so it's worth deciding on purpose.
+
+## The domain
+
+opensocial.group points at whichever host serves production. Moving hosts means
+deploying there first, then changing DNS.

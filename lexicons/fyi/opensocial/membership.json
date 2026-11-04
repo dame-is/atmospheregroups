@@ -1,0 +1,37 @@
+{
+  "id": "fyi.opensocial.membership",
+  "defs": {
+    "main": {
+      "key": "any",
+      "type": "record",
+      "record": {
+        "type": "object",
+        "required": [
+          "member",
+          "roles",
+          "createdAt"
+        ],
+        "properties": {
+          "roles": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 64,
+              "description": "A role id: the record key of a fyi.opensocial.role record."
+            }
+          },
+          "member": {
+            "type": "string",
+            "format": "did"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "datetime"
+          }
+        }
+      },
+      "description": "Grants a member their roles. Written by the group authority; the record key is the member's DID."
+    }
+  },
+  "lexicon": 1
+}
