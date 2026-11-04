@@ -1,0 +1,817 @@
+/*
+  The printed things. Sizes are in board units (--u), so each piece scales
+  with its board like a sheet of paper would.
+*/
+
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.arrow {
+  width: 1.05em;
+  height: 1.05em;
+  max-width: none;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.posterArt svg,
+.flyerArt svg,
+.rescueArt svg,
+.sticker svg,
+.photoPic svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-width: none;
+}
+
+/* Paper grain over a print. */
+.poster::after,
+.flyerSheet::after,
+.rescue::after,
+.photoPic::after,
+.spec::after,
+.ticket::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: var(--grain);
+  background-size: calc(var(--u) * 18);
+  mix-blend-mode: multiply;
+  opacity: 0.55;
+  pointer-events: none;
+}
+
+/* The headline poster. */
+.poster {
+  position: relative;
+  aspect-ratio: 52 / 72;
+  background: var(--paper);
+  color: var(--ink);
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.posterArt {
+  position: absolute;
+  inset: 0 0 auto;
+}
+
+.posterMeta {
+  position: absolute;
+  top: calc(var(--u) * 2.4);
+  left: calc(var(--u) * 3);
+  right: calc(var(--u) * 3);
+  display: flex;
+  justify-content: space-between;
+  margin: 0;
+  font: 500 calc(var(--u) * 1.05) / 1 var(--font-geist-mono);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--paper);
+}
+
+.posterTitle {
+  position: absolute;
+  top: calc(var(--u) * 6.6);
+  left: calc(var(--u) * 2.7);
+  margin: 0;
+  font-family: var(--c-sans);
+  font-weight: 800;
+  font-variation-settings:
+    "wdth" 75,
+    "opsz" 96;
+  font-size: calc(var(--u) * 8.7);
+  line-height: 0.86;
+  letter-spacing: -0.012em;
+  color: var(--paper);
+  text-wrap: nowrap;
+}
+
+.posterFoot {
+  position: absolute;
+  left: calc(var(--u) * 3);
+  right: calc(var(--u) * 3);
+  top: calc(var(--u) * 56.4);
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: calc(var(--u) * 2.6);
+  align-items: end;
+}
+
+.posterFoot p {
+  margin: 0;
+  font: 500 calc(var(--u) * 1.5) / 1.34 var(--c-sans);
+  text-wrap: pretty;
+}
+
+.posterLink {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--u) * 0.7);
+  padding: calc(var(--u) * 1.1) calc(var(--u) * 1.4);
+  background: var(--ink);
+  color: var(--paper);
+  text-decoration: none;
+  font: 700 calc(var(--u) * 1.3) / 1 var(--c-sans);
+  white-space: nowrap;
+  transition: background-color 0.2s ease;
+}
+
+.posterLink:hover {
+  background: var(--blue);
+}
+
+.posterSmall {
+  position: absolute;
+  left: calc(var(--u) * 3);
+  right: calc(var(--u) * 3);
+  bottom: calc(var(--u) * 2.4);
+  display: flex;
+  justify-content: space-between;
+  gap: calc(var(--u) * 2);
+  margin: 0;
+  padding-top: calc(var(--u) * 1);
+  border-top: calc(var(--u) * 0.16) solid var(--ink);
+  font: 500 calc(var(--u) * 0.92) / 1 var(--font-geist-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* Riverside Book Club's flyer, with tabs to tear off. */
+.flyer {
+  position: relative;
+  color: var(--blue);
+}
+
+.flyerSheet {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: calc(var(--u) * 3.4) calc(var(--u) * 2.4) calc(var(--u) * 2);
+  background: var(--cream);
+}
+
+.flyerDot {
+  position: absolute;
+  z-index: -1;
+  top: calc(var(--u) * 3);
+  right: calc(var(--u) * -4);
+  width: calc(var(--u) * 17);
+  height: calc(var(--u) * 17);
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, var(--pink) 0 44%, transparent 48%) 0 0 / calc(var(--u) * 0.85)
+    calc(var(--u) * 0.85);
+}
+
+.flyerKicker {
+  margin: 0;
+  font: 800 calc(var(--u) * 1.3) / 1 var(--c-sans);
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+}
+
+.flyerTitle {
+  margin: calc(var(--u) * 0.8) 0 0;
+  font: 400 calc(var(--u) * 5.2) / 0.86 var(--c-block);
+  letter-spacing: -0.05em;
+  text-transform: uppercase;
+  mix-blend-mode: multiply;
+}
+
+.flyerArt {
+  margin: calc(var(--u) * 1.8) calc(var(--u) * 1) calc(var(--u) * 1.4);
+}
+
+.flyerWhen {
+  margin: 0;
+  font: 700 calc(var(--u) * 1.5) / 1.22 var(--c-sans);
+  color: var(--ink);
+}
+
+.flyerSmall {
+  margin: calc(var(--u) * 0.8) 0 0;
+  font: 500 calc(var(--u) * 1.15) / 1.3 var(--c-sans);
+}
+
+.tabs {
+  display: flex;
+  height: calc(var(--u) * 9.5);
+}
+
+.tab,
+.tabGone {
+  flex: 1;
+  min-width: 0;
+}
+
+.tab {
+  position: relative;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-top: calc(var(--u) * 0.12) dashed rgb(43 71 207 / 0.45);
+  border-left: calc(var(--u) * 0.12) dashed rgb(43 71 207 / 0.45);
+  background: var(--cream);
+  color: var(--blue);
+  cursor: pointer;
+  transform-origin: 50% 0;
+}
+
+.tab:first-child {
+  border-left: 0;
+}
+
+.tab span {
+  writing-mode: vertical-rl;
+  rotate: 180deg;
+  font: 700 calc(var(--u) * 0.92) / 1 var(--c-sans);
+  white-space: nowrap;
+}
+
+.tab:hover {
+  background: #fff1b8;
+}
+
+.tab:focus-visible {
+  outline: 2px solid var(--pink);
+  outline-offset: -2px;
+  border-radius: 0;
+}
+
+.tab[data-falling] {
+  animation: tear 0.7s cubic-bezier(0.5, 0, 0.75, 0) forwards;
+}
+
+.tabGone::before {
+  content: "";
+  display: block;
+  height: calc(var(--u) * 0.8);
+  background: var(--cream);
+  clip-path: polygon(0 0, 100% 0, 100% 40%, 80% 90%, 60% 50%, 40% 100%, 20% 45%, 0 80%);
+}
+
+@keyframes tear {
+  20% {
+    transform: translateY(calc(var(--u) * -0.3)) rotate(-7deg);
+  }
+  to {
+    transform: translateY(calc(var(--u) * 16)) rotate(30deg);
+    opacity: 0;
+  }
+}
+
+/* Dawn Patrol's die-cut sticker. */
+.sticker {
+  position: relative;
+}
+
+/* Harbor Wildlife Rescue's volunteer poster. */
+.rescue {
+  position: relative;
+  isolation: isolate;
+  padding: calc(var(--u) * 1.6) calc(var(--u) * 1.6) calc(var(--u) * 2.2);
+  background: var(--blush);
+  color: var(--green);
+}
+
+.rescueArt {
+  aspect-ratio: 290 / 200;
+  overflow: hidden;
+}
+
+.rescueOrg {
+  margin: calc(var(--u) * 1.9) 0 0;
+  font: 500 calc(var(--u) * 1) / 1 var(--font-geist-mono);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+
+.rescueTitle {
+  margin: calc(var(--u) * 0.9) 0 0;
+  font: 400 calc(var(--u) * 2.75) / 0.98 var(--c-block);
+  letter-spacing: -0.04em;
+  text-transform: uppercase;
+}
+
+.rescueBody {
+  margin: calc(var(--u) * 1.2) 0 0;
+  font: 600 calc(var(--u) * 1.28) / 1.3 var(--c-sans);
+  color: var(--ink);
+}
+
+.rescueCount {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--u) * 0.8);
+  margin: calc(var(--u) * 1.4) 0 0;
+  font: 700 calc(var(--u) * 1.2) / 1 var(--c-sans);
+  color: var(--ink);
+}
+
+.rescueCount span {
+  display: grid;
+  place-items: center;
+  width: calc(var(--u) * 4.4);
+  height: calc(var(--u) * 4.4);
+  border-radius: 50%;
+  background: var(--pink);
+  color: var(--paper);
+  font: 400 calc(var(--u) * 1.9) / 1 var(--c-sticker);
+}
+
+/* A membership card with a punched hole. */
+.member {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  aspect-ratio: 85.6 / 54;
+  padding: calc(var(--u) * 1.8) calc(var(--u) * 2.2);
+  border-radius: calc(var(--u) * 1.1);
+  color: var(--paper);
+  background:
+    repeating-radial-gradient(
+      circle at 115% 130%,
+      rgb(255 255 255 / 0.1) 0 calc(var(--u) * 0.1),
+      transparent calc(var(--u) * 0.1) calc(var(--u) * 0.62)
+    ),
+    linear-gradient(140deg, #3657e6, #2238b4);
+  mask: radial-gradient(
+    circle at calc(100% - var(--u) * 2.6) calc(var(--u) * 2.6),
+    transparent calc(var(--u) * 0.8),
+    #000 calc(var(--u) * 0.8 + 0.5px)
+  );
+}
+
+.memberKicker {
+  margin: 0;
+  font: 500 calc(var(--u) * 0.92) / 1 var(--font-geist-mono);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  opacity: 0.75;
+}
+
+.memberName {
+  margin: calc(var(--u) * 1.2) 0 0;
+  max-width: calc(var(--u) * 19);
+  font: italic 400 calc(var(--u) * 3.3) / 0.94 var(--font-instrument-serif);
+  letter-spacing: -0.01em;
+}
+
+.memberSince {
+  margin: calc(var(--u) * 1) 0 0;
+  font: 700 calc(var(--u) * 1.15) / 1 var(--c-sans);
+  color: var(--yellow);
+}
+
+.memberFoot {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: calc(var(--u) * 2);
+  margin-top: auto;
+}
+
+.signature {
+  padding: 0 calc(var(--u) * 2) calc(var(--u) * 0.1) 0;
+  border-bottom: calc(var(--u) * 0.1) solid rgb(255 255 255 / 0.5);
+  font: 600 calc(var(--u) * 2.5) / 1 var(--c-hand);
+}
+
+.memberNo {
+  font: 500 calc(var(--u) * 0.92) / 1 var(--font-geist-mono);
+  letter-spacing: 0.12em;
+  opacity: 0.8;
+}
+
+.stamp {
+  position: absolute;
+  right: calc(var(--u) * 2.2);
+  top: calc(var(--u) * 5);
+  display: grid;
+  place-items: center;
+  width: calc(var(--u) * 9);
+  height: calc(var(--u) * 9);
+  border: calc(var(--u) * 0.32) solid var(--pink);
+  border-radius: 50%;
+  outline: calc(var(--u) * 0.12) solid var(--pink);
+  outline-offset: calc(var(--u) * -1);
+  color: var(--pink);
+  text-align: center;
+  font: 400 calc(var(--u) * 0.86) / 1.25 var(--c-block);
+  text-transform: uppercase;
+  rotate: -14deg;
+  mask-image: var(--grain-mask);
+  mask-size: calc(var(--u) * 14);
+}
+
+/* A ticket stub. */
+.ticket {
+  position: relative;
+  display: flex;
+  aspect-ratio: 28 / 11;
+  background: var(--yellow);
+  color: var(--ink);
+  mask:
+    radial-gradient(
+      circle at calc(var(--u) * 21) 0,
+      transparent calc(var(--u) * 0.9),
+      #000 calc(var(--u) * 0.9 + 0.5px)
+    ),
+    radial-gradient(
+      circle at calc(var(--u) * 21) 100%,
+      transparent calc(var(--u) * 0.9),
+      #000 calc(var(--u) * 0.9 + 0.5px)
+    );
+  mask-composite: intersect;
+}
+
+.ticketMain {
+  display: flex;
+  flex: 0 0 calc(var(--u) * 21);
+  flex-direction: column;
+  justify-content: space-between;
+  padding: calc(var(--u) * 1.4) calc(var(--u) * 1.8);
+  border-right: calc(var(--u) * 0.16) dashed rgb(28 26 23 / 0.45);
+}
+
+.ticketAdmit {
+  align-self: flex-start;
+  margin: 0;
+  padding: calc(var(--u) * 0.35) calc(var(--u) * 0.6);
+  background: var(--ink);
+  color: var(--yellow);
+  font: 400 calc(var(--u) * 0.85) / 1 var(--c-block);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.ticketTitle {
+  margin: 0;
+  font-family: var(--c-sans);
+  font-weight: 800;
+  font-variation-settings:
+    "wdth" 75,
+    "opsz" 48;
+  font-size: calc(var(--u) * 3);
+  line-height: 0.9;
+  letter-spacing: -0.02em;
+}
+
+.ticketMeta {
+  margin: 0;
+  font: 500 calc(var(--u) * 0.82) / 1.2 var(--font-geist-mono);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.ticketStub {
+  display: grid;
+  flex: 1;
+  place-items: center;
+}
+
+.ticketStub span {
+  writing-mode: vertical-rl;
+  font: 400 calc(var(--u) * 1.05) / 1 var(--c-block);
+  letter-spacing: 0.1em;
+}
+
+/* A photo print. */
+.photo {
+  position: relative;
+  margin: 0;
+  padding: calc(var(--u) * 1.3) calc(var(--u) * 1.3) 0;
+  background: #fffdf8;
+}
+
+.photoPic {
+  position: relative;
+  aspect-ratio: 200 / 180;
+  overflow: hidden;
+}
+
+.photoPic::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: radial-gradient(ellipse at 50% 45%, transparent 55%, rgb(20 10 40 / 0.35));
+  pointer-events: none;
+}
+
+.photo figcaption {
+  padding: calc(var(--u) * 1.3) calc(var(--u) * 0.3) calc(var(--u) * 1.7);
+  font: 600 calc(var(--u) * 2) / 1 var(--c-hand);
+  color: #34302a;
+}
+
+/* A handwritten index card. */
+.note {
+  position: relative;
+  aspect-ratio: 25 / 16;
+  padding: calc(var(--u) * 3.1) calc(var(--u) * 2) 0 calc(var(--u) * 2.4);
+  background:
+    linear-gradient(var(--pink), var(--pink)) 0 calc(var(--u) * 2.98) / 100% calc(var(--u) * 0.16)
+    no-repeat,
+    linear-gradient(#fffef9, #fffef9) 0 0 / 100% calc(var(--u) * 2.98) no-repeat,
+    repeating-linear-gradient(
+      180deg,
+      transparent 0 calc(var(--u) * 2.2),
+      #b3c6ee calc(var(--u) * 2.2) calc(var(--u) * 2.3)
+    )
+    content-box border-box,
+    #fffef9;
+}
+
+.note p {
+  margin: 0;
+  font: 500 calc(var(--u) * 2.1) / calc(var(--u) * 2.3) var(--c-hand);
+  color: #2a3a9a;
+}
+
+.noteSign {
+  display: inline-block;
+  margin-left: calc(var(--u) * 12);
+  font-weight: 700;
+}
+
+.washi {
+  top: calc(var(--u) * -0.4);
+  left: calc(var(--u) * -2);
+  width: calc(var(--u) * 7.5);
+  margin-left: 0;
+  rotate: -36deg;
+  background: repeating-linear-gradient(
+    -45deg,
+    rgb(255 72 176 / 0.62) 0 calc(var(--u) * 0.55),
+    rgb(255 160 210 / 0.5) calc(var(--u) * 0.55) calc(var(--u) * 1.1)
+  );
+}
+
+/* The audience index cards. */
+.index {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: calc(var(--u) * 19);
+  padding: calc(var(--u) * 3) calc(var(--u) * 2.2) calc(var(--u) * 1.8);
+  background:
+    linear-gradient(var(--band), var(--band)) 0 0 / 100% calc(var(--u) * 1.3) no-repeat,
+    #fffefa;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.indexMark {
+  position: absolute;
+  bottom: calc(var(--u) * 1.6);
+  right: calc(var(--u) * 1.8);
+  width: calc(var(--u) * 4.4);
+  height: calc(var(--u) * 4.4);
+}
+
+.indexFor {
+  font: 500 calc(var(--u) * 0.95) / 1 var(--font-geist-mono);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: rgb(28 26 23 / 0.6);
+}
+
+.indexTitle {
+  margin-top: calc(var(--u) * 0.6);
+  font-family: var(--c-sans);
+  font-weight: 800;
+  font-variation-settings:
+    "wdth" 75,
+    "opsz" 48;
+  font-size: calc(var(--u) * 3.2);
+  line-height: 0.94;
+  letter-spacing: -0.02em;
+  text-decoration-thickness: calc(var(--u) * 0.2);
+  text-underline-offset: calc(var(--u) * 0.35);
+}
+
+.indexText {
+  margin: calc(var(--u) * 1.1) 0 calc(var(--u) * 1.6);
+  font: 500 calc(var(--u) * 1.22) / 1.38 var(--c-sans);
+  color: rgb(28 26 23 / 0.78);
+}
+
+.indexGo {
+  display: inline-flex;
+  align-items: center;
+  min-height: calc(var(--u) * 4.4);
+  gap: calc(var(--u) * 0.5);
+  margin-top: auto;
+  font: 700 calc(var(--u) * 1.22) / 1 var(--c-sans);
+}
+
+.index:hover .indexTitle {
+  text-decoration-line: underline;
+}
+
+.index:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 5px;
+  border-radius: 0;
+}
+
+/* The spec sheet. */
+.spec {
+  position: relative;
+  padding: calc(var(--u) * 3.6) calc(var(--u) * 3.2) calc(var(--u) * 3.2);
+  background: #fcfcf9;
+  color: var(--ink);
+}
+
+.crop {
+  position: absolute;
+  width: calc(var(--u) * 1.6);
+  height: calc(var(--u) * 1.6);
+  border: 0 solid var(--pink);
+}
+
+.crop[data-corner="tl"] {
+  top: calc(var(--u) * 1.2);
+  left: calc(var(--u) * 1.2);
+  border-top-width: calc(var(--u) * 0.14);
+  border-left-width: calc(var(--u) * 0.14);
+}
+
+.crop[data-corner="tr"] {
+  top: calc(var(--u) * 1.2);
+  right: calc(var(--u) * 1.2);
+  border-top-width: calc(var(--u) * 0.14);
+  border-right-width: calc(var(--u) * 0.14);
+}
+
+.crop[data-corner="bl"] {
+  bottom: calc(var(--u) * 1.2);
+  left: calc(var(--u) * 1.2);
+  border-bottom-width: calc(var(--u) * 0.14);
+  border-left-width: calc(var(--u) * 0.14);
+}
+
+.crop[data-corner="br"] {
+  bottom: calc(var(--u) * 1.2);
+  right: calc(var(--u) * 1.2);
+  border-bottom-width: calc(var(--u) * 0.14);
+  border-right-width: calc(var(--u) * 0.14);
+}
+
+.specHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: calc(var(--u) * 0.9);
+  border-bottom: calc(var(--u) * 0.16) solid var(--ink);
+  font: 500 calc(var(--u) * 0.95) / 1 var(--font-geist-mono);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.specHead p {
+  margin: 0;
+}
+
+.specHead .specDraft {
+  padding: calc(var(--u) * 0.35) calc(var(--u) * 0.6);
+  background: var(--yellow);
+}
+
+.specTitle {
+  margin: calc(var(--u) * 1.8) 0 0;
+  font-family: var(--c-sans);
+  font-weight: 800;
+  font-variation-settings:
+    "wdth" 75,
+    "opsz" 96;
+  font-size: calc(var(--u) * 5.6);
+  line-height: 0.9;
+  letter-spacing: -0.03em;
+}
+
+.specLede {
+  margin: calc(var(--u) * 0.9) 0 calc(var(--u) * 2.2);
+  font: 500 calc(var(--u) * 1.4) / 1.3 var(--c-sans);
+}
+
+.specTable {
+  margin: 0;
+  border-top: calc(var(--u) * 0.1) solid var(--ink);
+}
+
+.specTable div {
+  display: grid;
+  grid-template-columns: calc(var(--u) * 9.5) 1fr;
+  gap: calc(var(--u) * 1);
+  padding: calc(var(--u) * 0.85) 0;
+  border-bottom: calc(var(--u) * 0.1) solid rgb(28 26 23 / 0.2);
+}
+
+.specTable dt {
+  font: 500 calc(var(--u) * 0.9) / 1.4 var(--font-geist-mono);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgb(28 26 23 / 0.58);
+}
+
+.specTable dd {
+  margin: 0;
+  font: 500 calc(var(--u) * 1.1) / 1.3 var(--font-geist-mono);
+}
+
+.specLinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--u) * 1);
+  margin-top: calc(var(--u) * 2.4);
+}
+
+.specLinks a {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--u) * 0.6);
+  padding: calc(var(--u) * 1) calc(var(--u) * 1.3);
+  background: var(--ink);
+  color: var(--paper);
+  font: 700 calc(var(--u) * 1.2) / 1 var(--c-sans);
+  text-decoration: none;
+  transition: background-color 0.2s ease;
+}
+
+.specLinks a + a {
+  background: transparent;
+  color: var(--ink);
+  box-shadow: inset 0 0 0 calc(var(--u) * 0.14) var(--ink);
+}
+
+.specLinks a:hover {
+  background: var(--blue);
+  color: var(--paper);
+}
+
+/* A sticky note. */
+.postit {
+  position: relative;
+  aspect-ratio: 1;
+  padding: calc(var(--u) * 2.4) calc(var(--u) * 1.8);
+  background:
+    linear-gradient(135deg, transparent 82%, rgb(120 90 0 / 0.12) 92%, rgb(255 255 255 / 0.4) 100%),
+    linear-gradient(180deg, #ffe76e, #ffd94a);
+  color: var(--ink);
+}
+
+.postit p {
+  margin: 0;
+  font: 600 calc(var(--u) * 2.15) / 1.1 var(--c-hand);
+}
+
+/* A round "proposed" sticker. */
+.proposed {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--green);
+  box-shadow: 0 0 0 calc(var(--u) * 0.55) var(--paper);
+  color: var(--paper);
+  text-align: center;
+  font: 400 calc(var(--u) * 1.2) / 1.15 var(--c-block);
+  text-transform: uppercase;
+}
+
+.proposed::before {
+  content: "";
+  position: absolute;
+  inset: calc(var(--u) * 0.9);
+  border: calc(var(--u) * 0.14) dashed rgb(251 247 238 / 0.6);
+  border-radius: 50%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tab[data-falling] {
+    animation: none;
+    opacity: 0;
+  }
+
+  .posterLink,
+  .specLinks a {
+    transition: none;
+  }
+}

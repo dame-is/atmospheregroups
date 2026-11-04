@@ -1,4 +1,10 @@
-// Placeholder until this direction is built.
+import type { Metadata } from "next";
+import { LiveGroup } from "@/components/directions/live/LiveGroup";
+
+export const metadata: Metadata = {
+  title: "Live group · Directions",
+};
+
 export default function Page() {
-  return <main style={{ minHeight: "100svh", display: "grid", placeItems: "center" }}>live</main>;
+  return <LiveGroup />;
 }

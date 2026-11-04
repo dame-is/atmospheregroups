@@ -1,0 +1,779 @@
+/* Same group, every app: one record, six very different drawings of it. */
+
+.section {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  padding: clamp(84px, 10vw, 150px) clamp(16px, 4vw, 56px) clamp(96px, 11vw, 160px);
+  background: var(--blue);
+  color: var(--paper);
+  /* A big riso sheet pasted on the wall: torn along the top and bottom. */
+  --torn-top: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='16'%3E%3Cpath d='M0 16 L0 6.0 L11 7.2 L18 2.5 L25 4.3 L31 8.1 L46 4.8 L52 9.1 L59 3.3 L74 7.5 L81 9.5 L93 6.3 L103 2.0 L118 6.5 L128 3.4 L139 7.2 L146 6.9 L157 7.0 L164 9.4 L171 10.2 L184 2.1 L197 2.4 L207 5.2 L214 1.7 L226 5.4 L238 4.8 L247 8.2 L253 6.7 L261 10.1 L267 11.8 L281 7.5 L293 1.2 L300 2.4 L314 1.4 L329 11.8 L340 4.6 L353 4.4 L363 2.9 L377 11.6 L387 8.3 L401 10.9 L415 4.1 L424 8.1 L437 4.1 L450 7.5 L461 4.8 L474 10.1 L480 2.9 L487 7.9 L495 7.4 L507 2.9 L515 4.1 L523 7.0 L531 7.1 L538 3.1 L547 9.5 L558 7.7 L569 11.1 L581 4.3 L595 10.9 L600 6.0 L600 16Z'/%3E%3C/svg%3E");
+  --torn-bottom: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='16'%3E%3Cpath d='M0 0 L0 10.0 L11 8.8 L18 13.5 L25 11.7 L31 7.9 L46 11.2 L52 6.9 L59 12.7 L74 8.5 L81 6.5 L93 9.7 L103 14.0 L118 9.5 L128 12.6 L139 8.8 L146 9.1 L157 9.0 L164 6.6 L171 5.8 L184 13.9 L197 13.6 L207 10.8 L214 14.3 L226 10.6 L238 11.2 L247 7.8 L253 9.3 L261 5.9 L267 4.2 L281 8.5 L293 14.8 L300 13.6 L314 14.6 L329 4.2 L340 11.4 L353 11.6 L363 13.1 L377 4.4 L387 7.7 L401 5.1 L415 11.9 L424 7.9 L437 11.9 L450 8.5 L461 11.2 L474 5.9 L480 13.1 L487 8.1 L495 8.6 L507 13.1 L515 11.9 L523 9.0 L531 8.9 L538 12.9 L547 6.5 L558 8.3 L569 4.9 L581 11.7 L595 5.1 L600 10.0 L600 0Z'/%3E%3C/svg%3E");
+  mask:
+    var(--torn-top) 0 0 / 600px 16px repeat-x,
+    linear-gradient(#000, #000) center / 100% calc(100% - 30px) no-repeat,
+    var(--torn-bottom) 0 100% / 600px 16px repeat-x;
+}
+
+.section::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image: var(--grain);
+  background-size: 220px;
+  mix-blend-mode: multiply;
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+.inner {
+  display: grid;
+  grid-template-columns: minmax(300px, 370px) 1fr;
+  gap: clamp(40px, 5vw, 96px);
+  align-items: start;
+  max-width: 1420px;
+  margin: 0 auto;
+}
+
+.side {
+  position: sticky;
+  top: 48px;
+}
+
+.title {
+  margin: 0;
+  font-family: var(--c-sans);
+  font-weight: 800;
+  font-variation-settings:
+    "wdth" 75,
+    "opsz" 96;
+  font-size: clamp(60px, 6.6vw, 104px);
+  line-height: 0.86;
+  letter-spacing: -0.012em;
+  text-wrap: nowrap;
+}
+
+.lede {
+  max-width: 30ch;
+  margin: 24px 0 40px;
+  font-size: 18px;
+  line-height: 1.45;
+  color: rgb(251 247 238 / 0.84);
+}
+
+/* The record: a printed slip you can write on. */
+.record {
+  position: relative;
+  padding: 20px 20px 28px;
+  background: var(--paper);
+  color: var(--ink);
+  rotate: -1.4deg;
+  box-shadow: 0 22px 40px -22px rgb(0 0 20 / 0.6);
+  mask:
+    radial-gradient(circle at 50% 100%, transparent 5px, #000 5.5px) 0 100% / 14px 10px repeat-x,
+    linear-gradient(#000, #000) 0 0 / 100% calc(100% - 9px) no-repeat;
+}
+
+.recordHead {
+  display: flex;
+  justify-content: space-between;
+  margin: 0 0 8px;
+  padding-bottom: 10px;
+  border-bottom: 2px solid var(--ink);
+  font: 500 11px / 1 var(--font-geist-mono);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.recordHead span + span {
+  color: rgb(28 26 23 / 0.5);
+  letter-spacing: 0.04em;
+  text-transform: none;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 76px 1fr auto;
+  align-items: center;
+  gap: 10px;
+  min-height: 50px;
+  padding: 6px 0;
+  border-bottom: 1px dashed rgb(28 26 23 / 0.28);
+}
+
+.key {
+  font: 500 11px / 1 var(--font-geist-mono);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgb(28 26 23 / 0.55);
+}
+
+.val {
+  font: 650 16px / 1.2 var(--c-sans);
+}
+
+.input {
+  grid-column: 2 / -1;
+  width: 100%;
+  min-width: 0;
+  padding: 6px 2px;
+  border: 0;
+  border-bottom: 2px solid var(--ink);
+  border-radius: 0;
+  background: transparent;
+  color: var(--ink);
+  font: 650 16px / 1.2 var(--c-sans);
+}
+
+.input:focus {
+  outline: none;
+  background: rgb(255 199 44 / 0.45);
+  border-bottom-color: var(--pink);
+}
+
+.btn {
+  height: 36px;
+  padding: 0 14px;
+  border: 1.5px solid var(--ink);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink);
+  font: 650 13px / 1 var(--c-sans);
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color 0.15s ease,
+    scale 0.15s ease;
+}
+
+.btn:hover {
+  background: var(--yellow);
+}
+
+.btn:active {
+  scale: 0.96;
+}
+
+.btn:focus-visible,
+.input:focus-visible {
+  outline: 2px solid var(--pink);
+  outline-offset: 2px;
+}
+
+.recordNote {
+  margin: 14px 0 0;
+  font: 600 19px / 1.1 var(--c-hand);
+  color: var(--blue);
+}
+
+/* The six apps. */
+.cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 56px clamp(24px, 2.6vw, 40px);
+  align-items: start;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.card {
+  --r: 0deg;
+  --ty: 0px;
+  position: relative;
+  transform: translateY(var(--ty)) rotate(var(--r));
+  transition: transform 0.45s cubic-bezier(0.2, 1.3, 0.4, 1);
+}
+
+.card:hover {
+  z-index: 2;
+  transform: translateY(calc(var(--ty) - 8px)) rotate(0deg);
+}
+
+.card[data-app="zine"] {
+  --r: -3deg;
+  --ty: 18px;
+}
+
+.card[data-app="app"] {
+  --r: 1.5deg;
+  --ty: -10px;
+}
+
+.card[data-app="chat"] {
+  --r: -1deg;
+  --ty: 30px;
+}
+
+.card[data-app="paper"] {
+  --r: 2deg;
+  --ty: 8px;
+}
+
+.card[data-app="sticker"] {
+  --r: -7deg;
+  --ty: -4px;
+}
+
+.card[data-app="cal"] {
+  --r: 3deg;
+  --ty: 20px;
+}
+
+.card figure {
+  margin: 0;
+}
+
+.card figcaption {
+  margin-top: 16px;
+  font: 500 11px / 1 var(--font-geist-mono);
+  letter-spacing: 0.14em;
+  text-align: center;
+  text-transform: uppercase;
+  color: rgb(251 247 238 / 0.72);
+}
+
+.ink {
+  border-radius: 3px;
+}
+
+/* 1. A photocopied zine. */
+.zine {
+  position: relative;
+  padding: 26px 22px 24px;
+  background: #f3f1ea;
+  color: #141414;
+  font: 400 15px / 1.4 var(--c-type);
+  box-shadow: 0 18px 30px -18px rgb(0 0 20 / 0.6);
+}
+
+.zine::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, rgb(0 0 0 / 0.08), transparent 8%, transparent 92%, rgb(0 0 0 / 0.1)),
+    var(--grain);
+  background-size: auto, 160px;
+  mix-blend-mode: multiply;
+  pointer-events: none;
+}
+
+.zine p {
+  margin: 0 0 12px;
+}
+
+.staple {
+  position: absolute;
+  top: 12px;
+  left: 16px;
+  width: 26px;
+  height: 4px;
+  border-radius: 2px;
+  background: linear-gradient(#cfd2d6, #8d9196);
+  rotate: -18deg;
+}
+
+.zineLabel {
+  display: inline-block;
+  padding: 5px 9px 4px;
+  background: #141414;
+  color: #f3f1ea;
+  font-size: 17px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  rotate: -1.5deg;
+}
+
+.zineBig {
+  font-size: 30px;
+  line-height: 1.05;
+}
+
+.circled {
+  position: relative;
+  display: inline-block;
+  padding: 0 4px;
+}
+
+.circled svg {
+  position: absolute;
+  inset: -8px -10px -6px -8px;
+  width: calc(100% + 18px);
+  height: calc(100% + 14px);
+  max-width: none;
+  fill: none;
+  stroke: var(--pink);
+  stroke-width: 3;
+  stroke-linecap: round;
+  overflow: visible;
+}
+
+.zineAside {
+  font-size: 13px;
+  color: #555;
+}
+
+/* 2. A glossy group app. */
+.app {
+  overflow: hidden;
+  border-radius: 24px;
+  background: #fff;
+  color: #10131a;
+  font-family: var(--font-geist), system-ui, sans-serif;
+  box-shadow:
+    0 1px 0 rgb(255 255 255 / 0.8) inset,
+    0 26px 46px -22px rgb(0 0 30 / 0.65);
+}
+
+.appCover {
+  position: relative;
+  height: 92px;
+  background:
+    radial-gradient(circle at 20% 10%, rgb(255 255 255 / 0.55), transparent 40%),
+    radial-gradient(circle at 85% 80%, #6a7dff, transparent 55%),
+    linear-gradient(115deg, #ff5fa8, #ff9a6b 50%, #ffd56b);
+}
+
+.appAvatar {
+  position: absolute;
+  left: 18px;
+  bottom: -26px;
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border: 4px solid #fff;
+  border-radius: 18px;
+  background: linear-gradient(140deg, #273ccf, #6d4cff);
+  color: #fff;
+  font-weight: 700;
+  font-size: 18px;
+  letter-spacing: 0.02em;
+}
+
+.appBody {
+  padding: 36px 18px 18px;
+}
+
+.appBody h3 {
+  margin: 0;
+  font-size: 19px;
+  font-weight: 650;
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+}
+
+.appMeta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 8px 0 14px;
+  font-size: 13px;
+  color: #5d6472;
+}
+
+.faces {
+  display: inline-flex;
+}
+
+.faces i {
+  width: 20px;
+  height: 20px;
+  margin-left: -6px;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: #ffb15c;
+}
+
+.faces i:first-child {
+  margin-left: 0;
+  background: #ff6f9c;
+}
+
+.faces i:nth-child(2) {
+  background: #5fb2ff;
+}
+
+.faces i:nth-child(3) {
+  background: #3ccf9a;
+}
+
+.appEvent {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: #f2f4f9;
+  font-size: 13px;
+  font-weight: 550;
+}
+
+.appEvent svg {
+  width: 15px;
+  height: 15px;
+  fill: none;
+  stroke: #4458e8;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+}
+
+.dot {
+  color: #9aa1ad;
+}
+
+.appBtn {
+  display: inline-flex;
+  margin-top: 14px;
+  padding: 9px 16px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #4d6bff, #2f4ce6);
+  box-shadow:
+    0 1px 0 rgb(255 255 255 / 0.4) inset,
+    0 6px 14px -6px #2f4ce6;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* 3. A chat app, after dark. */
+.chat {
+  padding: 14px 14px 16px;
+  border-radius: 26px;
+  background: #101217;
+  color: #f1f2f5;
+  font:
+    400 14px / 1.35 system-ui,
+    -apple-system,
+    "Segoe UI",
+    sans-serif;
+  box-shadow: 0 26px 46px -22px rgb(0 0 20 / 0.8);
+}
+
+.chatHead {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 2px 4px 12px;
+  border-bottom: 1px solid rgb(255 255 255 / 0.08);
+}
+
+.chatHead b {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.chatHead small {
+  font-size: 12px;
+  color: #8b909c;
+}
+
+.chatAvatar {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: conic-gradient(from 200deg, #ff48b0, #ffc72c, #3ccf9a, #5f7bff, #ff48b0);
+  color: #101217;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.chatPin {
+  margin: 10px 0 12px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: #1c2029;
+  color: #c9cdd6;
+  font-size: 12px;
+}
+
+.chatLog {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.chatLog p {
+  max-width: 86%;
+  margin: 0;
+  padding: 8px 12px;
+}
+
+.bubbleIn {
+  align-self: flex-start;
+  border-radius: 18px 18px 18px 5px;
+  background: #262a33;
+}
+
+.bubbleIn b {
+  display: block;
+  font-size: 11px;
+  font-weight: 650;
+  color: #ff7cc6;
+}
+
+.bubbleOut {
+  align-self: flex-end;
+  border-radius: 18px 18px 5px 18px;
+  background: linear-gradient(180deg, #5f7bff, #3e5cf0);
+}
+
+/* 4. The classifieds in the local paper. */
+.paper {
+  padding: 14px 14px 16px;
+  background: #efe9da;
+  color: #1d1c1a;
+  font-family: var(--font-instrument-serif), Georgia, serif;
+  box-shadow: 0 18px 30px -18px rgb(0 0 20 / 0.6);
+}
+
+.paperHead {
+  display: flex;
+  justify-content: space-between;
+  margin: 0 0 12px;
+  padding: 6px 0 5px;
+  border-top: 4px double #1d1c1a;
+  border-bottom: 1px solid #1d1c1a;
+  font-size: 13px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.paperCols {
+  display: grid;
+  grid-template-columns: 0.8fr 1.4fr;
+  gap: 12px;
+}
+
+.paperFill {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding-top: 4px;
+}
+
+.paperFill i {
+  height: 5px;
+  background: #cdc5b2;
+}
+
+.paperFill i:nth-child(3n) {
+  width: 70%;
+}
+
+.paperFill i:nth-child(4) {
+  height: 11px;
+  margin-top: 6px;
+  background: #b9b09a;
+}
+
+.ad {
+  padding: 9px 10px 10px;
+  border: 1.5px solid #1d1c1a;
+}
+
+.ad h3 {
+  margin: 0 0 4px;
+  font-size: 19px;
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+}
+
+.ad p {
+  margin: 0;
+  font-size: 14.5px;
+  line-height: 1.22;
+  hyphens: auto;
+}
+
+/* 5. A sticker. */
+.stick {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  padding: 16%;
+  text-align: center;
+}
+
+.stick svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 10px 14px rgb(0 0 30 / 0.4));
+}
+
+.stickText {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.stickName {
+  font: 400 clamp(20px, 2vw, 26px) / 1 var(--c-sticker);
+  color: var(--pink);
+  text-wrap: balance;
+}
+
+.stickNum {
+  font: 400 11px / 1 var(--c-block);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--blue);
+}
+
+.stickWhen {
+  font: 700 19px / 1 var(--c-hand);
+  color: var(--ink);
+}
+
+/* 6. A desk calendar page. */
+.cal {
+  position: relative;
+  padding-bottom: 18px;
+  border-radius: 8px;
+  background: #fff;
+  color: var(--ink);
+  text-align: center;
+  box-shadow: 0 22px 36px -20px rgb(0 0 20 / 0.6);
+}
+
+.calRings {
+  position: absolute;
+  top: -9px;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: center;
+  gap: 46%;
+}
+
+.calRings i {
+  width: 10px;
+  height: 22px;
+  border-radius: 6px;
+  background: linear-gradient(90deg, #6b6f78, #d9dce2 45%, #6b6f78);
+}
+
+.calDay {
+  margin: 0;
+  padding: 18px 10px 12px;
+  border-radius: 8px 8px 0 0;
+  background: var(--pink);
+  color: #fff;
+  font: 400 14px / 1 var(--c-block);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.calBig {
+  margin: 8px 0 0;
+  font-family: var(--c-sans);
+  font-weight: 800;
+  font-variation-settings:
+    "wdth" 100,
+    "opsz" 96;
+  font-size: 88px;
+  line-height: 1;
+  letter-spacing: -0.04em;
+}
+
+.calBig small {
+  margin-left: 4px;
+  font-size: 22px;
+  letter-spacing: 0;
+  color: var(--pink);
+}
+
+.calName {
+  margin: 4px 14px 0;
+  font: 700 15px / 1.2 var(--c-sans);
+}
+
+.calMeta {
+  margin: 6px 14px 0;
+  font: 500 11px / 1.3 var(--font-geist-mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: rgb(28 26 23 / 0.6);
+}
+
+@media (max-width: 1099px) {
+  .inner {
+    grid-template-columns: 1fr;
+  }
+
+  .side {
+    position: static;
+    display: grid;
+    grid-template-columns: 1fr minmax(280px, 400px);
+    gap: 24px 48px;
+    align-items: end;
+  }
+
+  .side .record {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+  }
+}
+
+@media (max-width: 759px) {
+  .section {
+    padding-bottom: 56px;
+  }
+
+  .side {
+    display: block;
+  }
+
+  .title {
+    font-size: clamp(54px, 16vw, 76px);
+  }
+
+  .lede {
+    font-size: 17px;
+    margin-bottom: 32px;
+  }
+
+  .cards {
+    display: flex;
+    gap: 22px;
+    margin: 8px -16px 0;
+    padding: 40px 28px 36px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: 28px;
+    scrollbar-width: none;
+  }
+
+  .cards::-webkit-scrollbar {
+    display: none;
+  }
+
+  .card {
+    flex: 0 0 min(74vw, 290px);
+    scroll-snap-align: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card,
+  .btn {
+    transition: none;
+  }
+}

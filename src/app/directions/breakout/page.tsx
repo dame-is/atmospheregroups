@@ -1,6 +1,10 @@
-// Placeholder until this direction is built.
-export default function Page() {
-  return (
-    <main style={{ minHeight: "100svh", display: "grid", placeItems: "center" }}>breakout</main>
-  );
+import type { Metadata } from "next";
+import { Breakout } from "@/components/directions/breakout/Breakout";
+
+export const metadata: Metadata = {
+  title: "Breakout · Directions",
+};
+
+export default function BreakoutPage() {
+  return <Breakout />;
 }
