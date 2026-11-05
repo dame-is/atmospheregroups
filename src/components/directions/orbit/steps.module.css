@@ -1,0 +1,556 @@
+/*
+  Orbit as a story. Shares Orbit's tokens and most of its pieces
+  (orbit.module.css); this file holds what differs: the stage doesn't stick,
+  a segmented bar shows the story playing, controls sit under the text, and
+  the page after it scrolls normally.
+*/
+
+/* The story is one screen, not a sticky stage over a long scroll. */
+.root .stage {
+  position: relative;
+  height: 100svh;
+  min-height: 560px;
+  touch-action: pan-y;
+}
+
+.mast {
+  gap: 14px;
+}
+
+/* --------------------------------------------------------- the story bar */
+
+.story {
+  position: absolute;
+  z-index: 3;
+  top: 68px;
+  left: var(--col-left);
+  right: 32px;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: start;
+  column-gap: 20px;
+}
+
+.segs {
+  display: flex;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  transition: opacity 0.25s ease;
+}
+
+.segs li {
+  flex: 1;
+  min-width: 0;
+}
+
+.segs button {
+  all: unset;
+  display: block;
+  width: 100%;
+  padding: 8px 0 4px;
+  cursor: pointer;
+}
+
+.track {
+  position: relative;
+  display: block;
+  height: 2px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: var(--rule);
+}
+
+/* The chapter you're on shows even before its bar starts to fill. */
+.segs button[data-state="now"] .track {
+  background: rgb(22 23 27 / 0.32);
+}
+
+.fill {
+  display: block;
+  height: 100%;
+  background: var(--ink);
+  transform-origin: left;
+  transform: scaleX(0);
+}
+
+.segs button[data-state="done"] .fill {
+  transform: scaleX(1);
+}
+
+.segs button[data-state="now"] .fill {
+  transform: scaleX(var(--fill, 0));
+}
+
+.segLabel {
+  display: block;
+  margin-top: 9px;
+  overflow: hidden;
+  font: 10px / 1 var(--mono);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--ink-3);
+  transition: color 0.2s ease;
+}
+
+.segLabel span {
+  opacity: 0.6;
+}
+
+.segs button[data-state="now"] .segLabel,
+.segs button:hover .segLabel {
+  color: var(--ink);
+}
+
+.segs button:focus-visible {
+  outline: 1.5px solid var(--ink);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+/* The phone's pause button and hint; wider screens use the deck instead. */
+.ctrls,
+.hint {
+  display: none;
+}
+
+.toggle {
+  all: unset;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  cursor: pointer;
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.toggle:focus-visible {
+  outline: 1.5px solid var(--ink);
+  outline-offset: 3px;
+  border-radius: 50%;
+}
+
+/* While a hold pauses the story, the bar steps back. */
+.story[data-held] .segs,
+.story[data-held] .ctrls {
+  opacity: 0.45;
+}
+
+.hint {
+  grid-column: 1 / -1;
+  margin: 4px 0 0;
+  font: 10.5px / 1.3 var(--mono);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+  animation: hint-in 0.6s ease 0.8s both;
+}
+
+@keyframes hint-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* --------------------------------------------- tapping the picture moves */
+
+.tap {
+  position: absolute;
+  z-index: 1;
+  inset: 128px 0 0;
+  display: grid;
+  grid-template-columns: 35% 65%;
+}
+
+.tapBack,
+.tapNext {
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* ------------------------------------------------- the text and the deck */
+
+/* On wider screens the chapter's text and the controls share the left
+   column, the text resting on the controls. The controls keep their place
+   from chapter to chapter, so Next stays under the pointer. */
+.col {
+  position: absolute;
+  z-index: 4;
+  top: 132px;
+  bottom: 92px;
+  left: var(--col-left);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  pointer-events: none;
+}
+
+/* Low in the column, but if a chapter ever runs out of room it starts at the
+   top rather than spilling over the bar. */
+.col > :first-child {
+  margin-top: auto;
+}
+
+.head {
+  pointer-events: none;
+}
+
+.panel {
+  width: var(--col-w);
+  pointer-events: auto;
+  animation: panel-in 0.5s ease both;
+}
+
+@keyframes panel-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+.deck {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin-top: 40px;
+  pointer-events: auto;
+}
+
+.back,
+.play,
+.next {
+  all: unset;
+  box-sizing: border-box;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease,
+    opacity 0.2s ease;
+}
+
+.back,
+.next {
+  height: 48px;
+  border: 1px solid var(--ink);
+  background: rgb(243 240 232 / 0.75);
+  color: var(--ink);
+}
+
+.back {
+  width: 48px;
+  border-radius: 50%;
+}
+
+.back:disabled {
+  opacity: 0.28;
+  cursor: default;
+}
+
+.next {
+  gap: 12px;
+  padding: 0 18px 0 22px;
+  border-radius: 999px;
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+
+.next small {
+  font: 10.5px / 1 var(--mono);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+  transition: color 0.2s ease;
+}
+
+.back:not(:disabled):hover,
+.next:hover {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.next:hover small {
+  color: rgb(243 240 232 / 0.7);
+}
+
+/* The big button: pause and play, with the chapter's progress around it. */
+.play {
+  position: relative;
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.play:hover {
+  background: #000;
+}
+
+.ring {
+  position: absolute;
+  top: -6px;
+  left: -6px;
+  width: 72px;
+  max-width: none;
+  height: 72px;
+  overflow: visible;
+  transform: rotate(-90deg);
+  pointer-events: none;
+}
+
+.ring circle {
+  fill: none;
+  stroke-width: 2;
+}
+
+.ringTrack {
+  stroke: var(--rule);
+}
+
+.ringFill {
+  stroke: var(--ink);
+  stroke-dasharray: 1;
+  stroke-dashoffset: calc(1 - var(--fill, 0));
+}
+
+.back:focus-visible,
+.play:focus-visible,
+.next:focus-visible {
+  outline: 1.5px solid var(--ink);
+  outline-offset: 4px;
+  border-radius: 999px;
+}
+
+.play:focus-visible {
+  outline-offset: 10px;
+}
+
+/* ------------------------------------------------- after the story */
+
+.after {
+  position: relative;
+  z-index: 5;
+  padding: 80px var(--col-left) 56px;
+  border-top: 1px solid var(--ink);
+  background: var(--paper);
+  scroll-margin-top: 0;
+}
+
+.afterHead {
+  margin: 0 0 28px;
+  font-size: clamp(2.2rem, 4.4vw, 3.6rem);
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: -0.045em;
+}
+
+.doors {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--ink);
+}
+
+.doors a {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 6px 32px;
+  padding: 24px 0;
+  border-bottom: 1px solid var(--rule);
+  text-decoration: none;
+}
+
+.doors b {
+  font-size: clamp(1.45rem, 2.4vw, 2rem);
+  font-weight: 500;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+}
+
+.doors span {
+  grid-column: 1;
+  max-width: 40em;
+  color: var(--ink-2);
+}
+
+.doors i {
+  grid-row: 1 / span 2;
+  grid-column: 2;
+  align-self: center;
+  font: 11px / 1 var(--mono);
+  font-style: normal;
+  letter-spacing: 0.04em;
+  color: var(--ink-2);
+}
+
+.doors a:hover b {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 5px;
+}
+
+.std {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 28px;
+  margin: 28px 0 0;
+  font: 11px / 1 var(--mono);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.std a {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+}
+
+/* ------------------------------------------- narrower screens and phones */
+
+/* Between phone and wide desktop, only the playing chapter keeps its name. */
+@media (max-width: 1239px) {
+  .segs button:not([data-state="now"]) .segLabel {
+    visibility: hidden;
+  }
+}
+
+/* Short desktop windows: a tighter column so the text and deck still fit. */
+@media (max-height: 760px) and (min-width: 760px) {
+  .col {
+    top: 112px;
+    bottom: 84px;
+  }
+
+  .deck {
+    margin-top: 28px;
+  }
+}
+
+@media (max-width: 759px), (max-width: 1099px) and (orientation: portrait) {
+  .docs {
+    margin-left: auto;
+  }
+
+  /* Stories-style: thin segments under the header, and just the pause button. */
+  .story {
+    top: 50px;
+    left: 18px;
+    right: 18px;
+    align-items: center;
+    column-gap: 12px;
+  }
+
+  .segs {
+    gap: 4px;
+  }
+
+  .segs button {
+    padding: 10px 0;
+  }
+
+  .segLabel {
+    display: none;
+  }
+
+  .ctrls {
+    display: flex;
+    transition: opacity 0.25s ease;
+  }
+
+  .hint {
+    display: block;
+  }
+
+  .tap {
+    inset: 96px 0 0;
+  }
+
+  /* The text sits over the picture on its own; no deck. */
+  .col {
+    display: contents;
+  }
+
+  .deck {
+    display: none;
+  }
+
+  .head {
+    position: absolute;
+    z-index: 4;
+    left: 18px;
+    right: 18px;
+    top: 34svh;
+    margin: 0;
+  }
+
+  .lede {
+    max-width: 22rem;
+  }
+
+  .panel {
+    position: absolute;
+    z-index: 4;
+    left: 18px;
+    right: 18px;
+    bottom: 86px;
+    width: auto;
+    max-width: 560px;
+    margin: 0;
+  }
+
+  .panelTop {
+    display: flex;
+    align-items: flex-end;
+    gap: 14px;
+    margin-bottom: 14px;
+  }
+
+  .panelTop > p {
+    margin: 0;
+  }
+
+  .after {
+    padding: 56px 18px 32px;
+  }
+
+  .doors a {
+    grid-template-columns: 1fr;
+  }
+
+  .doors i {
+    grid-row: auto;
+    grid-column: 1;
+    margin-top: 4px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .panel,
+  .hint {
+    animation: none;
+  }
+
+  .segs,
+  .ctrls,
+  .segLabel,
+  .back,
+  .play,
+  .next,
+  .next small {
+    transition: none;
+  }
+}

@@ -9,7 +9,7 @@ import { type HubPoint, OrbitSim } from "./sim";
 const LAST = CHAPTERS.length - 1;
 
 // What the canvas shows in each chapter, for screen readers.
-const FIGURES = [
+export const FIGURES = [
   "People drift in open space, not yet in groups.",
   "Nine groups packed into three closed boxes named FriendCorp, WhatChat and NextFence.",
   "The boxes break. Each group keeps its shape around its own account.",
@@ -319,7 +319,7 @@ export function Orbit() {
   );
 }
 
-function Mark() {
+export function Mark() {
   return (
     <svg className={s.glyph} width="22" height="22" viewBox="0 0 22 22" aria-hidden="true">
       <ellipse

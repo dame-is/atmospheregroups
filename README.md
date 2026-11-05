@@ -31,7 +31,8 @@ proposal and the old docs, and no content from the old site has moved in yet.
 ## Design directions
 
 Five explorations for the landing page live at `/directions/` (Orbit, Thread, Breakout,
-Commons, Live group), each in its own folder under `src/app/directions/` and
+Commons, Live group, plus Orbit, story: the same story playing on its own like a set of
+stories), each in its own folder under `src/app/directions/` and
 `src/components/directions/`, with a switcher pinned to the bottom of each. They're sketches
 with placeholder copy, kept out of the sitemap and marked noindex.
 

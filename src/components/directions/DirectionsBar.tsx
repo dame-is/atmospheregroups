@@ -18,7 +18,7 @@ export function DirectionsBar() {
       >
         Directions
       </Link>
-      {DIRECTIONS.map((d, i) => (
+      {DIRECTIONS.map((d) => (
         <Link
           key={d.slug}
           href={`/directions/${d.slug}/`}
@@ -26,7 +26,7 @@ export function DirectionsBar() {
           aria-current={pathname.startsWith(`/directions/${d.slug}/`) ? "page" : undefined}
           title={d.name}
         >
-          <span className={s.num}>{i + 1}</span>
+          <span className={s.num}>{d.num}</span>
           <span className={s.name}>{d.name}</span>
         </Link>
       ))}
