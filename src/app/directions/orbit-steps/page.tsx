@@ -7,7 +7,7 @@ const sans = Host_Grotesk({ subsets: ["latin"], variable: "--orbit-sans" });
 const mono = Fragment_Mono({ subsets: ["latin"], weight: "400", variable: "--orbit-mono" });
 
 export const metadata: Metadata = {
-  title: "Orbit, stepped · Directions",
+  title: "Orbit, story · Directions",
 };
 
 export default function Page() {

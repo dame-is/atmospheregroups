@@ -12,8 +12,8 @@ export const DIRECTIONS = [
   {
     slug: "orbit-steps",
     num: "1b",
-    name: "Orbit, stepped",
-    idea: "Orbit's story as a figure you step through: chapter tabs, back and next, arrow keys, or a swipe or tap on phones. The rest of the page scrolls normally.",
+    name: "Orbit, story",
+    idea: "Orbit's story plays on its own like a set of stories: a bar fills as each chapter plays, tap to skip ahead or go back, hold to pause. The rest of the page scrolls normally.",
   },
   {
     slug: "thread",

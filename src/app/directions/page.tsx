@@ -10,7 +10,8 @@ export default function DirectionsIndex() {
         <h1>Five directions</h1>
         <p className={s.sub}>
           Layout and approach, not copy. Each is a sketch to react to. Pick one, mix them, or throw
-          them out. Orbit comes in two versions: one you scroll, one you step through.
+          them out. Orbit comes in two versions: one you scroll, one that plays like a set of
+          stories.
         </p>
       </header>
       <ol className={s.list}>

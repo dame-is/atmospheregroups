@@ -3,7 +3,7 @@
 import Link from "next/link";
 import {
   type CSSProperties,
-  type TouchEvent as ReactTouchEvent,
+  type PointerEvent as ReactPointerEvent,
   useCallback,
   useEffect,
   useRef,
@@ -16,49 +16,76 @@ import s from "./orbit.module.css";
 import { type HubPoint, OrbitSim } from "./sim";
 import t from "./steps.module.css";
 
-// Orbit, stepped: the same living diagram, but you move through it with
-// chapter tabs, back and next, the arrow keys, or a swipe or tap on phones,
-// instead of by scrolling. The story fits in one screen; the rest of the page
-// scrolls normally. Each chapter has its own address (#walled-gardens), so a
-// link can open straight onto it.
+// Orbit as a story: the same living diagram, playing through its chapters on
+// its own like a set of stories, with a segmented bar that fills as each one
+// plays. Tap or click the right side to skip ahead and the left to go back,
+// hold to pause, or use the arrow keys and the bar's buttons. It stops on the
+// last chapter. With reduced motion it doesn't play by itself; the same
+// controls step through by hand. Each chapter has its own address
+// (#walled-gardens), so a link opens onto it.
 
 const LAST = CHAPTERS.length - 1;
 const pad = (n: number) => String(n).padStart(2, "0");
 const slug = (text: string) => text.toLowerCase().replace(/[^a-z0-9]+/g, "-");
 const SLUGS = CHAPTERS.map((c) => slug(c.kicker));
-const TAB_LABELS = ["Open space", "Walled gardens", "Breakout", "Apps", "Moving", "Network"];
+const LABELS = ["Open space", "Walled gardens", "Breakout", "Apps", "Moving", "Network"];
 
-// The parts of a chapter that play out over time once it opens, in ms. In
-// chapter 3 the apps arrive one by one; in chapter 4 the group travels from
-// one host to the other. The scroll version ties these to scroll position.
+// How long each chapter plays before the story moves on, in ms. The last one stays.
+const STORY_MS = [4500, 8000, 8000, 9500, 9000, 0];
+// The parts of a chapter that animate once it opens, in ms: in chapter 3 the
+// apps arrive one by one, in chapter 4 the group travels between hosts.
 const PLAY_MS = [0, 0, 0, 7000, 5000, 0];
-// How long Play stays on a chapter before moving on.
-const AUTO_MS = 6500;
+// A press shorter than this is a tap; longer is a hold, which pauses.
+const HOLD_MS = 220;
 
 function chapterFromHash(): number {
-  const i = SLUGS.indexOf(window.location.hash.replace(/^#/, ""));
-  return Math.max(i, 0);
+  return Math.max(SLUGS.indexOf(window.location.hash.replace(/^#/, "")), 0);
 }
 
 export function OrbitSteps() {
   const stageRef = useRef<HTMLElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const headRef = useRef<HTMLDivElement>(null);
+  const barRef = useRef<HTMLDivElement>(null);
   const simRef = useRef<OrbitSim | null>(null);
-  const reducedRef = useRef(false);
-  const swipe = useRef<{ x: number; y: number } | null>(null);
+
   const [chapter, setChapter] = useState(0);
-  const [playing, setPlaying] = useState(false);
+  const [paused, setPaused] = useState(false);
+  const [held, setHeld] = useState(false);
+  const [reduced, setReduced] = useState(false);
+  const [touched, setTouched] = useState(false);
   const [hubs, setHubs] = useState<HubPoint[]>([]);
   const [people, setPeople] = useState(0);
 
-  // Moving by hand stops Play.
-  const go = useCallback((i: number) => {
-    setPlaying(false);
-    setChapter(Math.max(0, Math.min(LAST, i)));
+  // What the animation loop reads every frame.
+  const chapterRef = useRef(0);
+  const storyRef = useRef(0); // ms the current chapter has played
+  const animRef = useRef(0); // ms its own animation has run
+  const heldRef = useRef(false);
+  const playingRef = useRef(false);
+  const visibleRef = useRef(true);
+  const reducedRef = useRef(false);
+  const press = useRef<{ at: number; x: number; y: number; dir: number } | null>(null);
+
+  const playing = !reduced && !paused && chapter < LAST;
+  playingRef.current = playing;
+
+  // Open a chapter and start its clock from the beginning.
+  const open = useCallback((i: number) => {
+    const ch = Math.max(0, Math.min(LAST, i));
+    chapterRef.current = ch;
+    storyRef.current = 0;
+    animRef.current = 0;
+    setChapter(ch);
   }, []);
-  const next = useCallback(() => setChapter((c) => Math.min(LAST, c + 1)), []);
-  const back = useCallback(() => setChapter((c) => Math.max(0, c - 1)), []);
+
+  const step = useCallback(
+    (dir: number) => {
+      setTouched(true);
+      open(chapterRef.current + dir);
+    },
+    [open],
+  );
 
   // Keep dots out from under the first screen's headline.
   const measureQuiet = useCallback(() => {
@@ -75,22 +102,25 @@ export function OrbitSteps() {
     sim.setQuiet({ x: r.left - st.left, y: r.top - st.top, w: r.width, h: r.height });
   }, []);
 
-  // The diagram, set up once.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: set up once; measureQuiet only reads refs
+  // The diagram and the story clock, set up once.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: set up once; open and measureQuiet are stable
   useEffect(() => {
     const stage = stageRef.current;
     const canvas = canvasRef.current;
     if (!stage || !canvas) return;
     const root = stage.parentElement ?? stage;
     const cs = getComputedStyle(root);
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    reducedRef.current = reduced;
+    const isReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    reducedRef.current = isReduced;
+    setReduced(isReduced);
     const sansVar = cs.getPropertyValue("--orbit-sans").trim();
     const monoVar = cs.getPropertyValue("--orbit-mono").trim();
     const sim = new OrbitSim(canvas, {
       sans: `${sansVar ? `${sansVar}, ` : ""}system-ui, sans-serif`,
       mono: `${monoVar ? `${monoVar}, ` : ""}ui-monospace, monospace`,
-      reduced,
+      reduced: isReduced,
+      // The story bar runs along the top.
+      insetTop: 28,
       onInfo: (info) => {
         setHubs(info.hubs);
         setPeople(info.people);
@@ -98,44 +128,88 @@ export function OrbitSteps() {
     });
     simRef.current = sim;
 
+    let inView = true;
+    let pageVisible = document.visibilityState === "visible";
+    const updateVisible = () => {
+      visibleRef.current = inView && pageVisible;
+    };
+
     const ro = new ResizeObserver(() => {
       const r = stage.getBoundingClientRect();
       sim.resize(r.width, r.height);
       measureQuiet();
     });
     ro.observe(stage);
-    const io = new IntersectionObserver(([entry]) => sim.setInView(entry.isIntersecting));
+    // The story only plays while most of it is on screen.
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        sim.setInView(entry.isIntersecting);
+        inView = entry.intersectionRatio >= 0.5;
+        updateVisible();
+      },
+      { threshold: [0, 0.5] },
+    );
     io.observe(stage);
 
-    const local = (e: PointerEvent | MouseEvent) => {
-      const r = stage.getBoundingClientRect();
-      return [e.clientX - r.left, e.clientY - r.top] as const;
-    };
+    // Hover labels still work through the tap layer: listen on the stage.
     const onMove = (e: PointerEvent) => {
-      const [x, y] = local(e);
-      sim.pointerMove(x, y, e.pointerType === "touch");
+      // No names popping up under the story's own controls.
+      if (barRef.current?.contains(e.target as Node)) {
+        sim.pointerLeave();
+        return;
+      }
+      const r = stage.getBoundingClientRect();
+      sim.pointerMove(e.clientX - r.left, e.clientY - r.top, e.pointerType === "touch");
     };
     const onLeave = () => sim.pointerLeave();
-    const onClick = (e: MouseEvent) => {
-      const [x, y] = local(e);
-      sim.click(x, y);
+    const onVisibility = () => {
+      pageVisible = document.visibilityState === "visible";
+      sim.setPageVisible(pageVisible);
+      updateVisible();
     };
-    const onVisibility = () => sim.setPageVisible(document.visibilityState === "visible");
-    const onHash = () => setChapter(chapterFromHash());
-
-    canvas.addEventListener("pointermove", onMove);
-    canvas.addEventListener("pointerleave", onLeave);
-    canvas.addEventListener("click", onClick);
+    const onHash = () => open(chapterFromHash());
+    stage.addEventListener("pointermove", onMove);
+    stage.addEventListener("pointerleave", onLeave);
     document.addEventListener("visibilitychange", onVisibility);
     window.addEventListener("hashchange", onHash);
-    setChapter(chapterFromHash());
+    open(chapterFromHash());
+
+    // One loop drives the diagram's timed parts, the bar and the story.
+    let raf = 0;
+    let last = performance.now();
+    let drawnCh = -1;
+    let drawnLocal = -1;
+    const loop = (now: number) => {
+      const dt = Math.min(100, now - last);
+      last = now;
+      const ch = chapterRef.current;
+      if (!heldRef.current) animRef.current += dt;
+      const advancing = playingRef.current && !heldRef.current && visibleRef.current;
+      if (advancing) storyRef.current += dt;
+
+      const pm = PLAY_MS[ch];
+      const local = reducedRef.current || !pm ? 1 : Math.min(1, animRef.current / pm);
+      if (ch !== drawnCh || local !== drawnLocal) {
+        sim.setScroll(ch, local);
+        drawnCh = ch;
+        drawnLocal = local;
+      }
+
+      const sm = STORY_MS[ch];
+      const fill = reducedRef.current || !sm ? 1 : Math.min(1, storyRef.current / sm);
+      barRef.current?.style.setProperty("--fill", fill.toFixed(4));
+      if (advancing && sm && fill >= 1 && ch < LAST) open(ch + 1);
+
+      raf = requestAnimationFrame(loop);
+    };
+    raf = requestAnimationFrame(loop);
 
     return () => {
+      cancelAnimationFrame(raf);
       ro.disconnect();
       io.disconnect();
-      canvas.removeEventListener("pointermove", onMove);
-      canvas.removeEventListener("pointerleave", onLeave);
-      canvas.removeEventListener("click", onClick);
+      stage.removeEventListener("pointermove", onMove);
+      stage.removeEventListener("pointerleave", onLeave);
       document.removeEventListener("visibilitychange", onVisibility);
       window.removeEventListener("hashchange", onHash);
       sim.destroy();
@@ -143,44 +217,16 @@ export function OrbitSteps() {
     };
   }, []);
 
-  // Open a chapter: tell the diagram, play its timed part, update the address.
+  // Each chapter: update the address and the quiet area under the headline.
   useEffect(() => {
-    const sim = simRef.current;
-    if (!sim) return;
     measureQuiet();
     const hash = chapter === 0 ? "" : `#${SLUGS[chapter]}`;
     if (window.location.hash !== hash) {
       window.history.replaceState(null, "", `${window.location.pathname}${hash}`);
     }
-    const dur = reducedRef.current ? 0 : PLAY_MS[chapter];
-    if (!dur) {
-      sim.setScroll(chapter, 1);
-      return;
-    }
-    sim.setScroll(chapter, 0);
-    const t0 = performance.now();
-    let raf = 0;
-    const tick = (now: number) => {
-      const k = Math.min(1, (now - t0) / dur);
-      sim.setScroll(chapter, k);
-      if (k < 1) raf = requestAnimationFrame(tick);
-    };
-    raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
   }, [chapter, measureQuiet]);
 
-  // Play: move on after each chapter has had time to play out.
-  useEffect(() => {
-    if (!playing) return;
-    if (chapter >= LAST) {
-      setPlaying(false);
-      return;
-    }
-    const id = window.setTimeout(next, AUTO_MS + PLAY_MS[chapter]);
-    return () => window.clearTimeout(id);
-  }, [playing, chapter, next]);
-
-  // Arrow keys move between chapters, unless typing somewhere.
+  // Arrow keys step through, unless typing somewhere.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.metaKey || e.ctrlKey || e.altKey) return;
@@ -188,36 +234,46 @@ export function OrbitSteps() {
       if (el?.closest("input, textarea, select, [contenteditable]")) return;
       if (e.key === "ArrowRight") {
         e.preventDefault();
-        setPlaying(false);
-        next();
+        step(1);
       } else if (e.key === "ArrowLeft") {
         e.preventDefault();
-        setPlaying(false);
-        back();
+        step(-1);
       }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [next, back]);
+  }, [step]);
 
-  // A sideways swipe on the picture moves between chapters; up and down
-  // still scroll the page.
-  const onTouchStart = (e: ReactTouchEvent) => {
-    const p = e.touches[0];
-    swipe.current = { x: p.clientX, y: p.clientY };
+  // The picture: a tap moves (right side ahead, left side back), a hold
+  // pauses, and a sideways swipe moves. Vertical drags scroll the page.
+  const release = () => {
+    heldRef.current = false;
+    setHeld(false);
   };
-  const onTouchEnd = (e: ReactTouchEvent) => {
-    const start = swipe.current;
-    swipe.current = null;
-    if (!start) return;
-    const p = e.changedTouches[0];
-    const dx = p.clientX - start.x;
-    const dy = p.clientY - start.y;
+  const onDown = (dir: number) => (e: ReactPointerEvent) => {
+    if (e.button !== 0) return;
+    // Keep getting this pointer's events even if a swipe crosses to the other side.
+    e.currentTarget.setPointerCapture(e.pointerId);
+    press.current = { at: performance.now(), x: e.clientX, y: e.clientY, dir };
+    heldRef.current = true;
+    setHeld(true);
+  };
+  const onUp = (e: ReactPointerEvent) => {
+    const p = press.current;
+    press.current = null;
+    release();
+    if (!p) return;
+    const dx = e.clientX - p.x;
+    const dy = e.clientY - p.y;
     if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.4) {
-      setPlaying(false);
-      if (dx < 0) next();
-      else back();
+      step(dx < 0 ? 1 : -1);
+    } else if (performance.now() - p.at < HOLD_MS && Math.hypot(dx, dy) < 12) {
+      step(p.dir);
     }
+  };
+  const onCancel = () => {
+    press.current = null;
+    release();
   };
 
   const hub = (i: number) => simRef.current?.setHubHover(i);
@@ -228,13 +284,7 @@ export function OrbitSteps() {
 
   return (
     <div className={`${s.root} ${t.root}`} data-ch={chapter}>
-      <section
-        className={`${s.stage} ${t.stage}`}
-        ref={stageRef}
-        aria-label="The story, in six chapters"
-        onTouchStart={onTouchStart}
-        onTouchEnd={onTouchEnd}
-      >
+      <section ref={stageRef} className={`${s.stage} ${t.stage}`} aria-label="The story">
         <canvas
           ref={canvasRef}
           className={s.canvas}
@@ -243,10 +293,16 @@ export function OrbitSteps() {
         />
         <div className={s.fade} aria-hidden="true" />
 
-        {/* Phones: tap the right of the picture for next, the left for back. */}
         <div className={t.tap} aria-hidden="true">
-          <button type="button" tabIndex={-1} onClick={() => go(chapter - 1)} />
-          <button type="button" tabIndex={-1} onClick={() => go(chapter + 1)} />
+          {[-1, 1].map((dir) => (
+            <div
+              key={dir}
+              className={dir < 0 ? t.tapBack : t.tapNext}
+              onPointerDown={onDown(dir)}
+              onPointerUp={onUp}
+              onPointerCancel={onCancel}
+            />
+          ))}
         </div>
 
         <header className={`${s.mast} ${t.mast}`}>
@@ -254,39 +310,90 @@ export function OrbitSteps() {
             <Mark />
             <span>Open Social</span>
           </Link>
-          <nav className={t.tabs} aria-label="Chapters">
-            {TAB_LABELS.map((label, i) => (
-              <button
-                key={label}
-                type="button"
-                onClick={() => go(i)}
-                aria-current={chapter === i ? "step" : undefined}
-              >
-                <span className={t.tabNum}>{pad(i)}</span>
-                <span className={t.tabLabel}>{label}</span>
-              </button>
-            ))}
-          </nav>
-          <span className={t.count} aria-hidden="true">
-            {pad(chapter)} / {pad(LAST)}
-          </span>
-          <Link href="/docs/" className={s.docs}>
+          <span className={s.tag}>A proposed standard for groups on atproto</span>
+          <Link href="/docs/" className={`${s.docs} ${t.docs}`}>
             Docs
           </Link>
         </header>
 
-        <nav className={t.progress} aria-label="Chapter progress">
-          {TAB_LABELS.map((label, i) => (
+        <div className={t.story} ref={barRef} data-held={held || undefined}>
+          <ol className={t.segs} aria-label="Chapters">
+            {LABELS.map((label, i) => (
+              <li key={label}>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setTouched(true);
+                    open(i);
+                  }}
+                  data-state={i < chapter ? "done" : i === chapter ? "now" : "next"}
+                  aria-current={chapter === i ? "step" : undefined}
+                  aria-label={`${pad(i)} ${label}`}
+                >
+                  <span className={t.track} aria-hidden="true">
+                    <span className={t.fill} />
+                  </span>
+                  <span className={t.segLabel} aria-hidden="true">
+                    <span>{pad(i)}</span> {label}
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ol>
+          <div className={t.ctrls}>
             <button
-              key={label}
               type="button"
-              onClick={() => go(i)}
-              data-on={i <= chapter}
-              aria-current={chapter === i ? "step" : undefined}
-              aria-label={`${pad(i)} ${label}`}
-            />
-          ))}
-        </nav>
+              className={t.arrow}
+              onClick={() => step(-1)}
+              disabled={chapter === 0}
+              aria-label="Back"
+            >
+              <Chevron dir={-1} />
+            </button>
+            {chapter === LAST ? (
+              <button
+                type="button"
+                className={t.toggle}
+                onClick={() => {
+                  setPaused(false);
+                  setTouched(true);
+                  open(0);
+                }}
+                aria-label="Play the story again"
+              >
+                <Icon kind="replay" />
+              </button>
+            ) : reduced ? null : (
+              <button
+                type="button"
+                className={t.toggle}
+                onClick={() => {
+                  setTouched(true);
+                  setPaused((p) => !p);
+                }}
+                aria-label={paused ? "Play" : "Pause"}
+              >
+                <Icon kind={paused ? "play" : "pause"} />
+              </button>
+            )}
+            <button
+              type="button"
+              className={t.arrow}
+              onClick={() => step(1)}
+              disabled={chapter === LAST}
+              aria-label="Next"
+            >
+              <Chevron dir={1} />
+            </button>
+          </div>
+          {chapter === 0 && !touched ? (
+            <p className={t.hint} aria-hidden="true">
+              {reduced
+                ? "Tap the right side, or press →, to step through"
+                : "Tap the right side to skip ahead. Hold to pause."}
+            </p>
+          ) : null}
+        </div>
 
         <aside className={s.readout} aria-label="Figure notes">
           <p className={s.fig}>
@@ -339,34 +446,15 @@ export function OrbitSteps() {
             <p className={`${s.lede} ${t.lede}`}>
               Open Social is a proposed open standard for groups on the open social web.
             </p>
-            <button
-              type="button"
-              className={`${t.btn} ${t.primary} ${t.start}`}
-              onClick={() => go(1)}
-            >
-              See what happens <span aria-hidden="true">→</span>
-            </button>
           </div>
         ) : (
-          <div className={t.panel} key={chapter} aria-live="polite">
+          <div className={t.panel} key={chapter} aria-live={playing ? "off" : "polite"}>
             <div className={t.panelTop}>
               <p className={s.num} aria-hidden="true">
                 {pad(chapter)}
                 <small>/{pad(LAST)}</small>
               </p>
               <p className={s.kicker}>{c.kicker}</p>
-              <div className={t.arrows}>
-                <button type="button" onClick={() => go(chapter - 1)} aria-label="Back">
-                  ←
-                </button>
-                <button
-                  type="button"
-                  onClick={() => go(chapter === LAST ? 0 : chapter + 1)}
-                  aria-label={chapter === LAST ? "Start over" : "Next"}
-                >
-                  {chapter === LAST ? "↺" : "→"}
-                </button>
-              </div>
             </div>
             <h2 className={s.title}>{c.title}</h2>
             <p className={s.body}>{c.body}</p>
@@ -376,34 +464,6 @@ export function OrbitSteps() {
                 <Link href="/reference/lexicons/">Browse the lexicons</Link>
               </p>
             ) : null}
-            <div className={t.controls}>
-              <button type="button" className={t.btn} onClick={() => go(chapter - 1)}>
-                <span aria-hidden="true">←</span> Back
-              </button>
-              {chapter === LAST ? (
-                <button type="button" className={`${t.btn} ${t.primary}`} onClick={() => go(0)}>
-                  Start over <span aria-hidden="true">↺</span>
-                </button>
-              ) : (
-                <button
-                  type="button"
-                  className={`${t.btn} ${t.primary}`}
-                  onClick={() => go(chapter + 1)}
-                >
-                  Next: {TAB_LABELS[chapter + 1]} <span aria-hidden="true">→</span>
-                </button>
-              )}
-              {chapter < LAST ? (
-                <button
-                  type="button"
-                  className={t.play}
-                  aria-pressed={playing}
-                  onClick={() => setPlaying((p) => !p)}
-                >
-                  {playing ? "Pause" : "Play"}
-                </button>
-              ) : null}
-            </div>
           </div>
         )}
       </section>
@@ -446,5 +506,50 @@ export function OrbitSteps() {
         <p className={s.footNote}>Draft copy for review. Groups and apps shown are made up.</p>
       </footer>
     </div>
+  );
+}
+
+function Chevron({ dir }: { dir: number }) {
+  return (
+    <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+      <path
+        d={dir < 0 ? "M10 3 5 8l5 5" : "m6 3 5 5-5 5"}
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.6"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+function Icon({ kind }: { kind: "play" | "pause" | "replay" }) {
+  if (kind === "pause") {
+    return (
+      <svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true">
+        <rect x="3.5" y="2.5" width="3" height="11" rx="0.8" fill="currentColor" />
+        <rect x="9.5" y="2.5" width="3" height="11" rx="0.8" fill="currentColor" />
+      </svg>
+    );
+  }
+  if (kind === "play") {
+    return (
+      <svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true">
+        <path d="M4.5 2.8v10.4L13 8Z" fill="currentColor" />
+      </svg>
+    );
+  }
+  return (
+    <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+      <path
+        d="M3 8a5 5 0 1 0 1.6-3.7M3 2.5v2.8h2.8"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.6"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
   );
 }
