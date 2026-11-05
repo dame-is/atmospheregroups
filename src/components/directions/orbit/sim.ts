@@ -1640,11 +1640,14 @@ export class OrbitSim {
       c.arc(p.x, p.y, zoneR, 0, TAU);
       c.stroke();
       c.setLineDash([]);
-      // Tag at the lower left of the zone.
+      // Tag at the lower left of the zone. On phones the group's caption ends
+      // up beside host A's tag once it has moved, so that tag fades out as the
+      // group arrives at host B.
       const ang = 2.36;
       const tx = p.x + Math.cos(ang) * zoneR;
       const ty = p.y + Math.sin(ang) * zoneR;
-      c.globalAlpha = a;
+      const leaving = L.mobile && p === A ? 1 - smooth(0.6, 0.95, this.v.travel) : 1;
+      c.globalAlpha = a * leaving;
       c.fillStyle = INK;
       c.beginPath();
       c.arc(tx, ty, 2.5, 0, TAU);

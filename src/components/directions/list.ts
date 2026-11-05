@@ -1,29 +1,41 @@
 // The design directions being explored for the landing page. Each one lives
 // at /directions/<slug>/ and is a sketch of a layout idea, not finished copy.
+// `num` is the label in the switcher; a variant of a direction shares its number.
 
 export const DIRECTIONS = [
   {
     slug: "orbit",
+    num: "1",
     name: "Orbit",
     idea: "The page is a living network. People gather into groups, walls form and fall away, and apps orbit the group.",
   },
   {
+    slug: "orbit-steps",
+    num: "1b",
+    name: "Orbit, stepped",
+    idea: "Orbit's story as a figure you step through: chapter tabs, back and next, arrow keys, or a swipe or tap on phones. The rest of the page scrolls normally.",
+  },
+  {
     slug: "thread",
+    num: "2",
     name: "Thread",
     idea: "The page is a group chat. Scroll and the story arrives as messages: a group stuck inside FriendCorp gets its own account and carries on, same people, in every app.",
   },
   {
     slug: "breakout",
+    num: "3",
     name: "Breakout",
     idea: "A kinetic type poster. Giant letters crammed into a box, and scrolling breaks them out.",
   },
   {
     slug: "commons",
+    num: "4",
     name: "Commons",
     idea: "A community bulletin board of flyers, stickers and cards you can pick up and move, with each group looking like itself.",
   },
   {
     slug: "live",
+    num: "5",
     name: "Live group",
     idea: "You're inside a working group. One app fills the screen at a time, each its own world, while the group itself stays the same in all of them.",
   },

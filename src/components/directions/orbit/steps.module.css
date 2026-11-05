@@ -1,0 +1,405 @@
+/*
+  Orbit, stepped. Shares Orbit's tokens and most of its pieces (orbit.module.css);
+  this file holds what differs: the stage doesn't stick, chapters change by
+  tabs and buttons, and the page after the story scrolls normally.
+*/
+
+/* The story is one screen, not a sticky stage over a long scroll. */
+.root .stage {
+  position: relative;
+  height: 100svh;
+  min-height: 560px;
+  touch-action: pan-y;
+}
+
+/* ------------------------------------------------------------ chapter tabs */
+
+.mast {
+  gap: 14px;
+}
+
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  margin-left: 6px;
+  padding-left: 14px;
+  border-left: 1px solid var(--rule);
+  pointer-events: auto;
+}
+
+.tabs button {
+  all: unset;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 7px;
+  padding: 7px 10px 6px;
+  border-radius: 999px;
+  cursor: pointer;
+  font: 10.5px / 1 var(--mono);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  transition:
+    color 0.2s ease,
+    background-color 0.2s ease;
+}
+
+.tabs button:hover {
+  color: var(--ink);
+}
+
+.tabs button[aria-current="step"] {
+  color: var(--ink);
+  background: rgb(22 23 27 / 0.07);
+}
+
+.tabs button:focus-visible {
+  outline: 1.5px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.tabNum {
+  opacity: 0.6;
+}
+
+.count {
+  display: none;
+}
+
+.progress,
+.tap,
+.arrows {
+  display: none;
+}
+
+/* ------------------------------------------------------------- the text */
+
+.head {
+  position: absolute;
+  z-index: 4;
+  left: var(--col-left);
+  top: 38svh;
+}
+
+/* .btn resets every property, so this needs to win over it. */
+.head .start {
+  margin: 30px 0 0 calc(0.64 * clamp(3.8rem, 10.4vw, 10.6rem));
+}
+
+.panel {
+  position: absolute;
+  z-index: 4;
+  left: var(--col-left);
+  top: 17svh;
+  width: var(--col-w);
+  animation: panel-in 0.5s ease both;
+}
+
+@keyframes panel-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 30px;
+}
+
+.btn {
+  all: unset;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 16px 10px;
+  border: 1px solid var(--ink);
+  border-radius: 999px;
+  cursor: pointer;
+  font: 11px / 1 var(--mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink);
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease;
+}
+
+.btn:hover {
+  background: rgb(22 23 27 / 0.06);
+}
+
+.primary {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.primary:hover {
+  background: #2c2d33;
+}
+
+.btn:focus-visible,
+.play:focus-visible,
+.arrows button:focus-visible,
+.progress button:focus-visible {
+  outline: 1.5px solid var(--ink);
+  outline-offset: 3px;
+}
+
+.play {
+  all: unset;
+  margin-left: 6px;
+  cursor: pointer;
+  font: 10.5px / 1 var(--mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+}
+
+.play[aria-pressed="true"] {
+  color: var(--ink);
+}
+
+/* ------------------------------------------------- after the story */
+
+.after {
+  position: relative;
+  z-index: 5;
+  padding: 80px var(--col-left) 56px;
+  border-top: 1px solid var(--ink);
+  background: var(--paper);
+}
+
+.afterHead {
+  margin: 0 0 28px;
+  font-size: clamp(2.2rem, 4.4vw, 3.6rem);
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: -0.045em;
+}
+
+.doors {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--ink);
+}
+
+.doors a {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 6px 32px;
+  padding: 24px 0;
+  border-bottom: 1px solid var(--rule);
+  text-decoration: none;
+}
+
+.doors b {
+  font-size: clamp(1.45rem, 2.4vw, 2rem);
+  font-weight: 500;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+}
+
+.doors span {
+  grid-column: 1;
+  max-width: 40em;
+  color: var(--ink-2);
+}
+
+.doors i {
+  grid-row: 1 / span 2;
+  grid-column: 2;
+  align-self: center;
+  font: 11px / 1 var(--mono);
+  font-style: normal;
+  letter-spacing: 0.04em;
+  color: var(--ink-2);
+}
+
+.doors a:hover b {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 5px;
+}
+
+.std {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 28px;
+  margin: 28px 0 0;
+  font: 11px / 1 var(--mono);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.std a {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+}
+
+/* ------------------------------------------- narrower screens and phones */
+
+/* Between phone and wide desktop, only the current tab keeps its name. */
+@media (max-width: 1239px) {
+  .tabs button:not([aria-current="step"]) .tabLabel {
+    display: none;
+  }
+}
+
+@media (max-width: 759px), (max-width: 1099px) and (orientation: portrait) {
+  .tabs {
+    display: none;
+  }
+
+  .count {
+    display: block;
+    margin-left: auto;
+    font: 11.5px / 1 var(--mono);
+    letter-spacing: 0.05em;
+    color: var(--ink-2);
+  }
+
+  /* Stories-style progress: one segment per chapter, tap one to jump. */
+  .progress {
+    display: flex;
+    position: absolute;
+    z-index: 3;
+    top: 50px;
+    left: 18px;
+    right: 18px;
+    gap: 4px;
+  }
+
+  .progress button {
+    all: unset;
+    position: relative;
+    flex: 1;
+    height: 22px;
+    cursor: pointer;
+  }
+
+  .progress button::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 10px;
+    height: 2px;
+    border-radius: 2px;
+    background: var(--rule);
+    transition: background-color 0.3s ease;
+  }
+
+  .progress button[data-on="true"]::before {
+    background: var(--ink);
+  }
+
+  /* Tap the picture: the right side for next, the left for back. */
+  .tap {
+    display: grid;
+    grid-template-columns: 35% 65%;
+    position: absolute;
+    z-index: 1;
+    inset: 76px 0 0;
+  }
+
+  .tap button {
+    all: unset;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .head {
+    left: 18px;
+    right: 18px;
+    top: 34svh;
+  }
+
+  .lede {
+    max-width: 22rem;
+  }
+
+  .head .start {
+    margin: 24px 0 0;
+  }
+
+  .panel {
+    left: 18px;
+    right: 18px;
+    top: auto;
+    bottom: 86px;
+    width: auto;
+    max-width: 560px;
+  }
+
+  .panelTop {
+    display: flex;
+    align-items: flex-end;
+    gap: 14px;
+    margin-bottom: 14px;
+  }
+
+  .panelTop > p {
+    margin: 0;
+  }
+
+  .arrows {
+    display: flex;
+    gap: 8px;
+    margin-left: auto;
+  }
+
+  .arrows button {
+    all: unset;
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border: 1px solid var(--ink);
+    border-radius: 50%;
+    cursor: pointer;
+    font: 16px / 1 var(--sans);
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .arrows button:last-child {
+    background: var(--ink);
+    color: var(--paper);
+  }
+
+  .controls {
+    display: none;
+  }
+
+  .after {
+    padding: 56px 18px 32px;
+  }
+
+  .doors a {
+    grid-template-columns: 1fr;
+  }
+
+  .doors i {
+    grid-row: auto;
+    grid-column: 1;
+    margin-top: 4px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .panel {
+    animation: none;
+  }
+
+  .progress button::before {
+    transition: none;
+  }
+}
