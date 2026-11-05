@@ -2,7 +2,7 @@
 
 // Drawn pieces: line icons, an icon for each app (each from a different
 // maker), faces, and the made-up photos. No image files. The group's own
-// picture is in mark.tsx.
+// picture is in avatar.tsx.
 
 import { type CSSProperties, type ReactNode, useId } from "react";
 import type { Person, WorldId } from "./store";

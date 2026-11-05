@@ -1,7 +1,7 @@
-/* The group's mark wherever an app shows it, and the copy of it that flies
+/* The group's avatar wherever an app shows it, and the copy of it that flies
    between apps. */
 
-.mark {
+.avatar {
   display: block;
   flex: none;
   overflow: hidden;
@@ -10,7 +10,7 @@
   isolation: isolate;
 }
 
-.mark > svg {
+.avatar > svg {
   width: 100%;
   height: 100%;
 }

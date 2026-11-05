@@ -77,34 +77,6 @@ const PATHS = {
   code: <path d="m8.5 7-5 5 5 5M15.5 7l5 5-5 5" />,
   check: <path d="m5 12.5 4.5 4.5L19 7.5" />,
   arrow: <path d="M5 12h13M13 6.5l5.5 5.5-5.5 5.5" />,
-  dice: (
-    <>
-      <rect x="4" y="4" width="16" height="16" rx="3.5" />
-      <g fill="currentColor" stroke="none">
-        <circle cx="8.6" cy="8.6" r="1.35" />
-        <circle cx="15.4" cy="8.6" r="1.35" />
-        <circle cx="12" cy="12" r="1.35" />
-        <circle cx="8.6" cy="15.4" r="1.35" />
-        <circle cx="15.4" cy="15.4" r="1.35" />
-      </g>
-    </>
-  ),
-  shuffle: (
-    <path d="M4 7.5h3.2c4.6 0 5 9 9.6 9H20M17.5 14l2.5 2.5-2.5 2.5M4 16.5h3.2c1.7 0 2.7-1.2 3.4-2.6M13.4 10.1c.7-1.4 1.7-2.6 3.4-2.6H20M17.5 5l2.5 2.5L17.5 10" />
-  ),
-  undo: <path d="M9 14.5 4.5 10 9 5.5M4.5 10h9a5.5 5.5 0 0 1 0 11H11" />,
-  redo: <path d="m15 14.5 4.5-4.5L15 5.5M19.5 10h-9a5.5 5.5 0 0 0 0 11H13" />,
-  download: <path d="M12 4v11M7 10.5l5 5 5-5M5 19.5h14" />,
-  link: (
-    <path d="M10.5 13.5a3.5 3.5 0 0 0 5 0l3-3a3.5 3.5 0 0 0-5-5l-1 1M13.5 10.5a3.5 3.5 0 0 0-5 0l-3 3a3.5 3.5 0 0 0 5 5l1-1" />
-  ),
-  pin: <path d="M9 4h6l-1 5.5 3 3H7l3-3ZM12 12.5V20" />,
-  crop: (
-    <>
-      <rect x="4" y="4" width="16" height="16" rx="2" />
-      <circle cx="12" cy="12" r="6" />
-    </>
-  ),
 } satisfies Record<string, ReactNode>;
 
 export type IconName = keyof typeof PATHS;

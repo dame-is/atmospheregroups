@@ -5,8 +5,8 @@
 // the group's account lives, and can move it. Roles are in the badge's sheet.
 
 import { AppIcon, Icon } from "./art";
+import { GroupAvatar } from "./avatar";
 import { useCue } from "./guide";
-import { GroupMark } from "./mark";
 import p from "./porch.module.css";
 import { delay, Gone, Head } from "./shared";
 import { goingCount, HOSTS, hostOf, memberTotal, useLive } from "./store";
@@ -77,7 +77,7 @@ export function Porch() {
         ) : (
           <div className={p.body}>
             <section className={p.hero}>
-              <GroupMark size="clamp(84px, 8.6vw, 128px)" crop="round" className={p.mark} />
+              <GroupAvatar size="clamp(84px, 8.6vw, 128px)" crop="round" className={p.avatar} />
               <h2 className={`${p.title} ${w.rise}`} style={delay(0.35)}>
                 No Boys
                 <br />

@@ -7,7 +7,7 @@
 
 import a from "./albedo.module.css";
 import { AppIcon, Icon, Scene } from "./art";
-import { GroupMark } from "./mark";
+import { GroupAvatar } from "./avatar";
 import { delay, Gone, Head } from "./shared";
 import { hostOf, memberTotal, person, useLive } from "./store";
 import w from "./world.module.css";
@@ -52,7 +52,7 @@ export function Albedo() {
 
             <aside className={`${a.side} ${w.rise}`} style={delay(0.32)}>
               <p className={a.owner}>
-                <GroupMark size={52} crop="square" />
+                <GroupAvatar size={52} crop="square" />
                 <span className={a.kicker}>
                   Album by
                   <br />

@@ -14,7 +14,6 @@ import {
   useMemo,
   useReducer,
 } from "react";
-import { BOOK_CLUB_MARK } from "@/components/mark/spec";
 
 export type AppId = "porch" | "murmur" | "daybreak" | "albedo" | "dogear";
 export type WorldId = AppId | "open";
@@ -51,8 +50,6 @@ export function hostOf(id: string) {
 
 export const GROUP = {
   name: "No Boys Book Club",
-  // Its picture, made in the mark studio (src/components/mark).
-  mark: BOOK_CLUB_MARK,
   did: "did:plc:rvbk7q2m4xz6tyl3hcw5np",
   shortDid: "did:plc:rvbk7q…5np",
   walledId: "friendcorp.com/groups/88213",

@@ -116,7 +116,7 @@
   gap: 0;
 }
 
-/* Who's hosting: the group, by its mark, the way a calendar shows the
+/* Who's hosting: the group, by its avatar, the way a calendar shows the
    organizer. */
 .host {
   display: flex;
@@ -144,7 +144,7 @@
   color: var(--soft);
 }
 
-.mark {
+.avatar {
   box-shadow:
     0 0 0 3px #fff4e6,
     0 10px 24px -10px rgb(120 40 0 / 0.45);

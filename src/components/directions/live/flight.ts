@@ -1,6 +1,6 @@
-// Flying the group's mark from one app to the next. Each app draws the mark
-// in its own place and crop; on a switch, a copy lifts off from where the
-// mark was, arcs across and lands exactly where the next app draws it,
+// Flying the group's avatar from one app to the next. Each app draws it in
+// its own place and crop; on a switch, a copy lifts off from where the
+// avatar was, arcs across and lands exactly where the next app draws it,
 // changing its crop on the way. Only the copy moves, so the apps' own layouts
 // never shift.
 
@@ -20,7 +20,7 @@ function cropOf(el: HTMLElement) {
   };
 }
 
-// Where a mark is on screen right now.
+// Where an avatar is on screen right now.
 export function liveSpot(el: HTMLElement): Spot {
   const r = el.getBoundingClientRect();
   return {
@@ -31,7 +31,7 @@ export function liveSpot(el: HTMLElement): Spot {
   };
 }
 
-// Where a mark will be once the app it's in has finished sliding in: its
+// Where an avatar will be once the app it's in has finished sliding in: its
 // layout box, which transforms don't touch, added up to the layer.
 export function settledSpot(el: HTMLElement, layer: HTMLElement): Spot {
   let x = 0;
@@ -80,10 +80,10 @@ export function midAirSpot(flight: HTMLElement): Spot {
   };
 }
 
-// The first visible mark in an app, if it shows one.
-export function markIn(scope: ParentNode | null | undefined) {
+// The first visible avatar in an app, if it shows one.
+export function avatarIn(scope: ParentNode | null | undefined) {
   if (!scope) return null;
-  for (const el of Array.from(scope.querySelectorAll<HTMLElement>("[data-mark]"))) {
+  for (const el of Array.from(scope.querySelectorAll<HTMLElement>("[data-avatar]"))) {
     if (el.offsetParent !== null) return el;
   }
   return null;

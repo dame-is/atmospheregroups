@@ -5,8 +5,8 @@
 // members. On screen: what the club is reading, and the vote for what's next.
 
 import { AppIcon, Icon } from "./art";
+import { GroupAvatar } from "./avatar";
 import g from "./dogear.module.css";
-import { GroupMark } from "./mark";
 import { delay, Gone, Head } from "./shared";
 import { hostOf, memberTotal, useLive } from "./store";
 import w from "./world.module.css";
@@ -36,7 +36,7 @@ export function Dogear() {
           <div className={g.body}>
             <section className={g.now} aria-labelledby="dogear-now">
               <span className={g.plate}>
-                <GroupMark size={80} crop="circle" tilt={-8} />
+                <GroupAvatar size={80} crop="circle" tilt={-8} />
               </span>
               <p className={`${g.label} ${w.rise}`} style={delay(0.2)}>
                 No Boys Book Club is reading

@@ -56,9 +56,9 @@
   margin: 0 auto;
 }
 
-/* The group's mark, out in the open sky. Where there's no room beside the
+/* The group's avatar, out in the open sky. Where there's no room beside the
    title it stays in the badge at the top. */
-.mark {
+.avatar {
   grid-area: top;
   justify-self: end;
   align-self: center;
@@ -69,7 +69,7 @@
 }
 
 @media (max-width: 1099px) {
-  .mark {
+  .avatar {
     display: none;
   }
 }

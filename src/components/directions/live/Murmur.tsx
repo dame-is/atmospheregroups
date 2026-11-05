@@ -7,9 +7,9 @@
 
 import { type FormEvent, useEffect, useRef, useState } from "react";
 import { AppIcon, Face, Icon, Scene } from "./art";
+import { GroupAvatar } from "./avatar";
 import { InviteForm } from "./chrome";
 import { useCue } from "./guide";
-import { GroupMark } from "./mark";
 import m from "./murmur.module.css";
 import { delay, Gone, Head } from "./shared";
 import { type ChatLine, GROUP, memberTotal, person, type State, useLive } from "./store";
@@ -86,7 +86,7 @@ function Room() {
   return (
     <div className={m.room}>
       <header className={`${m.roomHead} ${w.rise}`} style={delay(0.2)}>
-        <GroupMark size={58} crop="circle" className={m.mark} />
+        <GroupAvatar size={58} crop="circle" className={m.avatar} />
         <div className={m.roomText}>
           <h2>{GROUP.name}</h2>
           <p>
