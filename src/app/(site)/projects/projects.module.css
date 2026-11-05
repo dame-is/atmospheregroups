@@ -1,0 +1,81 @@
+.intro {
+  max-width: 44rem;
+  margin-bottom: 2.5rem;
+}
+
+.intro p {
+  color: var(--ink-2);
+  font-size: 1.1rem;
+}
+
+.title {
+  font-size: clamp(2.4rem, 5vw, 3.6rem);
+  margin-bottom: 1rem;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 1.25rem;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  padding: 1.6rem;
+  border-radius: 20px;
+  color: var(--ink);
+  text-decoration: none;
+  background: var(--card);
+  box-shadow: inset 0 0 0 1px var(--line);
+  transition:
+    transform 0.25s ease,
+    box-shadow 0.25s ease;
+}
+
+.card:hover {
+  transform: translateY(-3px);
+  box-shadow:
+    inset 0 0 0 1px var(--line),
+    var(--shadow);
+}
+
+.kind {
+  align-self: start;
+  padding: 0.25rem 0.65rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--blue);
+  background: color-mix(in oklab, var(--blue) 10%, transparent);
+}
+
+.card h2 {
+  margin-top: 1rem;
+  font-size: 1.4rem;
+  letter-spacing: -0.01em;
+}
+
+.card p {
+  margin: 0.4rem 0 1.2rem;
+  color: var(--ink-2);
+}
+
+.visit {
+  margin-top: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.9rem;
+  color: var(--blue);
+}
+
+.note,
+.suggest {
+  color: var(--ink-3);
+  font-size: 0.92rem;
+}
+
+.note {
+  margin-top: 1.5rem;
+}

@@ -1,0 +1,450 @@
+/* Murmur: a chat app. Deep navy, sky blue, Space Grotesk. */
+
+.world {
+  --navy: #070f2a;
+  --panel: #0f1c46;
+  --line: rgb(140 190 255 / 0.14);
+  --sky: #7cd0ff;
+  --text: #e7efff;
+  --soft: #93a6cf;
+  --cue-rgb: 124 208 255;
+  color: var(--text);
+  font-family: var(--lg-murmur), var(--font-geist), system-ui, sans-serif;
+  background: var(--navy);
+}
+
+.bg {
+  background:
+    radial-gradient(60% 70% at 85% 0%, rgb(46 110 255 / 0.35), transparent 70%),
+    radial-gradient(50% 60% at 0% 100%, rgb(124 208 255 / 0.12), transparent 70%),
+    linear-gradient(180deg, #0a1638 0%, #060d26 100%);
+}
+
+.flock {
+  position: absolute;
+  top: -4%;
+  right: -10%;
+  width: 72%;
+  height: auto;
+  fill: var(--sky);
+  opacity: 0.32;
+}
+
+.flockG {
+  transform-origin: 520px 280px;
+  animation: flock 40s ease-in-out infinite alternate;
+}
+
+@keyframes flock {
+  to {
+    transform: rotate(9deg) scale(1.06) translate(-30px, 10px);
+  }
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.brand svg {
+  border-radius: 9px;
+  box-shadow: 0 0 0 1px rgb(124 208 255 / 0.35);
+}
+
+.word {
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+
+.leave {
+  color: var(--soft);
+}
+
+/* The room sits in the middle of the screen rather than stretching to fill
+   it, so a short conversation doesn't leave a gap. */
+.room {
+  flex: 1;
+  min-height: 0;
+  max-height: 600px;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 720px;
+  margin: auto;
+}
+
+.roomHead {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--line);
+}
+
+.roomHead > svg {
+  box-shadow: 0 0 0 3px rgb(124 208 255 / 0.25);
+  border-radius: 50%;
+}
+
+.roomText {
+  flex: 1;
+  min-width: 0;
+}
+
+.roomText h2 {
+  margin: 0;
+  font-size: 26px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.roomText p {
+  margin: 4px 0 0;
+  font-size: 15px;
+  color: var(--soft);
+}
+
+.roomText b {
+  color: var(--text);
+}
+
+.online::before {
+  content: "";
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin: 0 6px 1px 0;
+  border-radius: 50%;
+  background: #4ee08b;
+}
+
+.invite {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--sky);
+  color: #061232;
+  font: inherit;
+  font-size: 15.5px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 10px 30px -10px rgb(124 208 255 / 0.7);
+}
+
+.invite:focus-visible,
+.compose button:focus-visible {
+  outline: 3px solid #ffffff;
+  outline-offset: 3px;
+}
+
+/* The shared invite form, in Murmur's colors. */
+.inviteForm {
+  margin-top: 14px;
+  padding: 16px;
+  border-radius: 18px;
+  background: var(--panel);
+  box-shadow: inset 0 0 0 1px var(--line);
+  color: var(--text);
+}
+
+.inviteForm label {
+  color: var(--text);
+}
+
+.room .inviteForm input {
+  background: #091338;
+  border-color: rgb(124 208 255 / 0.3);
+  color: var(--text);
+}
+
+.room .inviteForm input::placeholder {
+  color: var(--soft);
+}
+
+.room .inviteForm button[type="submit"] {
+  background: var(--sky);
+  color: #061232;
+}
+
+.room .inviteForm button[type="button"] {
+  border-color: rgb(124 208 255 / 0.35);
+  color: var(--text);
+}
+
+.bump {
+  display: inline-block;
+  animation: bump 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@keyframes bump {
+  from {
+    transform: translateY(0.5em);
+    opacity: 0;
+  }
+}
+
+.lines {
+  flex: 1;
+  min-height: 160px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 22px 2px 18px;
+  overflow-y: auto;
+  list-style: none;
+  scrollbar-width: thin;
+  mask-image: linear-gradient(180deg, transparent 0, #000 28px);
+}
+
+.lines > :first-child {
+  margin-top: auto;
+}
+
+.msg {
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+  animation: msgIn 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.msg[data-same] {
+  margin-top: -6px;
+}
+
+.gap {
+  width: 34px;
+  flex: none;
+}
+
+.bubbleWrap {
+  display: grid;
+  gap: 5px;
+  max-width: min(78%, 520px);
+}
+
+.who {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-left: 4px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--soft);
+}
+
+.role {
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: rgb(124 208 255 / 0.14);
+  color: var(--sky);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.time {
+  font-weight: 400;
+  opacity: 0.7;
+}
+
+.bubble {
+  padding: 12px 16px;
+  border-radius: 20px 20px 20px 6px;
+  background: var(--panel);
+  box-shadow: inset 0 0 0 1px var(--line);
+  font-size: 17px;
+  line-height: 1.4;
+}
+
+.mine {
+  justify-content: flex-end;
+}
+
+.mine .bubble {
+  border-radius: 20px 20px 6px 20px;
+  background: var(--sky);
+  color: #061232;
+  box-shadow: none;
+  font-weight: 500;
+}
+
+.sys {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  margin: 6px 0;
+  font-size: 14px;
+  color: var(--sky);
+  text-align: center;
+  animation: msgIn 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.sys > span:first-child {
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgb(124 208 255 / 0.1);
+}
+
+.sys b {
+  font-weight: 700;
+}
+
+.photo {
+  display: block;
+  width: 180px;
+  aspect-ratio: 4 / 3;
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 0 0 0 1px var(--line);
+}
+
+@keyframes msgIn {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+.compose {
+  display: flex;
+  gap: 10px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+
+.room .compose input {
+  flex: 1;
+  min-width: 0;
+  height: 52px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--panel);
+  box-shadow: inset 0 0 0 1px var(--line);
+  color: var(--text);
+  font: inherit;
+  font-size: 16px;
+}
+
+.room .compose input::placeholder {
+  color: var(--soft);
+}
+
+.compose input:focus-visible {
+  outline: 2px solid var(--sky);
+  outline-offset: 2px;
+}
+
+.compose button {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--sky);
+  color: #061232;
+  cursor: pointer;
+}
+
+.compose button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.gone {
+  color: var(--text);
+}
+
+.goneButton {
+  background: var(--sky);
+  color: #061232;
+}
+
+@media (max-width: 899px) {
+  .flock {
+    width: 140%;
+    right: -50%;
+    opacity: 0.22;
+  }
+
+  .word {
+    font-size: 20px;
+  }
+
+  .roomHead {
+    gap: 12px;
+    padding-bottom: 14px;
+  }
+
+  .roomHead > svg {
+    width: 40px;
+    height: 40px;
+  }
+
+  .roomText h2 {
+    font-size: 19px;
+  }
+
+  .roomText p {
+    font-size: 13.5px;
+  }
+
+  .invite {
+    min-height: 40px;
+    padding: 0 14px;
+    font-size: 14.5px;
+  }
+
+  .lines {
+    min-height: 220px;
+    padding-top: 16px;
+  }
+
+  .bubble {
+    font-size: 16px;
+    padding: 10px 14px;
+  }
+
+  .bubbleWrap {
+    max-width: 82%;
+  }
+
+  .room .compose input,
+  .compose button {
+    height: 48px;
+  }
+
+  .compose button {
+    width: 48px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flockG,
+  .bump,
+  .msg,
+  .sys {
+    animation: none;
+  }
+}

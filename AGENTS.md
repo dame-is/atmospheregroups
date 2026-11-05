@@ -1,0 +1,67 @@
+# Working on the Open Social site
+
+The site for Open Social, a proposed standard for groups on atproto, at opensocial.group.
+Dame (dame-is) owns it and sets the design, layout and content. The README covers the
+stack and commands.
+
+## What the site is
+
+The home of the Open Social standard, at the base domain of its lexicons, modeled on
+standard.site. It documents the standard. It isn't an app or a host, so any one host,
+including the reference host at opensocial.fyi, shows up as one implementation among
+others, not as the standard. Three parts: the standard (spec, lexicons, how to build),
+the pitch (a landing page and pages for specific audiences), and a curated directory of
+projects that use it. Background: https://discourse.atmosphere.community/t/website-for-opensocial-group/1308
+
+## Rules
+
+- **This repo is public.** Don't commit anything taken from private repos, such as the
+  open-communities-prototype or Dame's lab repo: no file paths, code, commit hashes or
+  quotes from them. Facts that are public (the live docs.opensocial.fyi, lexicons on the
+  network, the proposal on tangled) are fine.
+- **Static only.** The site builds with `output: "export"` so it can move from Vercel to
+  Cloudflare or any static host. Don't add middleware, server actions, ISR, request-time
+  route handlers, or the Next image optimizer. Route handlers and metadata routes need
+  `export const dynamic = "force-static"`. If something seems to need a server, stop and
+  ask; see `docs/hosting.md`.
+- **Design direction (Dame's).** Professional, sleek and memorable, and evocative of what
+  the standard is for: setting groups free from the walled gardens of big platforms. Open
+  sky above, green field below, bright and open. The landing page tells the same story as
+  the atmosphere.online tour: a group stuck indoors in someone else's app, then out under
+  open sky. Day and night are a day sky and a night sky (`src/components/sky/`). Colors and
+  type are tokens in `src/app/globals.css`. Don't copy design, styles or components from
+  atproto.com, bsky.network or the old docs.opensocial.fyi.
+- **Content lives in data files.** The audience pages and the landing page's doors read
+  `src/content/audiences.ts`; the directory reads `src/content/projects.ts`, which the team
+  (later the stewards) curates. Don't add projects on your own; the examples in
+  `src/content/groups.ts` are made up.
+- **Lexicons come from the network.** Don't edit `lexicons/` or `lexicons.json` by hand.
+  Use `pnpm lexicons add <nsid>` or `pnpm lexicons update`. Show them as
+  `group.opensocial.*`; they're published as `fyi.opensocial.*`. See `docs/lexicons.md`.
+- **Writing on the site.** Public copy must not read as AI-written: no em dashes, no stock
+  phrases, no hype words, plain sentences that end on something concrete. Anything you
+  write is a draft for Dame to rewrite, so mark it as one. Check claims against the
+  current spec before reusing old text, and credit Chad Miller for content from
+  docs.opensocial.fyi.
+- **Before committing:** `pnpm check`, `pnpm typecheck` and `pnpm build` all pass.
+
+## Where things are written down
+
+- `docs/hosting.md`: how it deploys, environment variables, moving hosts
+- `docs/lexicons.md`: the lexicon pipeline and open questions about the schemas
+
+A change that alters what one of those says updates it in the same change.
+
+The build brief, the site plan and the content inventory (what to keep, rewrite or drop
+from the old site) are in Dame's private lab repo, `dame-is/atmospheric-groups-lab`,
+under `project/`. They cite private material, which is why they aren't here.
+
+<!-- BEGIN:nextjs-agent-rules -->
+
+## This is NOT the Next.js you know
+
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+
+<!-- END:nextjs-agent-rules -->

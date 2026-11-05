@@ -1,0 +1,345 @@
+/* Each audience gets its own sky. */
+
+.sunrise {
+  --sun: light-dark(#ffcf7a, #eef2ff);
+  --sun-glow: light-dark(rgb(255 170 100 / 0.55), rgb(180 200 255 / 0.2));
+  --sun-top: 64%;
+  --sun-right: 8%;
+  --cloud: light-dark(#ffe6dc, #7487bd);
+  background: linear-gradient(
+    to bottom,
+    light-dark(#2d3f9e, #02050f) 0%,
+    light-dark(#7b5bb8, #071338) 34%,
+    light-dark(#ee7f86, #13295e) 66%,
+    light-dark(#ffbf7f, #23457f) 86%,
+    light-dark(#ffe4b5, #3a5a92) 100%
+  );
+}
+
+.field {
+  background: linear-gradient(
+    to bottom,
+    var(--sky-1) 0%,
+    var(--sky-2) 46%,
+    var(--sky-3) 74%,
+    var(--sky-4) 88%,
+    var(--haze) 100%
+  );
+}
+
+/* Builders get the sky at twilight, with the first stars out. */
+.sky {
+  --stars: 0.85;
+  --sun: light-dark(#f4f1ff, #eef2ff);
+  --sun-glow: light-dark(rgb(200 190 255 / 0.3), rgb(180 200 255 / 0.22));
+  --sun-top: 22%;
+  --cloud: light-dark(#a9b8e8, #7b8fc6);
+  --field-1: light-dark(#3f7d5d, #154539);
+  --field-2: light-dark(#2a6148, #0e3329);
+  --field-3: light-dark(#184432, #08241d);
+  background: linear-gradient(
+    to bottom,
+    light-dark(#0b1745, #02050f) 0%,
+    light-dark(#1d3790, #061236) 42%,
+    light-dark(#4566c4, #0f2a63) 72%,
+    light-dark(#8aa2e6, #23457f) 88%,
+    light-dark(#c9b6e8, #3a5a92) 100%
+  );
+}
+
+.hero {
+  display: grid;
+  grid-template-columns: 1.6fr 1fr;
+  align-items: center;
+  gap: 3rem;
+}
+
+.kicker {
+  display: inline-block;
+  margin: 0 0 1.4rem;
+  padding: 0.4rem 0.95rem;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  background: rgb(6 18 52 / 0.22);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.3);
+  backdrop-filter: blur(8px);
+}
+
+.title {
+  font-size: clamp(2.8rem, 6.2vw, 5.4rem);
+  text-shadow: 0 2px 40px rgb(6 20 70 / 0.25);
+}
+
+.lede {
+  max-width: 38rem;
+  margin: 1.4rem 0 0;
+  font-size: clamp(1.05rem, 1.5vw, 1.25rem);
+  line-height: 1.55;
+  color: rgb(255 255 255 / 0.94);
+  text-shadow: 0 1px 20px rgb(6 20 70 / 0.35);
+}
+
+.heroGroup {
+  justify-self: center;
+  transform: scale(1.25);
+  animation: bob 8s ease-in-out infinite;
+}
+
+@keyframes bob {
+  50% {
+    translate: 0 -12px;
+  }
+}
+
+.h2 {
+  font-size: clamp(2.3rem, 4.6vw, 3.8rem);
+  margin: 0.6rem 0 1rem;
+}
+
+.head {
+  margin-bottom: 3rem;
+}
+
+.intro {
+  color: var(--ink-3);
+  margin: 0;
+}
+
+/* The story: four beats along a line. */
+
+.story {
+  padding: clamp(4.5rem, 9vw, 7rem) 0;
+}
+
+.beats {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1.5rem;
+  position: relative;
+}
+
+.beats::before {
+  content: "";
+  position: absolute;
+  left: 24px;
+  right: 24px;
+  top: 24px;
+  height: 2px;
+  background: linear-gradient(to right, var(--sky-3), var(--field-2));
+  opacity: 0.6;
+}
+
+.beats li {
+  position: relative;
+}
+
+.beatIcon {
+  display: grid;
+  place-items: center;
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  color: var(--blue);
+  background: var(--card);
+  box-shadow:
+    inset 0 0 0 1px var(--line),
+    var(--shadow);
+  margin-bottom: 1.2rem;
+}
+
+.beats h3 {
+  font-size: 1.12rem;
+  letter-spacing: -0.01em;
+  line-height: 1.3;
+}
+
+.beats p {
+  margin: 0.5rem 0 0;
+  color: var(--ink-2);
+  font-size: 0.98rem;
+}
+
+/* What you get */
+
+.gets {
+  padding: clamp(4.5rem, 9vw, 7rem) 0;
+  background: var(--paper-2);
+}
+
+.getGrid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1.25rem;
+  margin-top: 2rem;
+}
+
+.get {
+  padding: 1.6rem 1.7rem;
+  border-radius: 20px;
+  background: var(--card);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.get svg {
+  color: var(--green);
+}
+
+.get h3 {
+  margin-top: 1rem;
+  font-size: 1.2rem;
+  letter-spacing: -0.01em;
+}
+
+.get p {
+  margin: 0.4rem 0 0;
+  color: var(--ink-2);
+}
+
+/* Getting started */
+
+.start {
+  padding: clamp(4.5rem, 9vw, 7rem) 0;
+}
+
+.startSteps {
+  list-style: none;
+  counter-reset: step;
+  margin: 2rem 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.25rem;
+}
+
+.startSteps li {
+  counter-increment: step;
+  padding: 1.5rem 1.6rem;
+  border-radius: 20px;
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.startSteps li::before {
+  content: counter(step);
+  display: block;
+  font-family: var(--font-display);
+  font-size: 2.6rem;
+  line-height: 1;
+  color: var(--blue);
+  margin-bottom: 0.8rem;
+}
+
+.startSteps h3 {
+  font-size: 1.15rem;
+}
+
+.startSteps p {
+  margin: 0.4rem 0 0.8rem;
+  color: var(--ink-2);
+}
+
+.stepLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.note {
+  margin: 1.8rem 0 0;
+  color: var(--ink-3);
+  font-size: 0.95rem;
+}
+
+/* The other two doors */
+
+.others {
+  padding: 3.5rem 0 4.5rem;
+  border-top: 1px solid var(--line);
+}
+
+.otherGrid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1.25rem;
+  margin-top: 1.2rem;
+}
+
+.other {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  padding: 1.4rem 1.6rem;
+  border-radius: 20px;
+  color: var(--ink);
+  text-decoration: none;
+  background: var(--card);
+  box-shadow: inset 0 0 0 1px var(--line);
+  transition: transform 0.25s ease;
+}
+
+.other:hover {
+  transform: translateY(-2px);
+}
+
+.other strong {
+  display: block;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 1.7rem;
+  line-height: 1.1;
+}
+
+.other small {
+  display: block;
+  margin-top: 0.3rem;
+  color: var(--ink-2);
+  font-size: 0.95rem;
+}
+
+.other svg {
+  flex: none;
+  color: var(--blue);
+}
+
+@media (max-width: 960px) {
+  .hero {
+    grid-template-columns: 1fr;
+  }
+
+  .heroGroup {
+    justify-self: start;
+    transform: none;
+  }
+
+  .beats {
+    grid-template-columns: 1fr 1fr;
+    row-gap: 2.5rem;
+  }
+
+  .beats::before {
+    display: none;
+  }
+
+  .startSteps,
+  .otherGrid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  .beats,
+  .getGrid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .heroGroup {
+    animation: none;
+  }
+}

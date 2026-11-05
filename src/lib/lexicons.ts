@@ -1,0 +1,144 @@
+// Loads the lexicon schemas in lexicons/ (fetched by `pnpm lexicons`, pinned
+// in lexicons.json) for the reference pages. Runs at build time only.
+//
+// The proposal names its lexicons group.opensocial.*. The schemas on the
+// network are the reference host's, published as fyi.opensocial.*. Pages show
+// the proposal's name and say where the schema is published, as the old site
+// did. Whether these are the right schemas to show is open (docs/lexicons.md).
+// The raw JSON on each page is left as published.
+
+import { readdirSync, readFileSync } from "node:fs";
+import { join, relative, sep } from "node:path";
+
+export const PUBLISHED_PREFIX = "fyi.opensocial.";
+export const PROPOSAL_PREFIX = "group.opensocial.";
+
+// biome-ignore lint/suspicious/noExplicitAny: lexicon defs are open-ended JSON
+export type LexDef = Record<string, any>;
+
+export interface LexiconDoc {
+  lexicon: 1;
+  id: string;
+  description?: string;
+  defs: Record<string, LexDef>;
+}
+
+export interface Lexicon {
+  /** The NSID it's published under, e.g. fyi.opensocial.declaration. */
+  publishedId: string;
+  /** The NSID the site shows, e.g. group.opensocial.declaration. */
+  id: string;
+  /** The page's URL, e.g. /reference/lexicons/group-opensocial-declaration/. */
+  href: string;
+  /** The schema with every fyi.opensocial name shown as group.opensocial. */
+  doc: LexiconDoc;
+  /** The schema exactly as published. */
+  published: LexiconDoc;
+  /** The main def's type, or "defs" for a schema of shared definitions. */
+  kind: string;
+  description?: string;
+  /** Where it was fetched from, from lexicons.json. */
+  resolution?: { uri: string; cid: string };
+  /** Listed in lexicons.json, rather than pulled in because another schema refers to it. */
+  listed: boolean;
+}
+
+const ROOT = process.cwd();
+const DIR = join(ROOT, "lexicons");
+
+// URLs use hyphens, not dots, as atproto.com and docs.bsky.app do. A dot in
+// the last path segment reads as a file extension to Next's dev server and to
+// some static hosts.
+export function lexiconHref(id: string): string {
+  return `/reference/lexicons/${id.replaceAll(".", "-")}/`;
+}
+
+export function toDisplayId(nsid: string): string {
+  return nsid.startsWith(PUBLISHED_PREFIX)
+    ? PROPOSAL_PREFIX + nsid.slice(PUBLISHED_PREFIX.length)
+    : nsid;
+}
+
+function rename<T>(value: T): T {
+  if (typeof value === "string") return value.replaceAll(PUBLISHED_PREFIX, PROPOSAL_PREFIX) as T;
+  if (Array.isArray(value)) return value.map(rename) as T;
+  if (value && typeof value === "object") {
+    return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, rename(v)])) as T;
+  }
+  return value;
+}
+
+function jsonFiles(dir: string): string[] {
+  return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+    const path = join(dir, entry.name);
+    if (entry.isDirectory()) return jsonFiles(path);
+    return entry.name.endsWith(".json") ? [path] : [];
+  });
+}
+
+interface Manifest {
+  lexicons: string[];
+  resolutions: Record<string, { uri: string; cid: string }>;
+}
+
+let cache: Map<string, Lexicon> | undefined;
+
+function load(): Map<string, Lexicon> {
+  if (cache) return cache;
+  const manifest: Manifest = JSON.parse(readFileSync(join(ROOT, "lexicons.json"), "utf8"));
+  const listed = new Set(manifest.lexicons);
+  const byId = new Map<string, Lexicon>();
+
+  for (const file of jsonFiles(DIR)) {
+    const published: LexiconDoc = JSON.parse(readFileSync(file, "utf8"));
+    const expected = relative(DIR, file)
+      .replace(/\.json$/, "")
+      .split(sep)
+      .join(".");
+    if (published.id !== expected) {
+      throw new Error(`${file} holds ${published.id}, expected ${expected}`);
+    }
+    const main = published.defs.main;
+    const id = toDisplayId(published.id);
+    const lexicon: Lexicon = {
+      publishedId: published.id,
+      id,
+      href: lexiconHref(id),
+      doc: rename(published),
+      published,
+      kind: main?.type ?? "defs",
+      description: rename(main?.description ?? published.description),
+      resolution: manifest.resolutions[published.id],
+      listed: listed.has(published.id),
+    };
+    byId.set(lexicon.id, lexicon);
+  }
+
+  cache = new Map([...byId].sort(([a], [b]) => a.localeCompare(b)));
+  return cache;
+}
+
+export function allLexicons(): Lexicon[] {
+  return [...load().values()];
+}
+
+export function getLexicon(id: string): Lexicon | undefined {
+  return load().get(id);
+}
+
+export function getLexiconBySlug(slug: string): Lexicon | undefined {
+  return allLexicons().find((l) => l.href === lexiconHref(slug));
+}
+
+export function slugOf(lexicon: Lexicon): string {
+  return lexicon.id.replaceAll(".", "-");
+}
+
+/** Link target for a ref like "group.opensocial.defs#roleRef", or null if that schema isn't installed. */
+export function refHref(ref: string, fromId: string): string | null {
+  const [nsid, def] = ref.split("#");
+  const target = nsid || fromId;
+  if (!load().has(target)) return null;
+  const anchor = def && def !== "main" ? `#${def}` : "";
+  return target === fromId ? anchor || "#main" : `${lexiconHref(target)}${anchor}`;
+}

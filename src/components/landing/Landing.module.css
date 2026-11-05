@@ -1,0 +1,926 @@
+/* Shared */
+
+.h2 {
+  font-size: clamp(2.6rem, 5.2vw, 4.4rem);
+  margin: 0.7rem 0 1.4rem;
+}
+
+.copy p {
+  font-size: 1.15rem;
+  max-width: 33rem;
+  margin: 0 0 1rem;
+}
+
+.split {
+  display: grid;
+  grid-template-columns: 1fr 1.1fr;
+  gap: clamp(2.5rem, 6vw, 6rem);
+  align-items: center;
+}
+
+.splitFlip > :first-child {
+  order: 2;
+}
+
+.sectionHead {
+  margin-bottom: 2.5rem;
+}
+
+.sectionHeadRow {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+}
+
+.sectionHeadRow .h2 {
+  margin-bottom: 0;
+}
+
+/* Hero */
+
+.heroCopy {
+  max-width: 920px;
+  margin: 0 auto;
+  text-align: center;
+}
+
+.kicker {
+  display: inline-block;
+  margin: 0 0 1.6rem;
+  padding: 0.4rem 0.95rem;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  letter-spacing: 0.01em;
+  background: rgb(255 255 255 / 0.12);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.28);
+  backdrop-filter: blur(8px);
+}
+
+.heroTitle {
+  font-size: clamp(3.3rem, 8.6vw, 7.8rem);
+  text-shadow: 0 2px 40px rgb(6 20 70 / 0.25);
+}
+
+.heroTitle em {
+  font-style: italic;
+  white-space: nowrap;
+}
+
+.heroLede {
+  max-width: 40rem;
+  margin: 1.6rem auto 2.2rem;
+  font-size: clamp(1.08rem, 1.6vw, 1.3rem);
+  line-height: 1.55;
+  color: rgb(255 255 255 / 0.94);
+  text-shadow: 0 1px 20px rgb(6 20 70 / 0.35);
+}
+
+.heroActions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem;
+}
+
+.heroGroups {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1.5rem 2.5rem;
+  margin-top: 3.5rem;
+}
+
+.float1,
+.float2,
+.float3 {
+  animation: bob 7s ease-in-out infinite;
+}
+
+.float2 {
+  animation-duration: 8.5s;
+  animation-delay: -3s;
+}
+
+.float3 {
+  animation-duration: 9.5s;
+  animation-delay: -5s;
+}
+
+@keyframes bob {
+  50% {
+    transform: translateY(-12px);
+  }
+}
+
+@media (min-width: 1200px) {
+  .heroGroups {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    pointer-events: none;
+  }
+
+  .float1 {
+    position: absolute;
+    left: -1%;
+    top: 50%;
+  }
+
+  .float2 {
+    position: absolute;
+    right: 0;
+    top: 58%;
+  }
+
+  .float3 {
+    position: absolute;
+    left: 30%;
+    bottom: 1.5%;
+  }
+}
+
+@media (max-width: 640px) {
+  .float3 {
+    display: none;
+  }
+}
+
+/* Indoors: the walled garden */
+
+.indoors {
+  background: var(--indoor);
+  color: light-dark(#3b3832, #c9c6be);
+  padding: clamp(5rem, 11vw, 9rem) 0;
+}
+
+.indoors .h2 {
+  color: light-dark(#26231e, #ece9e2);
+}
+
+.indoors :global(.eyebrow) {
+  color: light-dark(#8a857b, #7b786f);
+}
+
+.room {
+  position: relative;
+  margin: 0;
+  padding: 0 0 2rem;
+}
+
+/* A window with the blinds down: thin lines of sky between the slats. */
+.blinds {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 58%;
+  height: 74%;
+  border-radius: 6px;
+  border: 12px solid light-dark(#f1eee8, #22242b);
+  outline: 1px solid light-dark(#cdc7bc, #2e3038);
+  background:
+    linear-gradient(to bottom, light-dark(#c9c2b5, #2a2c34) 0 10px, transparent 10px),
+    repeating-linear-gradient(
+      to bottom,
+      light-dark(#e9e4da, #24262d) 0,
+      light-dark(#d3cdc1, #191b21) 19px,
+      light-dark(#9cc6f7, #2a4c8c) 19px,
+      light-dark(#cfe5ff, #3d64aa) 22px
+    );
+  box-shadow:
+    inset 0 0 40px rgb(0 0 0 / 0.1),
+    0 20px 40px -24px rgb(0 0 0 / 0.3);
+}
+
+/* The cord. */
+.blinds::after {
+  content: "";
+  position: absolute;
+  right: 14px;
+  top: 0;
+  width: 2px;
+  height: 70%;
+  background: light-dark(#b9b2a5, #3a3c45);
+  border-radius: 2px;
+}
+
+.fc {
+  position: relative;
+  margin: 18% 0 0 16%;
+  border-radius: 16px;
+  background: var(--indoor-card);
+  color: var(--indoor-ink);
+  box-shadow:
+    0 1px 2px rgb(0 0 0 / 0.06),
+    0 30px 60px -30px rgb(0 0 0 / 0.35);
+  font-size: 0.95rem;
+}
+
+.fcBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.85rem 1.1rem;
+  border-bottom: 1px solid light-dark(#e2ded6, #2b2d36);
+}
+
+.fcLogo {
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: light-dark(#7a756c, #8a877f);
+}
+
+.fcDots {
+  display: flex;
+  gap: 5px;
+}
+
+.fcDots i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: light-dark(#cfcac1, #3a3c45);
+}
+
+.fcGroup {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  padding: 1rem 1.1rem 0.5rem;
+}
+
+.fcGroup strong {
+  display: block;
+  color: light-dark(#3b3832, #d6d3cb);
+}
+
+.fcGroup small {
+  font-size: 0.8rem;
+}
+
+.fcAvatar {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: light-dark(#d6d1c8, #2c2e37);
+  font-weight: 600;
+  font-size: 0.85rem;
+}
+
+.fcNotices {
+  list-style: none;
+  margin: 0;
+  padding: 0.6rem 1.1rem 5.5rem;
+  display: grid;
+  gap: 0.5rem;
+}
+
+.fcNotices li {
+  position: relative;
+  padding: 0.65rem 0.8rem 0.65rem 1.9rem;
+  border-radius: 10px;
+  background: light-dark(#e9e6e0, #262830);
+  font-size: 0.88rem;
+}
+
+.fcNotices li::before {
+  content: "";
+  position: absolute;
+  left: 0.8rem;
+  top: 50%;
+  width: 7px;
+  height: 7px;
+  margin-top: -3.5px;
+  border-radius: 50%;
+  background: #d9534f;
+}
+
+.fcDialog {
+  position: absolute;
+  right: -4%;
+  bottom: -9%;
+  width: min(300px, 78%);
+  padding: 1.1rem 1.2rem;
+  border-radius: 16px;
+  background: light-dark(#ffffff, #2b2d36);
+  color: light-dark(#26231e, #e4e1da);
+  box-shadow: 0 30px 70px -20px rgb(0 0 0 / 0.45);
+}
+
+.fcDialog strong {
+  font-size: 1.05rem;
+}
+
+.fcDialog p {
+  margin: 0.4rem 0 0.3rem;
+  font-size: 0.85rem;
+  color: light-dark(#7a756c, #9d9a92);
+}
+
+.fcDialog ul {
+  margin: 0 0 1rem;
+  padding-left: 1.1rem;
+  font-size: 0.88rem;
+}
+
+.fcButtons {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.6rem;
+  font-size: 0.85rem;
+}
+
+.fcButtons span {
+  padding: 0.45rem 0.9rem;
+  border-radius: 999px;
+}
+
+.fcStay {
+  background: light-dark(#3b3832, #e4e1da);
+  color: light-dark(#ffffff, #1b1d24);
+}
+
+/* Outdoors: the same group, free to leave */
+
+.outdoors {
+  position: relative;
+  padding: clamp(6rem, 12vw, 10rem) 0 clamp(5rem, 10vw, 8rem);
+  background: linear-gradient(
+    to bottom,
+    light-dark(#cfe5ff, #0d2150) 0%,
+    light-dark(#e9f3ff, #081530) 45%,
+    var(--paper) 100%
+  );
+}
+
+.switch {
+  display: grid;
+  grid-template-columns: auto auto 1fr;
+  align-items: center;
+  gap: 1rem;
+  margin: 0;
+}
+
+.oldApp {
+  display: grid;
+  gap: 0.2rem;
+  padding: 1.1rem 1.2rem;
+  border-radius: 14px;
+  border: 1px dashed var(--line);
+  color: var(--ink-3);
+  font-size: 0.9rem;
+  filter: grayscale(1);
+  opacity: 0.75;
+}
+
+.oldApp span {
+  text-decoration: line-through;
+}
+
+.switchArrow {
+  color: var(--ink-3);
+}
+
+.newApp {
+  padding: 1.5rem 1.6rem;
+  border-radius: 20px;
+  background: var(--card);
+  box-shadow:
+    inset 0 0 0 1px var(--line),
+    var(--shadow);
+}
+
+.newAppTitle {
+  font-weight: 600;
+  font-size: 1.1rem;
+}
+
+.newApp p {
+  margin: 0.8rem 0 0.4rem;
+  font-size: 0.8rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+.newApp ul {
+  list-style: none;
+  margin: 0 0 1rem;
+  padding: 0;
+  display: grid;
+  gap: 0.55rem;
+}
+
+.newApp li {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.newApp li svg {
+  flex: none;
+  color: var(--green);
+}
+
+.newApp code {
+  font-family: var(--font-mono);
+  font-size: 0.88em;
+}
+
+.newApp small {
+  display: inline-block;
+  padding: 0.35rem 0.75rem;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  color: var(--green);
+  background: color-mix(in oklab, var(--green) 12%, transparent);
+}
+
+/* How it works */
+
+.how {
+  padding: clamp(5rem, 10vw, 8rem) 0;
+}
+
+.howGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: clamp(3rem, 6vw, 6rem);
+  align-items: center;
+}
+
+.steps {
+  list-style: none;
+  counter-reset: step;
+  margin: 2rem 0 0;
+  padding: 0;
+  display: grid;
+  gap: 1.6rem;
+}
+
+.steps li {
+  counter-increment: step;
+  position: relative;
+  padding-left: 3.4rem;
+}
+
+.steps li::before {
+  content: counter(step);
+  position: absolute;
+  left: 0;
+  top: -0.1rem;
+  display: grid;
+  place-items: center;
+  width: 2.3rem;
+  height: 2.3rem;
+  border-radius: 50%;
+  font-family: var(--font-display);
+  font-size: 1.3rem;
+  color: var(--blue);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--blue) 35%, transparent);
+}
+
+.steps h3 {
+  font-size: 1.2rem;
+  letter-spacing: -0.01em;
+}
+
+.steps p {
+  margin: 0.35rem 0 0;
+  color: var(--ink-2);
+}
+
+.orbit {
+  container-type: inline-size;
+  position: relative;
+  width: 100%;
+  max-width: 540px;
+  aspect-ratio: 1;
+  justify-self: center;
+}
+
+.orbitLines {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.orbitRing {
+  fill: none;
+  stroke: var(--line);
+  stroke-width: 1;
+  stroke-dasharray: 3 6;
+}
+
+.orbitLine {
+  stroke: color-mix(in oklab, var(--blue) 45%, transparent);
+  stroke-width: 1.5;
+  stroke-dasharray: 2 8;
+  animation: flow 2.6s linear infinite;
+}
+
+@keyframes flow {
+  to {
+    stroke-dashoffset: -40;
+  }
+}
+
+/* A round window of sky in the middle, with the group in it. */
+.orbitCenter {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 54%;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  overflow: hidden;
+  background:
+    radial-gradient(110% 60% at 50% 110%, var(--field-2) 0 45%, transparent 46%),
+    linear-gradient(to bottom, var(--sky-1), var(--sky-2) 45%, var(--sky-3) 80%);
+  box-shadow:
+    0 30px 60px -25px rgb(10 40 120 / 0.55),
+    inset 0 0 0 1px rgb(255 255 255 / 0.2);
+}
+
+.orbitCenter > * {
+  transform: scale(0.82);
+}
+
+.orbitApp {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.55rem 0.85rem;
+  border-radius: 14px;
+  font-size: 0.88rem;
+  font-weight: 500;
+  white-space: nowrap;
+  background: var(--card);
+  box-shadow:
+    inset 0 0 0 1px var(--line),
+    var(--shadow);
+  --r: 37.5cqw;
+  transform: translate(-50%, -50%)
+    translate(calc(cos(var(--angle)) * var(--r)), calc(sin(var(--angle)) * var(--r)));
+}
+
+.orbitApp svg {
+  color: var(--blue);
+}
+
+/* Doors */
+
+.doors {
+  padding: clamp(5rem, 10vw, 8rem) 0;
+  background: var(--paper);
+}
+
+.doorGrid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.25rem;
+}
+
+.door {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 24px;
+  color: var(--ink);
+  text-decoration: none;
+  background: var(--card);
+  box-shadow:
+    inset 0 0 0 1px var(--line),
+    var(--shadow);
+  transition:
+    transform 0.3s ease,
+    box-shadow 0.3s ease;
+}
+
+.door:hover {
+  transform: translateY(-4px);
+  box-shadow:
+    inset 0 0 0 1px var(--line),
+    0 24px 50px -20px rgb(10 22 48 / 0.35);
+}
+
+.doorScene {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  height: 230px;
+  overflow: hidden;
+}
+
+.doorScene::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  left: -15%;
+  right: -15%;
+  bottom: -62%;
+  height: 90%;
+  border-radius: 50%;
+  background: var(--field-2);
+  box-shadow: 0 -18px 0 0 var(--field-1);
+}
+
+.door[data-tone="sunrise"] .doorScene {
+  background: linear-gradient(
+    to bottom,
+    light-dark(#ff8a65, #2a1c4f),
+    light-dark(#ffb870, #6a3a6e) 55%,
+    light-dark(#ffe2a8, #c86a5c)
+  );
+}
+
+.door[data-tone="field"] .doorScene {
+  background: linear-gradient(to bottom, var(--sky-1), var(--sky-2) 50%, var(--sky-3));
+}
+
+.door[data-tone="sky"] .doorScene {
+  background: linear-gradient(
+    to bottom,
+    light-dark(#0e1f5c, #02050f),
+    light-dark(#3150b8, #0d2160) 55%,
+    light-dark(#7b8fe0, #22407c)
+  );
+}
+
+.doorBody {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  padding: 1.5rem 1.6rem 1.7rem;
+}
+
+.doorBody h3 {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 2rem;
+  line-height: 1.05;
+}
+
+.doorBody p {
+  margin: 0.7rem 0 1.2rem;
+  color: var(--ink-2);
+}
+
+.doorMore {
+  margin-top: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  color: var(--blue);
+  font-weight: 500;
+}
+
+/* Projects */
+
+.projects {
+  padding: clamp(5rem, 10vw, 8rem) 0;
+  background: var(--paper-2);
+}
+
+.projectGrid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.25rem;
+}
+
+.project {
+  display: block;
+  padding: 1.6rem;
+  border-radius: 20px;
+  color: var(--ink);
+  text-decoration: none;
+  background: var(--card);
+  box-shadow: inset 0 0 0 1px var(--line);
+  transition:
+    transform 0.25s ease,
+    box-shadow 0.25s ease;
+}
+
+.project:hover {
+  transform: translateY(-3px);
+  box-shadow:
+    inset 0 0 0 1px var(--line),
+    var(--shadow);
+}
+
+.projectKind {
+  display: inline-block;
+  padding: 0.25rem 0.65rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--blue);
+  background: color-mix(in oklab, var(--blue) 10%, transparent);
+}
+
+.project h3 {
+  margin-top: 1rem;
+  font-size: 1.35rem;
+  letter-spacing: -0.01em;
+}
+
+.project p {
+  margin: 0.4rem 0 0;
+  color: var(--ink-2);
+}
+
+.draftNote {
+  margin: 1.5rem 0 0;
+  font-size: 0.85rem;
+  color: var(--ink-3);
+}
+
+/* The standard */
+
+.standard {
+  padding: clamp(5rem, 10vw, 8rem) 0;
+}
+
+.standardGrid {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  gap: clamp(3rem, 6vw, 6rem);
+  align-items: center;
+}
+
+.standardGrid p {
+  font-size: 1.15rem;
+  color: var(--ink-2);
+  max-width: 34rem;
+}
+
+.standardLinks {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1rem;
+  margin-top: 2rem;
+}
+
+.textLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  color: var(--ink);
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.textLink:hover {
+  text-decoration: underline;
+}
+
+.lexStack {
+  display: grid;
+  gap: 0.6rem;
+}
+
+.lex {
+  display: grid;
+  gap: 0.15rem;
+  padding: 0.9rem 1.1rem 0.9rem 1.3rem;
+  border-radius: 14px;
+  background: var(--card);
+  box-shadow: inset 0 0 0 1px var(--line);
+  border-left: 3px solid var(--sky-3);
+}
+
+.lex:nth-child(2) {
+  margin-left: 1.5rem;
+}
+
+.lex:nth-child(3) {
+  margin-left: 3rem;
+}
+
+.lex:nth-child(4) {
+  margin-left: 1.5rem;
+}
+
+.lex code {
+  font-family: var(--font-mono);
+  font-size: 0.9rem;
+  color: var(--blue);
+}
+
+.lex span {
+  font-size: 0.88rem;
+  color: var(--ink-3);
+}
+
+/* Closing: the same sky at dusk */
+
+.dusk {
+  --cloud: light-dark(#ffd3dc, #6f86c2);
+  --sun: light-dark(#ffb867, #eef2ff);
+  --sun-glow: light-dark(rgb(255 150 90 / 0.55), rgb(180 200 255 / 0.2));
+  --sun-top: 58%;
+  --sun-right: 20%;
+  --field-1: light-dark(#4f7d55, #123a30);
+  --field-2: light-dark(#2d5a3d, #0c2b23);
+  --field-3: light-dark(#163a28, #07201a);
+  background: linear-gradient(
+    to bottom,
+    light-dark(#152a74, #02050f) 0%,
+    light-dark(#4b3ea4, #061236) 40%,
+    light-dark(#d4668c, #10285e) 70%,
+    light-dark(#ffb36b, #23457f) 88%,
+    light-dark(#ffd9a0, #3a5a92) 100%
+  );
+}
+
+.closing {
+  text-align: center;
+  padding-top: 2rem;
+}
+
+.closingTitle {
+  font-size: clamp(3rem, 7.5vw, 6.4rem);
+  margin-bottom: 2.2rem;
+  text-shadow: 0 2px 40px rgb(30 10 60 / 0.3);
+}
+
+/* Smaller screens */
+
+@media (max-width: 900px) {
+  .split,
+  .howGrid,
+  .standardGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .splitFlip > :first-child {
+    order: 0;
+  }
+
+  .doorGrid,
+  .projectGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .lex:nth-child(n) {
+    margin-left: 0;
+  }
+}
+
+@media (max-width: 560px) {
+  .switch {
+    grid-template-columns: 1fr;
+  }
+
+  .switchArrow {
+    transform: rotate(90deg);
+    justify-self: center;
+  }
+
+  .fc {
+    margin: 22% 0 0 6%;
+  }
+
+  .fcDialog {
+    right: -2%;
+    bottom: -12%;
+  }
+
+  .orbitApp {
+    --r: 33cqw;
+    font-size: 0.78rem;
+    padding: 0.45rem 0.65rem;
+  }
+
+  .orbitCenter > * {
+    transform: scale(0.6);
+  }
+
+  .orbitApp svg {
+    width: 16px;
+    height: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .float1,
+  .float2,
+  .float3,
+  .orbitLine {
+    animation: none;
+  }
+}
