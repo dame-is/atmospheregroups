@@ -72,7 +72,7 @@ function Stage() {
     dispatch({ type: "outside" });
     setWall(calm() ? null : "breaking");
     setReveal((r) => r + 1);
-    setSaid("The walls are down. Riverside Book Club has its own account now.");
+    setSaid("The walls are down. No Boys Book Club has its own account now.");
   };
 
   const inside = () => {

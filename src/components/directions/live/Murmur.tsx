@@ -122,7 +122,7 @@ function Room() {
           id="murmur-say"
           value={text}
           onChange={(e) => setText(e.target.value)}
-          placeholder="Message Riverside Book Club"
+          placeholder="Message No Boys Book Club"
           autoComplete="off"
         />
         <button type="submit" disabled={!text.trim()} aria-label="Send">

@@ -50,7 +50,7 @@ export function Albedo() {
             </figure>
 
             <aside className={`${a.side} ${w.rise}`} style={delay(0.32)}>
-              <p className={a.kicker}>Album · Riverside Book Club</p>
+              <p className={a.kicker}>Album · No Boys Book Club</p>
               <h2 className={a.album}>Summer picnic</h2>
               <p className={a.count}>
                 <b key={`p-${state.photoTotal}`} className={a.bump}>

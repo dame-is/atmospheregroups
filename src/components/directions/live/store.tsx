@@ -49,7 +49,7 @@ export function hostOf(id: string) {
 }
 
 export const GROUP = {
-  name: "Riverside Book Club",
+  name: "No Boys Book Club",
   did: "did:plc:rvbk7q2m4xz6tyl3hcw5np",
   shortDid: "did:plc:rvbk7q…5np",
   walledId: "friendcorp.com/groups/88213",
@@ -161,8 +161,8 @@ const initial: State = {
     { id: "mara", name: "Mara Ellison", color: "#ff7a59", role: "admin" },
     { id: "you", name: "You", color: "#14161c", role: "admin", you: true },
     { id: "priya", name: "Priya Raman", color: "#4f8dff", role: "moderator" },
-    { id: "jonah", name: "Jonah Abebe", color: "#e8a400", role: "moderator" },
-    { id: "sam", name: "Sam Okafor", color: "#a66bff", role: "member" },
+    { id: "jonah", name: "June Abebe", color: "#e8a400", role: "moderator" },
+    { id: "sam", name: "Nia Okafor", color: "#a66bff", role: "member" },
     { id: "ada", name: "Ada Lindqvist", color: "#16b3a4", role: "member" },
   ],
   hidden: { total: 208, admins: 1, moderators: 0 },
@@ -227,7 +227,7 @@ const initial: State = {
   log: [],
   changes: 0,
   receipt: null,
-  suggestions: ["Rosa Diaz", "Theo Park", "Ines Moreau", "Kwame Mensah"],
+  suggestions: ["Rosa Diaz", "Tess Park", "Ines Moreau", "Kemi Mensah"],
 };
 
 export type Action =

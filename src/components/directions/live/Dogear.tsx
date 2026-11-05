@@ -35,7 +35,7 @@ export function Dogear() {
           <div className={g.body}>
             <section className={g.now} aria-labelledby="dogear-now">
               <p className={`${g.label} ${w.rise}`} style={delay(0.2)}>
-                Riverside Book Club is reading
+                No Boys Book Club is reading
               </p>
               <h2 id="dogear-now" className={`${g.book} ${w.rise}`} style={delay(0.3)}>
                 The Overstory

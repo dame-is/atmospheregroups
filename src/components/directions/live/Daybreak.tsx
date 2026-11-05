@@ -52,7 +52,7 @@ export function Daybreak() {
                 The Overstory, part two
               </h2>
               <p className={`${d.where} ${w.rise}`} style={delay(0.44)}>
-                Riverside Library, room 2 · Riverside Book Club
+                Oak Hill Library, room 2 · No Boys Book Club
               </p>
               <div className={`${d.going} ${w.rise}`} style={delay(0.5)}>
                 <span className={d.faces}>

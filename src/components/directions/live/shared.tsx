@@ -63,7 +63,7 @@ export function Gone({
       <p className={w.goneKicker}>You left {name}</p>
       <h2 className={w.goneTitle}>{name} says goodbye. The group doesn't.</h2>
       <p className={w.goneText}>
-        Riverside Book Club is still {memberTotal(state)} members with the same roles, in its own
+        No Boys Book Club is still {memberTotal(state)} members with the same roles, in its own
         account.{" "}
         {others.length
           ? `It carries on in ${list(others)}.`
