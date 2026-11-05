@@ -1,8 +1,8 @@
 /*
   Orbit as a story. Shares Orbit's tokens and most of its pieces
   (orbit.module.css); this file holds what differs: the stage doesn't stick,
-  a segmented bar shows the story playing, and the page after it scrolls
-  normally.
+  a segmented bar shows the story playing, controls sit under the text, and
+  the page after it scrolls normally.
 */
 
 /* The story is one screen, not a sticky stage over a long scroll. */
@@ -62,6 +62,11 @@
   background: var(--rule);
 }
 
+/* The chapter you're on shows even before its bar starts to fill. */
+.segs button[data-state="now"] .track {
+  background: rgb(22 23 27 / 0.32);
+}
+
 .fill {
   display: block;
   height: 100%;
@@ -100,55 +105,33 @@
   color: var(--ink);
 }
 
-.ctrls {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  transition: opacity 0.25s ease;
-}
-
-.arrow,
-.toggle {
-  all: unset;
-  display: grid;
-  place-items: center;
-  width: 32px;
-  height: 32px;
-  border: 1px solid var(--rule);
-  border-radius: 50%;
-  cursor: pointer;
-  color: var(--ink);
-  transition:
-    background-color 0.2s ease,
-    border-color 0.2s ease,
-    opacity 0.2s ease;
-}
-
-.arrow:hover {
-  border-color: var(--ink);
-}
-
-.arrow:disabled {
-  opacity: 0.3;
-  cursor: default;
-}
-
-.toggle {
-  border-color: var(--ink);
-  background: var(--ink);
-  color: var(--paper);
-}
-
-.segs button:focus-visible,
-.arrow:focus-visible,
-.toggle:focus-visible {
+.segs button:focus-visible {
   outline: 1.5px solid var(--ink);
   outline-offset: 3px;
   border-radius: 4px;
 }
 
-.arrow:focus-visible,
+/* The phone's pause button and hint; wider screens use the deck instead. */
+.ctrls,
+.hint {
+  display: none;
+}
+
+.toggle {
+  all: unset;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  cursor: pointer;
+  background: var(--ink);
+  color: var(--paper);
+}
+
 .toggle:focus-visible {
+  outline: 1.5px solid var(--ink);
+  outline-offset: 3px;
   border-radius: 50%;
 }
 
@@ -160,7 +143,7 @@
 
 .hint {
   grid-column: 1 / -1;
-  margin: 14px 0 0;
+  margin: 4px 0 0;
   font: 10.5px / 1.3 var(--mono);
   letter-spacing: 0.05em;
   text-transform: uppercase;
@@ -193,22 +176,36 @@
   -webkit-tap-highlight-color: transparent;
 }
 
-/* ------------------------------------------------------------- the text */
+/* ------------------------------------------------- the text and the deck */
 
-.head {
+/* On wider screens the chapter's text and the controls share the left
+   column, the text resting on the controls. The controls keep their place
+   from chapter to chapter, so Next stays under the pointer. */
+.col {
   position: absolute;
   z-index: 4;
+  top: 132px;
+  bottom: 92px;
   left: var(--col-left);
-  top: 38svh;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  pointer-events: none;
+}
+
+/* Low in the column, but if a chapter ever runs out of room it starts at the
+   top rather than spilling over the bar. */
+.col > :first-child {
+  margin-top: auto;
+}
+
+.head {
   pointer-events: none;
 }
 
 .panel {
-  position: absolute;
-  z-index: 4;
-  left: var(--col-left);
-  top: max(17svh, 150px);
   width: var(--col-w);
+  pointer-events: auto;
   animation: panel-in 0.5s ease both;
 }
 
@@ -219,6 +216,129 @@
   }
 }
 
+.deck {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin-top: 40px;
+  pointer-events: auto;
+}
+
+.back,
+.play,
+.next {
+  all: unset;
+  box-sizing: border-box;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease,
+    opacity 0.2s ease;
+}
+
+.back,
+.next {
+  height: 48px;
+  border: 1px solid var(--ink);
+  background: rgb(243 240 232 / 0.75);
+  color: var(--ink);
+}
+
+.back {
+  width: 48px;
+  border-radius: 50%;
+}
+
+.back:disabled {
+  opacity: 0.28;
+  cursor: default;
+}
+
+.next {
+  gap: 12px;
+  padding: 0 18px 0 22px;
+  border-radius: 999px;
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+
+.next small {
+  font: 10.5px / 1 var(--mono);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+  transition: color 0.2s ease;
+}
+
+.back:not(:disabled):hover,
+.next:hover {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.next:hover small {
+  color: rgb(243 240 232 / 0.7);
+}
+
+/* The big button: pause and play, with the chapter's progress around it. */
+.play {
+  position: relative;
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.play:hover {
+  background: #000;
+}
+
+.ring {
+  position: absolute;
+  top: -6px;
+  left: -6px;
+  width: 72px;
+  max-width: none;
+  height: 72px;
+  overflow: visible;
+  transform: rotate(-90deg);
+  pointer-events: none;
+}
+
+.ring circle {
+  fill: none;
+  stroke-width: 2;
+}
+
+.ringTrack {
+  stroke: var(--rule);
+}
+
+.ringFill {
+  stroke: var(--ink);
+  stroke-dasharray: 1;
+  stroke-dashoffset: calc(1 - var(--fill, 0));
+}
+
+.back:focus-visible,
+.play:focus-visible,
+.next:focus-visible {
+  outline: 1.5px solid var(--ink);
+  outline-offset: 4px;
+  border-radius: 999px;
+}
+
+.play:focus-visible {
+  outline-offset: 10px;
+}
+
 /* ------------------------------------------------- after the story */
 
 .after {
@@ -227,6 +347,7 @@
   padding: 80px var(--col-left) 56px;
   border-top: 1px solid var(--ink);
   background: var(--paper);
+  scroll-margin-top: 0;
 }
 
 .afterHead {
@@ -307,6 +428,18 @@
   }
 }
 
+/* Short desktop windows: a tighter column so the text and deck still fit. */
+@media (max-height: 760px) and (min-width: 760px) {
+  .col {
+    top: 112px;
+    bottom: 84px;
+  }
+
+  .deck {
+    margin-top: 28px;
+  }
+}
+
 @media (max-width: 759px), (max-width: 1099px) and (orientation: portrait) {
   .docs {
     margin-left: auto;
@@ -333,28 +466,35 @@
     display: none;
   }
 
-  .arrow {
-    display: none;
-  }
-
-  .toggle {
-    width: 28px;
-    height: 28px;
+  .ctrls {
+    display: flex;
+    transition: opacity 0.25s ease;
   }
 
   .hint {
-    margin-top: 4px;
-    font-size: 10.5px;
+    display: block;
   }
 
   .tap {
     inset: 96px 0 0;
   }
 
+  /* The text sits over the picture on its own; no deck. */
+  .col {
+    display: contents;
+  }
+
+  .deck {
+    display: none;
+  }
+
   .head {
+    position: absolute;
+    z-index: 4;
     left: 18px;
     right: 18px;
     top: 34svh;
+    margin: 0;
   }
 
   .lede {
@@ -362,12 +502,14 @@
   }
 
   .panel {
+    position: absolute;
+    z-index: 4;
     left: 18px;
     right: 18px;
-    top: auto;
     bottom: 86px;
     width: auto;
     max-width: 560px;
+    margin: 0;
   }
 
   .panelTop {
@@ -404,7 +546,11 @@
 
   .segs,
   .ctrls,
-  .segLabel {
+  .segLabel,
+  .back,
+  .play,
+  .next,
+  .next small {
     transition: none;
   }
 }

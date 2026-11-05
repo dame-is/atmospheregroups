@@ -19,10 +19,11 @@ import t from "./steps.module.css";
 // Orbit as a story: the same living diagram, playing through its chapters on
 // its own like a set of stories, with a segmented bar that fills as each one
 // plays. Tap or click the right side to skip ahead and the left to go back,
-// hold to pause, or use the arrow keys and the bar's buttons. It stops on the
-// last chapter. With reduced motion it doesn't play by itself; the same
-// controls step through by hand. Each chapter has its own address
-// (#walled-gardens), so a link opens onto it.
+// hold to pause, or use the arrow keys. On wider screens Back, Pause and Next
+// sit under the chapter's text; on phones there's a pause button by the bar.
+// It stops on the last chapter. Jumping to a chapter from the bar, or opening
+// a link to one (#walled-gardens), stops the story there until Play. With
+// reduced motion it doesn't play by itself; the same controls step through.
 
 const LAST = CHAPTERS.length - 1;
 const pad = (n: number) => String(n).padStart(2, "0");
@@ -38,8 +39,9 @@ const PLAY_MS = [0, 0, 0, 7000, 5000, 0];
 // A press shorter than this is a tap; longer is a hold, which pauses.
 const HOLD_MS = 220;
 
+// The chapter the address points at, or -1.
 function chapterFromHash(): number {
-  return Math.max(SLUGS.indexOf(window.location.hash.replace(/^#/, "")), 0);
+  return SLUGS.indexOf(window.location.hash.replace(/^#/, ""));
 }
 
 export function OrbitSteps() {
@@ -47,6 +49,7 @@ export function OrbitSteps() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const headRef = useRef<HTMLDivElement>(null);
   const barRef = useRef<HTMLDivElement>(null);
+  const waysRef = useRef<HTMLElement>(null);
   const simRef = useRef<OrbitSim | null>(null);
 
   const [chapter, setChapter] = useState(0);
@@ -87,6 +90,16 @@ export function OrbitSteps() {
     [open],
   );
 
+  // Going straight to a chapter stops the story on it, until Play.
+  const jump = useCallback(
+    (i: number) => {
+      setTouched(true);
+      setPaused(true);
+      open(i);
+    },
+    [open],
+  );
+
   // Keep dots out from under the first screen's headline.
   const measureQuiet = useCallback(() => {
     const sim = simRef.current;
@@ -103,7 +116,7 @@ export function OrbitSteps() {
   }, []);
 
   // The diagram and the story clock, set up once.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: set up once; open and measureQuiet are stable
+  // biome-ignore lint/correctness/useExhaustiveDependencies: set up once; open, jump and measureQuiet are stable
   useEffect(() => {
     const stage = stageRef.current;
     const canvas = canvasRef.current;
@@ -154,7 +167,7 @@ export function OrbitSteps() {
     // Hover labels still work through the tap layer: listen on the stage.
     const onMove = (e: PointerEvent) => {
       // No names popping up under the story's own controls.
-      if (barRef.current?.contains(e.target as Node)) {
+      if ((e.target as Element | null)?.closest?.("[data-controls]")) {
         sim.pointerLeave();
         return;
       }
@@ -167,12 +180,18 @@ export function OrbitSteps() {
       sim.setPageVisible(pageVisible);
       updateVisible();
     };
-    const onHash = () => open(chapterFromHash());
+    const onHash = () => {
+      const i = chapterFromHash();
+      if (i >= 0) jump(i);
+    };
     stage.addEventListener("pointermove", onMove);
     stage.addEventListener("pointerleave", onLeave);
     document.addEventListener("visibilitychange", onVisibility);
     window.addEventListener("hashchange", onHash);
-    open(chapterFromHash());
+    // A link to a chapter opens on it and waits; otherwise the story plays from the top.
+    const linked = chapterFromHash();
+    if (linked > 0) jump(linked);
+    else open(0);
 
     // One loop drives the diagram's timed parts, the bar and the story.
     let raf = 0;
@@ -197,7 +216,7 @@ export function OrbitSteps() {
 
       const sm = STORY_MS[ch];
       const fill = reducedRef.current || !sm ? 1 : Math.min(1, storyRef.current / sm);
-      barRef.current?.style.setProperty("--fill", fill.toFixed(4));
+      stage.style.setProperty("--fill", fill.toFixed(4));
       if (advancing && sm && fill >= 1 && ch < LAST) open(ch + 1);
 
       raf = requestAnimationFrame(loop);
@@ -217,14 +236,20 @@ export function OrbitSteps() {
     };
   }, []);
 
-  // Each chapter: update the address and the quiet area under the headline.
+  // Each chapter: the quiet area under the headline, which only the first one has.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: rerun when the chapter, and so the headline, changes
   useEffect(() => {
     measureQuiet();
-    const hash = chapter === 0 ? "" : `#${SLUGS[chapter]}`;
+  }, [chapter, measureQuiet]);
+
+  // The address names the chapter only while the story is stopped on it, so a
+  // link copied mid-story starts from the top and plays.
+  useEffect(() => {
+    const hash = (paused || reduced) && chapter > 0 ? `#${SLUGS[chapter]}` : "";
     if (window.location.hash !== hash) {
       window.history.replaceState(null, "", `${window.location.pathname}${hash}`);
     }
-  }, [chapter, measureQuiet]);
+  }, [chapter, paused, reduced]);
 
   // Arrow keys step through, unless typing somewhere.
   useEffect(() => {
@@ -276,6 +301,41 @@ export function OrbitSteps() {
     release();
   };
 
+  const replay = () => {
+    setTouched(true);
+    setPaused(false);
+    open(0);
+  };
+  const toWays = () =>
+    waysRef.current?.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
+
+  // Pause and play, or replay at the end. The big one has a ring that fills
+  // as the chapter plays.
+  const toggle = (className: string, big: boolean) =>
+    chapter === LAST ? (
+      <button
+        type="button"
+        className={className}
+        onClick={replay}
+        aria-label="Play the story again"
+      >
+        <Icon kind="replay" size={big ? 18 : 14} />
+      </button>
+    ) : reduced ? null : (
+      <button
+        type="button"
+        className={className}
+        onClick={() => {
+          setTouched(true);
+          setPaused((p) => !p);
+        }}
+        aria-label={paused ? "Play" : "Pause"}
+      >
+        {big ? <Ring /> : null}
+        <Icon kind={paused ? "play" : "pause"} size={big ? 16 : 12} />
+      </button>
+    );
+
   const hub = (i: number) => simRef.current?.setHubHover(i);
   const c = CHAPTERS[chapter];
   const readout = c.readout.map(([k, v]) =>
@@ -316,16 +376,13 @@ export function OrbitSteps() {
           </Link>
         </header>
 
-        <div className={t.story} ref={barRef} data-held={held || undefined}>
+        <div className={t.story} ref={barRef} data-held={held || undefined} data-controls>
           <ol className={t.segs} aria-label="Chapters">
             {LABELS.map((label, i) => (
               <li key={label}>
                 <button
                   type="button"
-                  onClick={() => {
-                    setTouched(true);
-                    open(i);
-                  }}
+                  onClick={() => jump(i)}
                   data-state={i < chapter ? "done" : i === chapter ? "now" : "next"}
                   aria-current={chapter === i ? "step" : undefined}
                   aria-label={`${pad(i)} ${label}`}
@@ -340,52 +397,8 @@ export function OrbitSteps() {
               </li>
             ))}
           </ol>
-          <div className={t.ctrls}>
-            <button
-              type="button"
-              className={t.arrow}
-              onClick={() => step(-1)}
-              disabled={chapter === 0}
-              aria-label="Back"
-            >
-              <Chevron dir={-1} />
-            </button>
-            {chapter === LAST ? (
-              <button
-                type="button"
-                className={t.toggle}
-                onClick={() => {
-                  setPaused(false);
-                  setTouched(true);
-                  open(0);
-                }}
-                aria-label="Play the story again"
-              >
-                <Icon kind="replay" />
-              </button>
-            ) : reduced ? null : (
-              <button
-                type="button"
-                className={t.toggle}
-                onClick={() => {
-                  setTouched(true);
-                  setPaused((p) => !p);
-                }}
-                aria-label={paused ? "Play" : "Pause"}
-              >
-                <Icon kind={paused ? "play" : "pause"} />
-              </button>
-            )}
-            <button
-              type="button"
-              className={t.arrow}
-              onClick={() => step(1)}
-              disabled={chapter === LAST}
-              aria-label="Next"
-            >
-              <Chevron dir={1} />
-            </button>
-          </div>
+          {/* Phones: a pause button by the bar, as in stories. */}
+          <div className={t.ctrls}>{toggle(t.toggle, false)}</div>
           {chapter === 0 && !touched ? (
             <p className={t.hint} aria-hidden="true">
               {reduced
@@ -437,38 +450,64 @@ export function OrbitSteps() {
           })}
         </div>
 
-        {chapter === 0 ? (
-          <div className={t.head} ref={headRef}>
-            <h1 className={s.headline}>
-              Groups,
-              <span>set free.</span>
-            </h1>
-            <p className={`${s.lede} ${t.lede}`}>
-              Open Social is a proposed open standard for groups on the open social web.
-            </p>
-          </div>
-        ) : (
-          <div className={t.panel} key={chapter} aria-live={playing ? "off" : "polite"}>
-            <div className={t.panelTop}>
-              <p className={s.num} aria-hidden="true">
-                {pad(chapter)}
-                <small>/{pad(LAST)}</small>
+        <div className={t.col}>
+          {chapter === 0 ? (
+            <div className={t.head} ref={headRef}>
+              <h1 className={s.headline}>
+                Groups,
+                <span>set free.</span>
+              </h1>
+              <p className={`${s.lede} ${t.lede}`}>
+                Open Social is a proposed open standard for groups on the open social web.
               </p>
-              <p className={s.kicker}>{c.kicker}</p>
             </div>
-            <h2 className={s.title}>{c.title}</h2>
-            <p className={s.body}>{c.body}</p>
+          ) : (
+            <div className={t.panel} key={chapter} aria-live={playing ? "off" : "polite"}>
+              <div className={t.panelTop}>
+                <p className={s.num} aria-hidden="true">
+                  {pad(chapter)}
+                  <small>/{pad(LAST)}</small>
+                </p>
+                <p className={s.kicker}>{c.kicker}</p>
+              </div>
+              <h2 className={s.title}>{c.title}</h2>
+              <p className={s.body}>{c.body}</p>
+              {chapter === LAST ? (
+                <p className={s.more}>
+                  <Link href="/docs/">Read the docs</Link>
+                  <Link href="/reference/lexicons/">Browse the lexicons</Link>
+                </p>
+              ) : null}
+            </div>
+          )}
+
+          {/* Wider screens: the controls sit under the text, in the same place every chapter. */}
+          <div className={t.deck} data-controls>
+            <button
+              type="button"
+              className={t.back}
+              onClick={() => step(-1)}
+              disabled={chapter === 0}
+              aria-label="Back"
+            >
+              <Chevron to="left" />
+            </button>
+            {toggle(t.play, true)}
             {chapter === LAST ? (
-              <p className={s.more}>
-                <Link href="/docs/">Read the docs</Link>
-                <Link href="/reference/lexicons/">Browse the lexicons</Link>
-              </p>
-            ) : null}
+              <button type="button" className={t.next} onClick={toWays}>
+                Pick a way in <Chevron to="down" />
+              </button>
+            ) : (
+              <button type="button" className={t.next} onClick={() => step(1)}>
+                Next <small>{LABELS[chapter + 1]}</small>
+                <Chevron to="right" />
+              </button>
+            )}
           </div>
-        )}
+        </div>
       </section>
 
-      <section className={t.after} aria-labelledby="orbit-steps-ways">
+      <section ref={waysRef} className={t.after} aria-labelledby="orbit-steps-ways">
         <h2 className={t.afterHead} id="orbit-steps-ways">
           Pick a way in.
         </h2>
@@ -509,11 +548,13 @@ export function OrbitSteps() {
   );
 }
 
-function Chevron({ dir }: { dir: number }) {
+const CHEVRONS = { left: "M10 3 5 8l5 5", right: "m6 3 5 5-5 5", down: "m3 6 5 5 5-5" };
+
+function Chevron({ to }: { to: keyof typeof CHEVRONS }) {
   return (
     <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
       <path
-        d={dir < 0 ? "M10 3 5 8l5 5" : "m6 3 5 5-5 5"}
+        d={CHEVRONS[to]}
         fill="none"
         stroke="currentColor"
         strokeWidth="1.6"
@@ -524,10 +565,20 @@ function Chevron({ dir }: { dir: number }) {
   );
 }
 
-function Icon({ kind }: { kind: "play" | "pause" | "replay" }) {
+// The chapter's progress, drawn around the big play button.
+function Ring() {
+  return (
+    <svg className={t.ring} viewBox="0 0 72 72" aria-hidden="true">
+      <circle className={t.ringTrack} cx="36" cy="36" r="35" pathLength={1} />
+      <circle className={t.ringFill} cx="36" cy="36" r="35" pathLength={1} />
+    </svg>
+  );
+}
+
+function Icon({ kind, size }: { kind: "play" | "pause" | "replay"; size: number }) {
   if (kind === "pause") {
     return (
-      <svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true">
+      <svg viewBox="0 0 16 16" width={size} height={size} aria-hidden="true">
         <rect x="3.5" y="2.5" width="3" height="11" rx="0.8" fill="currentColor" />
         <rect x="9.5" y="2.5" width="3" height="11" rx="0.8" fill="currentColor" />
       </svg>
@@ -535,13 +586,13 @@ function Icon({ kind }: { kind: "play" | "pause" | "replay" }) {
   }
   if (kind === "play") {
     return (
-      <svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true">
+      <svg viewBox="0 0 16 16" width={size} height={size} aria-hidden="true">
         <path d="M4.5 2.8v10.4L13 8Z" fill="currentColor" />
       </svg>
     );
   }
   return (
-    <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+    <svg viewBox="0 0 16 16" width={size} height={size} aria-hidden="true">
       <path
         d="M3 8a5 5 0 1 0 1.6-3.7M3 2.5v2.8h2.8"
         fill="none"
