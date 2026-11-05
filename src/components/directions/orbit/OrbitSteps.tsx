@@ -18,12 +18,13 @@ import t from "./steps.module.css";
 
 // Orbit as a story: the same living diagram, playing through its chapters on
 // its own like a set of stories, with a segmented bar that fills as each one
-// plays. Tap or click the right side to skip ahead and the left to go back,
-// hold to pause, or use the arrow keys. On wider screens Back, Pause and Next
-// sit under the chapter's text; on phones there's a pause button by the bar.
-// It stops on the last chapter. Jumping to a chapter from the bar, or opening
-// a link to one (#walled-gardens), stops the story there until Play. With
-// reduced motion it doesn't play by itself; the same controls step through.
+// plays. Tap or click the right side to skip ahead and the left to go back
+// while it keeps playing, or hold to pause. On wider screens Back, Pause and
+// Next sit under the chapter's text; on phones there's a pause button by the
+// bar. It stops on the last chapter. Back and Next (or the arrow keys),
+// choosing a chapter from the bar, and opening a link to one (#walled-gardens)
+// all stop the story where they land, until Play. With reduced motion it
+// doesn't play by itself; the same controls step through.
 
 const LAST = CHAPTERS.length - 1;
 const pad = (n: number) => String(n).padStart(2, "0");
@@ -90,7 +91,8 @@ export function OrbitSteps() {
     [open],
   );
 
-  // Going straight to a chapter stops the story on it, until Play.
+  // Taking the controls (Back, Next, the bar, a link) stops the story where it
+  // lands, until Play. Taps on the picture keep it playing, as in stories.
   const jump = useCallback(
     (i: number) => {
       setTouched(true);
@@ -259,15 +261,15 @@ export function OrbitSteps() {
       if (el?.closest("input, textarea, select, [contenteditable]")) return;
       if (e.key === "ArrowRight") {
         e.preventDefault();
-        step(1);
+        jump(chapterRef.current + 1);
       } else if (e.key === "ArrowLeft") {
         e.preventDefault();
-        step(-1);
+        jump(chapterRef.current - 1);
       }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [step]);
+  }, [jump]);
 
   // The picture: a tap moves (right side ahead, left side back), a hold
   // pauses, and a sideways swipe moves. Vertical drags scroll the page.
@@ -486,7 +488,7 @@ export function OrbitSteps() {
             <button
               type="button"
               className={t.back}
-              onClick={() => step(-1)}
+              onClick={() => jump(chapterRef.current - 1)}
               disabled={chapter === 0}
               aria-label="Back"
             >
@@ -498,7 +500,7 @@ export function OrbitSteps() {
                 Pick a way in <Chevron to="down" />
               </button>
             ) : (
-              <button type="button" className={t.next} onClick={() => step(1)}>
+              <button type="button" className={t.next} onClick={() => jump(chapterRef.current + 1)}>
                 Next <small>{LABELS[chapter + 1]}</small>
                 <Chevron to="right" />
               </button>
