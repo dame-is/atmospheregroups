@@ -1,9 +1,9 @@
 "use client";
 
-// One group, one state. Every tile on the page is a different app reading the
-// same group, so they all read from this store. A change made in one app is
-// written once, then every other app that shows it lights up.
-// All data here is made up and lives in the browser.
+// One group, one state. Every app world on the page reads the same group, so
+// they all read from this store: a change made in one app shows up in the
+// others the next time you look. All data here is made up and lives in the
+// browser.
 
 import {
   createContext,
@@ -15,22 +15,21 @@ import {
   useReducer,
 } from "react";
 
-export type AppId = "gather" | "natter" | "sundial" | "marginalia" | "shoebox" | "host";
+export type AppId = "porch" | "murmur" | "daybreak" | "albedo" | "dogear";
+export type WorldId = AppId | "open";
 export type Role = "admin" | "moderator" | "member";
 
-// The apps that read the group. The host is where it lives, not an app.
-export const APPS: AppId[] = ["gather", "natter", "sundial", "marginalia", "shoebox"];
+export const APPS: AppId[] = ["porch", "murmur", "daybreak", "albedo", "dogear"];
+export const WORLDS: WorldId[] = [...APPS, "open"];
 
-export const APP: Record<AppId, { name: string; accent: string }> = {
-  gather: { name: "Gather", accent: "#8a46c4" },
-  natter: { name: "Natter", accent: "#3aa6f5" },
-  sundial: { name: "Sundial", accent: "#f0612f" },
-  marginalia: { name: "Marginalia", accent: "#23824c" },
-  shoebox: { name: "Shoebox", accent: "#e3a100" },
-  host: { name: "Home", accent: "#2f6fe0" },
+export const WORLD: Record<WorldId, { name: string; kind: string }> = {
+  porch: { name: "Porch", kind: "the group's site" },
+  murmur: { name: "Murmur", kind: "chat" },
+  daybreak: { name: "Daybreak", kind: "calendar" },
+  albedo: { name: "Albedo", kind: "photos" },
+  dogear: { name: "Dogear", kind: "reading club" },
+  open: { name: "Open Social", kind: "the standard" },
 };
-
-export const NETWORK_ACCENT = "#2fb673";
 
 export interface Host {
   id: string;
@@ -45,10 +44,15 @@ export const HOSTS: Host[] = [
   { id: "tidewater", name: "Tidewater", domain: "pds.tidewater.example", place: "Lisbon" },
 ];
 
+export function hostOf(id: string) {
+  return HOSTS.find((h) => h.id === id) ?? HOSTS[0];
+}
+
 export const GROUP = {
   name: "Riverside Book Club",
   did: "did:plc:rvbk7q2m4xz6tyl3hcw5np",
   shortDid: "did:plc:rvbk7q…5np",
+  walledId: "friendcorp.com/groups/88213",
 };
 
 export interface Person {
@@ -56,7 +60,6 @@ export interface Person {
   name: string;
   color: string;
   role: Role;
-  note: string;
   you?: boolean;
   fresh?: number;
 }
@@ -64,27 +67,18 @@ export interface Person {
 export interface ChatLine {
   id: string;
   kind: "msg" | "sys";
-  by?: string;
+  by: string;
   text: string;
   time: string;
   photo?: number;
 }
 
-export interface Meeting {
-  id: string;
-  weekday: string;
-  day: string;
-  month: string;
-  title: string;
-  place: string;
-  base: number;
-  going: string[];
-}
-
 export interface Photo {
   id: string;
-  seed: number;
-  fresh?: boolean;
+  scene: number;
+  title: string;
+  by: string;
+  fresh?: number;
 }
 
 export interface Pick {
@@ -92,148 +86,152 @@ export interface Pick {
   title: string;
   author: string;
   votes: number;
+  cover: string;
+  ink: string;
 }
 
-export type Verb =
-  | "create"
-  | "update"
-  | "delete"
-  | "call"
-  | "move"
-  | "identity"
-  | "leave"
-  | "return";
+export type Kind = "record" | "call" | "app record" | "migration" | "app";
 
 export interface LogEntry {
   id: string;
-  verb: Verb;
+  kind: Kind;
+  op?: "create" | "update" | "delete";
   nsid: string;
   detail: string;
-  app: AppId | null;
   by: string;
   time: string;
 }
 
-export interface Sync {
+export interface Receipt {
   key: number;
-  label: string;
-  origin: boolean;
-}
-
-export interface Pulse {
-  id: number;
-  from: AppId | null;
-  to: AppId[];
+  title: string;
+  entries: LogEntry[];
+  note?: string;
+  checkIn?: boolean;
 }
 
 export interface State {
   seq: number;
+  walled: boolean;
+  outside: number;
   people: Person[];
   hidden: { total: number; admins: number; moderators: number };
   chat: ChatLine[];
-  meetings: Meeting[];
+  going: string[];
+  goingBase: number;
   photos: Photo[];
   photoTotal: number;
   picks: Pick[];
   myVote: string | null;
   records: number;
   hostId: string;
-  move: { phase: "idle" | "moving" | "done"; to: string; key: number };
-  apps: Record<AppId, boolean>;
-  missed: Record<AppId, number>;
-  sync: Partial<Record<AppId, Sync>>;
-  pulses: Pulse[];
+  move: { phase: "idle" | "moving" | "done"; from: string; to: string };
+  moves: number;
+  left: Record<AppId, boolean>;
   log: LogEntry[];
-  notice: { key: number; text: string } | null;
-  inviteOpen: boolean;
-  walled: boolean;
-  done: { invite: boolean; rsvp: boolean; move: boolean; leave: boolean };
+  receipt: Receipt | null;
+  pulse: { key: number; what: "members" | "roles" | "host" } | null;
   ambient: boolean;
+  suggestions: string[];
 }
 
-const COLORS = ["#ff7a59", "#62c067", "#7aa8ff", "#ffc94a", "#c38bff", "#3ccf9a", "#ff8fb1"];
+const COLORS = ["#ff7a59", "#2fae6b", "#4f8dff", "#e8a400", "#a66bff", "#16b3a4", "#ff6f9c"];
 
-export const SUGGESTED = ["Rosa Diaz", "Theo Park", "Ines Moreau", "Kwame Mensah"];
+// Six photos from the summer picnic. The scene numbers pick a picture in art.tsx.
+const PHOTO_TITLES = [
+  "The river at golden hour",
+  "Blanket, books and scones",
+  "Lanterns after the swap",
+  "The big field",
+  "Shelf in room 2",
+  "Fog on the footbridge",
+  "Sunset from the bridge",
+];
+
+const NEW_SCENES = [6, 3, 0, 2, 5, 1, 4];
 
 const initial: State = {
   seq: 0,
+  walled: true,
+  outside: 0,
   people: [
-    { id: "mara", name: "Mara Ellison", color: "#ff7a59", role: "admin", note: "Started the club" },
-    { id: "you", name: "You", color: "#1a1714", role: "admin", note: "Joined 2023", you: true },
-    { id: "priya", name: "Priya Raman", color: "#7aa8ff", role: "moderator", note: "Joined 2021" },
-    { id: "jonah", name: "Jonah Abebe", color: "#ffc94a", role: "moderator", note: "Joined 2022" },
-    { id: "sam", name: "Sam Okafor", color: "#c38bff", role: "member", note: "Joined 2024" },
-    { id: "ada", name: "Ada Lindqvist", color: "#3ccf9a", role: "member", note: "Joined 2025" },
+    { id: "mara", name: "Mara Ellison", color: "#ff7a59", role: "admin" },
+    { id: "you", name: "You", color: "#14161c", role: "admin", you: true },
+    { id: "priya", name: "Priya Raman", color: "#4f8dff", role: "moderator" },
+    { id: "jonah", name: "Jonah Abebe", color: "#e8a400", role: "moderator" },
+    { id: "sam", name: "Sam Okafor", color: "#a66bff", role: "member" },
+    { id: "ada", name: "Ada Lindqvist", color: "#16b3a4", role: "member" },
   ],
-  hidden: { total: 208, admins: 0, moderators: 1 },
+  hidden: { total: 208, admins: 1, moderators: 0 },
   chat: [
-    { id: "c1", kind: "sys", by: "jonah", text: "is now a moderator", time: "9:12" },
     {
-      id: "c2",
+      id: "c1",
       kind: "msg",
       by: "mara",
-      text: "Chapter 9 tonight. Bring a tree fact.",
+      text: "Chapter 9 on Thursday. Bring a tree fact.",
       time: "9:40",
     },
-    { id: "c3", kind: "msg", by: "priya", text: "I'll bring the scones again.", time: "9:42" },
+    { id: "c2", kind: "msg", by: "priya", text: "I'll bring the scones again.", time: "9:42" },
+    {
+      id: "c3",
+      kind: "msg",
+      by: "ada",
+      text: "Tree fact: a whole grove of aspens can share one root.",
+      time: "9:47",
+    },
     { id: "c4", kind: "msg", by: "sam", text: "Save me a seat by the window?", time: "9:51" },
   ],
-  meetings: [
-    {
-      id: "m1",
-      weekday: "Thu",
-      day: "14",
-      month: "Nov",
-      title: "The Overstory, part two",
-      place: "Riverside Library, room 2 · 7 pm",
-      base: 19,
-      going: ["mara", "priya", "jonah", "ada"],
-    },
-    {
-      id: "m2",
-      weekday: "Thu",
-      day: "12",
-      month: "Dec",
-      title: "December pick",
-      place: "Riverside Library · 7 pm",
-      base: 6,
-      going: [],
-    },
-    {
-      id: "m3",
-      weekday: "Sat",
-      day: "11",
-      month: "Jan",
-      title: "Winter book swap",
-      place: "Mara's place · 2 pm",
-      base: 11,
-      going: [],
-    },
-  ],
-  photos: [1, 2, 3, 4, 5, 6, 7, 8].map((n) => ({ id: `ph${n}`, seed: n })),
+  going: ["mara", "priya", "jonah", "ada"],
+  goingBase: 19,
+  photos: [0, 3, 1, 2, 4, 5].map((scene, i) => ({
+    id: `ph${scene}`,
+    scene,
+    title: PHOTO_TITLES[scene],
+    by: ["priya", "mara", "sam", "jonah", "ada", "priya"][i],
+  })),
   photoTotal: 38,
   picks: [
-    { id: "piranesi", title: "Piranesi", author: "Susanna Clarke", votes: 41 },
-    { id: "sweetgrass", title: "Braiding Sweetgrass", author: "Robin Wall Kimmerer", votes: 37 },
-    { id: "lefthand", title: "The Left Hand of Darkness", author: "Ursula K. Le Guin", votes: 29 },
+    {
+      id: "piranesi",
+      title: "Piranesi",
+      author: "Susanna Clarke",
+      votes: 41,
+      cover: "#1f4e5f",
+      ink: "#f1e6c8",
+    },
+    {
+      id: "sweetgrass",
+      title: "Braiding Sweetgrass",
+      author: "Robin Wall Kimmerer",
+      votes: 37,
+      cover: "#c9a227",
+      ink: "#2a2017",
+    },
+    {
+      id: "lefthand",
+      title: "The Left Hand of Darkness",
+      author: "Ursula K. Le Guin",
+      votes: 29,
+      cover: "#7a2e24",
+      ink: "#f3ead6",
+    },
   ],
   myVote: null,
   records: 1284,
   hostId: "meadow",
-  move: { phase: "idle", to: "meadow", key: 0 },
-  apps: { gather: true, natter: true, sundial: true, marginalia: true, shoebox: true, host: true },
-  missed: { gather: 0, natter: 0, sundial: 0, marginalia: 0, shoebox: 0, host: 0 },
-  sync: {},
-  pulses: [],
+  move: { phase: "idle", from: "meadow", to: "meadow" },
+  moves: 0,
+  left: { porch: false, murmur: false, daybreak: false, albedo: false, dogear: false },
   log: [],
-  notice: null,
-  inviteOpen: false,
-  walled: false,
-  done: { invite: false, rsvp: false, move: false, leave: false },
+  receipt: null,
+  pulse: null,
   ambient: false,
+  suggestions: ["Rosa Diaz", "Theo Park", "Ines Moreau", "Kwame Mensah"],
 };
 
 export type Action =
+  | { type: "outside" }
+  | { type: "inside" }
   | { type: "invite"; name: string }
   | { type: "ambient" }
   | { type: "role"; id: string; role: Role }
@@ -246,9 +244,7 @@ export type Action =
   | { type: "move"; to: string }
   | { type: "moved" }
   | { type: "settle" }
-  | { type: "expire"; upto: number }
-  | { type: "inviteOpen"; open: boolean }
-  | { type: "walled"; on: boolean };
+  | { type: "dismiss"; key: number };
 
 function clock() {
   return new Date().toLocaleTimeString("en-GB", { hour12: false });
@@ -265,14 +261,16 @@ export function fakeDid(name: string) {
   let h = 2166136261;
   for (const ch of name) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
   let out = "";
-  for (let i = 0; i < 6; i++) {
-    out += abc[(h >>> (i * 5)) & 31];
-  }
+  for (let i = 0; i < 6; i++) out += abc[(h >>> (i * 5)) & 31];
   return `did:plc:${out}…`;
 }
 
 export function firstName(p: Person) {
   return p.you ? "You" : p.name.split(" ")[0];
+}
+
+export function person(s: State, id: string) {
+  return s.people.find((p) => p.id === id);
 }
 
 export function memberTotal(s: State) {
@@ -285,391 +283,347 @@ export function roleCounts(s: State) {
   return { admins, moderators };
 }
 
-export function readingApps(s: State) {
-  return APPS.filter((a) => s.apps[a]).length;
+export function goingCount(s: State) {
+  return s.goingBase + s.going.length;
 }
 
-export function hostOf(id: string) {
-  return HOSTS.find((h) => h.id === id) ?? HOSTS[0];
+export function leading(s: State) {
+  return [...s.picks].sort((a, b) => b.votes - a.votes)[0];
 }
 
 type Entry = Omit<LogEntry, "id" | "time">;
 
-// Write the change once, then tell every app that shows it. Apps that are
-// switched off miss the moment but catch up from the network when they come back.
-function ripple(
+// Write a change: add its records to the log and show them as a receipt
+// under the badge.
+function write(
   s: State,
-  origin: AppId | null,
-  labels: Partial<Record<AppId, string>>,
+  title: string,
   entries: Entry[],
-  originLabel = "Saved",
+  extra: Partial<State> = {},
+  receipt: Partial<Receipt> = {},
 ): State {
   const seq = s.seq + 1;
-  const sync = { ...s.sync };
-  const missed = { ...s.missed };
-  const to: AppId[] = [];
-  for (const [app, label] of Object.entries(labels) as [AppId, string][]) {
-    if (app === origin) continue;
-    if (s.apps[app]) {
-      sync[app] = { key: seq, label, origin: false };
-      to.push(app);
-    } else {
-      missed[app] += 1;
-    }
-  }
-  if (origin && s.apps[origin]) sync[origin] = { key: seq, label: originLabel, origin: true };
   const time = clock();
-  const log = [
-    ...entries.map((e, i) => ({ ...e, id: `${seq}-${i}`, time })).reverse(),
-    ...s.log,
-  ].slice(0, 30);
-  return { ...s, seq, sync, missed, log, pulses: [...s.pulses, { id: seq, from: origin, to }] };
+  const logged = entries.map((e, i) => ({ ...e, id: `${seq}-${i}`, time }));
+  return {
+    ...s,
+    ...extra,
+    seq,
+    log: [...[...logged].reverse(), ...s.log].slice(0, 24),
+    receipt: { key: seq, title, entries: logged, ...receipt },
+  };
 }
 
-function join(s: State, name: string, by: "you" | "ambient"): State {
+function join(s: State, name: string, how: "you" | "link"): State {
   const seq = s.seq + 1;
-  const person: Person = {
-    id: `p${seq}`,
+  const id = `p${seq}`;
+  const newcomer: Person = {
+    id,
     name,
     color: COLORS[(s.people.length + seq) % COLORS.length],
     role: "member",
-    note: by === "you" ? "Joined just now" : "Joined by invite link",
     fresh: seq,
   };
   const first = name.split(" ")[0];
   const did = fakeDid(name);
-  const [m1, ...rest] = s.meetings;
-  const next: State = {
-    ...s,
-    people: [s.people[0], s.people[1], person, ...s.people.slice(2)],
-    chat: [
-      ...s.chat,
-      { id: `c${seq}`, kind: "sys", by: person.id, text: "joined the group", time: chatTime() },
-    ],
-    meetings: [{ ...m1, going: [...m1.going, person.id] }, ...rest],
-    records: s.records + 1,
-    inviteOpen: false,
-    done: by === "you" ? { ...s.done, invite: true } : s.done,
-    ambient: true,
-  };
-  const entries: Entry[] =
-    by === "you"
-      ? [
-          {
-            verb: "call",
-            nsid: "group.opensocial.createInvite",
-            detail: `invitee ${did}`,
-            app: "gather",
-            by: "you",
-          },
-          {
-            verb: "create",
-            nsid: "group.opensocial.membership",
-            detail: `rkey ${did}  roles [member]`,
-            app: "gather",
-            by: "you",
-          },
-        ]
-      : [
-          {
-            verb: "create",
-            nsid: "group.opensocial.membership",
-            detail: `rkey ${did}  roles [member]`,
-            app: null,
-            by: first.toLowerCase(),
-          },
-        ];
-  return ripple(
-    next,
-    by === "you" ? "gather" : null,
+  const entries: Entry[] = [
     {
-      gather: `${first} joined`,
-      natter: `${first} joined`,
-      sundial: `${first} is going`,
-      marginalia: "+1 reader",
-      shoebox: `Shared with ${first}`,
-      host: "+1 member",
+      kind: "record",
+      op: "create",
+      nsid: "group.opensocial.membership",
+      detail: `rkey ${did}  roles [member]`,
+      by: "the group",
     },
+    {
+      kind: "record",
+      op: "create",
+      nsid: "community.lexicon.calendar.rsvp",
+      detail: `in ${first}'s repo  status going`,
+      by: first,
+    },
+  ];
+  if (how === "you") {
+    entries.unshift({
+      kind: "call",
+      nsid: "group.opensocial.createInvite",
+      detail: `invitee ${did}`,
+      by: "you",
+    });
+  }
+  return write(
+    s,
+    how === "you" ? `You invited ${first}. ${first} joined.` : `${name} joined with an invite link`,
     entries,
-    "Invite sent",
+    {
+      people: [s.people[0], s.people[1], newcomer, ...s.people.slice(2)],
+      chat: [...s.chat, { id: `c${seq}`, kind: "sys", by: id, text: "joined", time: chatTime() }],
+      going: [...s.going, id],
+      records: s.records + 1,
+      ambient: true,
+      suggestions: s.suggestions.filter((n) => n !== name),
+      pulse: { key: seq, what: "members" },
+    },
   );
 }
 
 function reducer(s: State, a: Action): State {
   switch (a.type) {
-    case "invite": {
-      const name = a.name.trim().replace(/\s+/g, " ").slice(0, 40);
-      if (!name) return s;
-      return join(s, name, "you");
-    }
-    case "ambient": {
-      if (s.ambient) return s;
-      return join(s, "Lena Ortiz", "ambient");
-    }
-    case "role": {
-      const p = s.people.find((x) => x.id === a.id);
-      if (!p || p.you || p.role === a.role) return s;
-      const people = s.people.map((x) => (x.id === a.id ? { ...x, role: a.role } : x));
-      const first = firstName(p);
-      const text =
-        a.role === "member" ? "is a member again" : `is now ${article(a.role)} ${a.role}`;
-      const next: State = {
-        ...s,
-        people,
-        chat: [...s.chat, { id: `c${s.seq + 1}`, kind: "sys", by: p.id, text, time: chatTime() }],
-      };
-      return ripple(
-        next,
-        "gather",
-        { natter: `${first}: ${a.role}`, host: "Roles updated" },
+    case "outside": {
+      if (!s.walled) return s;
+      if (s.outside > 0) return { ...s, walled: false, outside: s.outside + 1 };
+      return write(
+        s,
+        "The group has its own account now",
         [
           {
-            verb: "update",
+            kind: "record",
+            op: "create",
+            nsid: "group.opensocial.declaration",
+            detail: `rkey self  marks ${GROUP.shortDid} as a group`,
+            by: "the group",
+          },
+          {
+            kind: "record",
+            op: "create",
+            nsid: "group.opensocial.membership",
+            detail: `× ${memberTotal(s)}  one per member, with roles`,
+            by: "the group",
+          },
+        ],
+        { walled: false, outside: 1, pulse: { key: s.seq + 1, what: "members" } },
+        { note: "This badge is the group. Switch apps and it stays the same." },
+      );
+    }
+    case "inside":
+      return s.walled ? s : { ...s, walled: true, receipt: null };
+    case "invite": {
+      const name = a.name.trim().replace(/\s+/g, " ").slice(0, 40);
+      if (!name || s.walled) return s;
+      return join(s, name, "you");
+    }
+    case "ambient":
+      return s.ambient || s.walled ? s : join(s, "Lena Ortiz", "link");
+    case "role": {
+      const p = person(s, a.id);
+      if (!p || p.you || p.role === a.role) return s;
+      const first = firstName(p);
+      const text = a.role === "member" ? "is a member again" : `is now a ${a.role}`;
+      return write(
+        s,
+        `${first} ${text}`,
+        [
+          {
+            kind: "record",
+            op: "update",
             nsid: "group.opensocial.membership",
             detail: `rkey ${fakeDid(p.name)}  roles [${a.role}]`,
-            app: "gather",
             by: "you",
           },
         ],
-        "Role saved",
+        {
+          people: s.people.map((x) => (x.id === a.id ? { ...x, role: a.role } : x)),
+          chat: [...s.chat, { id: `c${s.seq + 1}`, kind: "sys", by: p.id, text, time: chatTime() }],
+          pulse: { key: s.seq + 1, what: "roles" },
+        },
       );
     }
     case "say": {
-      const text = a.text.trim().slice(0, 140);
+      const text = a.text.trim().slice(0, 160);
       if (!text) return s;
-      const next: State = {
-        ...s,
-        chat: [...s.chat, { id: `c${s.seq + 1}`, kind: "msg", by: "you", text, time: chatTime() }],
-      };
-      return ripple(
-        next,
-        "natter",
-        {},
+      return write(
+        s,
+        "Message sent",
         [
           {
-            verb: "create",
-            nsid: "example.natter.message",
-            detail: `text "${text.length > 26 ? `${text.slice(0, 26)}…` : text}"`,
-            app: "natter",
+            kind: "app record",
+            op: "create",
+            nsid: "com.example.murmur.message",
+            detail: `Murmur's own record  "${text.length > 24 ? `${text.slice(0, 24)}…` : text}"`,
             by: "you",
           },
         ],
-        "Sent",
+        {
+          chat: [
+            ...s.chat,
+            { id: `c${s.seq + 1}`, kind: "msg", by: "you", text, time: chatTime() },
+          ],
+        },
       );
     }
     case "rsvp": {
-      const [m1, ...rest] = s.meetings;
-      const going = m1.going.includes("you");
-      const next: State = {
-        ...s,
-        meetings: [
-          { ...m1, going: going ? m1.going.filter((x) => x !== "you") : [...m1.going, "you"] },
-          ...rest,
-        ],
-        done: { ...s.done, rsvp: true },
-      };
-      const count = m1.base + m1.going.length + (going ? -1 : 1);
-      return ripple(
-        next,
-        "sundial",
-        { natter: `${count} going` },
+      const going = s.going.includes("you");
+      return write(
+        s,
+        going ? "You're not going after all" : "You're going on Thursday",
         [
           {
-            verb: going ? "delete" : "create",
+            kind: "record",
+            op: going ? "delete" : "create",
             nsid: "community.lexicon.calendar.rsvp",
-            detail: going ? "event 14 Nov" : "event 14 Nov  status going",
-            app: "sundial",
+            detail: going ? "in your repo  12 Nov meeting" : "in your repo  status going",
             by: "you",
           },
         ],
-        going ? "Removed" : "You're going",
+        { going: going ? s.going.filter((x) => x !== "you") : [...s.going, "you"] },
       );
     }
     case "photo": {
       const seq = s.seq + 1;
-      const next: State = {
-        ...s,
-        photos: [{ id: `ph${seq + 100}`, seed: seq + 7, fresh: true }, ...s.photos].slice(0, 12),
-        photoTotal: s.photoTotal + 1,
-        chat: [
-          ...s.chat,
-          {
-            id: `c${seq}`,
-            kind: "sys",
-            by: "you",
-            text: "added a photo",
-            time: chatTime(),
-            photo: seq + 7,
-          },
-        ],
-        records: s.records + 1,
-      };
-      return ripple(
-        next,
-        "shoebox",
-        { natter: "New photo" },
+      const added = s.photos.filter((p) => p.by === "you").length;
+      const scene = NEW_SCENES[added % NEW_SCENES.length];
+      const title = added === 0 ? PHOTO_TITLES[6] : `${PHOTO_TITLES[scene]}, again`;
+      return write(
+        s,
+        "Photo added to Summer picnic",
         [
           {
-            verb: "create",
-            nsid: "example.shoebox.photo",
-            detail: "album summer-picnic  blob 1.2 MB",
-            app: "shoebox",
+            kind: "app record",
+            op: "create",
+            nsid: "com.example.albedo.photo",
+            detail: "Albedo's own record  image 1.2 MB",
             by: "you",
           },
         ],
-        "Added",
+        {
+          photos: [{ id: `ph${seq}x`, scene, title, by: "you", fresh: seq }, ...s.photos].slice(
+            0,
+            9,
+          ),
+          photoTotal: s.photoTotal + 1,
+          chat: [
+            ...s.chat,
+            {
+              id: `c${seq}`,
+              kind: "sys",
+              by: "you",
+              text: "added a photo",
+              time: chatTime(),
+              photo: scene,
+            },
+          ],
+        },
       );
     }
     case "vote": {
       if (s.myVote === a.id) return s;
-      const picks = s.picks.map((p) => ({
-        ...p,
-        votes: p.votes + (p.id === a.id ? 1 : 0) - (p.id === s.myVote ? 1 : 0),
-      }));
-      const [lead, next] = [...picks].sort((x, y) => y.votes - x.votes);
-      return ripple(
-        { ...s, picks, myVote: a.id },
-        "marginalia",
-        { sundial: `Dec: ${lead.votes} to ${next.votes}` },
+      const pick = s.picks.find((p) => p.id === a.id);
+      if (!pick) return s;
+      return write(
+        s,
+        `You voted for ${pick.title}`,
         [
           {
-            verb: s.myVote ? "update" : "create",
-            nsid: "example.marginalia.vote",
-            detail: `pick "${picks.find((p) => p.id === a.id)?.title ?? ""}"`,
-            app: "marginalia",
+            kind: "app record",
+            op: s.myVote ? "update" : "create",
+            nsid: "com.example.dogear.vote",
+            detail: `Dogear's own record  "${pick.title}"`,
             by: "you",
           },
         ],
-        "Voted",
+        {
+          myVote: a.id,
+          picks: s.picks.map((p) => ({
+            ...p,
+            votes: p.votes + (p.id === a.id ? 1 : 0) - (p.id === s.myVote ? 1 : 0),
+          })),
+        },
       );
     }
     case "leave": {
-      if (!s.apps[a.app] || a.app === "host") return s;
-      const seq = s.seq + 1;
-      const name = APP[a.app].name;
-      const left = readingApps(s) - 1;
-      return {
-        ...s,
-        seq,
-        apps: { ...s.apps, [a.app]: false },
-        missed: { ...s.missed, [a.app]: 0 },
-        sync: { ...s.sync, [a.app]: undefined },
-        notice: {
-          key: seq,
-          text:
-            left > 0
-              ? `You left ${name}. Nothing in the group changed.`
-              : "You left every app. The group is still at its home.",
-        },
-        done: { ...s.done, leave: true },
-        log: [
+      if (s.left[a.app]) return s;
+      const name = WORLD[a.app].name;
+      return write(
+        s,
+        `You left ${name}`,
+        [
           {
-            id: `${seq}-0`,
-            verb: "leave" as const,
-            nsid: `${name} signed out`,
-            detail: "0 group records deleted",
-            app: a.app,
+            kind: "app",
+            nsid: `${name} disconnected`,
+            detail: "no group records changed",
             by: "you",
-            time: clock(),
           },
-          ...s.log,
-        ].slice(0, 30),
-      };
+        ],
+        { left: { ...s.left, [a.app]: true } },
+      );
     }
     case "return": {
-      if (s.apps[a.app]) return s;
-      const n = s.missed[a.app];
-      const back: State = { ...s, apps: { ...s.apps, [a.app]: true }, notice: null };
-      const out = ripple(
-        back,
-        null,
-        { [a.app]: n ? `Caught up on ${n} change${n === 1 ? "" : "s"}` : "All here" },
+      if (!s.left[a.app]) return s;
+      const name = WORLD[a.app].name;
+      return write(
+        s,
+        `Back in ${name}`,
         [
           {
-            verb: "return",
-            nsid: `${APP[a.app].name} signed in`,
-            detail: `read ${memberTotal(s)} members from the network`,
-            app: a.app,
+            kind: "app",
+            nsid: `${name} reconnected`,
+            detail: `read ${memberTotal(s)} members from ${hostOf(s.hostId).domain}`,
             by: "you",
           },
         ],
+        { left: { ...s.left, [a.app]: false } },
       );
-      return { ...out, missed: { ...out.missed, [a.app]: 0 } };
     }
     case "move": {
-      if (s.move.phase !== "idle" || a.to === s.hostId) return s;
+      if (s.walled || s.move.phase !== "idle" || a.to === s.hostId) return s;
       const to = hostOf(a.to);
-      const labels: Partial<Record<AppId, string>> = {};
-      for (const app of APPS) labels[app] = "Following the move";
-      const out = ripple(
+      return write(
         s,
-        "host",
-        labels,
+        `Moving to ${to.name}`,
         [
           {
-            verb: "move",
+            kind: "migration",
             nsid: "com.atproto.repo.importRepo",
-            detail: `${s.records.toLocaleString("en-US")} records → ${to.domain}`,
-            app: "host",
+            detail: `at ${to.domain}  ${s.records.toLocaleString("en-US")} records`,
             by: "you",
           },
         ],
-        `Moving to ${to.name}`,
+        {
+          move: { phase: "moving", from: s.hostId, to: a.to },
+          pulse: { key: s.seq + 1, what: "host" },
+        },
       );
-      return { ...out, move: { phase: "moving", to: a.to, key: out.seq } };
     }
     case "moved": {
       if (s.move.phase !== "moving") return s;
       const to = hostOf(s.move.to);
-      const labels: Partial<Record<AppId, string>> = {};
-      for (const app of APPS) labels[app] = "Nothing lost";
-      const out = ripple(
-        { ...s, hostId: to.id, done: { ...s.done, move: true } },
-        "host",
-        labels,
+      const seq = s.seq + 1;
+      return write(
+        s,
+        `Moved to ${to.name}. Nothing lost.`,
         [
           {
-            verb: "identity",
-            nsid: GROUP.shortDid,
-            detail: `service → https://${to.domain}`,
-            app: "host",
+            kind: "migration",
+            nsid: "com.atproto.identity.submitPlcOperation",
+            detail: `${GROUP.shortDid}  service → ${to.domain}`,
             by: "you",
           },
         ],
-        `Home is ${to.name}`,
+        {
+          hostId: to.id,
+          moves: s.moves + 1,
+          move: { ...s.move, phase: "done" },
+          pulse: { key: seq, what: "host" },
+          chat: [
+            ...s.chat,
+            {
+              id: `c${seq}`,
+              kind: "sys",
+              by: "group",
+              text: `moved to ${to.name}. Everyone's still here.`,
+              time: chatTime(),
+            },
+          ],
+        },
+        { checkIn: true },
       );
-      return { ...out, move: { ...s.move, phase: "done" } };
     }
     case "settle":
       return s.move.phase === "done" ? { ...s, move: { ...s.move, phase: "idle" } } : s;
-    case "expire":
-      return { ...s, pulses: s.pulses.filter((p) => p.id > a.upto) };
-    case "inviteOpen":
-      return { ...s, inviteOpen: a.open };
-    case "walled": {
-      if (a.on === s.walled) return s;
-      if (a.on) return { ...s, walled: true, inviteOpen: false, notice: null };
-      // Out in the open again: every app that's still connected finds the group.
-      const labels: Partial<Record<AppId, string>> = { host: "Group is public" };
-      for (const app of APPS) labels[app] = "Found the group";
-      const out = ripple({ ...s, walled: false }, null, labels, [
-        {
-          verb: "create",
-          nsid: "group.opensocial.declaration",
-          detail: `${GROUP.shortDid} is a group`,
-          app: null,
-          by: "you",
-        },
-      ]);
-      return out;
-    }
+    case "dismiss":
+      return s.receipt?.key === a.key ? { ...s, receipt: null } : s;
     default:
       return s;
   }
-}
-
-function article(role: Role) {
-  return role === "admin" ? "an" : "a";
 }
 
 const Ctx = createContext<{ state: State; dispatch: Dispatch<Action> } | null>(null);
@@ -677,30 +631,25 @@ const Ctx = createContext<{ state: State; dispatch: Dispatch<Action> } | null>(n
 export function LiveProvider({ children }: { children: ReactNode }) {
   const [state, dispatch] = useReducer(reducer, initial);
 
-  // Someone else joins a moment after the page opens, so the first thing a
-  // visitor sees is one change showing up everywhere at once.
+  // Someone else joins a little while after the group first steps outside,
+  // so the first change a visitor sees is one they didn't make.
+  const out = state.outside > 0;
   useEffect(() => {
-    const t = window.setTimeout(() => dispatch({ type: "ambient" }), 2600);
+    if (!out) return;
+    const t = window.setTimeout(() => dispatch({ type: "ambient" }), 9000);
     return () => window.clearTimeout(t);
-  }, []);
+  }, [out]);
 
-  // The move takes a couple of seconds, then each app confirms.
+  // A move takes a couple of seconds, then every app checks in.
   const { phase } = state.move;
   useEffect(() => {
     if (phase === "idle") return;
     const t = window.setTimeout(
       () => dispatch({ type: phase === "moving" ? "moved" : "settle" }),
-      phase === "moving" ? 2200 : 3800,
+      phase === "moving" ? 2400 : 4000,
     );
     return () => window.clearTimeout(t);
   }, [phase]);
-
-  const lastPulse = state.pulses.at(-1)?.id ?? 0;
-  useEffect(() => {
-    if (!lastPulse) return;
-    const t = window.setTimeout(() => dispatch({ type: "expire", upto: lastPulse }), 1800);
-    return () => window.clearTimeout(t);
-  }, [lastPulse]);
 
   const value = useMemo(() => ({ state, dispatch }), [state]);
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
