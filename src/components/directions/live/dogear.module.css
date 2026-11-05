@@ -1,0 +1,384 @@
+/* Dogear: a reading club on cream paper, set in Newsreader. */
+
+.world {
+  --ink: #2a2017;
+  --soft: #6f5f4c;
+  --ox: #8c2f1e;
+  --paper: #f4ecd8;
+  color: var(--ink);
+  font-family: var(--lg-dogear), Georgia, serif;
+  background: var(--paper);
+}
+
+.bg {
+  background:
+    radial-gradient(120% 80% at 20% 0%, #fbf6ea 0%, transparent 60%),
+    radial-gradient(90% 70% at 100% 100%, #eadcbc 0%, transparent 70%), var(--paper);
+}
+
+.bg::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: clamp(84px, 7.4vw, 136px);
+  width: 1.5px;
+  background: rgb(140 47 30 / 0.22);
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.brand svg {
+  border-radius: 9px;
+  box-shadow: 0 0 0 1px rgb(42 32 23 / 0.15);
+}
+
+.word {
+  font-size: 25px;
+  font-weight: 600;
+  font-style: italic;
+  letter-spacing: -0.01em;
+}
+
+.leave {
+  color: var(--soft);
+  border-color: rgb(111 95 76 / 0.45);
+  font-family: var(--font-geist), system-ui, sans-serif;
+}
+
+.body {
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(32px, 5vw, 88px);
+  width: 100%;
+  max-width: 1160px;
+  margin: 0 auto;
+}
+
+.label {
+  margin: 0;
+  font-family: var(--font-geist), system-ui, sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--soft);
+}
+
+.book {
+  margin: 18px 0 0;
+  font-size: clamp(60px, 7.6vw, 116px);
+  font-style: italic;
+  font-weight: 400;
+  font-variation-settings: "opsz" 72;
+  line-height: 0.92;
+  letter-spacing: -0.03em;
+}
+
+.author {
+  margin: 14px 0 0;
+  font-size: 24px;
+  color: var(--soft);
+}
+
+.progress {
+  display: grid;
+  gap: 10px;
+  max-width: 420px;
+  margin-top: 30px;
+  font-family: var(--font-geist), system-ui, sans-serif;
+  font-size: 14px;
+  color: var(--soft);
+}
+
+.track {
+  display: block;
+  height: 4px;
+  border-radius: 4px;
+  background: rgb(42 32 23 / 0.12);
+  overflow: hidden;
+}
+
+.track span {
+  display: block;
+  height: 100%;
+  background: var(--ox);
+}
+
+.note {
+  max-width: 420px;
+  margin: 30px 0 0;
+  padding: 2px 0 2px 18px;
+  border-left: 2px solid var(--ox);
+}
+
+.note p {
+  margin: 0;
+  font-size: 26px;
+  font-style: italic;
+  color: var(--ox);
+}
+
+.note cite {
+  display: block;
+  margin-top: 4px;
+  font-size: 15px;
+  font-style: normal;
+  color: var(--soft);
+}
+
+.readers {
+  margin: 28px 0 0;
+  font-size: 18px;
+  color: var(--soft);
+}
+
+.readers b {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.bump {
+  display: inline-block;
+  animation: bump 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@keyframes bump {
+  from {
+    transform: translateY(0.5em);
+    opacity: 0;
+  }
+}
+
+.vote {
+  display: grid;
+  gap: 22px;
+}
+
+.voteHead {
+  margin: 0;
+  font-size: 30px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+
+.covers {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.covers li {
+  display: grid;
+  gap: 12px;
+}
+
+.cover {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  aspect-ratio: 2 / 3;
+  padding: 16px 14px 14px 18px;
+  border: 0;
+  border-radius: 3px 6px 6px 3px;
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+  box-shadow:
+    inset 6px 0 0 rgb(0 0 0 / 0.18),
+    inset 8px 0 0 rgb(255 255 255 / 0.12),
+    0 22px 34px -20px rgb(42 32 23 / 0.75),
+    0 2px 4px rgb(42 32 23 / 0.2);
+  transition:
+    transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1),
+    clip-path 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+  clip-path: polygon(0 0, 100% 0, 100% 0, 100% 100%, 0 100%);
+}
+
+.cover:hover {
+  transform: translateY(-4px) rotate(-0.6deg);
+}
+
+.cover:focus-visible {
+  outline: 3px solid var(--ox);
+  outline-offset: 4px;
+}
+
+.cover[aria-pressed="true"] {
+  clip-path: polygon(0 0, calc(100% - 34px) 0, 100% 34px, 100% 100%, 0 100%);
+  transform: translateY(-6px);
+}
+
+.coverTitle {
+  font-size: clamp(17px, 1.5vw, 22px);
+  font-weight: 600;
+  line-height: 1.08;
+  letter-spacing: -0.01em;
+  padding-right: 12px;
+}
+
+.coverAuthor {
+  font-size: 13px;
+  font-style: italic;
+  opacity: 0.85;
+}
+
+.fold {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 34px;
+  height: 34px;
+  background: linear-gradient(225deg, transparent 50%, #e9dcbd 50%, #f7efdd 100%);
+  box-shadow: -3px 3px 6px rgb(0 0 0 / 0.25);
+  opacity: 0;
+  transition: opacity 0.25s ease 0.1s;
+}
+
+.cover[aria-pressed="true"] .fold {
+  opacity: 1;
+}
+
+.votes {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-geist), system-ui, sans-serif;
+  font-size: 14px;
+  color: var(--soft);
+}
+
+.votes b {
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.votes svg {
+  color: var(--ox);
+}
+
+.voteBar {
+  flex: 1;
+  height: 3px;
+  border-radius: 3px;
+  background: rgb(42 32 23 / 0.1);
+  overflow: hidden;
+}
+
+.voteBar span {
+  display: block;
+  height: 100%;
+  background: var(--ink);
+  transition: width 0.5s ease;
+}
+
+.voteNote,
+.synced {
+  margin: 0;
+  font-size: 17px;
+  font-style: italic;
+  color: var(--soft);
+}
+
+.synced {
+  font-style: normal;
+  font-family: var(--font-geist), system-ui, sans-serif;
+  font-size: 14px;
+  color: #2f5d3a;
+}
+
+.gone {
+  color: var(--ink);
+}
+
+.goneButton {
+  background: var(--ox);
+  color: var(--paper);
+  font-family: var(--font-geist), system-ui, sans-serif;
+}
+
+@media (max-width: 899px) {
+  .bg::after {
+    left: 10px;
+  }
+
+  .word {
+    font-size: 23px;
+  }
+
+  .body {
+    grid-template-columns: 1fr;
+    align-items: start;
+    gap: 40px;
+  }
+
+  .book {
+    margin-top: 12px;
+    font-size: 58px;
+  }
+
+  .author {
+    font-size: 20px;
+  }
+
+  .progress {
+    margin-top: 22px;
+  }
+
+  .note {
+    margin-top: 22px;
+  }
+
+  .note p {
+    font-size: 22px;
+  }
+
+  .readers {
+    margin-top: 20px;
+    font-size: 16px;
+  }
+
+  .voteHead {
+    font-size: 26px;
+  }
+
+  .covers {
+    gap: 12px;
+  }
+
+  .cover {
+    padding: 12px 10px 10px 14px;
+  }
+
+  .coverTitle {
+    font-size: 15px;
+  }
+
+  .coverAuthor {
+    font-size: 11.5px;
+  }
+
+  .voteNote {
+    font-size: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bump {
+    animation: none;
+  }
+
+  .cover {
+    transition: none;
+  }
+}

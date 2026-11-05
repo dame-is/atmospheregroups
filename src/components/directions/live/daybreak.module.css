@@ -1,0 +1,396 @@
+/* Daybreak: a calendar on sunrise paper. Archivo, condensed for the date and
+   wide for the wordmark and titles. */
+
+.world {
+  --ink: #2b1207;
+  --soft: #7d4a2c;
+  --hot: #e8461a;
+  --paper: #fff4e6;
+  color: var(--ink);
+  font-family: var(--lg-daybreak), var(--font-geist), system-ui, sans-serif;
+  background: #ffe7cf;
+}
+
+.bg {
+  background: linear-gradient(180deg, #fff8ee 0%, #ffecd6 42%, #ffd3ad 78%, #ffbf8f 100%);
+}
+
+.sun {
+  position: absolute;
+  left: 6vw;
+  bottom: -46vh;
+  width: 96vh;
+  height: 96vh;
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    #ff7a32 0%,
+    #ff8c45 38%,
+    rgb(255 150 80 / 0.55) 62%,
+    rgb(255 170 110 / 0) 100%
+  );
+  animation: rise 2.4s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+@keyframes rise {
+  from {
+    transform: translateY(18vh);
+    opacity: 0.4;
+  }
+}
+
+.bands {
+  position: absolute;
+  inset: 55% 0 0 0;
+  background: repeating-linear-gradient(
+    180deg,
+    transparent 0 26px,
+    rgb(255 248 238 / 0.42) 26px 29px
+  );
+  mask-image: linear-gradient(180deg, transparent, #000 40%);
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.brand svg {
+  border-radius: 9px;
+  box-shadow: 0 0 0 1px rgb(43 18 7 / 0.15);
+}
+
+.word {
+  font-size: 21px;
+  font-weight: 800;
+  font-stretch: 125%;
+  letter-spacing: -0.01em;
+}
+
+.leave {
+  color: var(--soft);
+  border-color: rgb(125 74 44 / 0.4);
+}
+
+.body {
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 4vw;
+  width: 100%;
+  max-width: 1160px;
+  margin: 0 auto;
+}
+
+.date {
+  position: relative;
+  display: grid;
+  justify-items: start;
+}
+
+.num {
+  font-size: clamp(220px, 54vh, 540px);
+  font-weight: 900;
+  font-stretch: 62%;
+  line-height: 0.78;
+  letter-spacing: -0.04em;
+  color: var(--hot);
+  mix-blend-mode: multiply;
+}
+
+.month {
+  margin-top: 0.3em;
+  padding-left: 0.3em;
+  font-size: 22px;
+  font-weight: 800;
+  font-stretch: 125%;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+}
+
+.info {
+  display: grid;
+  justify-items: start;
+  gap: 0;
+}
+
+.when {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--soft);
+}
+
+.when b {
+  color: var(--ink);
+  font-weight: 800;
+}
+
+.title {
+  margin: 14px 0 0;
+  font-size: clamp(40px, 4.2vw, 62px);
+  font-weight: 800;
+  font-stretch: 112%;
+  line-height: 0.98;
+  letter-spacing: -0.025em;
+}
+
+.where {
+  margin: 14px 0 0;
+  font-size: 18px;
+  color: var(--soft);
+}
+
+.going {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-top: 30px;
+}
+
+.faces {
+  display: inline-flex;
+}
+
+.faceWrap {
+  position: relative;
+  border-radius: 50%;
+}
+
+.faceWrap + .faceWrap {
+  margin-left: -10px;
+}
+
+.faceWrap[data-fresh]::after {
+  content: "new";
+  position: absolute;
+  left: 50%;
+  top: -14px;
+  translate: -50% 0;
+  padding: 1px 6px;
+  border-radius: 6px;
+  background: var(--ink);
+  color: var(--paper);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.goingText {
+  display: grid;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.goingText b {
+  font-size: 26px;
+  font-weight: 900;
+}
+
+.names {
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--soft);
+}
+
+.bump {
+  display: inline-block;
+  animation: bump 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@keyframes bump {
+  from {
+    transform: translateY(0.5em);
+    opacity: 0;
+  }
+}
+
+.rsvp {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 58px;
+  margin-top: 26px;
+  padding: 0 28px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--paper);
+  font: inherit;
+  font-size: 18px;
+  font-weight: 700;
+  font-stretch: 110%;
+  cursor: pointer;
+  box-shadow: 0 18px 40px -18px rgb(43 18 7 / 0.7);
+  transition:
+    background 0.25s ease,
+    transform 0.2s ease;
+}
+
+.rsvp:hover {
+  transform: translateY(-1px);
+}
+
+.rsvp[aria-pressed="true"] {
+  background: var(--hot);
+  color: #ffffff;
+}
+
+.rsvp:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 4px;
+}
+
+.synced {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 14px 0 0;
+  font-size: 14px;
+  color: #1f6b3a;
+  font-weight: 600;
+}
+
+.later {
+  display: grid;
+  gap: 0;
+  width: 100%;
+  max-width: 460px;
+  margin: 34px 0 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1.5px solid rgb(43 18 7 / 0.18);
+}
+
+.later li {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 12px 0;
+  border-bottom: 1.5px solid rgb(43 18 7 / 0.12);
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.later li > span:last-child {
+  display: grid;
+}
+
+.later small {
+  font-size: 13.5px;
+  font-weight: 400;
+  color: var(--soft);
+}
+
+.laterDate {
+  display: grid;
+  justify-items: center;
+  min-width: 46px;
+  font-size: 26px;
+  font-weight: 900;
+  font-stretch: 70%;
+  line-height: 1;
+}
+
+.laterDate small {
+  font-size: 10px;
+  font-weight: 700;
+  font-stretch: 120%;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--soft);
+}
+
+.gone {
+  color: var(--ink);
+}
+
+.goneButton {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+@media (max-width: 899px) {
+  .sun {
+    left: -30vw;
+    bottom: -30vh;
+    width: 120vw;
+    height: 120vw;
+  }
+
+  .word {
+    font-size: 19px;
+  }
+
+  .body {
+    grid-template-columns: 1fr;
+    align-items: start;
+    gap: 8px;
+  }
+
+  .date {
+    grid-auto-flow: column;
+    align-items: end;
+    justify-content: start;
+    gap: 12px;
+  }
+
+  .num {
+    font-size: 120px;
+  }
+
+  .month {
+    margin: 0 0 10px;
+    padding: 0;
+    font-size: 17px;
+    letter-spacing: 0.24em;
+  }
+
+  .when {
+    font-size: 14px;
+  }
+
+  .title {
+    margin-top: 8px;
+    font-size: 31px;
+  }
+
+  .where {
+    margin-top: 10px;
+    font-size: 16px;
+  }
+
+  .going {
+    margin-top: 18px;
+    gap: 12px;
+  }
+
+  .faceWrap:nth-child(n + 5) {
+    display: none;
+  }
+
+  .goingText {
+    font-size: 16px;
+  }
+
+  .rsvp {
+    min-height: 52px;
+    margin-top: 18px;
+    font-size: 17px;
+  }
+
+  .later {
+    margin-top: 28px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sun,
+  .bump {
+    animation: none;
+  }
+}
