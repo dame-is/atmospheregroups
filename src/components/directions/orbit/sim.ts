@@ -546,7 +546,8 @@ export class OrbitSim {
     let colRight = 0;
     if (mobile) {
       const top = 78;
-      region = { x: 18, y: top, w: W - 36, h: Math.max(240, H * 0.58 - top) };
+      // The picture takes the top half; the chapter text gets the rest.
+      region = { x: 18, y: top, w: W - 36, h: Math.max(240, H * 0.53 - top) };
     } else {
       const colLeft = clamp(W * 0.05, 20, 72);
       const colW = clamp(W * 0.26, 280, 380);
@@ -580,10 +581,10 @@ export class OrbitSim {
     });
     const fcUnits = plan[0].cols.reduce((a, b) => a + b, 0) + (plan[0].cols.length - 1) * 1.4 + 2.6;
     const sb = mobile
-      ? clamp((region.w * 0.7) / fcUnits, 5, 11)
+      ? clamp((region.w * 0.62) / fcUnits, 5, 11)
       : clamp((region.w * 0.5) / fcUnits, 7, 13);
     const anchors = mobile
-      ? [rel(0.5, 0.22), rel(0.27, 0.72), rel(0.76, 0.74)]
+      ? [rel(0.5, 0.21), rel(0.27, 0.82), rel(0.76, 0.84)]
       : [rel(0.27, 0.42), rel(0.8, 0.18), rel(0.62, 0.84)];
     const gardens: Garden[] = plan.map((pl, k) => {
       const pad = sb * 1.3;
@@ -650,7 +651,7 @@ export class OrbitSim {
     const s3 = mobile ? 1.22 : 1.4;
     const s4 = mobile ? 0.9 : 1.05;
     const orbit = R0 * s3 + (mobile ? 12 : 20);
-    const A = mobile ? rel(0.5, 0.3) : rel(0.3, 0.5);
+    const A = mobile ? rel(0.5, 0.37) : rel(0.3, 0.5);
     const B = mobile ? rel(0.5, 0.8) : rel(0.74, 0.58);
     const zoneR = R0 * s4 + (mobile ? 20 : 34);
     const g3 = g2.map((p, i) => {
@@ -760,7 +761,8 @@ export class OrbitSim {
       const last = plan[0].gids[plan[0].gids.length - 1];
       c1 = this.members[last][0];
       const p = this.people[c1];
-      c1l = { x: p.sx - 22, y: fc.y - 34 };
+      // Keep the note below the header on short screens.
+      c1l = { x: p.sx - 22, y: Math.max(fc.y - 34, region.y - 4) };
     } else {
       c1 = this.members[0][3];
       const p = this.people[c1];
@@ -892,7 +894,8 @@ export class OrbitSim {
           tx = p.x;
           ty = p.y;
           s = 0.6;
-          dim = ch === 4 ? 0.16 : 0.24;
+          // On phones the featured group stands alone; the rest are a trace.
+          dim = L.mobile ? (ch === 4 ? 0.05 : 0.08) : ch === 4 ? 0.16 : 0.24;
         }
       } else {
         tx = L.g5[i].x;
@@ -1163,7 +1166,9 @@ export class OrbitSim {
 
   private font(size: number, mono: boolean, weight = 400) {
     const fam = mono ? this.opts.mono : this.opts.sans;
-    this.ctx.font = `${weight} ${size}px ${fam}`;
+    // Phones get slightly larger labels; the figure is small there.
+    const px = this.L?.mobile ? Math.round(size * 1.1 * 2) / 2 : size;
+    this.ctx.font = `${weight} ${px}px ${fam}`;
     this.ctx.letterSpacing = mono ? "0.04em" : "0px";
   }
 
@@ -1242,7 +1247,8 @@ export class OrbitSim {
     const max = this.L?.mobile ? 80 : 120;
     // Two passes: lines in the clear, then the few under the headline.
     for (let pass = 0; pass < 2; pass++) {
-      c.globalAlpha = (pass === 0 ? 0.17 : 0.03) * this.v.friends;
+      const clear = this.L?.mobile ? 0.11 : 0.17;
+      c.globalAlpha = (pass === 0 ? clear : 0.03) * this.v.friends;
       c.beginPath();
       for (const p of this.people) {
         if (p.friend < 0) continue;
@@ -1580,7 +1586,7 @@ export class OrbitSim {
     }
     const small = v.net > 0.5;
     const r = (L.mobile ? 11 : 15) * (small ? 0.85 : 1);
-    const showLabel = !(L.mobile && small);
+    const showLabel = !(L.mobile && (small || this.ch === 4));
     for (const s of this.sats) {
       const a = s.arr * (s.def.late ? v.net : 1) * v.apps;
       if (a < 0.02) continue;
@@ -1690,7 +1696,7 @@ export class OrbitSim {
     HUBS.forEach((h, hi) => {
       const hp = L.hubs[hi];
       c.strokeStyle = ACCENT[h.accent];
-      c.globalAlpha = a * (this.hubHover === hi ? 0.95 : 0.45);
+      c.globalAlpha = a * (this.hubHover === hi ? 0.95 : L.mobile ? 0.3 : 0.45);
       c.setLineDash([2, 4]);
       c.beginPath();
       for (const g of this.groups) {
@@ -1708,7 +1714,7 @@ export class OrbitSim {
     });
     c.setLineDash([]);
     c.strokeStyle = INK;
-    c.globalAlpha = a * 0.24;
+    c.globalAlpha = a * (L.mobile ? 0.12 : 0.24);
     c.beginPath();
     for (const s of this.sats) {
       for (const gi of s.def.links) {

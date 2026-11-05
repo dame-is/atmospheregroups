@@ -270,6 +270,7 @@ export function Orbit() {
                 className={s.step}
                 data-step={i}
                 data-active={chapter === i}
+                data-past={i < chapter}
                 ref={(el) => {
                   stepRefs.current[i] = el;
                 }}
