@@ -1,4 +1,4 @@
-// The conversation that tells the story. Riverside Book Club and everyone in
+// The conversation that tells the story. No Boys Book Club and everyone in
 // it are made up, and so are FriendCorp and the apps. Sketch copy, for Dame to
 // rewrite.
 //
@@ -18,9 +18,9 @@ export interface Person {
 
 export const PEOPLE: Record<PersonId, Person> = {
   maya: { name: "Maya", initial: "M", bg: "#ff9274", fg: "#4a1405", role: "admin" },
-  sam: { name: "Sam", initial: "S", bg: "#ffd166", fg: "#4a3300", role: "mod" },
+  sam: { name: "Nia", initial: "N", bg: "#ffd166", fg: "#4a3300", role: "mod" },
   priya: { name: "Priya", initial: "P", bg: "#86d38c", fg: "#0d3b17" },
-  jonah: { name: "Jonah", initial: "J", bg: "#97bcff", fg: "#0c2a66" },
+  jonah: { name: "June", initial: "J", bg: "#97bcff", fg: "#0c2a66" },
   lena: { name: "Lena", initial: "L", bg: "#d3abff", fg: "#3a1066" },
   you: { name: "You", initial: "Y", bg: "#1d5ee0", fg: "#ffffff" },
 };
@@ -156,7 +156,7 @@ export const SCRIPT: Item[] = [
     1.1,
     "priya",
     "08:14",
-    "It's all still here. Even the photo of Sam's dog eating chapter four.",
+    "It's all still here. Even the photo of Nia's dog eating chapter four.",
     { typing: true, reactions: [{ icon: "smile", count: 11 }] },
   ),
   msg("m16", 1.2, "sam", "08:20", "I put Thursday in Almanac. It already knew who's in the club.", {

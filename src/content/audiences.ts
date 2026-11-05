@@ -2,7 +2,7 @@
 // them. Draft copy, for Dame to rewrite. The groups in each story are made up.
 
 import type { IconName } from "@/components/Icon";
-import { BOOK_CLUB, type ExampleGroup, RESCUE, RUN_CLUB } from "./groups";
+import { BOOK_CLUB, COFFEE_SHOP, type ExampleGroup, RUN_CLUB } from "./groups";
 
 export interface Audience {
   slug: string;
@@ -39,7 +39,7 @@ export const AUDIENCES: Audience[] = [
     },
     group: BOOK_CLUB,
     story: {
-      title: "Riverside Book Club, nine years in",
+      title: "No Boys Book Club, nine years in",
       intro: "A made-up book club, to show how it works.",
       beats: [
         {
@@ -50,7 +50,7 @@ export const AUDIENCES: Audience[] = [
         {
           icon: "people",
           title: "Everyone joins as themselves",
-          text: "Sam signs in with his Bluesky account. Priya uses the one she made for a photo app last year. Nobody needs a new profile.",
+          text: "Nia signs in with her Bluesky account. Priya uses the one she made for a photo app last year. Nobody needs a new profile.",
         },
         {
           icon: "calendar",
@@ -115,37 +115,37 @@ export const AUDIENCES: Audience[] = [
     tone: "field",
     door: {
       title: "Community organizers",
-      text: "Volunteer groups, clubs and local organizations. Roles, rules and members-only spaces, in a group you can move to another host.",
+      text: "Cafés, clubs, volunteer groups and local organizations. Roles, rules and members-only spaces, in a group you can move to another host.",
     },
     hero: {
       eyebrow: "For community organizers",
       title: "Run your community without renting it from a platform.",
       lede: "Plenty of groups run on a chat server, a social page and a spreadsheet, each with its own member list. An Open Social group keeps one list of members, roles and rules, and every app that supports the standard reads from it.",
     },
-    group: RESCUE,
+    group: COFFEE_SHOP,
     story: {
-      title: "Harbor Wildlife Rescue",
-      intro: "A made-up volunteer group, to show how it works.",
+      title: "Matchbox Coffee Shop",
+      intro: "A made-up neighborhood café, to show how it works.",
       beats: [
         {
           icon: "key",
-          title: "Roles for coordinators and volunteers",
-          text: "Coordinators approve new volunteers and set the rules. Volunteers see the shift schedule.",
+          title: "Roles for owners, staff and regulars",
+          text: "The owners set the rules. Staff post the week's events and keep the board tidy. Regulars can RSVP and post.",
         },
         {
           icon: "lock",
-          title: "Intake notes stay inside",
-          text: "Notes on each animal live in a space only volunteers can read. The public sees the group's profile and its rules.",
+          title: "A board for regulars only",
+          text: "The open mic sign-up, lost and found and book swaps live in a space only members can read. The public sees the café's profile and its rules.",
         },
         {
           icon: "calendar",
           title: "One member list, several apps",
-          text: "A scheduling app runs the shifts and a photo app holds release-day pictures. Approve a new volunteer once and they're in both.",
+          text: "An events app runs open mic night and a photo app holds the latte art contest. Someone joins once and they're in both.",
         },
         {
           icon: "move",
           title: "Moving hosts",
-          text: "When the group outgrows its host, it moves to another one, and its handle and members go with it.",
+          text: "When the café outgrows its host, the group moves to another one, and its handle and members go with it.",
         },
       ],
     },

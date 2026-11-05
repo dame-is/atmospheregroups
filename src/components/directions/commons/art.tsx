@@ -144,13 +144,13 @@ export function BookArt() {
   );
 }
 
-/** A harbor seal coming up for air under a pink sun. */
-export function SealArt() {
+/** A mug of coffee under a pink sun, with a matchbox on the table. */
+export function CoffeeArt() {
   return (
     <svg viewBox="0 0 290 200" aria-hidden="true" preserveAspectRatio="xMidYMid slice">
       <defs>
         <pattern
-          id="cmn-water"
+          id="cmn-table"
           width="8"
           height="8"
           patternUnits="userSpaceOnUse"
@@ -160,25 +160,31 @@ export function SealArt() {
         </pattern>
       </defs>
       <rect width="290" height="200" fill={C.green} />
-      <circle cx="214" cy="64" r="40" fill={C.pink} />
-      <rect y="150" width="290" height="50" fill="url(#cmn-water)" />
+      <circle cx="222" cy="58" r="38" fill={C.pink} />
+      <rect y="160" width="290" height="40" fill="url(#cmn-table)" />
+      <g fill="none" stroke={C.paper} strokeWidth="5" strokeLinecap="round">
+        <path d="M124 62 C 116 52 132 46 124 34" />
+        <path d="M142 58 C 134 46 152 40 142 26" />
+        <path d="M160 62 C 152 52 168 46 160 34" />
+      </g>
+      <ellipse cx="142" cy="168" rx="66" ry="9" fill={C.paper} />
+      <path d="M190 112 a 17 17 0 0 1 0 34" fill="none" stroke={C.paper} strokeWidth="9" />
       <path
-        d="M82 176 C 74 120 96 76 140 74 C 186 72 206 114 200 160 C 198 170 196 176 194 180 Z"
+        d="M96 86 H 188 L 180 150 C 178 160 170 164 160 164 H 124 C 114 164 106 160 104 150 Z"
         fill={C.paper}
       />
-      <g fill={C.green}>
-        <circle cx="122" cy="118" r="7" />
-        <circle cx="164" cy="116" r="7" />
-        <ellipse cx="143" cy="138" rx="9" ry="6" />
+      <ellipse cx="142" cy="88" rx="46" ry="8" fill={C.green} />
+      <path
+        d="M142 94 C 134 88 130 84 134 81 C 137 79 140 80 142 83 C 144 80 147 79 150 81 C 154 84 150 88 142 94 Z"
+        fill={C.paper}
+      />
+      <g transform="translate(26 136) rotate(-8)">
+        <rect width="52" height="24" rx="2" fill={C.yellow} />
+        <rect y="9" width="52" height="6" fill={C.pink} />
       </g>
-      <g stroke={C.green} strokeWidth="2.4" strokeLinecap="round" fill="none">
-        <path d="M128 146 L 98 140 M128 151 L 100 154 M158 146 L 188 139 M158 151 L 186 153" />
-        <path d="M143 144 L 143 152" />
-      </g>
-      <g fill="none" stroke={C.paper} strokeWidth="5" strokeLinecap="round">
-        <path d="M0 168 C 20 158 40 158 60 168 S 100 178 120 168" />
-        <path d="M176 172 C 196 162 216 162 236 172 S 276 182 296 172" />
-        <path d="M20 190 C 40 180 60 180 80 190 S 120 200 140 190 S 180 180 200 190 S 240 200 260 190" />
+      <g transform="translate(36 124) rotate(-24)">
+        <rect width="34" height="3" rx="1.5" fill={C.paper} />
+        <circle cx="35" cy="1.5" r="3.4" fill={C.pink} />
       </g>
     </svg>
   );
@@ -196,10 +202,10 @@ function burst(points: number, outer: number, inner: number) {
 
 const BURST = burst(22, 108, 96);
 
-/** Dawn Patrol's die-cut sticker. */
+/** Austin Run Club's die-cut sticker. */
 export function RunSticker({
   id = "cmn-ring",
-  ring = "RUN CLUB · SATURDAYS 6:30 AM · 38 RUNNERS ·",
+  ring = "AUSTIN · SATURDAYS 6:30 AM · 38 RUNNERS ·",
 }: {
   id?: string;
   ring?: string;
@@ -232,13 +238,13 @@ export function RunSticker({
         textAnchor="middle"
         fill={C.pink}
         style={{ fontFamily: "var(--c-sticker)" }}
-        fontSize="33"
+        fontSize="26"
       >
         <tspan x="0" y="6">
-          Dawn
+          Austin
         </tspan>
-        <tspan x="0" y="38">
-          Patrol
+        <tspan x="0" y="34">
+          Run Club
         </tspan>
       </text>
     </svg>
@@ -266,7 +272,7 @@ function Runner({ x, y, s = 1, step = 0 }: { x: number; y: number; s?: number; s
   );
 }
 
-/** A photo print: Dawn Patrol on the ridge at sunrise. */
+/** A photo print: Austin Run Club on the ridge at sunrise. */
 export function DawnPhotoArt() {
   return (
     <svg viewBox="0 0 200 180" aria-hidden="true" preserveAspectRatio="xMidYMid slice">

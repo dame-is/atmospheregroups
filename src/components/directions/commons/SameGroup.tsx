@@ -10,7 +10,7 @@ import g from "./samegroup.module.css";
 const SLOTS = [
   { day: "Thursday", short: "Thu", big: "7", ampm: "pm", place: "Room B" },
   { day: "Friday", short: "Fri", big: "6:30", ampm: "pm", place: "the café" },
-  { day: "Saturday", short: "Sat", big: "10", ampm: "am", place: "Riverside Park" },
+  { day: "Saturday", short: "Sat", big: "10", ampm: "am", place: "Oak Hill Park" },
 ] as const;
 
 type Slot = (typeof SLOTS)[number];
@@ -259,7 +259,7 @@ const APPS = [
 ];
 
 export function SameGroup() {
-  const [name, setName] = useState("Riverside Book Club");
+  const [name, setName] = useState("No Boys Book Club");
   const [members, setMembers] = useState(214);
   const [slotIndex, setSlotIndex] = useState(0);
   const data: Data = { name: name.trim() || "Your group", members, slot: SLOTS[slotIndex] };

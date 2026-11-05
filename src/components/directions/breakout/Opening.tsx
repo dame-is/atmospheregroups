@@ -62,7 +62,7 @@ export function Opening() {
           </div>
           <div className={s.top} aria-hidden="true">
             <span>FriendCorp® Groups</span>
-            <span>Riverside Book Club</span>
+            <span>No Boys Book Club</span>
           </div>
           <div className={s.bottom}>
             <p>

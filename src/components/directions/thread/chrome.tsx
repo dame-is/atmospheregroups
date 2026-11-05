@@ -49,13 +49,13 @@ export function FriendCorpChrome() {
         <p className={s.fcSub}>Your groups</p>
         <ul>
           <li className={s.fcActive}>
-            <GroupMark className={s.fcMark} /> Riverside Book Club
+            <GroupMark className={s.fcMark} /> No Boys Book Club
           </li>
           <li>
-            <span className={s.fcDot} /> Elm Street Neighbors
+            <span className={s.fcDot} /> Sam's Game Night
           </li>
           <li>
-            <span className={s.fcDot} /> Saturday Garden Swap
+            <span className={s.fcDot} /> Austin Run Club
           </li>
         </ul>
         <div className={s.fcPromo}>
@@ -218,7 +218,7 @@ export function StartItem() {
       <div className={s.startRow}>
         <GroupMark className={s.startMark} />
         <div>
-          <p className={s.startName}>Riverside Book Club</p>
+          <p className={s.startName}>No Boys Book Club</p>
           <p className={s.startMeta}>
             <span className={s.inOnly}>A FriendCorp group</span>
             <span className={s.outOnly}>Its own account</span> · {MEMBER_COUNT} members · since 2017
@@ -236,7 +236,7 @@ export function MoveItem() {
         <Icon name="check" />
       </span>
       <p className={s.moveKicker}>19:31 · Maya moved the group</p>
-      <p className={s.moveText}>Riverside Book Club has its own account now.</p>
+      <p className={s.moveText}>No Boys Book Club has its own account now.</p>
       <p className={s.moveMeta}>
         {MEMBER_COUNT} members came along · 9 years of photos · same admins
       </p>

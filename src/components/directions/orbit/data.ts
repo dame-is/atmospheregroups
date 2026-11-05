@@ -32,8 +32,8 @@ export interface GroupDef {
 
 export const GROUPS: GroupDef[] = [
   {
-    name: "Riverside Book Club",
-    short: "Riverside",
+    name: "No Boys Book Club",
+    short: "No Boys Book Club",
     members: 214,
     dots: 58,
     accent: "sky",
@@ -41,8 +41,8 @@ export const GROUPS: GroupDef[] = [
     hub: -1,
   },
   {
-    name: "Harbor Wildlife Rescue",
-    short: "Harbor Rescue",
+    name: "Matchbox Coffee Shop",
+    short: "Matchbox",
     members: 52,
     dots: 30,
     accent: "field",
@@ -50,8 +50,8 @@ export const GROUPS: GroupDef[] = [
     hub: 1,
   },
   {
-    name: "Dawn Patrol Run Club",
-    short: "Dawn Patrol",
+    name: "Austin Run Club",
+    short: "ATX Run Club",
     members: 38,
     dots: 24,
     accent: "coral",
@@ -59,8 +59,8 @@ export const GROUPS: GroupDef[] = [
     hub: 0,
   },
   {
-    name: "Eastgate Tenants Union",
-    short: "Eastgate",
+    name: "Maple Ave Tenants",
+    short: "Maple Ave",
     members: 140,
     dots: 36,
     accent: "gold",
@@ -68,8 +68,8 @@ export const GROUPS: GroupDef[] = [
     hub: 1,
   },
   {
-    name: "Pine Hollow Parents",
-    short: "Pine Hollow",
+    name: "Hillside Parents",
+    short: "Parents",
     members: 61,
     dots: 28,
     accent: "coral",
@@ -77,8 +77,8 @@ export const GROUPS: GroupDef[] = [
     hub: 0,
   },
   {
-    name: "Lantern Street Choir",
-    short: "Lantern Choir",
+    name: "Tuesday Night Choir",
+    short: "Choir",
     members: 45,
     dots: 26,
     accent: "sky",
@@ -86,8 +86,8 @@ export const GROUPS: GroupDef[] = [
     hub: 1,
   },
   {
-    name: "Saturday Chess",
-    short: "Chess",
+    name: "Sam's Game Night",
+    short: "Game Night",
     members: 23,
     dots: 18,
     accent: "gold",
@@ -95,8 +95,8 @@ export const GROUPS: GroupDef[] = [
     hub: 0,
   },
   {
-    name: "Glasshouse Makers",
-    short: "Glasshouse",
+    name: "Garage Synth Club",
+    short: "Synth Club",
     members: 30,
     dots: 22,
     accent: "field",
@@ -104,8 +104,8 @@ export const GROUPS: GroupDef[] = [
     hub: -1,
   },
   {
-    name: "Tidepool Divers",
-    short: "Tidepool",
+    name: "Lake Swim Crew",
+    short: "Swim Crew",
     members: 19,
     dots: 16,
     accent: "coral",
@@ -116,15 +116,15 @@ export const GROUPS: GroupDef[] = [
 
 // Groups that only form in the last chapter, out of people who had none.
 export const NEW_GROUPS: { name: string; short: string; accent: Accent; hub: number }[] = [
-  { name: "Night Owls Astronomy", short: "Night Owls", accent: "gold", hub: 0 },
-  { name: "Corner Garden Co-op", short: "Garden Co-op", accent: "field", hub: 1 },
-  { name: "Ferry Street Knitters", short: "Knitters", accent: "sky", hub: -1 },
+  { name: "Night Owls Stargazing", short: "Night Owls", accent: "gold", hub: 0 },
+  { name: "Corner Garden", short: "Garden", accent: "field", hub: 1 },
+  { name: "Knit Night", short: "Knit Night", accent: "sky", hub: -1 },
 ];
 
 export const GARDENS = [
   { name: "FriendCorp", owner: "owner: FriendCorp Inc." },
-  { name: "ChatBarn", owner: "owner: ChatBarn LLC" },
-  { name: "MegaCircle", owner: "owner: MegaCircle" },
+  { name: "WhatChat", owner: "owner: WhatChat Inc." },
+  { name: "NextFence", owner: "owner: NextFence Inc." },
 ];
 
 export type Glyph = "book" | "calendar" | "photo" | "chat" | "site" | "plus";
@@ -200,7 +200,7 @@ export const CHAPTERS: {
     title: "Any app that speaks the standard can show the group.",
     body: "A reading app, a calendar, a chat, the group's own site. Members and roles come along to each one.",
     readout: [
-      ["Group", "Riverside Book Club"],
+      ["Group", "No Boys Book Club"],
       ["Members", "214"],
       ["Apps", "5"],
     ],
@@ -279,3 +279,32 @@ export const FIRST = [
 ];
 
 export const LAST = "ABCDEFGHJKLMNOPRSTVWY";
+
+// Names for No Boys Book Club's members, so hovering a dot there fits the
+// group's name.
+export const BOOK_CLUB_FIRST = [
+  "Maya",
+  "Nia",
+  "Priya",
+  "June",
+  "Ada",
+  "Noor",
+  "Ines",
+  "Rosa",
+  "Hana",
+  "Wren",
+  "Lena",
+  "Zara",
+  "Asha",
+  "Bea",
+  "Fern",
+  "Iris",
+  "Nell",
+  "Pia",
+  "Rhea",
+  "Tess",
+  "Uma",
+  "Yara",
+  "Cleo",
+  "Esme",
+];

@@ -8,7 +8,7 @@ import {
   useRef,
   useState,
 } from "react";
-import { RunSticker, SealArt } from "./art";
+import { CoffeeArt, RunSticker } from "./art";
 import c from "./contrast.module.css";
 
 // The same six groups, twice: squeezed into FriendCorp's one template on the
@@ -16,9 +16,9 @@ import c from "./contrast.module.css";
 // the line to compare.
 
 const GROUPS = [
-  { key: "book", name: "Riverside Book Club", count: "214 members" },
-  { key: "rescue", name: "Harbor Wildlife Rescue", count: "52 members" },
-  { key: "run", name: "Dawn Patrol Run Club", count: "38 members" },
+  { key: "book", name: "No Boys Book Club", count: "214 members" },
+  { key: "rescue", name: "Matchbox Coffee Shop", count: "312 members" },
+  { key: "run", name: "Austin Run Club", count: "38 members" },
   { key: "garden", name: "Maple Street Garden", count: "61 members" },
   { key: "choir", name: "Low Tide Choir", count: "27 members" },
   { key: "tools", name: "Northside Tool Library", count: "140 members" },
@@ -71,7 +71,7 @@ function OpenBoard() {
         <div className={c.cell}>
           <div className={c.miniFlyer}>
             <span className={c.miniDot} />
-            <small>Riverside</small>
+            <small>No Boys</small>
             <b>
               Book
               <br />
@@ -90,9 +90,9 @@ function OpenBoard() {
         </div>
         <div className={c.cell}>
           <div className={c.miniRescue}>
-            <SealArt />
-            <b>Volunteers wanted</b>
-            <small>Harbor Wildlife Rescue</small>
+            <CoffeeArt />
+            <b>Open mic night</b>
+            <small>Matchbox Coffee Shop</small>
           </div>
         </div>
         <div className={c.cell}>

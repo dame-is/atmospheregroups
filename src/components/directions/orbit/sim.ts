@@ -7,6 +7,7 @@ import {
   type Accent,
   APPS,
   type AppDef,
+  BOOK_CLUB_FIRST,
   FIRST,
   GARDENS,
   type Glyph,
@@ -461,6 +462,10 @@ export class OrbitSim {
         const p = make();
         p.g = gIndex;
         p.gi = i;
+        if (gIndex === 0) {
+          const first = BOOK_CLUB_FIRST[(i * 7 + 3) % BOOK_CLUB_FIRST.length];
+          p.name = `${first} ${p.name.split(" ")[1]}`;
+        }
         p.g5 = gIndex;
         p.gi5 = i;
         p.role = roleOf(i, n);

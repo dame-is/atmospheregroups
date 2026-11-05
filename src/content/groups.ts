@@ -1,5 +1,4 @@
-// The made-up groups the site uses as examples. Riverside Book Club comes
-// from the atmosphere.online tour. All names here are fictional.
+// The made-up groups the site uses as examples. All names here are fictional.
 
 import type { IconName } from "@/components/Icon";
 
@@ -11,22 +10,22 @@ export interface ExampleGroup {
 }
 
 export const BOOK_CLUB: ExampleGroup = {
-  name: "Riverside Book Club",
+  name: "No Boys Book Club",
   detail: "214 members",
   icon: "book",
   people: [
     { initial: "M", color: "#ff7a59" },
-    { initial: "S", color: "#ffc94a" },
+    { initial: "N", color: "#ffc94a" },
     { initial: "P", color: "#62c067" },
     { initial: "J", color: "#7aa8ff" },
     { initial: "A", color: "#c38bff" },
   ],
 };
 
-export const RESCUE: ExampleGroup = {
-  name: "Harbor Wildlife Rescue",
-  detail: "52 volunteers",
-  icon: "paw",
+export const COFFEE_SHOP: ExampleGroup = {
+  name: "Matchbox Coffee Shop",
+  detail: "312 regulars",
+  icon: "cup",
   people: [
     { initial: "D", color: "#3ccf9a" },
     { initial: "L", color: "#ffb15c" },
@@ -36,7 +35,7 @@ export const RESCUE: ExampleGroup = {
 };
 
 export const RUN_CLUB: ExampleGroup = {
-  name: "Dawn Patrol Run Club",
+  name: "Austin Run Club",
   detail: "38 runners",
   icon: "run",
   people: [
@@ -45,5 +44,17 @@ export const RUN_CLUB: ExampleGroup = {
     { initial: "N", color: "#6ad1ff" },
     { initial: "O", color: "#8be07a" },
     { initial: "B", color: "#b49cff" },
+  ],
+};
+
+export const GAME_NIGHT: ExampleGroup = {
+  name: "Sam's Game Night",
+  detail: "11 friends",
+  icon: "people",
+  people: [
+    { initial: "S", color: "#ff9f43" },
+    { initial: "D", color: "#54a0ff" },
+    { initial: "C", color: "#1dd1a1" },
+    { initial: "R", color: "#ff6b81" },
   ],
 };

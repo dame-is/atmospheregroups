@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { CSSProperties } from "react";
 import { AUDIENCES } from "@/content/audiences";
-import { BookArt, DawnPhotoArt, RunSticker, SealArt, SkyFieldArt } from "./art";
+import { BookArt, CoffeeArt, DawnPhotoArt, RunSticker, SkyFieldArt } from "./art";
 import a from "./artifacts.module.css";
 import { Pin, Tape } from "./Board";
 import { TearTabs } from "./TearTabs";
@@ -56,7 +56,7 @@ export function BookFlyer() {
       <Pin color="pink" />
       <div className={a.flyerSheet}>
         <span className={a.flyerDot} />
-        <p className={a.flyerKicker}>Riverside</p>
+        <p className={a.flyerKicker}>No Boys</p>
         <h2 className={a.flyerTitle}>
           Book
           <br />
@@ -68,11 +68,11 @@ export function BookFlyer() {
         <p className={a.flyerWhen}>
           Thursdays, 7 pm
           <br />
-          Riverside Library, Room B
+          Oak Hill Library, Room B
         </p>
         <p className={a.flyerSmall}>214 members. New faces welcome.</p>
       </div>
-      <TearTabs text="Book club · Thu 7 pm" label="Riverside Book Club, Thursdays at 7 pm" />
+      <TearTabs text="Book club · Thu 7 pm" label="No Boys Book Club, Thursdays at 7 pm" />
     </article>
   );
 }
@@ -81,7 +81,7 @@ export function DawnSticker() {
   return (
     <div className={a.sticker}>
       <RunSticker />
-      <span className={a.visuallyHidden}>Dawn Patrol Run Club. Saturdays 6:30 am. 38 runners.</span>
+      <span className={a.visuallyHidden}>Austin Run Club. Saturdays 6:30 am. 38 runners.</span>
     </div>
   );
 }
@@ -92,19 +92,19 @@ export function RescuePoster() {
       <Tape style={{ left: "6%", rotate: "-32deg", marginLeft: 0 }} />
       <Tape style={{ left: "auto", right: "-6%", rotate: "28deg", marginLeft: 0 }} />
       <div className={a.rescueArt}>
-        <SealArt />
+        <CoffeeArt />
       </div>
-      <p className={a.rescueOrg}>Harbor Wildlife Rescue</p>
+      <p className={a.rescueOrg}>Matchbox Coffee Shop</p>
       <h2 className={a.rescueTitle}>
-        Volunteers
+        Open mic
         <br />
-        wanted
+        night
       </h2>
       <p className={a.rescueBody}>
-        Saturday mornings at the north pier. Boots and gloves provided.
+        Thursdays at 8. Sign up at the counter. Bring a song or a poem.
       </p>
       <p className={a.rescueCount}>
-        <span>52</span> volunteers so far
+        <span>14</span> acts signed up
       </p>
     </article>
   );
@@ -114,7 +114,7 @@ export function MemberCard() {
   return (
     <article className={a.member}>
       <p className={a.memberKicker}>Membership card</p>
-      <h2 className={a.memberName}>Riverside Book Club</h2>
+      <h2 className={a.memberName}>No Boys Book Club</h2>
       <p className={a.memberSince}>Member since 2016</p>
       <div className={a.memberFoot}>
         <span className={a.signature}>Priya N.</span>
@@ -134,11 +134,11 @@ export function Ticket() {
     <article className={a.ticket}>
       <div className={a.ticketMain}>
         <p className={a.ticketAdmit}>Admit one</p>
-        <h2 className={a.ticketTitle}>Seal release day</h2>
-        <p className={a.ticketMeta}>Harbor Wildlife Rescue · Sat 9 am · North pier</p>
+        <h2 className={a.ticketTitle}>Latte art throwdown</h2>
+        <p className={a.ticketMeta}>Matchbox Coffee Shop · Sat 10 am · Back room</p>
       </div>
       <div className={a.ticketStub}>
-        <span>No. 052</span>
+        <span>No. 014</span>
       </div>
     </article>
   );
@@ -151,7 +151,7 @@ export function Photo() {
       <div className={a.photoPic}>
         <DawnPhotoArt />
       </div>
-      <figcaption>Dawn Patrol, first run of spring</figcaption>
+      <figcaption>Austin Run Club, first run of spring</figcaption>
     </figure>
   );
 }

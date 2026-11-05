@@ -58,7 +58,7 @@ function EventCard() {
             <Icon name="calendar" /> 7:00 PM
           </p>
           <p className={c.detail}>
-            <Icon name="place" /> Riverside Library, Room 2
+            <Icon name="place" /> Oak Hill Library, Room 2
           </p>
         </div>
       </div>
@@ -144,13 +144,13 @@ function SiteCard() {
       <From app="porch" />
       <div className={c.browser}>
         <p className={c.address}>
-          <Icon name="lock" /> Riverside Book Club
+          <Icon name="lock" /> No Boys Book Club
         </p>
         <div className={c.page}>
           <SkyArt className={c.pageArt} />
-          <p className={c.pageTitle}>Riverside Book Club</p>
+          <p className={c.pageTitle}>No Boys Book Club</p>
           <p className={c.pageText}>
-            We read one book a month and meet on the second Thursday at Riverside Library. New
+            We read one book a month and meet on the second Thursday at Oak Hill Library. New
             members welcome.
           </p>
           <p className={c.pageNext}>Next: The Overstory · Thu 12 Nov</p>

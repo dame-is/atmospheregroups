@@ -60,7 +60,7 @@ export function Once() {
 }
 
 const APPS = ["Reading app", "Calendar", "Photos", "Chat", "Your own site", "Event signups"];
-const CARRIED = ["Riverside Book Club", "214 members", "3 roles", "1 account"];
+const CARRIED = ["No Boys Book Club", "214 members", "3 roles", "1 account"];
 
 function Band({ items, tone }: { items: string[]; tone: "ink" | "signal" }) {
   // Four copies: two identical halves, so the loop is seamless at -50%.
@@ -142,7 +142,7 @@ export function Anywhere() {
 }
 
 const ROWS = [
-  { n: "1", unit: "group", note: "Riverside Book Club" },
+  { n: "1", unit: "group", note: "No Boys Book Club" },
   { n: "3", unit: "roles", note: "Owner, moderator, member" },
   { n: "214", unit: "members", note: "Nobody joins twice" },
   { n: "Every", unit: "app", note: "That supports the standard" },

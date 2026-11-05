@@ -8,7 +8,7 @@ import { GroupBadge } from "@/components/GroupBadge";
 import { Icon, type IconName } from "@/components/Icon";
 import { Sky } from "@/components/sky/Sky";
 import { AUDIENCES } from "@/content/audiences";
-import { BOOK_CLUB, RESCUE, RUN_CLUB } from "@/content/groups";
+import { BOOK_CLUB, COFFEE_SHOP, RUN_CLUB } from "@/content/groups";
 import { PROJECTS } from "@/content/projects";
 import { EXTERNAL } from "@/lib/nav";
 import s from "./Landing.module.css";
@@ -38,7 +38,7 @@ export function Hero() {
       <div className={s.heroGroups} aria-hidden="true">
         <GroupBadge group={BOOK_CLUB} className={s.float1} />
         <GroupBadge group={RUN_CLUB} className={s.float2} />
-        <GroupBadge group={RESCUE} className={s.float3} />
+        <GroupBadge group={COFFEE_SHOP} className={s.float3} />
       </div>
     </Sky>
   );
@@ -73,10 +73,10 @@ export function Indoors() {
             </div>
             <div className={s.fcGroup}>
               <span className={s.fcAvatar} aria-hidden="true">
-                RB
+                NB
               </span>
               <span>
-                <strong>Riverside Book Club</strong>
+                <strong>No Boys Book Club</strong>
                 <small>Member since 2016 · 214 members · 9 years of photos</small>
               </span>
             </div>
@@ -90,7 +90,7 @@ export function Indoors() {
               <p>You'll leave behind</p>
               <ul>
                 <li>Your name and your profile</li>
-                <li>The 214 people in Riverside Book Club</li>
+                <li>The 214 people in No Boys Book Club</li>
                 <li>9 years of photos and posts</li>
               </ul>
               <div className={s.fcButtons} aria-hidden="true">
@@ -140,7 +140,7 @@ export function Outdoors() {
               </li>
               <li>
                 <Icon name="check" size={18} />
-                The 214 people in Riverside Book Club
+                The 214 people in No Boys Book Club
               </li>
               <li>
                 <Icon name="check" size={18} />9 years of photos and posts

@@ -148,7 +148,7 @@
   text-transform: uppercase;
 }
 
-/* Riverside Book Club's flyer, with tabs to tear off. */
+/* No Boys Book Club's flyer, with tabs to tear off. */
 .flyer {
   position: relative;
   color: var(--blue);
@@ -273,12 +273,12 @@
   }
 }
 
-/* Dawn Patrol's die-cut sticker. */
+/* Austin Run Club's die-cut sticker. */
 .sticker {
   position: relative;
 }
 
-/* Harbor Wildlife Rescue's volunteer poster. */
+/* Matchbox Coffee Shop's open mic poster. */
 .rescue {
   position: relative;
   isolation: isolate;

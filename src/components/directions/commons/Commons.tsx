@@ -63,7 +63,7 @@ export function Commons() {
         <Item at={[83, 1.5, 10]} phone={[36, 2, 12]} w={22} i={1} label="the run club sticker">
           <DawnSticker />
         </Item>
-        <Item at={[99, 15, 3]} phone={[27, 92, 3]} w={29} i={3} label="the volunteer poster">
+        <Item at={[99, 15, 3]} phone={[27, 92, 3]} w={29} i={3} label="the open mic poster">
           <RescuePoster />
         </Item>
         <Item at={[10, 60, 5]} phone={[24, 156, 5]} w={31} i={4} label="the membership card">

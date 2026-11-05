@@ -1,7 +1,7 @@
 "use client";
 
 // Direction "Thread": the landing page is a group chat, and scroll is time.
-// Riverside Book Club starts inside FriendCorp, gets its own account, and
+// No Boys Book Club starts inside FriendCorp, gets its own account, and
 // carries on under open sky, in whatever apps its members pick. Sketch copy,
 // for Dame to rewrite.
 //
@@ -548,10 +548,10 @@ export function Thread() {
               <div className={s.titles}>
                 <p className={s.title}>
                   <span ref={headInRef} className={s.titleIn}>
-                    <span className={s.fcName}>FriendCorp</span> · Riverside Book Club
+                    <span className={s.fcName}>FriendCorp</span> · No Boys Book Club
                   </span>
                   <span ref={headOutRef} className={s.titleOut} aria-hidden="true">
-                    Riverside Book Club · <span className={s.own}>its own account</span>
+                    No Boys Book Club · <span className={s.own}>its own account</span>
                   </span>
                 </p>
                 <p className={s.sub}>{MEMBER_COUNT} members</p>
@@ -577,7 +577,7 @@ export function Thread() {
               ref={colRef}
               className={s.column}
               role="log"
-              aria-label="Riverside Book Club group chat"
+              aria-label="No Boys Book Club group chat"
             >
               <Script />
               <div className={s.extras}>
@@ -594,7 +594,7 @@ export function Thread() {
                 <Icon name="down" /> Scroll to read the chat
               </span>
               <span className={s.phIn}>Write something to the group</span>
-              <span className={s.phOut}>Message Riverside Book Club</span>
+              <span className={s.phOut}>Message No Boys Book Club</span>
               <span className={s.boost}>Boost $4.99</span>
               <span className={s.send}>
                 <Icon name="send" />

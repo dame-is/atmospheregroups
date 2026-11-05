@@ -11,10 +11,10 @@ const LAST = CHAPTERS.length - 1;
 // What the canvas shows in each chapter, for screen readers.
 const FIGURES = [
   "People drift in open space, not yet in groups.",
-  "Nine groups packed into three closed boxes named FriendCorp, ChatBarn and MegaCircle.",
+  "Nine groups packed into three closed boxes named FriendCorp, WhatChat and NextFence.",
   "The boxes break. Each group keeps its shape around its own account.",
-  "Five apps orbit Riverside Book Club and link to it.",
-  "Riverside Book Club moves from host A to host B with all its members.",
+  "Five apps orbit No Boys Book Club and link to it.",
+  "No Boys Book Club moves from host A to host B with all its members.",
   "Twelve groups and six apps form one network, with doors for friends and family, organizers and builders.",
 ];
 const pad = (n: number) => String(n).padStart(2, "0");
