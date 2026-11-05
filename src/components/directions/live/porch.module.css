@@ -3,6 +3,7 @@
 .world {
   --navy: #0a2552;
   --sky: #2f8cff;
+  --cue-rgb: 255 255 255;
   color: #ffffff;
   font-family: var(--lg-porch), var(--font-geist), system-ui, sans-serif;
   background: #2b88f6;
@@ -89,47 +90,32 @@
 
 .leave {
   color: #ffffff;
-  border-color: rgb(255 255 255 / 0.6);
 }
 
+/* The big name on the left, one card on the right. */
 .body {
   flex: 1;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 28px;
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(320px, 1fr);
+  align-items: center;
+  gap: clamp(28px, 4vw, 64px);
   width: 100%;
   max-width: 1180px;
   margin: 0 auto;
+  padding-bottom: 4vh;
 }
 
 .hero {
-  max-width: 760px;
-}
-
-.kicker {
-  margin: 0 0 14px;
-  font-size: 17px;
-  font-weight: 500;
-  opacity: 0.9;
+  min-width: 0;
 }
 
 .title {
   margin: 0;
-  font-size: clamp(56px, 7vw, 104px);
+  font-size: clamp(64px, 8.4vw, 128px);
   font-weight: 700;
   line-height: 0.9;
   letter-spacing: -0.035em;
   text-shadow: 0 2px 30px rgb(0 40 120 / 0.25);
-}
-
-.lede {
-  max-width: 30em;
-  margin: 18px 0 0;
-  font-size: clamp(17px, 1.45vw, 21px);
-  font-weight: 500;
-  line-height: 1.45;
-  text-shadow: 0 1px 14px rgb(0 40 120 / 0.35);
 }
 
 .next {
@@ -137,7 +123,7 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 8px 12px;
-  margin: 20px 0 0;
+  margin: 28px 0 0;
   padding: 8px 16px 8px 8px;
   border-radius: 999px;
   background: rgb(255 255 255 / 0.18);
@@ -174,18 +160,12 @@
   }
 }
 
-.cards {
-  display: grid;
-  grid-template-columns: 1.15fr 1fr;
-  gap: 20px;
-  align-items: stretch;
-}
-
 .card {
+  --cue-rgb: 47 140 255;
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  padding: 18px 22px;
+  gap: 12px;
+  padding: 22px 24px 24px;
   border-radius: 26px;
   background: #ffffff;
   color: var(--navy);
@@ -194,118 +174,11 @@
     0 2px 0 rgb(255 255 255 / 0.6) inset;
 }
 
-.cardHead {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 12px;
-}
-
 .card h3 {
   margin: 0;
   font-size: 21px;
   font-weight: 700;
   letter-spacing: -0.01em;
-}
-
-.count {
-  font-size: 15px;
-  color: #45608a;
-}
-
-.count b {
-  color: var(--navy);
-}
-
-.admins {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin: 0;
-  font-size: 15px;
-  color: #45608a;
-}
-
-.faces {
-  display: inline-flex;
-}
-
-.faces > * + * {
-  margin-left: -8px;
-}
-
-.people {
-  display: grid;
-  gap: 4px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.people li {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  min-height: 40px;
-  padding: 1px 0;
-  border-top: 1px solid #e7eef9;
-}
-
-.personName {
-  flex: 1;
-  font-size: 16px;
-  font-weight: 600;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.seg {
-  display: inline-flex;
-  flex: none;
-  min-inline-size: 0;
-  margin: 0;
-  border: 0;
-  padding: 3px;
-  border-radius: 999px;
-  background: #edf3fc;
-}
-
-.seg button {
-  min-height: 32px;
-  padding: 0 12px;
-  border: 0;
-  border-radius: 999px;
-  background: transparent;
-  color: #45608a;
-  font: inherit;
-  font-size: 13.5px;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.seg button[aria-pressed="true"] {
-  background: var(--navy);
-  color: #ffffff;
-}
-
-.seg button:focus-visible,
-.moves button:focus-visible {
-  outline: 3px solid var(--sky);
-  outline-offset: 2px;
-}
-
-.sr {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-
-.newest {
-  color: #45608a;
 }
 
 .hostCard {
@@ -385,7 +258,7 @@
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  margin-top: auto;
+  margin-top: 6px;
 }
 
 .moves button {
@@ -423,12 +296,6 @@
   color: var(--navy);
 }
 
-@media (max-width: 1179px) {
-  .cards {
-    grid-template-columns: 1fr 1fr;
-  }
-}
-
 @media (max-width: 899px) {
   .hills {
     height: 22%;
@@ -443,22 +310,14 @@
   }
 
   .body {
-    justify-content: flex-start;
+    grid-template-columns: 1fr;
+    align-items: start;
     gap: 26px;
-  }
-
-  .kicker {
-    font-size: 15px;
-    margin-bottom: 10px;
+    padding-bottom: 0;
   }
 
   .title {
-    font-size: 54px;
-  }
-
-  .lede {
-    margin-top: 16px;
-    font-size: 17px;
+    font-size: 58px;
   }
 
   .next {
@@ -480,23 +339,9 @@
     opacity: 0.55;
   }
 
-  .newest {
-    display: none;
-  }
-
-  .cards {
-    grid-template-columns: 1fr;
-    gap: 14px;
-  }
-
   .card {
     padding: 18px;
     border-radius: 22px;
-  }
-
-  .seg button {
-    padding: 0 10px;
-    font-size: 13px;
   }
 
   .hostName > span:first-child {

@@ -2,27 +2,20 @@
 
 // Albedo: a photo app. A black gallery, one big picture at a time, quiet
 // captions. Albums are shared with the group's members, so the list of who
-// can see them comes from the group's own account.
+// can see them comes from the group's own account. On screen: the newest
+// photo, the album, and a way to add one.
 
-import { useState } from "react";
 import a from "./albedo.module.css";
-import { AppIcon, Face, Icon, Scene } from "./art";
+import { AppIcon, Icon, Scene } from "./art";
 import { delay, Gone, Head } from "./shared";
 import { hostOf, memberTotal, person, useLive } from "./store";
 import w from "./world.module.css";
 
 export function Albedo() {
   const { state, dispatch } = useLive();
-  // A pick lasts until a new photo arrives; then the new one takes the frame.
-  const [pick, setPick] = useState<{ id: string; total: number } | null>(null);
-  const hero =
-    (pick?.total === state.photoTotal && state.photos.find((x) => x.id === pick.id)) ||
-    state.photos[0];
+  const hero = state.photos[0];
   const by = person(state, hero.by);
   const members = memberTotal(state);
-  const credits = [...new Set(state.photos.map((x) => x.by))]
-    .map((id) => person(state, id))
-    .filter((x) => x !== undefined);
   const fresh = state.people.filter((x) => x.fresh);
 
   return (
@@ -60,44 +53,25 @@ export function Albedo() {
               <p className={a.kicker}>Album · Riverside Book Club</p>
               <h2 className={a.album}>Summer picnic</h2>
               <p className={a.count}>
-                <b key={state.photoTotal} className={a.bump}>
+                <b key={`p-${state.photoTotal}`} className={a.bump}>
                   {state.photoTotal}
                 </b>{" "}
                 photos · shared with{" "}
-                <b key={members} className={a.bump}>
+                <b key={`m-${members}`} className={a.bump}>
                   {members}
                 </b>{" "}
                 members
+                {fresh.length > 0 && (
+                  <>
+                    , including {fresh.map((x) => x.name.split(" ")[0]).join(" and ")}{" "}
+                    <span className={a.newTag}>new</span>
+                  </>
+                )}
               </p>
               <button type="button" className={a.add} onClick={() => dispatch({ type: "photo" })}>
                 <Icon name="plus" size={18} />
                 Add a photo
               </button>
-              <dl className={a.credits}>
-                <div>
-                  <dt>Photos by</dt>
-                  <dd>{credits.map((x) => (x.you ? "You" : x.name)).join(", ")}</dd>
-                </div>
-                <div>
-                  <dt>Shared with</dt>
-                  <dd className={a.shared}>
-                    <span className={a.faces}>
-                      {state.people.slice(0, 7).map((x) => (
-                        <Face key={x.id} p={x} size={26} ring="#0b0b0b" />
-                      ))}
-                    </span>
-                    <span>
-                      everyone in the group
-                      {fresh.length > 0 && (
-                        <>
-                          , including {fresh.map((x) => x.name.split(" ")[0]).join(" and ")}{" "}
-                          <span className={a.newTag}>new</span>
-                        </>
-                      )}
-                    </span>
-                  </dd>
-                </div>
-              </dl>
               {state.moves > 0 && (
                 <p className={a.synced} role="status">
                   The group moved to {hostOf(state.hostId).name}. The album and everyone it's shared
@@ -105,26 +79,6 @@ export function Albedo() {
                 </p>
               )}
             </aside>
-
-            <ol
-              className={`${a.strip} ${w.rise}`}
-              style={delay(0.45)}
-              aria-label="Photos"
-              data-noswipe=""
-            >
-              {state.photos.slice(0, 7).map((x) => (
-                <li key={x.id}>
-                  <button
-                    type="button"
-                    aria-label={x.title}
-                    aria-pressed={x.id === hero.id}
-                    onClick={() => setPick({ id: x.id, total: state.photoTotal })}
-                  >
-                    <Scene scene={x.scene} />
-                  </button>
-                </li>
-              ))}
-            </ol>
           </div>
         )}
       </div>

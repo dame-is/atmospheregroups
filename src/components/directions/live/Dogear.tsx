@@ -2,7 +2,7 @@
 
 // Dogear: a reading club app. Cream paper, a book serif, covers you can vote
 // for. Your vote folds the corner of the cover. Its readers are the group's
-// members.
+// members. On screen: what the club is reading, and the vote for what's next.
 
 import { AppIcon, Icon } from "./art";
 import g from "./dogear.module.css";
@@ -14,7 +14,6 @@ export function Dogear() {
   const { state, dispatch } = useLive();
   const members = memberTotal(state);
   const total = state.picks.reduce((n, p) => n + p.votes, 0);
-  const fresh = state.people.filter((x) => x.fresh);
 
   return (
     <div className={`${w.world} ${g.world}`}>
@@ -43,25 +42,6 @@ export function Dogear() {
               </h2>
               <p className={`${g.author} ${w.rise}`} style={delay(0.36)}>
                 by Richard Powers
-              </p>
-              <div className={`${g.progress} ${w.rise}`} style={delay(0.42)}>
-                <span className={g.track}>
-                  <span style={{ width: "72%" }} />
-                </span>
-                <span>Chapter 9 of 12 · we talk on Thursday</span>
-              </div>
-              <blockquote className={`${g.note} ${w.rise}`} style={delay(0.5)}>
-                <p>“Bring a tree fact.”</p>
-                <cite>Mara, in the margin of chapter 9</cite>
-              </blockquote>
-              <p className={`${g.readers} ${w.rise}`} style={delay(0.56)}>
-                <b key={members} className={g.bump}>
-                  {members}
-                </b>{" "}
-                readers
-                {fresh.length > 0 && (
-                  <> · welcome, {fresh.map((x) => x.name.split(" ")[0]).join(" and ")}</>
-                )}
               </p>
             </section>
 
@@ -99,9 +79,11 @@ export function Dogear() {
                 })}
               </ol>
               <p className={g.voteNote}>
-                {state.myVote
-                  ? "Your vote folds the corner. Change it any time before the 30th."
-                  : "Tap a cover to vote. Voting closes on the 30th."}
+                {state.myVote ? "Your vote folds the corner. " : "Tap a cover to vote. "}
+                <b key={members} className={g.bump}>
+                  {members}
+                </b>{" "}
+                readers can vote until the 30th.
               </p>
               {state.moves > 0 && (
                 <p className={g.synced} role="status">

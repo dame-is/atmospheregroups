@@ -2,6 +2,7 @@
 
 .root {
   --wipe: cubic-bezier(0.77, 0, 0.18, 1);
+  --cue-rgb: 47 140 255;
   position: fixed;
   inset: 0;
   overflow: hidden;
@@ -76,6 +77,28 @@
   }
 }
 
+/* Whatever the guide is pointing at glows softly. Each world sets its own
+   --cue-rgb so the glow shows on its background. */
+.root :global([data-cue]) {
+  animation: cue 1.9s ease-out infinite;
+}
+
+.root :global([data-cue]:focus-visible) {
+  animation: none;
+}
+
+@keyframes cue {
+  0% {
+    outline: 2px solid rgb(var(--cue-rgb) / 0.95);
+    outline-offset: 2px;
+  }
+  70%,
+  100% {
+    outline: 2px solid rgb(var(--cue-rgb) / 0);
+    outline-offset: 11px;
+  }
+}
+
 .sr {
   position: absolute;
   width: 1px;
@@ -88,5 +111,11 @@
 @media (prefers-reduced-motion: reduce) {
   .layer[data-phase] {
     animation: none;
+  }
+
+  .root :global([data-cue]) {
+    animation: none;
+    outline: 2px solid rgb(var(--cue-rgb) / 0.95);
+    outline-offset: 3px;
   }
 }

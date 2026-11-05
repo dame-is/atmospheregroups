@@ -2,21 +2,19 @@
 
 // The last world isn't an app. It's outside: open sky, a green field, and
 // where to go next. The three audience doors read src/content/audiences.ts;
-// the standard links go to the docs and the lexicons. Draft copy.
+// the standard links go to the docs and the lexicons. What the visit wrote is
+// in the badge's sheet. Draft copy.
 
 import Link from "next/link";
 import { AUDIENCES } from "@/content/audiences";
-import { AppIcon, Icon } from "./art";
-import { LogList } from "./chrome";
+import { Icon } from "./art";
 import o from "./outside.module.css";
 import { delay } from "./shared";
-import { useLive } from "./store";
 import w from "./world.module.css";
 
 const RAYS = Array.from({ length: 23 }, (_, i) => -1100 + i * 172);
 
 export function Outside({ onInside }: { onInside: () => void }) {
-  const { state } = useLive();
   return (
     <div className={`${w.world} ${o.world}`}>
       <div className={`${w.bg} ${o.bg}`} aria-hidden="true">
@@ -37,10 +35,6 @@ export function Outside({ onInside }: { onInside: () => void }) {
       <div className={w.shell}>
         <div className={o.body}>
           <header className={o.top}>
-            <p className={`${o.kicker} ${w.rise}`} style={delay(0.15)}>
-              <AppIcon app="open" size={26} />
-              Open Social
-            </p>
             <h2 className={`${o.title} ${w.rise}`} style={delay(0.25)}>
               Five apps, one group. <em>None of them owned it.</em>
             </h2>
@@ -52,24 +46,6 @@ export function Outside({ onInside }: { onInside: () => void }) {
               Draft copy. The group, the apps and the hosts are made up.
             </p>
           </header>
-
-          <section
-            className={`${o.records} ${w.rise}`}
-            style={delay(0.5)}
-            aria-labelledby="outside-records"
-          >
-            <h3 id="outside-records" className={o.recordsHead}>
-              What your visit wrote
-              <span>{state.log.length ? `${state.log.length} entries` : ""}</span>
-            </h3>
-            {state.log.length ? (
-              <LogList entries={state.log.slice(0, 3)} className={o.log} />
-            ) : (
-              <p className={o.empty}>
-                Nothing yet. Invite someone or RSVP in one of the apps, then come back.
-              </p>
-            )}
-          </section>
 
           <nav className={o.doors} aria-label="Who it's for">
             {AUDIENCES.map((a, i) => (
@@ -103,7 +79,7 @@ export function Outside({ onInside }: { onInside: () => void }) {
               </Link>
             </nav>
             <button type="button" className={o.compare} onClick={onInside}>
-              <Icon name="lock" size={14} />
+              <Icon name="lock" size={13} />
               See it inside FriendCorp again
             </button>
           </div>

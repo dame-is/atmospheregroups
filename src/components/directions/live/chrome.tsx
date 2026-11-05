@@ -1,8 +1,9 @@
 "use client";
 
-// The chrome that never changes while the apps around it do: the group's
-// badge (its own account), the receipts that drop out of it when something
-// is written, the app switcher and the next button.
+// The chrome that never changes while the apps around it do, kept to one
+// calm unit at the top: the group's badge (its own account), the app
+// switcher tucked under it, and the guide line under that. Clicking the
+// badge opens the account: its host, its roles and what this visit wrote.
 
 import {
   type FormEvent,
@@ -16,16 +17,19 @@ import {
 } from "react";
 import { AppIcon, Emblem, Face, Icon } from "./art";
 import c from "./chrome.module.css";
+import { STEPS, type Step, useCue, useCurrentCue } from "./guide";
 import {
-  APPS,
   GROUP,
   HOSTS,
   hostOf,
   type LogEntry,
   memberTotal,
+  type Receipt,
+  type Role,
   roleCounts,
   useLive,
   WORLD,
+  WORLDS,
   type WorldId,
 } from "./store";
 
@@ -79,14 +83,15 @@ export function Badge({ mode }: { mode: "open" | "walled" }) {
   const { state } = useLive();
   const ref = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);
+  const cued = useCue("badge");
   useFlipIn(ref, mode === "open");
 
   const members = memberTotal(state);
-  const { admins, moderators } = roleCounts(state);
   const walled = mode === "walled";
   const moving = state.move.phase === "moving";
   const host = hostOf(state.hostId);
-  const pulse = state.pulse;
+  const changes = state.changes;
+  const tick = state.receipt?.key;
 
   useEffect(() => {
     if (!open) return;
@@ -104,78 +109,21 @@ export function Badge({ mode }: { mode: "open" | "walled" }) {
     };
   }, [open]);
 
-  const inner = (
-    <>
-      {!walled && pulse && (
-        <span key={pulse.key} className={c.pulse} data-what={pulse.what} aria-hidden="true" />
-      )}
-      <span className={c.emblem}>
-        <Emblem size={38} grey={walled} />
-        {walled && (
-          <span className={c.emblemLock}>
-            <Icon name="lock" size={11} />
-          </span>
-        )}
-      </span>
-      <span className={c.ident}>
-        <span className={c.name}>{GROUP.name}</span>
-        <span className={c.id}>{walled ? GROUP.walledId : GROUP.shortDid}</span>
-        <span className={c.sub}>
-          <span key={members} className={c.roll}>
-            {members}
-          </span>{" "}
-          members ·{" "}
-          {walled ? (
-            "export: none"
-          ) : (
-            <span key={`${admins}-${moderators}`} className={c.roll}>
-              {admins} admins · {moderators} mods
-            </span>
-          )}
-        </span>
-      </span>
-      <span className={c.stats}>
-        <span className={c.stat} data-hot={pulse?.what === "members" || undefined}>
-          <span key={members} className={`${c.value} ${c.roll}`}>
-            {members}
-          </span>
-          <span className={c.label}>members</span>
-        </span>
-        {walled ? (
-          <span className={`${c.stat} ${c.roles}`}>
-            <span className={c.value}>none</span>
-            <span className={c.label}>export</span>
-          </span>
-        ) : (
-          <span className={`${c.stat} ${c.roles}`} data-hot={pulse?.what === "roles" || undefined}>
-            <span key={`${admins}-${moderators}`} className={`${c.value} ${c.roll}`}>
-              {admins}
-              <span className={c.dot}>·</span>
-              {moderators}
-            </span>
-            <span className={c.label}>admins · mods</span>
-          </span>
-        )}
-      </span>
-      <span className={c.home} data-moving={moving || undefined} data-walled={walled || undefined}>
-        <span className={c.homeDot} aria-hidden="true" />
-        <span className={c.homeText}>
-          <span
-            key={walled ? "fc" : moving ? `to-${state.move.to}` : host.id}
-            className={`${c.value} ${c.roll}`}
-          >
-            {walled ? "FriendCorp" : moving ? `→ ${hostOf(state.move.to).name}` : host.name}
-          </span>
-          <span className={c.label}>{walled ? "owner" : moving ? "moving" : "home host"}</span>
-        </span>
-      </span>
-    </>
-  );
-
   if (walled) {
     return (
       <div ref={ref} className={c.badge} data-group-badge="" data-mode="walled">
-        <div className={c.face}>{inner}</div>
+        <div className={c.face}>
+          <span className={c.emblem}>
+            <Emblem size={38} grey />
+            <span className={c.emblemLock}>
+              <Icon name="lock" size={11} />
+            </span>
+          </span>
+          <span className={c.ident}>
+            <span className={c.name}>{GROUP.name}</span>
+            <span className={c.sub}>{GROUP.walledId}</span>
+          </span>
+        </div>
       </div>
     );
   }
@@ -187,12 +135,38 @@ export function Badge({ mode }: { mode: "open" | "walled" }) {
         className={c.face}
         aria-expanded={open}
         aria-controls="lg-account"
-        aria-label={`${GROUP.name}, the group's own account: ${members} members, ${admins} admins, ${moderators} moderators, home host ${host.name}. Open the account`}
+        aria-label={`${GROUP.name}, the group's own account: ${members} members, home host ${host.name}, ${changes} ${changes === 1 ? "change" : "changes"} written this visit. Open the account`}
+        data-cue={(cued && !open) || undefined}
         onClick={() => setOpen((o) => !o)}
       >
-        {inner}
-        <span className={c.chev} aria-hidden="true">
-          <Icon name="caret" size={16} />
+        <span className={c.emblem}>
+          <Emblem size={36} />
+        </span>
+        <span className={c.ident}>
+          <span className={c.name}>{GROUP.name}</span>
+          <span className={c.sub}>
+            <span key={`m-${members}`} className={c.roll}>
+              {members}
+            </span>{" "}
+            members ·{" "}
+            <span
+              key={moving ? `to-${state.move.to}` : host.id}
+              className={c.roll}
+              data-moving={moving || undefined}
+            >
+              {moving ? `moving to ${hostOf(state.move.to).name}` : host.name}
+            </span>
+          </span>
+        </span>
+        <span className={c.tally}>
+          <span key={`tick-${tick}`} className={c.tick} data-on={tick ? "" : undefined}>
+            <Icon name="check" size={11} />
+          </span>
+          <span key={`n-${changes}`} className={c.roll}>
+            {changes}
+          </span>{" "}
+          {changes === 1 ? "change" : "changes"}
+          <Icon name="caret" size={14} className={c.chev} />
         </span>
       </button>
       {open && <Account onClose={() => setOpen(false)} />}
@@ -202,13 +176,18 @@ export function Badge({ mode }: { mode: "open" | "walled" }) {
 
 /* The account sheet ---------------------------------------------------------- */
 
+const ROLE_ROWS = ["priya", "jonah", "sam", "ada"];
+
 function Account({ onClose }: { onClose: () => void }) {
   const { state, dispatch } = useLive();
+  const cue = useCurrentCue();
   const members = memberTotal(state);
+  const { admins, moderators } = roleCounts(state);
   const host = hostOf(state.hostId);
   const moving = state.move.phase === "moving";
-  const admins = state.people.filter((p) => p.role === "admin");
-  const mods = state.people.filter((p) => p.role === "moderator");
+  const rows = ROLE_ROWS.map((id) => state.people.find((x) => x.id === id)).filter(
+    (x) => x !== undefined,
+  );
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     ref.current?.focus({ preventScroll: true });
@@ -234,61 +213,76 @@ function Account({ onClose }: { onClose: () => void }) {
       <p className={c.sheetNote}>
         Every app on this page reads this account. None of them holds the group.
       </p>
-      <dl className={c.facts}>
-        <div>
-          <dt>Members</dt>
-          <dd>
-            <span className={c.faces}>
-              {state.people.slice(0, 6).map((p) => (
-                <Face key={p.id} p={p} size={24} ring="#fffdf8" />
-              ))}
-            </span>
-            {members}
-          </dd>
+
+      <section className={c.part} aria-label="Home host">
+        <p className={c.partHead}>
+          Home host
+          <span>
+            {host.name}, {host.place} · <span className={c.mono}>{host.domain}</span>
+          </span>
+        </p>
+        <div className={c.moveRow}>
+          {moving ? (
+            <span className={c.moveLabel}>Moving to {hostOf(state.move.to).name}…</span>
+          ) : (
+            HOSTS.filter((h) => h.id !== state.hostId).map((h, i) => (
+              <button
+                key={h.id}
+                type="button"
+                className={c.chip}
+                data-cue={(i === 0 && (cue === "badge" || cue === "move")) || undefined}
+                onClick={() => dispatch({ type: "move", to: h.id })}
+              >
+                Move to {h.name} <span>{h.place}</span>
+              </button>
+            ))
+          )}
         </div>
-        <div>
-          <dt>Admins</dt>
-          <dd>
-            {admins.map((p) => (p.you ? "you" : p.name.split(" ")[0])).join(", ")}
-            {state.hidden.admins ? ` and ${state.hidden.admins} more` : ""}
-          </dd>
-        </div>
-        <div>
-          <dt>Moderators</dt>
-          <dd>{mods.map((p) => p.name.split(" ")[0]).join(", ") || "none"}</dd>
-        </div>
-        <div>
-          <dt>Home host</dt>
-          <dd>
-            {host.name}, {host.place} <span className={c.mono}>{host.domain}</span>
-          </dd>
-        </div>
-      </dl>
-      <div className={c.moveRow}>
-        <span className={c.moveLabel}>{moving ? "Moving…" : "Move the group to"}</span>
-        {HOSTS.filter((h) => h.id !== state.hostId).map((h) => (
-          <button
-            key={h.id}
-            type="button"
-            className={c.chip}
-            disabled={moving}
-            onClick={() => dispatch({ type: "move", to: h.id })}
-          >
-            {h.name} <span>{h.place}</span>
-          </button>
-        ))}
-      </div>
-      <InviteForm className={c.invite} />
-      <div className={c.sheetLog}>
-        <p className={c.sheetLogHead}>
-          Records this visit <span>{state.log.length}</span>
+      </section>
+
+      <section className={c.part} aria-label="Written this visit">
+        <p className={c.partHead}>
+          Written this visit
+          <span>
+            {state.changes} {state.changes === 1 ? "change" : "changes"}, newest first
+          </span>
         </p>
         {state.log.length ? (
-          <LogList entries={state.log.slice(0, 4)} />
+          <LogList entries={state.log.slice(0, 5)} />
         ) : (
           <p className={c.empty}>Nothing written yet.</p>
         )}
-      </div>
+      </section>
+
+      <section className={c.part} aria-label="Members and roles">
+        <p className={c.partHead}>
+          Members and roles
+          <span>
+            {members} members · {admins} admins · {moderators} mods
+          </span>
+        </p>
+        <ul className={c.roles}>
+          {rows.map((x) => (
+            <li key={x.id} className={c.roleRow}>
+              <Face p={x} size={24} />
+              <span className={c.roleName}>{x.name}</span>
+              <fieldset className={c.seg}>
+                <legend className={c.sr}>{x.name}'s role</legend>
+                {(["member", "moderator"] as Role[]).map((r) => (
+                  <button
+                    key={r}
+                    type="button"
+                    aria-pressed={x.role === r}
+                    onClick={() => dispatch({ type: "role", id: x.id, role: r })}
+                  >
+                    {r === "member" ? "Member" : "Moderator"}
+                  </button>
+                ))}
+              </fieldset>
+            </li>
+          ))}
+        </ul>
+      </section>
     </div>
   );
 }
@@ -368,183 +362,139 @@ export function LogList({ entries, className }: { entries: LogEntry[]; className
   );
 }
 
-/* Receipts ------------------------------------------------------------------- */
+/* The app switcher, tucked under the badge ------------------------------------ */
 
-export function Receipt({ onRecords }: { onRecords: () => void }) {
-  const { state, dispatch } = useLive();
-  const r = state.receipt;
-  const [hold, setHold] = useState(false);
-  useEffect(() => {
-    if (!r || hold) return;
-    const t = window.setTimeout(
-      () => dispatch({ type: "dismiss", key: r.key }),
-      r.note ? 9000 : r.checkIn ? 8000 : 5600,
-    );
-    return () => window.clearTimeout(t);
-  }, [r, hold, dispatch]);
-  if (!r || state.walled) return null;
-  return (
-    <section
-      key={r.key}
-      className={c.receipt}
-      data-first={r.note ? "" : undefined}
-      aria-label="What was just written"
-      onMouseEnter={() => setHold(true)}
-      onMouseLeave={() => setHold(false)}
-      onFocus={() => setHold(true)}
-      onBlur={() => setHold(false)}
-    >
-      <div className={c.receiptHead}>
-        <span className={c.tick} aria-hidden="true">
-          <Icon name="check" size={12} />
-        </span>
-        <p className={c.receiptTitle}>{r.title}</p>
-        <button type="button" className={c.receiptLink} onClick={onRecords}>
-          All records
-        </button>
-        <button
-          type="button"
-          className={c.close}
-          aria-label="Dismiss"
-          onClick={() => dispatch({ type: "dismiss", key: r.key })}
-        >
-          <Icon name="close" size={14} />
-        </button>
-      </div>
-      <LogList entries={r.entries} className={c.receiptLog} />
-      {r.checkIn && (
-        <ul className={c.checkIn} aria-label="Every app checked in">
-          {APPS.map((a, i) => (
-            <li key={a} style={{ animationDelay: `${0.25 + i * 0.22}s` }}>
-              <AppIcon app={a} size={22} />
-              <span>{state.left[a] ? "left" : "all here"}</span>
-            </li>
-          ))}
-        </ul>
-      )}
-      {r.note && <p className={c.receiptNote}>{r.note}</p>}
-    </section>
-  );
-}
-
-/* The app switcher ------------------------------------------------------------ */
-
-export function Rail({
-  current,
-  onGo,
-  onInside,
-}: {
-  current: WorldId;
-  onGo: (w: WorldId) => void;
-  onInside: () => void;
-}) {
+export function Switcher({ current, onGo }: { current: WorldId; onGo: (w: WorldId) => void }) {
   const { state } = useLive();
-  const walled = state.walled;
-  const [nope, setNope] = useState(0);
-  const items: WorldId[] = [...APPS, "open"];
+  const cue = useCurrentCue();
   const refs = useRef<(HTMLButtonElement | null)[]>([]);
+  // After a move every app checks in, one after another.
+  const checkIn = state.receipt?.checkIn ? state.receipt.key : null;
 
   const onKey = (e: KeyboardEvent<HTMLElement>) => {
-    const keys = ["ArrowDown", "ArrowRight", "ArrowUp", "ArrowLeft"];
-    if (!keys.includes(e.key)) return;
+    if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
     const all = refs.current.filter(Boolean) as HTMLButtonElement[];
     const i = all.indexOf(document.activeElement as HTMLButtonElement);
     if (i < 0) return;
     e.preventDefault();
     e.stopPropagation();
-    const step = e.key === "ArrowDown" || e.key === "ArrowRight" ? 1 : -1;
+    const step = e.key === "ArrowRight" ? 1 : -1;
     all[(i + step + all.length) % all.length]?.focus();
   };
 
   return (
-    <nav className={c.rail} aria-label="Apps" data-walled={walled || undefined} onKeyDown={onKey}>
-      <button
-        ref={(el) => {
-          refs.current[0] = el;
-        }}
-        type="button"
-        className={`${c.item} ${c.fcItem}`}
-        aria-current={walled ? "page" : undefined}
-        onClick={() => !walled && onInside()}
-      >
-        <AppIcon app="friendcorp" />
-        <span className={c.fcLock} aria-hidden="true">
-          <Icon name="lock" size={10} />
-        </span>
-        <span className={c.tag}>
-          {walled ? "Inside FriendCorp" : "Back inside FriendCorp"}
-          <small>to compare</small>
-        </span>
-      </button>
-      <span className={c.sep} aria-hidden="true" />
-      {items.map((w, i) => {
-        const isOpen = w === "open";
+    <nav className={c.tray} aria-label="Apps" onKeyDown={onKey}>
+      {WORLDS.map((w, i) => {
+        const here = current === w;
+        const left = w !== "open" && state.left[w];
         return (
-          <span key={w} className={c.itemWrap}>
-            {isOpen && <span className={c.sep} aria-hidden="true" />}
+          <span key={w} className={c.slot}>
+            {w === "open" && <span className={c.sep} aria-hidden="true" />}
             <button
               ref={(el) => {
-                refs.current[i + 1] = el;
+                refs.current[i] = el;
               }}
               type="button"
-              className={c.item}
-              aria-current={!walled && current === w ? "page" : undefined}
-              aria-disabled={walled || undefined}
-              data-left={(!isOpen && state.left[w]) || undefined}
-              onClick={() => (walled ? setNope((n) => n + 1) : onGo(w))}
+              className={c.app}
+              aria-current={here ? "page" : undefined}
+              aria-label={`${WORLD[w].name}, ${WORLD[w].kind}${left ? ", you left" : ""}`}
+              data-left={left || undefined}
+              data-cue={(cue === w && !here) || undefined}
+              onClick={() => onGo(w)}
             >
-              <AppIcon app={w} />
-              {walled && (
-                <span className={c.itemLock} aria-hidden="true">
-                  <Icon name="lock" size={10} />
+              <AppIcon app={w} size={26} />
+              {here && <span className={c.appName}>{WORLD[w].name}</span>}
+              {!here && (
+                <span className={c.tip} aria-hidden="true">
+                  {WORLD[w].name}
                 </span>
               )}
-              <span className={c.tag}>
-                {WORLD[w].name}
-                <small>
-                  {walled ? "locked out" : !isOpen && state.left[w] ? "you left" : WORLD[w].kind}
-                </small>
-              </span>
+              {checkIn !== null && w !== "open" && (
+                <span
+                  key={checkIn}
+                  className={c.checked}
+                  data-left={left || undefined}
+                  style={{ animationDelay: `${0.15 + i * 0.18}s` }}
+                  aria-hidden="true"
+                >
+                  <Icon name={left ? "close" : "check"} size={9} />
+                </span>
+              )}
             </button>
           </span>
         );
       })}
-      {walled && nope > 0 && (
-        <p key={nope} className={c.nope} role="status">
-          FriendCorp doesn't let other apps in.
-        </p>
-      )}
     </nav>
   );
 }
 
-export function Next({ current, onGo }: { current: WorldId; onGo: (w: WorldId) => void }) {
-  const all: WorldId[] = [...APPS, "open"];
-  const i = all.indexOf(current);
-  const next = all[i + 1];
-  const prev = all[i - 1];
+/* The guide line ------------------------------------------------------------- */
+
+// What one write amounts to, in a few words: "1 call, 2 records".
+function summary(entries: LogEntry[]) {
+  const app = entries.find((e) => e.kind === "app");
+  if (app) return app.detail;
+  const counts = new Map<string, number>();
+  for (const e of entries) {
+    const label =
+      e.kind === "migration"
+        ? e.nsid.endsWith("importRepo")
+          ? "repo import"
+          : "DID update"
+        : e.kind;
+    counts.set(label, (counts.get(label) ?? 0) + (e.n ?? 1));
+  }
+  return [...counts]
+    .map(([k, n]) => `${n.toLocaleString("en-US")} ${k}${n === 1 ? "" : "s"}`)
+    .join(", ");
+}
+
+// The guide's line under the badge. When something is written it shows a
+// one-line confirmation for a moment, then the next step.
+export function Guide({ step }: { step: Step | null }) {
+  const { state } = useLive();
+  const r = state.receipt;
+  const [shown, setShown] = useState<Receipt | null>(null);
+
+  useEffect(() => {
+    if (!r) return;
+    // The first one waits for the walls to finish falling.
+    const wait = r.first ? 1400 : 0;
+    const a = window.setTimeout(() => setShown(r), wait);
+    const b = window.setTimeout(() => setShown(null), wait + (r.first ? 2600 : 2200));
+    return () => {
+      window.clearTimeout(a);
+      window.clearTimeout(b);
+    };
+  }, [r]);
+
+  const done = shown && shown.key === r?.key ? shown : null;
+  const key = done ? `r${done.key}` : step ? `s${step.n}${step.text}` : "none";
+
   return (
-    <div className={c.nav}>
-      {prev && (
-        <button
-          type="button"
-          className={c.prev}
-          onClick={() => onGo(prev)}
-          aria-label={`Previous: ${WORLD[prev].name}`}
-        >
-          <Icon name="back" size={18} />
-        </button>
-      )}
-      {next && (
-        <button type="button" className={c.next} onClick={() => onGo(next)}>
-          <small>
-            Next
-            <Icon name="arrow" size={11} />
-          </small>
-          <AppIcon app={next} size={40} />
-          <span className={c.nextName}>{WORLD[next].name}</span>
-        </button>
-      )}
+    <div className={c.guide} aria-live="polite" data-quiet={(!done && !step) || undefined}>
+      {done ? (
+        <p key={key} className={c.guideLine} data-kind="done">
+          <span className={c.guideTick} aria-hidden="true">
+            <Icon name="check" size={11} />
+          </span>
+          <span>{done.title}</span>
+          <span className={c.guideMeta}>{summary(done.entries)}</span>
+        </p>
+      ) : step ? (
+        <p key={key} className={c.guideLine} data-kind="step">
+          {step.n > 0 && (
+            <span className={c.guideNum}>
+              <span className={c.sr}>Step </span>
+              {step.n}
+              <span aria-hidden="true">/</span>
+              <span className={c.sr}> of </span>
+              {STEPS}
+            </span>
+          )}
+          <span>{step.text}</span>
+        </p>
+      ) : null}
     </div>
   );
 }
