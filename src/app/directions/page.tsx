@@ -10,14 +10,15 @@ export default function DirectionsIndex() {
         <h1>Five directions</h1>
         <p className={s.sub}>
           Layout and approach, not copy. Each is a sketch to react to. Pick one, mix them, or throw
-          them out.
+          them out. Orbit comes in two versions: one you scroll, one that plays like a set of
+          stories.
         </p>
       </header>
       <ol className={s.list}>
-        {DIRECTIONS.map((d, i) => (
+        {DIRECTIONS.map((d) => (
           <li key={d.slug}>
             <Link href={`/directions/${d.slug}/`}>
-              <span className={s.num}>{String(i + 1).padStart(2, "0")}</span>
+              <span className={s.num}>{d.num.padStart(2, "0")}</span>
               <span>
                 <strong>{d.name}</strong>
                 <span className={s.idea}>{d.idea}</span>

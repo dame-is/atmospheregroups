@@ -156,6 +156,8 @@ interface Options {
   sans: string;
   mono: string;
   reduced: boolean;
+  /** Room to keep clear along the top of the picture, for controls over it. */
+  insetTop?: number;
   onInfo: (info: SimInfo) => void;
 }
 
@@ -549,8 +551,9 @@ export class OrbitSim {
     const mobile = W < 760 || (W < 1100 && H > W);
     let region: Rect;
     let colRight = 0;
+    const inset = this.opts.insetTop ?? 0;
     if (mobile) {
-      const top = 78;
+      const top = 78 + inset;
       // The picture takes the top half; the chapter text gets the rest.
       region = { x: 18, y: top, w: W - 36, h: Math.max(240, H * 0.53 - top) };
     } else {
@@ -560,7 +563,8 @@ export class OrbitSim {
       const x0 = Math.max(colRight + 48, W * 0.36);
       // Below 1180px the notes sit higher, clear of the switcher bar.
       const bottom = W < 1180 ? 200 : 150;
-      region = { x: x0, y: 104, w: W - 100 - x0, h: H - 104 - bottom };
+      const y0 = 104 + inset;
+      region = { x: x0, y: y0, w: W - 100 - x0, h: H - y0 - bottom };
     }
     const rel = (x: number, y: number): V => ({
       x: region.x + x * region.w,
@@ -1640,11 +1644,14 @@ export class OrbitSim {
       c.arc(p.x, p.y, zoneR, 0, TAU);
       c.stroke();
       c.setLineDash([]);
-      // Tag at the lower left of the zone.
+      // Tag at the lower left of the zone. On phones the group's caption ends
+      // up beside host A's tag once it has moved, so that tag fades out as the
+      // group arrives at host B.
       const ang = 2.36;
       const tx = p.x + Math.cos(ang) * zoneR;
       const ty = p.y + Math.sin(ang) * zoneR;
-      c.globalAlpha = a;
+      const leaving = L.mobile && p === A ? 1 - smooth(0.6, 0.95, this.v.travel) : 1;
+      c.globalAlpha = a * leaving;
       c.fillStyle = INK;
       c.beginPath();
       c.arc(tx, ty, 2.5, 0, TAU);
