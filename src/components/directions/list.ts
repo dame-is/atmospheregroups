@@ -8,9 +8,9 @@ export const DIRECTIONS = [
     idea: "The page is a living network. People gather into groups, walls form and fall away, and apps orbit the group.",
   },
   {
-    slug: "atlas",
-    name: "Atlas",
-    idea: "The open social web as open land: a topographic map with groups as settlements and walled gardens as fenced plots.",
+    slug: "thread",
+    name: "Thread",
+    idea: "The page is a group chat. Scroll and the story arrives as messages: a group stuck inside FriendCorp gets its own account and carries on, same people, in every app.",
   },
   {
     slug: "breakout",
@@ -25,6 +25,6 @@ export const DIRECTIONS = [
   {
     slug: "live",
     name: "Live group",
-    idea: "One group, many apps, all working on one screen. Invite someone in one app and they show up in every other.",
+    idea: "You're inside a working group. One app fills the screen at a time, each its own world, while the group itself stays the same in all of them.",
   },
 ] as const;
