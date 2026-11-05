@@ -2,12 +2,12 @@
 
 // Daybreak: a calendar. Sunrise paper and one enormous date. It reads the
 // group's members to know who's invited, and each RSVP is a record in the
-// person's own repo.
+// person's own repo. On screen: the date, the meeting, who's going, and RSVP.
 
 import { AppIcon, Face, Icon } from "./art";
 import d from "./daybreak.module.css";
 import { delay, Gone, Head } from "./shared";
-import { goingCount, hostOf, leading, person, useLive } from "./store";
+import { goingCount, hostOf, person, useLive } from "./store";
 import w from "./world.module.css";
 
 export function Daybreak() {
@@ -18,8 +18,6 @@ export function Daybreak() {
     .map((id) => person(state, id))
     .filter((x) => x !== undefined)
     .reverse();
-  const top = leading(state);
-  const second = [...state.picks].sort((a, b) => b.votes - a.votes)[1];
 
   return (
     <div className={`${w.world} ${d.world}`}>
@@ -98,28 +96,6 @@ export function Daybreak() {
                   The same {count} people are going.
                 </p>
               )}
-              <ul className={`${d.later} ${w.rise}`} style={delay(0.62)}>
-                <li>
-                  <span className={d.laterDate}>
-                    10<small>Dec</small>
-                  </span>
-                  <span>
-                    December pick
-                    <small>
-                      {top.title} leads {top.votes} to {second.votes} in Dogear
-                    </small>
-                  </span>
-                </li>
-                <li>
-                  <span className={d.laterDate}>
-                    9<small>Jan</small>
-                  </span>
-                  <span>
-                    Winter book swap
-                    <small>At Mara's, 2 pm</small>
-                  </span>
-                </li>
-              </ul>
             </section>
           </div>
         )}

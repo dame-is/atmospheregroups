@@ -3,16 +3,19 @@
 // Direction 5, "Live group": you're inside a working group. The page opens
 // with the group locked inside FriendCorp; take it outside and one app fills
 // the screen at a time, each its own world from its own maker, while the
-// group's badge (its own account) stays put at the top. Sketch copy, a draft
+// group's badge (its own account) stays put at the top with the app switcher
+// under it and one guide line saying what to try next. Sketch copy, a draft
 // for Dame to rewrite. Every group, person, app and host here is made up.
 
 import { type TouchEvent, useCallback, useEffect, useRef, useState } from "react";
 import { Albedo } from "./Albedo";
-import { Badge, captureBadge, Next, Rail, Receipt } from "./chrome";
+import { Badge, captureBadge, Guide, Switcher } from "./chrome";
+import c from "./chrome.module.css";
 import { Daybreak } from "./Daybreak";
 import { Dogear } from "./Dogear";
 import { FriendCorp, type WallPhase } from "./FriendCorp";
 import { fontVars } from "./fonts";
+import { CueProvider, type Seen, stepFor } from "./guide";
 import s from "./live.module.css";
 import { Murmur } from "./Murmur";
 import { Outside } from "./Outside";
@@ -44,7 +47,9 @@ function Stage() {
   const [wall, setWall] = useState<WallPhase | null>("shown");
   const [reveal, setReveal] = useState(0);
   const [said, setSaid] = useState("");
+  const [seen, setSeen] = useState<Seen>({ chat: false, list: false, open: false });
   const touch = useRef<{ x: number; y: number; t: number } | null>(null);
+  const root = useRef<HTMLDivElement>(null);
 
   const go = useCallback((to: WorldId) => {
     setView((v) => {
@@ -91,8 +96,36 @@ function Stage() {
     }
   }, [wall]);
 
-  // Arrow keys and number keys switch apps, unless you're typing.
+  // The guide moves on when the visitor has looked at what it asked for.
   const walled = state.walled;
+  const invited = state.people.some((p) => p.fresh);
+  const moved = state.moves > 0;
+  useEffect(() => {
+    if (walled) return;
+    setSeen((was) => {
+      const now = {
+        chat: was.chat || view.cur === "murmur",
+        list: was.list || (view.cur === "daybreak" && invited),
+        open: was.open || (view.cur === "open" && moved),
+      };
+      return now.chat === was.chat && now.list === was.list && now.open === was.open ? was : now;
+    });
+  }, [walled, view.cur, invited, moved]);
+  const step = stepFor(state, view.cur, seen);
+
+  // The worlds keep their content clear of the unit at the top, however many
+  // lines the guide takes.
+  const measure = useCallback((el: HTMLDivElement | null) => {
+    if (!el) return;
+    const set = () =>
+      root.current?.style.setProperty("--chrome", `${el.offsetTop + el.offsetHeight}px`);
+    set();
+    const ro = new ResizeObserver(set);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+
+  // Arrow keys and number keys switch apps, unless you're typing.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (walled || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
@@ -134,41 +167,46 @@ function Stage() {
   const shown = WORLDS.filter((w) => w === view.cur || w === view.prev);
 
   return (
-    <div className={`${s.root} ${fontVars}`}>
-      <h1 className={s.sr}>Open Social: one group, open in every app</h1>
-      <div className={s.stage} inert={walled} onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
-        {shown.map((id) => {
-          const phase = id === view.prev ? "out" : view.prev ? "in" : "still";
-          return (
-            <section
-              key={`${id}-${reveal}`}
-              className={s.layer}
-              data-phase={phase}
-              data-dir={view.dir}
-              data-current={phase === "out" ? undefined : ""}
-              aria-label={`${WORLD[id].name}, ${WORLD[id].kind}`}
-              aria-hidden={phase === "out" || undefined}
-              inert={phase === "out"}
-              tabIndex={-1}
-            >
-              {id === "porch" && <Porch />}
-              {id === "murmur" && <Murmur />}
-              {id === "daybreak" && <Daybreak />}
-              {id === "albedo" && <Albedo />}
-              {id === "dogear" && <Dogear />}
-              {id === "open" && <Outside onInside={inside} />}
-            </section>
-          );
-        })}
+    <CueProvider value={step?.cue ?? null}>
+      <div ref={root} className={`${s.root} ${fontVars}`}>
+        <h1 className={s.sr}>Open Social: one group, open in every app</h1>
+        <div className={s.stage} inert={walled} onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
+          {shown.map((id) => {
+            const phase = id === view.prev ? "out" : view.prev ? "in" : "still";
+            return (
+              <section
+                key={`${id}-${reveal}`}
+                className={s.layer}
+                data-phase={phase}
+                data-dir={view.dir}
+                data-current={phase === "out" ? undefined : ""}
+                aria-label={`${WORLD[id].name}, ${WORLD[id].kind}`}
+                aria-hidden={phase === "out" || undefined}
+                inert={phase === "out"}
+                tabIndex={-1}
+              >
+                {id === "porch" && <Porch />}
+                {id === "murmur" && <Murmur />}
+                {id === "daybreak" && <Daybreak />}
+                {id === "albedo" && <Albedo />}
+                {id === "dogear" && <Dogear />}
+                {id === "open" && <Outside onInside={inside} />}
+              </section>
+            );
+          })}
+        </div>
+        {wall && <FriendCorp phase={wall} onOutside={outside} step={walled ? step : null} />}
+        {!walled && (
+          <div ref={measure} className={c.unit}>
+            <Badge mode="open" />
+            <Switcher current={view.cur} onGo={go} />
+            <Guide step={step} />
+          </div>
+        )}
+        <p className={s.sr} aria-live="polite">
+          {said}
+        </p>
       </div>
-      {wall && <FriendCorp phase={wall} onOutside={outside} />}
-      {!walled && <Badge mode="open" />}
-      <Receipt onRecords={() => go("open")} />
-      <Rail current={view.cur} onGo={go} onInside={inside} />
-      {!walled && <Next current={view.cur} onGo={go} />}
-      <p className={s.sr} aria-live="polite">
-        {said}
-      </p>
-    </div>
+    </CueProvider>
   );
 }

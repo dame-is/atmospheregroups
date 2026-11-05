@@ -1,28 +1,22 @@
 "use client";
 
 // Porch: the group's own website, made with a (made-up) site builder. Bright
-// open sky, a green field, big friendly type. As an admin you also see who
-// runs the group and where its account lives, and can change both.
+// open sky, a green field, big friendly type. As an admin you also see where
+// the group's account lives, and can move it. Roles are in the badge's sheet.
 
-import { AppIcon, Face, Icon } from "./art";
+import { AppIcon, Icon } from "./art";
+import { useCue } from "./guide";
 import p from "./porch.module.css";
 import { delay, Gone, Head } from "./shared";
-import { firstName, goingCount, HOSTS, hostOf, memberTotal, type Role, useLive } from "./store";
+import { goingCount, HOSTS, hostOf, memberTotal, useLive } from "./store";
 import w from "./world.module.css";
-
-const ROLE_ROWS = ["priya", "jonah", "sam", "ada"];
 
 export function Porch() {
   const { state, dispatch } = useLive();
   const host = hostOf(state.hostId);
   const moving = state.move.phase === "moving";
   const members = memberTotal(state);
-  const admins = state.people.filter((x) => x.role === "admin");
-  const rows = ROLE_ROWS.map((id) => state.people.find((x) => x.id === id)).filter(
-    (x) => x !== undefined,
-  );
-  const newest = state.people.find((x) => x.fresh);
-
+  const cued = useCue("move");
   return (
     <div className={`${w.world} ${p.world}`}>
       <div className={`${w.bg} ${p.sky}`} aria-hidden="true">
@@ -82,19 +76,12 @@ export function Porch() {
         ) : (
           <div className={p.body}>
             <section className={p.hero}>
-              <p className={`${p.kicker} ${w.rise}`} style={delay(0.25)}>
-                A book club by the river, since 2017
-              </p>
               <h2 className={`${p.title} ${w.rise}`} style={delay(0.35)}>
                 Riverside
                 <br />
                 Book Club
               </h2>
-              <p className={`${p.lede} ${w.rise}`} style={delay(0.5)}>
-                One book a month, read slowly and talked over on the second Thursday at Riverside
-                Library. Everyone is welcome.
-              </p>
-              <p className={`${p.next} ${w.rise}`} style={delay(0.6)}>
+              <p className={`${p.next} ${w.rise}`} style={delay(0.55)}>
                 <span className={p.nextTag}>Next</span>
                 <span>
                   Thu 12 Nov, 7 pm · <em>The Overstory</em>, part two
@@ -105,95 +92,52 @@ export function Porch() {
               </p>
             </section>
 
-            <div className={`${p.cards} ${w.rise}`} style={delay(0.7)}>
-              <section className={p.card} aria-labelledby="porch-people">
-                <div className={p.cardHead}>
-                  <h3 id="porch-people">People and roles</h3>
-                  <span className={p.count}>
-                    <b key={members} className={p.bump}>
-                      {members}
-                    </b>{" "}
-                    members
-                    {newest && <span className={p.newest}> · newest {newest.name}</span>}
-                  </span>
+            <section
+              className={`${p.card} ${p.hostCard} ${w.rise}`}
+              style={delay(0.7)}
+              aria-labelledby="porch-home"
+            >
+              <h3 id="porch-home">Where the group lives</h3>
+              <p className={p.hostName}>
+                <span key={host.id} className={p.bump}>
+                  {moving ? hostOf(state.move.to).name : host.name}
+                </span>
+                <span className={p.hostPlace}>
+                  {moving ? "moving…" : `${host.place} · ${host.domain}`}
+                </span>
+              </p>
+              {moving ? (
+                <div className={p.progress} role="status">
+                  <span className={p.bar} />
+                  Copying {state.records.toLocaleString("en-US")} records to{" "}
+                  {hostOf(state.move.to).name}
                 </div>
-                <p className={p.admins}>
-                  <span className={p.faces}>
-                    {admins.map((x) => (
-                      <Face key={x.id} p={x} size={26} ring="#ffffff" />
-                    ))}
-                  </span>
-                  Admins: {admins.map((x) => (x.you ? "you" : firstName(x))).join(", ")}
-                  {state.hidden.admins ? ` and ${state.hidden.admins} more` : ""}
+              ) : state.moves > 0 ? (
+                <p className={p.moved} role="status">
+                  <Icon name="check" size={16} />
+                  This site now loads the group from {host.name}. All {members} members came along.
                 </p>
-                <ul className={p.people}>
-                  {rows.map((x) => (
-                    <li key={x.id}>
-                      <Face p={x} size={30} />
-                      <span className={p.personName}>{x.name}</span>
-                      <fieldset className={p.seg}>
-                        <legend className={p.sr}>{x.name}'s role</legend>
-                        {(["member", "moderator"] as Role[]).map((r) => (
-                          <button
-                            key={r}
-                            type="button"
-                            aria-pressed={x.role === r}
-                            onClick={() => dispatch({ type: "role", id: x.id, role: r })}
-                          >
-                            {r === "member" ? "Member" : "Moderator"}
-                          </button>
-                        ))}
-                      </fieldset>
-                    </li>
-                  ))}
-                </ul>
-              </section>
-
-              <section className={`${p.card} ${p.hostCard}`} aria-labelledby="porch-home">
-                <div className={p.cardHead}>
-                  <h3 id="porch-home">Where the group lives</h3>
-                </div>
-                <p className={p.hostName}>
-                  <span key={host.id} className={p.bump}>
-                    {moving ? hostOf(state.move.to).name : host.name}
-                  </span>
-                  <span className={p.hostPlace}>
-                    {moving ? "moving…" : `${host.place} · ${host.domain}`}
-                  </span>
+              ) : (
+                <p className={p.hostNote}>
+                  A host keeps the group's account. Move it and the members, the roles and this site
+                  all come along.
                 </p>
-                {moving ? (
-                  <div className={p.progress} role="status">
-                    <span className={p.bar} />
-                    Copying {state.records.toLocaleString("en-US")} records to{" "}
-                    {hostOf(state.move.to).name}
-                  </div>
-                ) : state.moves > 0 ? (
-                  <p className={p.moved} role="status">
-                    <Icon name="check" size={16} />
-                    This site now loads the group from {host.name}. All {members} members and their
-                    roles are here.
-                  </p>
-                ) : (
-                  <p className={p.hostNote}>
-                    A host keeps the group's account. Move it and the members, the roles and this
-                    site all come along.
-                  </p>
-                )}
-                <div className={p.moves}>
-                  {HOSTS.filter((h) => h.id !== state.hostId).map((h) => (
-                    <button
-                      key={h.id}
-                      type="button"
-                      disabled={moving}
-                      onClick={() => dispatch({ type: "move", to: h.id })}
-                    >
-                      Move to {h.name}
-                      <Icon name="arrow" size={15} />
-                    </button>
-                  ))}
-                </div>
-              </section>
-            </div>
+              )}
+              <div className={p.moves}>
+                {HOSTS.filter((h) => h.id !== state.hostId).map((h, i) => (
+                  <button
+                    key={h.id}
+                    type="button"
+                    disabled={moving}
+                    data-cue={(cued && i === 0) || undefined}
+                    onClick={() => dispatch({ type: "move", to: h.id })}
+                  >
+                    Move to {h.name}
+                    <Icon name="arrow" size={15} />
+                  </button>
+                ))}
+              </div>
+            </section>
           </div>
         )}
       </div>

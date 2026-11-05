@@ -1,8 +1,8 @@
 "use client";
 
-// The parts every app world shares: its own header (wordmark and a way to
-// leave) and the goodbye it shows once you've left. Each world styles them in
-// its own look.
+// The parts every app world shares: its own header (wordmark and a quiet way
+// to leave) and the goodbye it shows once you've left. Each world styles them
+// in its own look.
 
 import type { CSSProperties, ReactNode } from "react";
 import { Icon } from "./art";
@@ -33,7 +33,7 @@ export function Head({
           className={`${w.leave} ${leaveClass ?? ""}`}
           onClick={() => dispatch({ type: "leave", app })}
         >
-          <Icon name="exit" size={15} />
+          <Icon name="exit" size={14} />
           Leave {WORLD[app].name}
         </button>
       )}

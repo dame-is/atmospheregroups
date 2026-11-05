@@ -100,13 +100,17 @@ export interface LogEntry {
   detail: string;
   by: string;
   time: string;
+  // How many records one line stands for, when it's more than one.
+  n?: number;
 }
 
+// The last thing written: the guide line confirms it for a moment, and the
+// badge's tally ticks.
 export interface Receipt {
   key: number;
   title: string;
   entries: LogEntry[];
-  note?: string;
+  first?: boolean;
   checkIn?: boolean;
 }
 
@@ -129,9 +133,8 @@ export interface State {
   moves: number;
   left: Record<AppId, boolean>;
   log: LogEntry[];
+  changes: number;
   receipt: Receipt | null;
-  pulse: { key: number; what: "members" | "roles" | "host" } | null;
-  ambient: boolean;
   suggestions: string[];
 }
 
@@ -171,7 +174,6 @@ const initial: State = {
       text: "Chapter 9 on Thursday. Bring a tree fact.",
       time: "9:40",
     },
-    { id: "c2", kind: "msg", by: "priya", text: "I'll bring the scones again.", time: "9:42" },
     {
       id: "c3",
       kind: "msg",
@@ -223,9 +225,8 @@ const initial: State = {
   moves: 0,
   left: { porch: false, murmur: false, daybreak: false, albedo: false, dogear: false },
   log: [],
+  changes: 0,
   receipt: null,
-  pulse: null,
-  ambient: false,
   suggestions: ["Rosa Diaz", "Theo Park", "Ines Moreau", "Kwame Mensah"],
 };
 
@@ -233,7 +234,6 @@ export type Action =
   | { type: "outside" }
   | { type: "inside" }
   | { type: "invite"; name: string }
-  | { type: "ambient" }
   | { type: "role"; id: string; role: Role }
   | { type: "say"; text: string }
   | { type: "rsvp" }
@@ -243,8 +243,7 @@ export type Action =
   | { type: "return"; app: AppId }
   | { type: "move"; to: string }
   | { type: "moved" }
-  | { type: "settle" }
-  | { type: "dismiss"; key: number };
+  | { type: "settle" };
 
 function clock() {
   return new Date().toLocaleTimeString("en-GB", { hour12: false });
@@ -287,14 +286,10 @@ export function goingCount(s: State) {
   return s.goingBase + s.going.length;
 }
 
-export function leading(s: State) {
-  return [...s.picks].sort((a, b) => b.votes - a.votes)[0];
-}
-
 type Entry = Omit<LogEntry, "id" | "time">;
 
-// Write a change: add its records to the log and show them as a receipt
-// under the badge.
+// Write a change: add it to the log, count it on the badge, and keep it as
+// the last receipt.
 function write(
   s: State,
   title: string,
@@ -310,11 +305,12 @@ function write(
     ...extra,
     seq,
     log: [...[...logged].reverse(), ...s.log].slice(0, 24),
+    changes: s.changes + 1,
     receipt: { key: seq, title, entries: logged, ...receipt },
   };
 }
 
-function join(s: State, name: string, how: "you" | "link"): State {
+function join(s: State, name: string): State {
   const seq = s.seq + 1;
   const id = `p${seq}`;
   const newcomer: Person = {
@@ -342,28 +338,19 @@ function join(s: State, name: string, how: "you" | "link"): State {
       by: first,
     },
   ];
-  if (how === "you") {
-    entries.unshift({
-      kind: "call",
-      nsid: "group.opensocial.createInvite",
-      detail: `invitee ${did}`,
-      by: "you",
-    });
-  }
-  return write(
-    s,
-    how === "you" ? `You invited ${first}. ${first} joined.` : `${name} joined with an invite link`,
-    entries,
-    {
-      people: [s.people[0], s.people[1], newcomer, ...s.people.slice(2)],
-      chat: [...s.chat, { id: `c${seq}`, kind: "sys", by: id, text: "joined", time: chatTime() }],
-      going: [...s.going, id],
-      records: s.records + 1,
-      ambient: true,
-      suggestions: s.suggestions.filter((n) => n !== name),
-      pulse: { key: seq, what: "members" },
-    },
-  );
+  entries.unshift({
+    kind: "call",
+    nsid: "group.opensocial.createInvite",
+    detail: `invitee ${did}`,
+    by: "you",
+  });
+  return write(s, `You invited ${first}. ${first} joined.`, entries, {
+    people: [s.people[0], s.people[1], newcomer, ...s.people.slice(2)],
+    chat: [...s.chat, { id: `c${seq}`, kind: "sys", by: id, text: "joined", time: chatTime() }],
+    going: [...s.going, id],
+    records: s.records + 1,
+    suggestions: s.suggestions.filter((n) => n !== name),
+  });
 }
 
 function reducer(s: State, a: Action): State {
@@ -388,10 +375,11 @@ function reducer(s: State, a: Action): State {
             nsid: "group.opensocial.membership",
             detail: `× ${memberTotal(s)}  one per member, with roles`,
             by: "the group",
+            n: memberTotal(s),
           },
         ],
-        { walled: false, outside: 1, pulse: { key: s.seq + 1, what: "members" } },
-        { note: "This badge is the group. Switch apps and it stays the same." },
+        { walled: false, outside: 1 },
+        { first: true },
       );
     }
     case "inside":
@@ -399,10 +387,8 @@ function reducer(s: State, a: Action): State {
     case "invite": {
       const name = a.name.trim().replace(/\s+/g, " ").slice(0, 40);
       if (!name || s.walled) return s;
-      return join(s, name, "you");
+      return join(s, name);
     }
-    case "ambient":
-      return s.ambient || s.walled ? s : join(s, "Lena Ortiz", "link");
     case "role": {
       const p = person(s, a.id);
       if (!p || p.you || p.role === a.role) return s;
@@ -423,7 +409,6 @@ function reducer(s: State, a: Action): State {
         {
           people: s.people.map((x) => (x.id === a.id ? { ...x, role: a.role } : x)),
           chat: [...s.chat, { id: `c${s.seq + 1}`, kind: "sys", by: p.id, text, time: chatTime() }],
-          pulse: { key: s.seq + 1, what: "roles" },
         },
       );
     }
@@ -579,7 +564,6 @@ function reducer(s: State, a: Action): State {
         ],
         {
           move: { phase: "moving", from: s.hostId, to: a.to },
-          pulse: { key: s.seq + 1, what: "host" },
         },
       );
     }
@@ -602,7 +586,6 @@ function reducer(s: State, a: Action): State {
           hostId: to.id,
           moves: s.moves + 1,
           move: { ...s.move, phase: "done" },
-          pulse: { key: seq, what: "host" },
           chat: [
             ...s.chat,
             {
@@ -619,8 +602,6 @@ function reducer(s: State, a: Action): State {
     }
     case "settle":
       return s.move.phase === "done" ? { ...s, move: { ...s.move, phase: "idle" } } : s;
-    case "dismiss":
-      return s.receipt?.key === a.key ? { ...s, receipt: null } : s;
     default:
       return s;
   }
@@ -630,15 +611,6 @@ const Ctx = createContext<{ state: State; dispatch: Dispatch<Action> } | null>(n
 
 export function LiveProvider({ children }: { children: ReactNode }) {
   const [state, dispatch] = useReducer(reducer, initial);
-
-  // Someone else joins a little while after the group first steps outside,
-  // so the first change a visitor sees is one they didn't make.
-  const out = state.outside > 0;
-  useEffect(() => {
-    if (!out) return;
-    const t = window.setTimeout(() => dispatch({ type: "ambient" }), 9000);
-    return () => window.clearTimeout(t);
-  }, [out]);
 
   // A move takes a couple of seconds, then every app checks in.
   const { phase } = state.move;

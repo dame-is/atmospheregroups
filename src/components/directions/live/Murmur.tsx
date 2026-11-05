@@ -2,22 +2,16 @@
 
 // Murmur: a chat app. Deep navy, sky blue, a murmuration of birds in the
 // corner. It reads the group's name, picture and members from the group's own
-// account, so new members and new roles show up here on their own.
+// account, so new members and new roles show up here on their own. On screen:
+// the room, a few messages, and a way to invite someone.
 
 import { type FormEvent, useEffect, useRef, useState } from "react";
 import { AppIcon, Emblem, Face, Icon, Scene } from "./art";
 import { InviteForm } from "./chrome";
+import { useCue } from "./guide";
 import m from "./murmur.module.css";
 import { delay, Gone, Head } from "./shared";
-import {
-  type ChatLine,
-  GROUP,
-  goingCount,
-  memberTotal,
-  person,
-  type State,
-  useLive,
-} from "./store";
+import { type ChatLine, GROUP, memberTotal, person, type State, useLive } from "./store";
 import w from "./world.module.css";
 
 // A flock, drawn once.
@@ -73,6 +67,7 @@ function Room() {
   const list = useRef<HTMLOListElement>(null);
   const members = memberTotal(state);
   const here = 6 + state.people.filter((x) => x.fresh).length;
+  const cued = useCue("invite");
 
   const count = state.chat.length;
   useEffect(() => {
@@ -104,6 +99,7 @@ function Room() {
           type="button"
           className={m.invite}
           aria-expanded={inviting}
+          data-cue={(cued && !inviting) || undefined}
           onClick={() => setInviting((v) => !v)}
         >
           <Icon name={inviting ? "close" : "plus"} size={16} />
@@ -113,15 +109,6 @@ function Room() {
       {inviting && (
         <InviteForm className={m.inviteForm} autoFocus onDone={() => setInviting(false)} />
       )}
-      <p className={`${m.pinned} ${w.rise}`} style={delay(0.3)}>
-        <Icon name="pin" size={15} />
-        <span>
-          Thu 12 Nov · <i>The Overstory</i>, part two
-        </span>
-        <b key={goingCount(state)} className={m.bump}>
-          {goingCount(state)} going
-        </b>
-      </p>
       <ol ref={list} className={`${m.lines} ${w.rise}`} style={delay(0.38)} aria-label="Messages">
         {state.chat.map((line, i) => (
           <Line key={line.id} line={line} state={state} prev={state.chat[i - 1]} />

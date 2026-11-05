@@ -3,6 +3,7 @@
 .world {
   --soft: #8b8b8b;
   --line: rgb(255 255 255 / 0.12);
+  --cue-rgb: 255 211 110;
   color: #f4f4f2;
   font-family: var(--lg-albedo), var(--font-geist), system-ui, sans-serif;
   background: radial-gradient(70% 60% at 30% 40%, #151515 0%, transparent 70%), #060606;
@@ -26,16 +27,15 @@
 }
 
 .leave {
-  color: var(--soft);
-  border-color: rgb(255 255 255 / 0.25);
+  color: #c9c9c6;
 }
 
 .body {
   flex: 1;
   display: grid;
   grid-template-columns: minmax(0, 1.6fr) minmax(280px, 1fr);
-  grid-template-rows: auto auto;
   align-content: center;
+  align-items: center;
   column-gap: clamp(28px, 4vw, 64px);
   row-gap: 20px;
   width: 100%;
@@ -55,7 +55,7 @@
 
 .frame {
   aspect-ratio: 4 / 3;
-  max-height: min(56vh, 560px);
+  max-height: min(58vh, 560px);
   width: 100%;
   overflow: hidden;
   border-radius: 4px;
@@ -158,49 +158,9 @@
   transform: translateY(-1px);
 }
 
-.add:focus-visible,
-.strip button:focus-visible {
+.add:focus-visible {
   outline: 3px solid #ffd36e;
   outline-offset: 3px;
-}
-
-.credits {
-  display: grid;
-  gap: 16px;
-  width: 100%;
-  margin: 34px 0 0;
-  padding-top: 22px;
-  border-top: 1px solid var(--line);
-}
-
-.credits dt {
-  font-family: var(--font-geist-mono), ui-monospace, monospace;
-  font-size: 11px;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--soft);
-}
-
-.credits dd {
-  margin: 6px 0 0;
-  font-size: 15px;
-  line-height: 1.45;
-  color: #dededb;
-}
-
-.shared {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 10px;
-}
-
-.faces {
-  display: inline-flex;
-}
-
-.faces > * + * {
-  margin-left: -7px;
 }
 
 .newTag {
@@ -219,42 +179,6 @@
   color: #a6e3b4;
 }
 
-.strip {
-  grid-column: 1 / -1;
-  display: flex;
-  gap: 10px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.strip li {
-  flex: 0 0 auto;
-}
-
-.strip button {
-  display: block;
-  width: 104px;
-  aspect-ratio: 4 / 3;
-  padding: 0;
-  border: 0;
-  border-radius: 3px;
-  overflow: hidden;
-  background: #111;
-  opacity: 0.5;
-  cursor: pointer;
-  transition: opacity 0.25s ease;
-}
-
-.strip button:hover {
-  opacity: 0.85;
-}
-
-.strip button[aria-pressed="true"] {
-  opacity: 1;
-  box-shadow: 0 0 0 2px #ffffff;
-}
-
 .gone {
   color: #f4f4f2;
 }
@@ -262,12 +186,6 @@
 .goneButton {
   background: #ffffff;
   color: #060606;
-}
-
-@media (max-width: 1179px) {
-  .strip li:nth-child(n + 6) {
-    display: none;
-  }
 }
 
 @media (max-width: 899px) {
@@ -327,26 +245,6 @@
   .fab:focus-visible {
     outline: 3px solid #ffd36e;
     outline-offset: 3px;
-  }
-
-  .credits {
-    margin-top: 26px;
-  }
-
-  .strip {
-    grid-row: 2;
-    overflow-x: auto;
-    scrollbar-width: none;
-    margin: -8px -20px 0;
-    padding: 0 20px;
-  }
-
-  .strip li:nth-child(n + 6) {
-    display: block;
-  }
-
-  .strip button {
-    width: 76px;
   }
 }
 
