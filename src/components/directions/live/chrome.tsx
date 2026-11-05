@@ -5,6 +5,7 @@
 // switcher tucked under it, and the guide line under that. Clicking the
 // badge opens the account: its host, its roles and what this visit wrote.
 
+import Link from "next/link";
 import {
   type FormEvent,
   type KeyboardEvent,
@@ -15,9 +16,10 @@ import {
   useRef,
   useState,
 } from "react";
-import { AppIcon, Emblem, Face, Icon } from "./art";
+import { AppIcon, Face, Icon } from "./art";
 import c from "./chrome.module.css";
 import { STEPS, type Step, useCue, useCurrentCue } from "./guide";
+import { GroupMark } from "./mark";
 import {
   GROUP,
   HOSTS,
@@ -114,7 +116,7 @@ export function Badge({ mode }: { mode: "open" | "walled" }) {
       <div ref={ref} className={c.badge} data-group-badge="" data-mode="walled">
         <div className={c.face}>
           <span className={c.emblem}>
-            <Emblem size={38} grey />
+            <GroupMark size={38} crop="round" grey />
             <span className={c.emblemLock}>
               <Icon name="lock" size={11} />
             </span>
@@ -139,8 +141,8 @@ export function Badge({ mode }: { mode: "open" | "walled" }) {
         data-cue={(cued && !open) || undefined}
         onClick={() => setOpen((o) => !o)}
       >
-        <span className={c.emblem}>
-          <Emblem size={36} />
+        <span className={c.emblem} data-badge-mark="">
+          <GroupMark size={36} crop="round" />
         </span>
         <span className={c.ident}>
           <span className={c.name}>{GROUP.name}</span>
@@ -213,6 +215,18 @@ function Account({ onClose }: { onClose: () => void }) {
       <p className={c.sheetNote}>
         Every app on this page reads this account. None of them holds the group.
       </p>
+
+      <section className={c.part} aria-label="Picture">
+        <div className={c.picture}>
+          <GroupMark size={52} crop="round" />
+          <p>
+            <b>The group's picture</b> is kept here too. Each app shows it cropped its own way.{" "}
+            <Link href="/studio/" className={c.pictureLink}>
+              Make one for your group
+            </Link>
+          </p>
+        </div>
+      </section>
 
       <section className={c.part} aria-label="Home host">
         <p className={c.partHead}>

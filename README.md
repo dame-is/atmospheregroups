@@ -35,6 +35,19 @@ Commons, Live group), each in its own folder under `src/app/directions/` and
 `src/components/directions/`, with a switcher pinned to the bottom of each. They're sketches
 with placeholder copy, kept out of the sitemap and marked noindex.
 
+In Live group, the book club has its own mark, and when you switch apps the mark flies from
+where one app shows it to where the next one does (`src/components/directions/live/flight.ts`).
+
+## Mark studio
+
+`/studio/` is a first pass at a workbench for making a group's picture: a square image for
+its account, which every app then crops its own way. It has colors, typefaces, shapes,
+backgrounds, a Surprise me button with sections you can pin, ideas that vary the current
+mark, undo, and PNG or SVG downloads. It runs entirely in the browser: the mark is kept in
+the URL's hash, so a link opens it again, and nothing is uploaded. Like the directions it's
+noindex, out of the sitemap and out of the nav until it has a place. The marks are drawn by
+`src/components/mark/`, which the Live group sketch uses too.
+
 ## Run it
 
 Needs Node 22 or later and pnpm.
@@ -64,6 +77,8 @@ src/app/                    routes
   robots.ts, sitemap.ts
 src/components/
   sky/                      the day and night sky every page opens under
+  mark/                     group marks: spec, drawing, randomizer, links, export
+  studio/                   the mark studio
   landing/                  the landing page's sections
   audience/                 the audience page template
   site/                     header, footer, logo, theme toggle

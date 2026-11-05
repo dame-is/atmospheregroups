@@ -567,6 +567,30 @@ button.face:hover {
   color: var(--c-muted);
 }
 
+.picture {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.picture p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--c-muted);
+}
+
+.picture b {
+  font-weight: 600;
+  color: var(--c-ink);
+}
+
+.pictureLink {
+  color: #1d5ee0;
+  font-weight: 500;
+  text-underline-offset: 3px;
+}
+
 .mono {
   font-family: var(--font-geist-mono), ui-monospace, monospace;
   font-size: 11.5px;

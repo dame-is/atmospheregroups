@@ -109,6 +109,15 @@
   min-width: 0;
 }
 
+/* The group's mark, the way a site builder shows a logo: a rounded square
+   with a white edge, set above the name. */
+.mark {
+  margin: 0 0 26px 4px;
+  box-shadow:
+    0 0 0 4px rgb(255 255 255 / 0.92),
+    0 20px 44px -14px rgb(0 40 120 / 0.55);
+}
+
 .title {
   margin: 0;
   font-size: clamp(64px, 8.4vw, 128px);

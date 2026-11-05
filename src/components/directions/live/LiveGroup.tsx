@@ -4,23 +4,28 @@
 // with the group locked inside FriendCorp; take it outside and one app fills
 // the screen at a time, each its own world from its own maker, while the
 // group's badge (its own account) stays put at the top with the app switcher
-// under it and one guide line saying what to try next. Sketch copy, a draft
-// for Dame to rewrite. Every group, person, app and host here is made up.
+// under it and one guide line saying what to try next. The group's mark
+// travels with it: each app shows it in its own place, and on a switch it
+// flies from one to the next. Sketch copy, a draft for Dame to rewrite.
+// Every group, person, app and host here is made up.
 
-import { type TouchEvent, useCallback, useEffect, useRef, useState } from "react";
+import { type TouchEvent, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { Mark } from "@/components/mark/Mark";
 import { Albedo } from "./Albedo";
 import { Badge, captureBadge, Guide, Switcher } from "./chrome";
 import c from "./chrome.module.css";
 import { Daybreak } from "./Daybreak";
 import { Dogear } from "./Dogear";
 import { FriendCorp, type WallPhase } from "./FriendCorp";
+import { fly, liveSpot, markIn, midAirSpot, type Spot, settledSpot } from "./flight";
 import { fontVars } from "./fonts";
 import { CueProvider, type Seen, stepFor } from "./guide";
 import s from "./live.module.css";
 import { Murmur } from "./Murmur";
+import mk from "./mark.module.css";
 import { Outside } from "./Outside";
 import { Porch } from "./Porch";
-import { LiveProvider, useLive, WORLD, WORLDS, type WorldId } from "./store";
+import { GROUP, LiveProvider, useLive, WORLD, WORLDS, type WorldId } from "./store";
 
 export function LiveGroup() {
   return (
@@ -28,6 +33,15 @@ export function LiveGroup() {
       <Stage />
     </LiveProvider>
   );
+}
+
+// The mark in the group's badge, and the app on screen.
+function badgeMark() {
+  return markIn(document.querySelector("[data-badge-mark]"));
+}
+
+function currentLayer() {
+  return document.querySelector<HTMLElement>("[data-layer][data-current]");
 }
 
 function calm() {
@@ -51,14 +65,74 @@ function Stage() {
   const touch = useRef<{ x: number; y: number; t: number } | null>(null);
   const root = useRef<HTMLDivElement>(null);
 
-  const go = useCallback((to: WorldId) => {
-    setView((v) => {
-      if (v.cur === to) return v;
-      const dir = WORLDS.indexOf(to) > WORLDS.indexOf(v.cur) ? 1 : -1;
-      return { cur: to, prev: calm() ? null : v.cur, dir, n: v.n + 1 };
-    });
-    setSaid(`Now showing ${WORLD[to].name}, ${WORLD[to].kind}.`);
+  /* The mark's flight between apps ---------------------------------------- */
+
+  const flight = useRef<HTMLDivElement>(null);
+  const takeoff = useRef<Spot | null>(null);
+  const trip = useRef<{ id: number; anim: Animation | null }>({ id: 0, anim: null });
+  const intro = useRef(false);
+
+  // Where the mark is now: in the air, in the current app, or, if the app
+  // doesn't show it, in the group's badge.
+  const whereNow = useCallback((): Spot | null => {
+    const f = flight.current;
+    if (f && trip.current.anim) return midAirSpot(f);
+    const el = markIn(currentLayer()) ?? badgeMark();
+    return el ? liveSpot(el) : null;
   }, []);
+
+  const land = useCallback((id: number) => {
+    if (id !== trip.current.id) return;
+    trip.current.anim?.cancel();
+    trip.current.anim = null;
+    delete root.current?.dataset.flying;
+    delete flight.current?.dataset.on;
+  }, []);
+
+  const launch = useCallback(
+    (from: Spot | null, to: Spot | null) => {
+      const f = flight.current;
+      const id = ++trip.current.id;
+      trip.current.anim?.cancel();
+      trip.current.anim = null;
+      if (!f || !from || !to || calm()) {
+        land(id);
+        return;
+      }
+      if (root.current) root.current.dataset.flying = "";
+      f.dataset.on = "";
+      const anim = fly(f, from, to);
+      trip.current.anim = anim;
+      anim.onfinish = () => land(id);
+    },
+    [land],
+  );
+
+  const go = useCallback(
+    (to: WorldId) => {
+      if (!calm() && view.cur !== to) takeoff.current = whereNow();
+      setView((v) => {
+        if (v.cur === to) return v;
+        const dir = WORLDS.indexOf(to) > WORLDS.indexOf(v.cur) ? 1 : -1;
+        return { cur: to, prev: calm() ? null : v.cur, dir, n: v.n + 1 };
+      });
+      setSaid(`Now showing ${WORLD[to].name}, ${WORLD[to].kind}.`);
+    },
+    [view.cur, whereNow],
+  );
+
+  // Once the next app is on the page (but before it's painted), send the
+  // mark to where that app shows it.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: runs once per switch
+  useLayoutEffect(() => {
+    const from = takeoff.current;
+    takeoff.current = null;
+    if (!from || !view.prev) return;
+    const layer = currentLayer();
+    const el = markIn(layer);
+    const badge = badgeMark();
+    launch(from, el && layer ? settledSpot(el, layer) : badge ? liveSpot(badge) : null);
+  }, [view.n]);
 
   // The outgoing world stays on screen for the length of the transition.
   useEffect(() => {
@@ -70,17 +144,34 @@ function Stage() {
   const outside = () => {
     captureBadge();
     dispatch({ type: "outside" });
+    // The group's own site waits for its mark, which comes down from the
+    // badge once the walls are gone.
+    if (!calm()) {
+      intro.current = true;
+      if (root.current) root.current.dataset.flying = "";
+    }
     setWall(calm() ? null : "breaking");
     setReveal((r) => r + 1);
     setSaid("The walls are down. No Boys Book Club has its own account now.");
   };
 
   const inside = () => {
+    land(trip.current.id);
     captureBadge();
     dispatch({ type: "inside" });
     setWall(calm() ? "shown" : "closing");
     setSaid("Back inside FriendCorp, to compare.");
   };
+
+  // The walls are down: the mark comes down from the badge into the app.
+  useLayoutEffect(() => {
+    if (wall !== null || !intro.current) return;
+    intro.current = false;
+    const badge = badgeMark();
+    const layer = currentLayer();
+    const el = markIn(layer);
+    launch(badge ? liveSpot(badge) : null, el && layer ? settledSpot(el, layer) : null);
+  }, [wall, launch]);
 
   useEffect(() => {
     if (wall === "breaking") {
@@ -177,6 +268,7 @@ function Stage() {
               <section
                 key={`${id}-${reveal}`}
                 className={s.layer}
+                data-layer=""
                 data-phase={phase}
                 data-dir={view.dir}
                 data-current={phase === "out" ? undefined : ""}
@@ -203,6 +295,9 @@ function Stage() {
             <Guide step={step} />
           </div>
         )}
+        <div ref={flight} className={mk.flight} aria-hidden="true">
+          <Mark spec={GROUP.mark} />
+        </div>
         <p className={s.sr} aria-live="polite">
           {said}
         </p>

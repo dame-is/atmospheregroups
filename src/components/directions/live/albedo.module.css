@@ -97,8 +97,17 @@
   min-width: 0;
 }
 
+/* The album's owner: the group, square and sharp like every picture here. */
+.owner {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 0 0 6px;
+}
+
 .kicker {
   margin: 0;
+  line-height: 1.7;
   font-family: var(--font-geist-mono), ui-monospace, monospace;
   font-size: 11.5px;
   letter-spacing: 0.14em;

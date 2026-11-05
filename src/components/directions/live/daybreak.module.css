@@ -116,6 +116,40 @@
   gap: 0;
 }
 
+/* Who's hosting: the group, by its mark, the way a calendar shows the
+   organizer. */
+.host {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 0 0 26px;
+}
+
+.host > span {
+  display: grid;
+  line-height: 1.25;
+}
+
+.host b {
+  font-size: 19px;
+  font-weight: 800;
+  font-stretch: 108%;
+}
+
+.hostKicker {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--soft);
+}
+
+.mark {
+  box-shadow:
+    0 0 0 3px #fff4e6,
+    0 10px 24px -10px rgb(120 40 0 / 0.45);
+}
+
 .when {
   margin: 0;
   font-size: 17px;

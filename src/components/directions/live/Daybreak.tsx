@@ -6,6 +6,7 @@
 
 import { AppIcon, Face, Icon } from "./art";
 import d from "./daybreak.module.css";
+import { GroupMark } from "./mark";
 import { delay, Gone, Head } from "./shared";
 import { goingCount, hostOf, person, useLive } from "./store";
 import w from "./world.module.css";
@@ -45,6 +46,13 @@ export function Daybreak() {
               <span className={d.month}>Nov</span>
             </div>
             <section className={d.info} aria-labelledby="daybreak-title">
+              <p className={d.host}>
+                <GroupMark size={48} crop="soft" className={d.mark} />
+                <span className={w.rise} style={delay(0.24)}>
+                  <span className={d.hostKicker}>Hosted by</span>
+                  <b>No Boys Book Club</b>
+                </span>
+              </p>
               <p className={`${d.when} ${w.rise}`} style={delay(0.3)}>
                 <b>Thursday</b> 12 November · 7 pm
               </p>
@@ -52,7 +60,7 @@ export function Daybreak() {
                 The Overstory, part two
               </h2>
               <p className={`${d.where} ${w.rise}`} style={delay(0.44)}>
-                Oak Hill Library, room 2 · No Boys Book Club
+                Oak Hill Library, room 2
               </p>
               <div className={`${d.going} ${w.rise}`} style={delay(0.5)}>
                 <span className={d.faces}>

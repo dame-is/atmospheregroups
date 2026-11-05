@@ -63,6 +63,18 @@
   padding-left: 44px;
 }
 
+/* The club's mark as a bookplate stamp: round, tilted, in an inked ring
+   that waits for it while it flies in. */
+.plate {
+  display: inline-grid;
+  place-items: center;
+  width: 96px;
+  height: 96px;
+  margin: 0 0 22px -8px;
+  border-radius: 50%;
+  border: 1.5px dashed rgb(60 40 20 / 0.35);
+}
+
 .label {
   margin: 0;
   font-family: var(--font-geist), system-ui, sans-serif;

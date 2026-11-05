@@ -6,6 +6,7 @@
 
 import { AppIcon, Icon } from "./art";
 import { useCue } from "./guide";
+import { GroupMark } from "./mark";
 import p from "./porch.module.css";
 import { delay, Gone, Head } from "./shared";
 import { goingCount, HOSTS, hostOf, memberTotal, useLive } from "./store";
@@ -76,6 +77,7 @@ export function Porch() {
         ) : (
           <div className={p.body}>
             <section className={p.hero}>
+              <GroupMark size="clamp(84px, 8.6vw, 128px)" crop="round" className={p.mark} />
               <h2 className={`${p.title} ${w.rise}`} style={delay(0.35)}>
                 No Boys
                 <br />
