@@ -7,7 +7,7 @@ export const DIRECTIONS = [
     slug: "orbit",
     num: "1",
     name: "Orbit",
-    idea: "The page is a living network. People gather into groups, walls form and fall away, and apps orbit the group.",
+    idea: "The page is a living network. Groups start out boxed inside other companies' apps, the walls fall away, and apps orbit the group.",
   },
   {
     slug: "orbit-steps",

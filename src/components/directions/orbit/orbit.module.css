@@ -55,7 +55,7 @@
   transition: background-color 0.9s ease;
 }
 
-.root[data-ch="1"] .stage {
+.root[data-ch="0"] .stage {
   background-color: var(--indoor);
 }
 
@@ -85,11 +85,11 @@
   );
 }
 
-.root[data-ch="1"] .stage::before {
+.root[data-ch="0"] .stage::before {
   opacity: 1;
 }
 
-.root:not([data-ch="0"]):not([data-ch="1"]) .stage::after {
+.root:not([data-ch="0"]) .stage::after {
   opacity: 1;
 }
 
@@ -385,30 +385,19 @@
 .head {
   position: absolute;
   left: var(--col-left);
-  top: 44svh;
+  top: 30svh;
+  width: calc(var(--col-w) + 60px);
   pointer-events: auto;
 }
 
-.headline {
-  margin: 0;
-  font-size: clamp(3.8rem, 10.4vw, 10.6rem);
+/* The big lines: where the story opens, and where the walls come down. */
+.display {
+  margin: 0 0 18px;
+  font-size: clamp(2.4rem, 3.6vw, 3.6rem);
   font-weight: 400;
-  line-height: 0.86;
-  letter-spacing: -0.058em;
-}
-
-.headline span {
-  display: block;
-  padding-left: 0.64em;
-}
-
-.lede {
-  max-width: 21rem;
-  margin: 1.6rem 0 0 calc(0.64 * clamp(3.8rem, 10.4vw, 10.6rem));
-  font: 11px / 1.5 var(--mono);
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--ink-2);
+  line-height: 0.98;
+  letter-spacing: -0.045em;
+  text-wrap: balance;
 }
 
 .cue {
@@ -672,23 +661,28 @@
     transition: background-color 0.9s ease;
   }
 
-  .root[data-ch="1"] .fade {
+  .root[data-ch="0"] .fade {
     background-color: var(--indoor);
   }
 
+  /* The opening sits low, like every chapter on a phone, with the picture
+     above it. */
   .head {
-    top: 36svh;
+    top: auto;
+    bottom: calc(25svh + 86px);
     right: 18px;
+    width: auto;
+    max-width: 560px;
   }
 
-  .lede {
-    margin-left: 0;
-    font-size: 12px;
-    color: #3f4046;
+  .display {
+    margin-bottom: 12px;
+    font-size: clamp(1.7rem, 8.4vw, 2.1rem);
+    line-height: 1;
   }
 
   .cue {
-    top: calc(100svh - 112px);
+    top: calc(100svh - 74px);
   }
 
   .step {
