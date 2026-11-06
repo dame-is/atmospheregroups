@@ -13,12 +13,11 @@ export interface Person {
   initial: string;
   bg: string;
   fg: string;
-  role?: string;
 }
 
 export const PEOPLE: Record<PersonId, Person> = {
-  maya: { name: "Maya", initial: "M", bg: "#ff9274", fg: "#4a1405", role: "admin" },
-  sam: { name: "Nia", initial: "N", bg: "#ffd166", fg: "#4a3300", role: "mod" },
+  maya: { name: "Maya", initial: "M", bg: "#ff9274", fg: "#4a1405" },
+  sam: { name: "Nia", initial: "N", bg: "#ffd166", fg: "#4a3300" },
   priya: { name: "Priya", initial: "P", bg: "#86d38c", fg: "#0d3b17" },
   jonah: { name: "June", initial: "J", bg: "#97bcff", fg: "#0c2a66" },
   lena: { name: "Lena", initial: "L", bg: "#d3abff", fg: "#3a1066" },
@@ -171,10 +170,7 @@ export const SCRIPT: Item[] = [
     "October's photos are up in Shutterbox. I didn't invite anyone, the group was already there.",
     { typing: true },
   ),
-  msg("m19", 1.1, "priya", "09:02", "", {
-    card: "photos",
-    reactions: [{ icon: "heart", count: 8 }],
-  }),
+  msg("m19", 1.1, "priya", "09:02", "", { card: "photos" }),
   msg("m20", 1.4, "jonah", "12:40", "Started next year's list in Dog-ear. Vote by Friday.", {
     typing: true,
   }),
@@ -211,15 +207,11 @@ export const SCRIPT: Item[] = [
   msg("m26", 1.2, "lena", "18:33", "We stop using it. The group stays where it is.", {
     typing: true,
     big: true,
-    reactions: [
-      { icon: "heart", count: 18 },
-      { icon: "sun", count: 5 },
-    ],
+    reactions: [{ icon: "heart", count: 18 }],
   }),
 
-  // 5. The ending.
-  { id: "s-pin", beat: 1.2, kind: "system", icon: "pin", text: "Maya pinned a message" },
-  msg("m27", 1, "maya", "18:40", "For anyone who asks how we did it.", {
+  // 5. The ending. Maya's message is what the pin bar holds.
+  msg("m27", 1.4, "maya", "18:40", "For anyone who asks how we did it.", {
     typing: true,
     card: "standard",
   }),
