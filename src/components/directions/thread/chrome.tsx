@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { Hillside } from "../hillside/Hillside";
 import { Dot, GroupMark, Icon, type IconName, LampArt } from "./parts";
 import { MEMBER_COUNT } from "./script";
 import s from "./thread.module.css";
@@ -230,45 +231,14 @@ export function FriendCorpBanner({ decay }: { decay: number }) {
   );
 }
 
-function Cloud({ className }: { className: string }) {
+// The open sky behind everything: the 3D hillside, at dawn while FriendCorp
+// still has the group, and climbing into a bright day once it's out. It only
+// moves once the walls are down and it can be seen. The whole chat sits on it,
+// so its blue stays a little paler than the Live group's.
+export function Sky({ open }: { open: boolean }) {
   return (
-    <svg
-      className={`${s.cloud} ${className}`}
-      viewBox="0 0 200 64"
-      aria-hidden="true"
-      focusable="false"
-    >
-      <path
-        d="M18 60c-9 0-15-6-15-13s7-13 16-12c2-11 12-18 23-15 5-12 17-19 31-17 13 2 22 11 24 23 4-4 10-6 16-5 9 1 15 8 15 16 9-2 18 3 20 11 2 7-3 12-10 12Z"
-        fill="#fff"
-      />
-    </svg>
-  );
-}
-
-// The open sky behind everything, with the field at the bottom.
-export function Sky() {
-  return (
-    <div className={s.sky} aria-hidden="true">
-      <div className={s.haze} />
-      <div className={s.sun} />
-      <Cloud className={s.cloudA} />
-      <Cloud className={s.cloudB} />
-      <Cloud className={s.cloudC} />
-      <svg
-        className={s.field}
-        viewBox="0 0 1440 200"
-        preserveAspectRatio="none"
-        aria-hidden="true"
-        focusable="false"
-      >
-        <path d="M0 58 C 240 30, 520 40, 760 52 S 1200 36, 1440 44 V200 H0Z" fill="#cdeab4" />
-        <path d="M0 92 C 300 66, 640 76, 940 88 S 1300 74, 1440 80 V200 H0Z" fill="#97d27f" />
-        <path
-          d="M0 132 C 360 110, 760 118, 1080 128 S 1360 120, 1440 122 V200 H0Z"
-          fill="#58b465"
-        />
-      </svg>
+    <div className={s.sky}>
+      <Hillside day={open ? 1 : 0} active={open} depth={0.72} />
     </div>
   );
 }
