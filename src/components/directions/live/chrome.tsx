@@ -15,7 +15,8 @@ import {
   useRef,
   useState,
 } from "react";
-import { AppIcon, Emblem, Face, Icon } from "./art";
+import { AppIcon, Face, Icon } from "./art";
+import { GroupAvatar } from "./avatar";
 import c from "./chrome.module.css";
 import { STEPS, type Step, useCue, useCurrentCue } from "./guide";
 import {
@@ -114,7 +115,7 @@ export function Badge({ mode }: { mode: "open" | "walled" }) {
       <div ref={ref} className={c.badge} data-group-badge="" data-mode="walled">
         <div className={c.face}>
           <span className={c.emblem}>
-            <Emblem size={38} grey />
+            <GroupAvatar size={38} crop="circle" grey />
             <span className={c.emblemLock}>
               <Icon name="lock" size={11} />
             </span>
@@ -139,8 +140,8 @@ export function Badge({ mode }: { mode: "open" | "walled" }) {
         data-cue={(cued && !open) || undefined}
         onClick={() => setOpen((o) => !o)}
       >
-        <span className={c.emblem}>
-          <Emblem size={36} />
+        <span className={c.emblem} data-badge-avatar="">
+          <GroupAvatar size={36} crop="circle" />
         </span>
         <span className={c.ident}>
           <span className={c.name}>{GROUP.name}</span>
@@ -213,6 +214,15 @@ function Account({ onClose }: { onClose: () => void }) {
       <p className={c.sheetNote}>
         Every app on this page reads this account. None of them holds the group.
       </p>
+
+      <section className={c.part} aria-label="Picture">
+        <div className={c.picture}>
+          <GroupAvatar size={52} crop="circle" />
+          <p>
+            <b>The group's picture</b> is kept here too. Each app shows it cropped its own way.
+          </p>
+        </div>
+      </section>
 
       <section className={c.part} aria-label="Home host">
         <p className={c.partHead}>

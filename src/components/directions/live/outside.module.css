@@ -56,6 +56,24 @@
   margin: 0 auto;
 }
 
+/* The group's avatar, out in the open sky. Where there's no room beside the
+   title it stays in the badge at the top. */
+.avatar {
+  grid-area: top;
+  justify-self: end;
+  align-self: center;
+  margin-right: 6%;
+  box-shadow:
+    0 0 0 5px rgb(255 255 255 / 0.85),
+    0 28px 54px -18px rgb(10 50 120 / 0.5);
+}
+
+@media (max-width: 1099px) {
+  .avatar {
+    display: none;
+  }
+}
+
 .top {
   grid-area: top;
   max-width: 820px;

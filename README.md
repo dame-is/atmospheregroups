@@ -36,6 +36,9 @@ stories), each in its own folder under `src/app/directions/` and
 `src/components/directions/`, with a switcher pinned to the bottom of each. They're sketches
 with placeholder copy, kept out of the sitemap and marked noindex.
 
+In Live group, the book club has its own avatar, and when you switch apps it flies from where
+one app shows it to where the next one does (`src/components/directions/live/flight.ts`).
+
 ## Run it
 
 Needs Node 22 or later and pnpm.
