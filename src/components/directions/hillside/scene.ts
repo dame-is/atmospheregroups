@@ -92,6 +92,9 @@ export interface HillsideOptions {
   // How deep a blue the sky reaches at the top of the frame: 1 is the full
   // deep blue, less is paler, for a page with a lot of words on its sky.
   depth: number;
+  // Shown out of focus (the page blurs the canvas): drawn at a lower
+  // resolution, since the blur hides it, which is also much cheaper.
+  soft: boolean;
   // The first picture is up.
   onReady: () => void;
   // WebGL went away; the page's own background shows again.
@@ -276,7 +279,8 @@ export function createHillside(
   }
 
   /* ---------- drawing ---------- */
-  let ratio = Math.min(window.devicePixelRatio || 1, 1.5);
+  let ratio = Math.min(window.devicePixelRatio || 1, opts.soft ? 0.75 : 1.5);
+  const floor = opts.soft ? 0.5 : 0.6;
   let active = true;
   let shown = !document.hidden;
   let raf = 0;
@@ -339,8 +343,8 @@ export function createHillside(
       if (!busy()) {
         slowSum += since;
         if (++slowN >= 45) {
-          if (slowSum / slowN > 1 / 20 && ratio > 0.62) {
-            ratio = Math.max(0.6, ratio * 0.8);
+          if (slowSum / slowN > 1 / 20 && ratio > floor + 0.02) {
+            ratio = Math.max(floor, ratio * 0.8);
             renderer.setPixelRatio(ratio);
             renderer.setSize(view.w, view.h, false);
           }

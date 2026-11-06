@@ -11,6 +11,10 @@
 // covered. `intro` brings the view down from the sky onto the hill when it
 // first appears. `depth` is how deep a blue the sky gets at the top: 1 is the
 // full deep blue, less is paler, for a page with a lot of words on its sky.
+//
+// It sits out of focus behind the page, the way a landscape does when your
+// eye is on something close: `soft` (on by default) blurs it by --hill-blur.
+// It arrives sharp and the focus moves to the page a moment later.
 
 import { useEffect, useRef, useState } from "react";
 import h from "./hillside.module.css";
@@ -21,19 +25,21 @@ export function Hillside({
   active = true,
   intro = false,
   depth = 1,
+  soft = true,
   className,
 }: {
   day?: number;
   active?: boolean;
   intro?: boolean;
   depth?: number;
+  soft?: boolean;
   className?: string;
 }) {
   const hostRef = useRef<HTMLDivElement>(null);
   const crestRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const sceneRef = useRef<HillsideScene | null>(null);
-  const want = useRef({ day, active, intro, depth, inView: true });
+  const want = useRef({ day, active, intro, depth, soft, inView: true });
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
@@ -55,17 +61,21 @@ export function Hillside({
         calm,
         day: want.current.day,
         depth: want.current.depth,
+        soft: want.current.soft,
         onReady: () => setReady(true),
         onLost: () => setReady(false),
       });
       if (!scene) return;
       sceneRef.current = scene;
       const s = scene;
+      // The canvas runs a little past the edges, so its blur doesn't fade out
+      // at them; the crest is measured on the page, so it's moved into the
+      // canvas's own terms.
       const fit = () =>
         s.resize(
-          host.clientWidth,
-          host.clientHeight,
-          crest.offsetHeight / (host.clientHeight || 1),
+          canvas.clientWidth,
+          canvas.clientHeight,
+          (crest.offsetHeight - canvas.offsetTop) / (canvas.clientHeight || 1),
         );
       s.setActive(want.current.active && want.current.inView);
       if (want.current.intro) s.intro();
@@ -73,6 +83,7 @@ export function Hillside({
       ro = new ResizeObserver(fit);
       ro.observe(host);
       ro.observe(crest);
+      ro.observe(canvas);
       io = new IntersectionObserver(([e]) => {
         want.current.inView = e.isIntersecting;
         s.setActive(want.current.active && want.current.inView);
@@ -120,6 +131,7 @@ export function Hillside({
       ref={hostRef}
       className={`${h.hillside} ${className ?? ""}`}
       data-ready={ready || undefined}
+      data-soft={(soft && ready && active) || undefined}
       data-dawn={day < 0.5 || undefined}
       aria-hidden="true"
     >

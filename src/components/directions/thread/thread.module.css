@@ -111,6 +111,7 @@
 
 .sky {
   --crest: calc(100% - 140px);
+  --hill-blur: 7px;
   position: absolute;
   inset: 0;
   z-index: 0;
@@ -119,6 +120,7 @@
 @media (max-width: 720px) {
   .sky {
     --crest: calc(100% - 104px);
+    --hill-blur: 5px;
   }
 }
 

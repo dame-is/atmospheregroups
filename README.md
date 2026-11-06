@@ -43,8 +43,9 @@ Live group's last world and Thread's sky open onto the hillside
 (`src/components/directions/hillside/`): a 3D green hill under a deep blue sky with
 fair-weather clouds, after the Windows XP wallpaper. The clouds drift, their shadows cross
 the hill, gusts run through the grass and the view leans a little with the pointer; with
-reduced motion it's a still picture. Its clouds are drawn the way atmosphere.online draws its
-sky. It uses three.js, loaded only when a hillside is on the page, with a flat picture of the
+reduced motion it's a still picture. It sits out of focus behind the page so the words and
+controls stand clear of it: it arrives sharp, then softens by `--hill-blur`, which each page
+sets. Its clouds are drawn the way atmosphere.online draws its sky. It uses three.js, loaded only when a hillside is on the page, with a flat picture of the
 same scene underneath for the moment before it's ready or where WebGL isn't available. A page
 sets `--crest` to say where the hill meets the sky. In Thread the sky starts at dawn and
 climbs into day when the group moves out.
