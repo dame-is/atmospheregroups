@@ -1,11 +1,12 @@
-/* Porch: the group's own site. Open sky, a green field, an airy grotesk. */
+/* Porch: the group's own site. Open sky, a green field, and big friendly type
+   in the site builder's plain grotesk. */
 
 .world {
   --navy: #0a2552;
   --sky: #2f8cff;
   --cue-rgb: 255 255 255;
   color: #ffffff;
-  font-family: var(--lg-porch), var(--font-geist), system-ui, sans-serif;
+  font-family: var(--font-geist), system-ui, sans-serif;
   background: #2b88f6;
 }
 
@@ -143,14 +144,12 @@
 }
 
 .nextTag {
-  padding: 5px 10px;
+  padding: 4px 11px;
   border-radius: 999px;
   background: #ffffff;
   color: var(--navy);
-  font-size: 12.5px;
+  font-size: 14px;
   font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
 }
 
 .next b {
@@ -208,8 +207,7 @@
 }
 
 .hostPlace {
-  font-family: var(--font-geist-mono), ui-monospace, monospace;
-  font-size: 12.5px;
+  font-size: 14px;
   color: #45608a;
 }
 

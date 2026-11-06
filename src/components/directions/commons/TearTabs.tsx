@@ -3,14 +3,13 @@
 import { useState } from "react";
 import a from "./artifacts.module.css";
 
-const TABS = ["t1", "t2", "t3", "t4", "t5", "t6", "t7", "t8"];
+const TABS = ["t1", "t2", "t3", "t4", "t5"];
 
-// The fringe of tabs along the bottom of a flyer. Two are already gone; the
+// The fringe of tabs along the bottom of a flyer. One is already gone; the
 // rest come off when you take one.
 export function TearTabs({ text, label }: { text: string; label: string }) {
   const [taken, setTaken] = useState<Record<string, "falling" | "gone">>({
-    t3: "gone",
-    t6: "gone",
+    t2: "gone",
   });
 
   return (

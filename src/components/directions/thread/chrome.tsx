@@ -1,14 +1,45 @@
-import { GroupMark, Icon, type IconName, LampArt } from "./parts";
+import type { ReactNode } from "react";
+import { Dot, GroupMark, Icon, type IconName, LampArt } from "./parts";
 import { MEMBER_COUNT } from "./script";
 import s from "./thread.module.css";
 
 // FriendCorp: a made-up big platform. Its chrome is the walls around the
-// chat, and all of it is decoration, hidden from screen readers. When the
-// group moves out, the walls fall away and the sky behind shows.
+// chat, and all of it is decoration, hidden from screen readers. It gets
+// louder the longer you stay; when the group moves out, the walls and
+// everything on them fall away and the sky behind shows.
 
 const NAV: IconName[] = ["home", "play", "shop", "people"];
 
-export function FriendCorpChrome() {
+// How many notifications the bell claims, as FriendCorp gets louder.
+const BADGE = [null, "3", "3", "12", "12", "48", "48", "99+"];
+
+// One of FriendCorp's additions to the rails. It slides in from the edge and
+// pushes what's below it down, as these things do.
+function Pop({ on, children }: { on: boolean; children: ReactNode }) {
+  return (
+    <div className={s.fcPop} data-on={on || undefined}>
+      <div className={s.fcPopIn}>{children}</div>
+    </div>
+  );
+}
+
+function Stars() {
+  return (
+    <span className={s.fcStars}>
+      {[0, 1, 2, 3, 4].map((i) => (
+        <svg key={i} viewBox="0 0 24 24" aria-hidden="true">
+          <path d="m12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9Z" />
+        </svg>
+      ))}
+    </span>
+  );
+}
+
+// `decay` is how far FriendCorp has slid: 0 when the page opens, up to
+// DECAY_AT.length a while before the group moves. Each step adds one more
+// thing around the chat, never in it; the chat itself stays readable.
+export function FriendCorpChrome({ decay }: { decay: number }) {
+  const badge = BADGE[Math.min(decay, BADGE.length - 1)];
   return (
     <div className={s.chrome} aria-hidden="true">
       <div className={s.fcBg} />
@@ -28,10 +59,16 @@ export function FriendCorpChrome() {
           ))}
         </span>
         <span className={s.fcRight}>
-          <span className={s.fcBoost}>Boost your group</span>
+          <span className={s.fcBoost} data-on={decay >= 4 || undefined}>
+            Boost your group
+          </span>
           <span className={s.fcBell}>
             <Icon name="bell" />
-            <span className={s.fcBadge}>99+</span>
+            {badge && (
+              <span key={badge} className={s.fcBadge}>
+                {badge}
+              </span>
+            )}
           </span>
           <span className={s.fcMe} />
         </span>
@@ -42,9 +79,7 @@ export function FriendCorpChrome() {
         <ul>
           <li>Your feed</li>
           <li>Discover</li>
-          <li>
-            Notifications <b>99+</b>
-          </li>
+          <li>Notifications</li>
         </ul>
         <p className={s.fcSub}>Your groups</p>
         <ul>
@@ -58,34 +93,56 @@ export function FriendCorpChrome() {
             <span className={s.fcDot} /> Austin Run Club
           </li>
         </ul>
-        <div className={s.fcPromo}>
-          <p className={s.fcTag}>Sponsored</p>
-          <p>Try FriendCorp Gold. See who viewed your group.</p>
-          <span className={s.fcBtn}>Start free trial</span>
-        </div>
+        <Pop on={decay >= 2}>
+          <div className={s.fcCard}>
+            <p>
+              <b>Try FriendCorp Gold</b>
+              See who viewed your group.
+            </p>
+            <span className={s.fcBtn}>Start free trial</span>
+          </div>
+        </Pop>
+        <Pop on={decay >= 5}>
+          <div className={s.fcVideo}>
+            <div className={s.fcVideoArt}>
+              <LampArt />
+              <span className={s.fcVideoBar}>
+                <span className={s.fcVideoFill} />
+              </span>
+            </div>
+            <p>
+              <span className={s.fcTagIn}>Sponsored video</span>
+              <b>Ten lamps for winter reading</b>
+            </p>
+          </div>
+        </Pop>
       </div>
 
       <div className={`${s.fcRail} ${s.fcRightRail}`}>
-        <p className={s.fcTag}>Sponsored</p>
-        <div className={s.fcAdMini}>
-          <LampArt />
-          <p>
-            <b>PageTurner Lamps</b>
-            Read more this winter.
-          </p>
-        </div>
-        <p className={s.fcSub}>Group insights</p>
-        <div className={s.fcInsight}>
-          <p>
-            Reach this week <b>6%</b>
-          </p>
-          <span className={s.fcBars}>
-            {[80, 64, 52, 40, 28, 18, 9].map((h) => (
-              <i key={h} style={{ transform: `scaleY(${h / 80})` }} />
-            ))}
-          </span>
-          <span className={s.fcBtn}>Boost for $4.99</span>
-        </div>
+        <Pop on={decay >= 1}>
+          <p className={s.fcTag}>Sponsored</p>
+          <div className={s.fcAdMini}>
+            <LampArt />
+            <p>
+              <b>PageTurner Lamps</b>
+              Read more this winter.
+            </p>
+          </div>
+        </Pop>
+        <Pop on={decay >= 3}>
+          <p className={s.fcSub}>Group insights</p>
+          <div className={s.fcCard}>
+            <p className={s.fcReach}>
+              Reach this week <b>6%</b>
+            </p>
+            <span className={s.fcBars}>
+              {[80, 64, 52, 40, 28, 18, 9].map((h) => (
+                <i key={h} style={{ transform: `scaleY(${h / 80})` }} />
+              ))}
+            </span>
+            <span className={s.fcBtn}>Boost for $4.99</span>
+          </div>
+        </Pop>
         <p className={s.fcSub}>Suggested groups</p>
         <ul className={s.fcSuggest}>
           <li>
@@ -98,9 +155,77 @@ export function FriendCorpChrome() {
             <span className={s.fcDot} /> Book Deals Now <small>430K</small>
           </li>
         </ul>
+        <Pop on={decay >= 6}>
+          <div className={s.fcCard}>
+            <p>
+              <b>How are you liking Groups?</b>
+            </p>
+            <Stars />
+          </div>
+        </Pop>
+      </div>
+
+      <div className={s.fcToast} data-on={decay >= 7 || undefined}>
+        <span className={s.fcDot} />
+        <p>
+          <b>Speed Readers Daily</b> invited you to join
+        </p>
+        <span className={s.fcBtn}>Join</span>
       </div>
 
       <div className={s.fcFrame} />
+    </div>
+  );
+}
+
+// Where there's no room for rails, FriendCorp's latest addition lands in one
+// banner just under the group's header instead, one at a time. It covers the
+// top of the chat a little, which is the point.
+const BANNERS: { at: number; tag?: string; text: ReactNode; btn?: string }[] = [
+  {
+    at: 2,
+    text: (
+      <>
+        <b>Try FriendCorp Gold.</b> See who viewed your group.
+      </>
+    ),
+    btn: "Try free",
+  },
+  {
+    at: 4,
+    text: (
+      <>
+        <b>Boost your group.</b> Reach more members for $4.99.
+      </>
+    ),
+    btn: "Boost",
+  },
+  { at: 5, tag: "Sponsored video", text: <b>Ten lamps for winter reading</b> },
+  { at: 6, text: <b>How are you liking Groups?</b>, btn: "Rate" },
+  {
+    at: 7,
+    text: (
+      <>
+        <b>Speed Readers Daily</b> invited you to join
+      </>
+    ),
+    btn: "Join",
+  },
+];
+
+export function FriendCorpBanner({ decay }: { decay: number }) {
+  const b = [...BANNERS].reverse().find((x) => decay >= x.at);
+  return (
+    <div className={s.fcBanner} aria-hidden="true">
+      {b && (
+        <div key={b.at} className={s.fcBannerIn}>
+          <p>
+            {b.tag && <span className={s.fcTagIn}>{b.tag}</span>}
+            {b.text}
+          </p>
+          {b.btn && <span className={s.fcBtn}>{b.btn}</span>}
+        </div>
+      )}
     </div>
   );
 }
@@ -161,7 +286,6 @@ export function AdItem() {
             <b>PageTurner Lamps</b>
             <span>Sponsored</span>
           </span>
-          <span className={s.adWhy}>Why am I seeing this?</span>
         </p>
         <div className={s.adArt}>
           <LampArt />
@@ -212,7 +336,7 @@ export function TermsItem() {
 export function StartItem() {
   return (
     <div className={s.start}>
-      <h1 className={s.kicker}>
+      <h1 className={s.intro}>
         <span>Open Social</span> A proposed standard for groups on atproto
       </h1>
       <div className={s.startRow}>
@@ -221,7 +345,11 @@ export function StartItem() {
           <p className={s.startName}>No Boys Book Club</p>
           <p className={s.startMeta}>
             <span className={s.inOnly}>A FriendCorp group</span>
-            <span className={s.outOnly}>Its own account</span> · {MEMBER_COUNT} members · since 2017
+            <span className={s.outOnly}>Its own account</span>
+            <Dot />
+            {MEMBER_COUNT}&nbsp;members
+            <Dot />
+            since&nbsp;2017
           </p>
         </div>
       </div>
@@ -235,10 +363,13 @@ export function MoveItem() {
       <span className={s.moveRing}>
         <Icon name="check" />
       </span>
-      <p className={s.moveKicker}>19:31 · Maya moved the group</p>
       <p className={s.moveText}>No Boys Book Club has its own account now.</p>
       <p className={s.moveMeta}>
-        {MEMBER_COUNT} members came along · 9 years of photos · same admins
+        {MEMBER_COUNT}&nbsp;members came along
+        <Dot />
+        9&nbsp;years of photos
+        <Dot />
+        same&nbsp;admins
       </p>
     </div>
   );

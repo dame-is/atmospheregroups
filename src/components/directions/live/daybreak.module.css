@@ -101,13 +101,12 @@
 }
 
 .month {
-  margin-top: 0.3em;
-  padding-left: 0.3em;
-  font-size: 22px;
+  margin-top: 0.25em;
+  padding-left: 0.2em;
+  font-size: 30px;
   font-weight: 800;
   font-stretch: 125%;
-  letter-spacing: 0.32em;
-  text-transform: uppercase;
+  letter-spacing: -0.01em;
 }
 
 .info {
@@ -137,10 +136,7 @@
 }
 
 .hostKicker {
-  font-size: 13px;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-size: 15px;
   color: var(--soft);
 }
 
@@ -151,11 +147,9 @@
 }
 
 .when {
-  margin: 0;
-  font-size: 17px;
+  margin: 16px 0 0;
+  font-size: 19px;
   font-weight: 500;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
   color: var(--soft);
 }
 
@@ -165,7 +159,7 @@
 }
 
 .title {
-  margin: 14px 0 0;
+  margin: 0;
   font-size: clamp(40px, 4.2vw, 62px);
   font-weight: 800;
   font-stretch: 112%;
@@ -174,7 +168,7 @@
 }
 
 .where {
-  margin: 14px 0 0;
+  margin: 4px 0 0;
   font-size: 18px;
   color: var(--soft);
 }
@@ -197,21 +191,6 @@
 
 .faceWrap + .faceWrap {
   margin-left: -10px;
-}
-
-.faceWrap[data-fresh]::after {
-  content: "new";
-  position: absolute;
-  left: 50%;
-  top: -14px;
-  translate: -50% 0;
-  padding: 1px 6px;
-  border-radius: 6px;
-  background: var(--ink);
-  color: var(--paper);
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.04em;
 }
 
 .goingText {
@@ -328,23 +307,25 @@
   }
 
   .month {
-    margin: 0 0 10px;
+    margin: 0 0 8px;
     padding: 0;
-    font-size: 17px;
-    letter-spacing: 0.24em;
+    font-size: 24px;
+  }
+
+  .host {
+    margin-bottom: 18px;
   }
 
   .when {
-    font-size: 14px;
+    margin-top: 10px;
+    font-size: 16px;
   }
 
   .title {
-    margin-top: 8px;
     font-size: 31px;
   }
 
   .where {
-    margin-top: 10px;
     font-size: 16px;
   }
 

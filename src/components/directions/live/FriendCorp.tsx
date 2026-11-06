@@ -2,26 +2,17 @@
 
 // Where the page opens: the group the way most groups live today, inside one
 // company's app. A grey frame, the group's badge locked in a cage, three
-// limits and the way out. "Take the group outside" brings the walls down.
+// limits and the way out. "Take the group outside" brings the walls down; on
+// a phone it waits low on the screen, within thumb reach.
 
 import { useEffect, useRef } from "react";
 import { Icon } from "./art";
 import { Badge } from "./chrome";
-import c from "./chrome.module.css";
 import f from "./friendcorp.module.css";
-import { STEPS, type Step } from "./guide";
 
 export type WallPhase = "shown" | "breaking" | "closing";
 
-export function FriendCorp({
-  phase,
-  onOutside,
-  step,
-}: {
-  phase: WallPhase;
-  onOutside: () => void;
-  step: Step | null;
-}) {
+export function FriendCorp({ phase, onOutside }: { phase: WallPhase; onOutside: () => void }) {
   const cta = useRef<HTMLButtonElement>(null);
 
   // Coming back in to compare, the way out gets focus. Not on first load.
@@ -74,22 +65,6 @@ export function FriendCorp({
 
         <section className={`${f.panel} ${f.pitch}`}>
           <h2 className={f.headline}>Most groups live inside someone else's app.</h2>
-          {step && (
-            <div className={f.guide} aria-live="polite">
-              <p className={c.guideLine} data-kind="step">
-                {step.n > 0 && (
-                  <span className={c.guideNum}>
-                    <span className={c.sr}>Step </span>
-                    {step.n}
-                    <span aria-hidden="true">/</span>
-                    <span className={c.sr}> of </span>
-                    {STEPS}
-                  </span>
-                )}
-                <span>{step.text}</span>
-              </p>
-            </div>
-          )}
           <button ref={cta} type="button" className={f.cta} onClick={onOutside}>
             Take the group outside
             <Icon name="arrow" size={20} />

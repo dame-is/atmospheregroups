@@ -15,8 +15,12 @@ export function DirectionsBar() {
         href="/directions/"
         className={s.home}
         aria-current={pathname === "/directions/" ? "page" : undefined}
+        aria-label="All directions"
       >
-        Directions
+        <span className={s.long}>Directions</span>
+        <span className={s.short} aria-hidden="true">
+          All
+        </span>
       </Link>
       {DIRECTIONS.map((d) => (
         <Link

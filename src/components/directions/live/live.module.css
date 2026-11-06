@@ -83,13 +83,17 @@
   }
 }
 
-/* Whatever the guide is pointing at glows softly. Each world sets its own
-   --cue-rgb so the glow shows on its background. */
+/* Whatever the guide is pointing at glows softly a few times, then keeps a
+   quiet ring, so nothing pulses for good. Each world sets its own --cue-rgb
+   so the glow shows on its background. */
 .root :global([data-cue]) {
-  animation: cue 1.9s ease-out infinite;
+  outline: 2px solid rgb(var(--cue-rgb) / 0.55);
+  outline-offset: 3px;
+  animation: cue 1.9s ease-out 3;
 }
 
 .root :global([data-cue]:focus-visible) {
+  outline: 3px solid rgb(var(--cue-rgb));
   animation: none;
 }
 

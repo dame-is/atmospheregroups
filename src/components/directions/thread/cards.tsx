@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import c from "./cards.module.css";
-import { Avatar, Icon, Photo, SkyArt } from "./parts";
+import { Avatar, Dot, Icon, Photo, SkyArt } from "./parts";
 import { APPS, type AppId, type Card, type Door, PEOPLE } from "./script";
 
 // What members share in the thread. After the move, each card says which app
@@ -103,7 +103,11 @@ function PhotosCard() {
           </span>
         ))}
       </div>
-      <p className={c.caption}>October meetup · 36 photos</p>
+      <p className={c.caption}>
+        October meetup
+        <Dot />
+        36&nbsp;photos
+      </p>
     </div>
   );
 }
@@ -153,7 +157,11 @@ function SiteCard() {
             We read one book a month and meet on the second Thursday at Oak Hill Library. New
             members welcome.
           </p>
-          <p className={c.pageNext}>Next: The Overstory · Thu 12 Nov</p>
+          <p className={c.pageNext}>
+            Next: The Overstory
+            <Dot />
+            Thu&nbsp;12&nbsp;Nov
+          </p>
         </div>
       </div>
     </div>

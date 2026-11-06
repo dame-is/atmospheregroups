@@ -1,4 +1,6 @@
-/* Breakout: the frame. Tokens, the visible grid and the running head. */
+/* Breakout: the frame. Tokens, the visible grid and the running head. One
+   typeface, Roboto Flex, does everything by moving along its width and weight
+   axes. Small text is set in it too, in sentence case. */
 
 .root {
   --paper: #f1eee6;
@@ -13,7 +15,6 @@
   --head: 44px;
   --cols: 12;
   --flex: var(--bo-flex), "Arial Narrow", Arial, sans-serif;
-  --mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
 
   position: relative;
   min-height: 100svh;
@@ -108,22 +109,24 @@
   padding: 0 var(--m);
   background: var(--paper);
   border-bottom: 1px solid var(--ink);
-  font: 500 11px / 1 var(--mono);
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  font-size: 13.5px;
+  line-height: 1;
+  font-variation-settings:
+    "wdth" 100,
+    "wght" 480;
 }
 
 .brand {
   grid-column: 1 / span 2;
+  justify-self: start;
   display: inline-flex;
   align-items: center;
   gap: 9px;
-  font-family: var(--flex);
+  height: var(--head);
   font-size: 15px;
   font-variation-settings:
     "wdth" 151,
     "wght" 820;
-  letter-spacing: 0;
   white-space: nowrap;
 }
 
@@ -149,7 +152,7 @@
 }
 
 .tag {
-  grid-column: 3 / span 3;
+  grid-column: 3 / span 5;
   padding-left: 8px;
   color: var(--ink-soft);
   white-space: nowrap;
@@ -157,44 +160,27 @@
   text-overflow: ellipsis;
 }
 
-.where {
-  grid-column: 7 / span 3;
-  padding-left: 8px;
-  display: inline-flex;
-  gap: 1.1em;
-  white-space: nowrap;
-}
-
-.where b {
-  font-weight: 500;
-  color: var(--signal);
-}
-
 .nav {
   grid-column: 10 / span 3;
   display: flex;
   justify-content: flex-end;
   align-items: center;
-  gap: 1.6em;
+  gap: 1em;
 }
 
+/* Each link is as tall as the head, so it is an easy tap. */
 .nav a {
-  padding: 6px 0;
-  background: linear-gradient(var(--ink), var(--ink)) left bottom / 0 1px no-repeat;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  height: var(--head);
+  background: linear-gradient(var(--ink), var(--ink)) center calc(50% + 0.85em) / 0 1px no-repeat;
   transition: background-size 0.25s ease;
 }
 
 .nav a:hover {
   background-size: 100% 1px;
-}
-
-.meter {
-  min-width: 3.4em;
-  padding: 4px 6px;
-  background: var(--ink);
-  color: var(--paper);
-  text-align: center;
-  font-variant-numeric: tabular-nums;
 }
 
 .progress {
@@ -217,11 +203,6 @@
     display: none;
   }
 
-  .where {
-    grid-column: 4 / span 1;
-    display: none;
-  }
-
   .nav {
     grid-column: 4 / span 3;
   }
@@ -234,7 +215,6 @@
 
   .nav {
     grid-column: 3 / span 2;
-    gap: 1em;
   }
 
   .nav a:nth-child(2) {
@@ -253,19 +233,6 @@
   clip: rect(0 0 0 0);
   white-space: nowrap;
   border: 0;
-}
-
-.kicker {
-  margin: 0;
-  display: flex;
-  gap: 1.2em;
-  font: 500 11px / 1.3 var(--mono);
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-}
-
-.kicker b {
-  font-weight: 500;
 }
 
 @media (prefers-reduced-motion: reduce) {

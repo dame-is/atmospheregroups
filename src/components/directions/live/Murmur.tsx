@@ -67,7 +67,6 @@ function Room() {
   const [text, setText] = useState("");
   const list = useRef<HTMLOListElement>(null);
   const members = memberTotal(state);
-  const here = 6 + state.people.filter((x) => x.fresh).length;
   const cued = useCue("invite");
 
   const count = state.chat.length;
@@ -93,7 +92,7 @@ function Room() {
             <b key={members} className={m.bump}>
               {members}
             </b>{" "}
-            members · <span className={m.online}>{here} here now</span>
+            members
           </p>
         </div>
         <button
@@ -154,7 +153,7 @@ function Line({ line, state, prev }: { line: ChatLine; state: State; prev?: Chat
   if (!p) return null;
   const mine = p.you;
   const same = prev?.kind === "msg" && prev.by === line.by;
-  const role = p.role === "member" ? null : p.role === "admin" ? "admin" : "mod";
+  const role = p.role === "member" ? null : p.role === "admin" ? "Admin" : "Mod";
   return (
     <li className={`${m.msg} ${mine ? m.mine : ""}`} data-same={same || undefined}>
       {!mine && (same ? <span className={m.gap} /> : <Face p={p} size={34} />)}

@@ -112,16 +112,6 @@
   color: var(--text);
 }
 
-.online::before {
-  content: "";
-  display: inline-block;
-  width: 7px;
-  height: 7px;
-  margin: 0 6px 1px 0;
-  border-radius: 50%;
-  background: #4ee08b;
-}
-
 .invite {
   display: inline-flex;
   align-items: center;
@@ -242,14 +232,12 @@
 }
 
 .role {
-  padding: 2px 7px;
+  padding: 1px 8px;
   border-radius: 6px;
   background: rgb(124 208 255 / 0.14);
   color: var(--sky);
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  font-size: 12.5px;
+  font-weight: 600;
 }
 
 .time {
@@ -401,18 +389,22 @@
     height: 40px;
   }
 
+  /* On a narrow phone the name wraps rather than losing its end. */
   .roomText h2 {
     font-size: 19px;
+    line-height: 1.15;
+    white-space: normal;
   }
 
   .roomText p {
-    font-size: 13.5px;
+    font-size: 14px;
   }
 
   .invite {
-    min-height: 40px;
-    padding: 0 14px;
-    font-size: 14.5px;
+    flex: none;
+    min-height: 44px;
+    padding: 0 16px;
+    font-size: 15px;
   }
 
   .lines {

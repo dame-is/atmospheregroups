@@ -1,5 +1,7 @@
 /* FriendCorp: the walled garden. A grey app frame in a generic system face,
-   kept to what reads at a glance. The only color on screen is the way out. */
+   kept to what reads at a glance. The page's own voice (the headline and the
+   way out) is Geist, as everywhere else. The only color on screen is the way
+   out. */
 
 .root {
   position: fixed;
@@ -192,18 +194,13 @@
 
 .headline {
   margin: 0;
-  font-family: var(--font-instrument-serif), Georgia, serif;
-  font-size: clamp(40px, 4vw, 58px);
-  font-weight: 400;
-  line-height: 1.02;
-  letter-spacing: -0.02em;
+  font-family: var(--font-geist), system-ui, sans-serif;
+  font-size: clamp(36px, 3.6vw, 52px);
+  font-weight: 600;
+  line-height: 1.04;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
   color: #15171c;
-}
-
-.guide {
-  display: flex;
-  justify-content: center;
-  margin-top: 18px;
 }
 
 .cta {
@@ -211,7 +208,7 @@
   align-items: center;
   gap: 14px;
   min-height: 64px;
-  margin-top: 22px;
+  margin-top: 28px;
   padding: 0 30px 0 34px;
   border: 0;
   border-radius: 999px;
@@ -342,10 +339,13 @@
 }
 
 @media (max-width: 899px) {
+  /* The card up top, and the way out low on the screen, just above the
+     directions bar, where a thumb reaches it. On a short screen they simply
+     follow each other. */
   .root {
     grid-template-columns: 16px minmax(0, 1fr) 16px;
-    grid-template-rows: 54px auto;
-    padding-bottom: 90px;
+    grid-template-rows: 54px minmax(0, 1fr);
+    padding-bottom: 72px;
   }
 
   .top {
@@ -358,8 +358,11 @@
   }
 
   .center {
-    gap: 26px;
-    padding-top: 30px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 24px;
+    padding-top: 24px;
   }
 
   .cover {
@@ -399,18 +402,14 @@
   }
 
   .headline {
-    font-size: 34px;
-  }
-
-  .guide {
-    margin-top: 14px;
+    font-size: clamp(28px, 8.4vw, 34px);
   }
 
   .cta {
     width: 100%;
     justify-content: center;
     min-height: 56px;
-    margin-top: 16px;
+    margin-top: 18px;
     font-size: 17px;
   }
 }

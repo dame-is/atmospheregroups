@@ -18,7 +18,10 @@ import s from "./board.module.css";
 // A board is a wall with things pinned to it. Everything on it can be picked
 // up and moved: with a mouse right away, on a phone by holding it for a
 // moment or by grabbing its pin or tape, and from the keyboard with the
-// arrow keys. Positions are in board units (u) so the arrangement scales.
+// arrow keys. On a wide board things hang where they're put, in board units,
+// so the arrangement scales. On a phone they hang one under another, each a
+// little offset and tilted, and each can hang larger than it does on a wide
+// board so its type stays readable.
 
 interface BoardContext {
   reset: number;
@@ -34,7 +37,6 @@ export function Board({
   id,
   label,
   height,
-  mobileHeight,
   className,
   children,
   brand,
@@ -44,8 +46,6 @@ export function Board({
   label: string;
   /** Frame height in board units: 144 units across on wide screens. */
   height: number;
-  /** Frame height in board units: 56 units across on phones. */
-  mobileHeight: number;
   className?: string;
   children: ReactNode;
   brand?: ReactNode;
@@ -62,10 +62,20 @@ export function Board({
       className={`${s.board} ${className ?? ""}`}
       aria-label={label}
       data-board=""
-      style={{ "--h": height, "--mh": mobileHeight } as CSSProperties}
+      style={{ "--h": height } as CSSProperties}
     >
-      <div className={s.bar}>
-        {brand}
+      {brand || nav ? (
+        <div className={s.bar}>
+          {brand}
+          {nav}
+        </div>
+      ) : null}
+      <div className={s.frame}>
+        <Ctx.Provider value={value}>{children}</Ctx.Provider>
+      </div>
+      {/* Stays at the foot of the screen while the board is in view, so the
+          way to undo is always within reach of a thumb. */}
+      <div className={s.dock}>
         <button
           type="button"
           className={s.reset}
@@ -82,10 +92,6 @@ export function Board({
           </svg>
           Put it all back
         </button>
-        {nav}
-      </div>
-      <div className={s.frame}>
-        <Ctx.Provider value={value}>{children}</Ctx.Provider>
       </div>
     </section>
   );
@@ -96,7 +102,9 @@ type Spot = readonly [x: number, y: number, rotate: number];
 export function Item({
   at,
   phone,
+  over = false,
   w,
+  mw = w,
   i = 0,
   label,
   className,
@@ -104,10 +112,17 @@ export function Item({
 }: {
   /** Where it hangs on a wide board: x, y in units, and its tilt in degrees. */
   at: Spot;
-  /** Where it hangs on a phone. */
-  phone: Spot;
-  /** Width in units. */
+  /**
+   * Where it hangs on a phone: its left edge and the gap above it in phone
+   * units (56 across), and its tilt. Null leaves it off the phone board.
+   */
+  phone: Spot | null;
+  /** On a phone, hang it over the stack at phone x, y from the top instead. */
+  over?: boolean;
+  /** Width in board units. Everything inside is drawn to this width. */
   w: number;
+  /** Width on a phone, in phone board units. Defaults to w. */
+  mw?: number;
   /** Order it gets pinned up in, for the entrance. */
   i?: number;
   label: string;
@@ -262,10 +277,11 @@ export function Item({
     "--x": at[0],
     "--y": at[1],
     "--r": at[2],
-    "--mx": phone[0],
-    "--my": phone[1],
-    "--mr": phone[2],
+    "--mx": phone?.[0] ?? 0,
+    "--my": phone?.[1] ?? 0,
+    "--mr": phone?.[2] ?? 0,
     "--w": w,
+    "--mw": mw,
     "--i": i,
   } as CSSProperties;
 
@@ -275,6 +291,7 @@ export function Item({
       ref={ref}
       className={`${s.item} ${className ?? ""}`}
       style={style}
+      data-phone={phone ? (over ? "over" : undefined) : "off"}
       onPointerDown={onPointerDown}
       onClickCapture={(e) => {
         if (swallowClick.current) {
@@ -334,6 +351,7 @@ export function Spot({
   children,
 }: {
   at: readonly [x: number, y: number];
+  /** On a phone: its left edge and the gap above it. */
   phone: readonly [x: number, y: number];
   className?: string;
   children: ReactNode;

@@ -203,29 +203,19 @@ function burst(points: number, outer: number, inner: number) {
 const BURST = burst(22, 108, 96);
 
 /** Austin Run Club's die-cut sticker. */
-export function RunSticker({
-  id = "cmn-ring",
-  ring = "AUSTIN · SATURDAYS 6:30 AM · 38 RUNNERS ·",
-}: {
-  id?: string;
-  ring?: string;
-}) {
+export function RunSticker() {
   return (
-    <svg viewBox="-124 -124 248 248" aria-hidden="true" className="cmn-sticker">
-      <defs>
-        <path id={id} d="M0 -81 A81 81 0 1 1 -0.1 -81" />
-      </defs>
+    <svg viewBox="-124 -124 248 248" aria-hidden="true">
       <path d={BURST} fill={C.paper} stroke={C.paper} strokeWidth="18" strokeLinejoin="round" />
       <path d={BURST} fill={C.pink} stroke={C.pink} strokeWidth="5" strokeLinejoin="round" />
-      <text
-        fill={C.paper}
-        fontSize="11.5"
-        style={{ fontFamily: "var(--c-block)" }}
-        textLength="500"
-        lengthAdjust="spacing"
-      >
-        <textPath href={`#${id}`}>{ring}</textPath>
-      </text>
+      <circle
+        r="80"
+        fill="none"
+        stroke={C.paper}
+        strokeWidth="3"
+        strokeDasharray="1 9"
+        strokeLinecap="round"
+      />
       <circle r="66" fill={C.yellow} />
       <g fill={C.orange}>
         <path d="M-26 -30 A26 26 0 0 1 26 -30 Z" />
@@ -247,58 +237,6 @@ export function RunSticker({
           Run Club
         </tspan>
       </text>
-    </svg>
-  );
-}
-
-function Runner({ x, y, s = 1, step = 0 }: { x: number; y: number; s?: number; step?: number }) {
-  const a = step ? -1 : 1;
-  return (
-    <g
-      transform={`translate(${x} ${y}) scale(${s})`}
-      stroke={C.ink}
-      strokeWidth="3.4"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      fill="none"
-    >
-      <circle cx="1.5" cy="-27" r="3.6" fill={C.ink} stroke="none" />
-      <path d="M1 -22 L -1 -10" />
-      <path d={`M-1 -10 L ${5 * a} -4 L ${3 * a} 2`} />
-      <path d={`M-1 -10 L ${-6 * a} -3 L ${-10 * a} -2`} />
-      <path d={`M0.5 -19 L ${6 * a} -14 L ${9 * a} -18`} />
-      <path d={`M0.5 -19 L ${-5 * a} -15`} />
-    </g>
-  );
-}
-
-/** A photo print: Austin Run Club on the ridge at sunrise. */
-export function DawnPhotoArt() {
-  return (
-    <svg viewBox="0 0 200 180" aria-hidden="true" preserveAspectRatio="xMidYMid slice">
-      <defs>
-        <linearGradient id="cmn-dawn" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#3550c9" />
-          <stop offset="0.45" stopColor="#c879c9" />
-          <stop offset="0.72" stopColor="#ff9f8a" />
-          <stop offset="0.9" stopColor="#ffd59a" />
-        </linearGradient>
-        <radialGradient id="cmn-glow">
-          <stop offset="0" stopColor="#fff6d8" />
-          <stop offset="0.35" stopColor="#ffe6a8" stopOpacity="0.9" />
-          <stop offset="1" stopColor="#ffd59a" stopOpacity="0" />
-        </radialGradient>
-      </defs>
-      <rect width="200" height="180" fill="url(#cmn-dawn)" />
-      <circle cx="138" cy="118" r="60" fill="url(#cmn-glow)" />
-      <circle cx="138" cy="118" r="17" fill="#fff8e4" />
-      <path d="M0 122 C 40 104 80 110 120 120 S 180 112 200 116 V180 H0 Z" fill="#4f9a6a" />
-      <path d="M0 146 C 50 128 110 128 200 142 V180 H0 Z" fill="#1d6b42" />
-      <Runner x={46} y={138} s={0.95} />
-      <Runner x={66} y={136} s={1.05} step={1} />
-      <Runner x={86} y={134} s={0.9} />
-      <Runner x={104} y={133} s={1} step={1} />
-      <Runner x={122} y={133} s={0.85} />
     </svg>
   );
 }

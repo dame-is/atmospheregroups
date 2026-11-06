@@ -1,5 +1,5 @@
-/* Outside: open sky over a green field, in the site's own voice
-   (Instrument Serif and Geist). */
+/* Outside: open sky over a green field, in the page's own voice: Geist, in
+   sentence case. */
 
 .world {
   --ink: #0b2140;
@@ -81,14 +81,15 @@
 
 .title {
   margin: 0;
-  font-family: var(--font-instrument-serif), Georgia, serif;
-  font-size: clamp(46px, 5.2vw, 78px);
-  font-weight: 400;
-  line-height: 0.98;
-  letter-spacing: -0.02em;
+  font-size: clamp(40px, 4.6vw, 68px);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.04em;
 }
 
 .title em {
+  display: block;
+  font-style: normal;
   color: #1a6be0;
 }
 
@@ -168,9 +169,10 @@
 }
 
 .doorTitle {
-  font-family: var(--font-instrument-serif), Georgia, serif;
-  font-size: 32px;
-  line-height: 1;
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
 }
 
 .doorText {
@@ -206,22 +208,14 @@
   gap: 4px 30px;
 }
 
-.lowerHead {
-  margin: 0;
-  font-family: var(--font-geist-mono), ui-monospace, monospace;
-  font-size: 11.5px;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  opacity: 0.8;
-}
-
 .standard a {
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  font-family: var(--font-instrument-serif), Georgia, serif;
-  font-size: clamp(28px, 2.6vw, 38px);
-  line-height: 1.15;
+  font-size: clamp(22px, 2vw, 28px);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.3;
   color: #ffffff;
   text-decoration: none;
   border-radius: 6px;
@@ -237,8 +231,8 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  min-height: 40px;
-  padding: 0 16px;
+  min-height: 44px;
+  padding: 0 18px;
   border: 1px solid rgb(255 255 255 / 0.5);
   border-radius: 999px;
   background: rgb(255 255 255 / 0.08);
@@ -269,8 +263,10 @@
 }
 
 @media (max-width: 899px) {
+  /* A band of sky just under the badge, and the words on the field below
+     it. */
   .world {
-    --horizon: 19%;
+    --horizon: calc(var(--chrome, 62px) + 30px);
     color: #ffffff;
   }
 
@@ -278,10 +274,10 @@
     background: linear-gradient(
       180deg,
       #3d9bff 0%,
-      #9ed4ff 10%,
-      #dff3ff 17.5%,
-      #8fe07c 19%,
-      #3aa956 26%,
+      #9ed4ff calc(var(--horizon) * 0.55),
+      #dff3ff calc(var(--horizon) - 6px),
+      #8fe07c var(--horizon),
+      #3aa956 calc(var(--horizon) + 26px),
       #1d8241 55%,
       #0f5a2d 100%
     );
@@ -291,10 +287,11 @@
     grid-template-columns: minmax(0, 1fr);
     align-content: start;
     row-gap: 30px;
+    padding-top: 34px;
   }
 
   .title {
-    font-size: 44px;
+    font-size: clamp(32px, 10vw, 40px);
   }
 
   .title em {
@@ -321,7 +318,7 @@
   }
 
   .doorTitle {
-    font-size: 28px;
+    font-size: 22px;
   }
 
   .lower {
@@ -335,11 +332,7 @@
     gap: 4px;
   }
 
-  .lowerHead {
-    margin-bottom: 4px;
-  }
-
   .standard a {
-    font-size: 30px;
+    font-size: 24px;
   }
 }

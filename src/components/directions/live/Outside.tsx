@@ -70,7 +70,6 @@ export function Outside({ onInside }: { onInside: () => void }) {
 
           <div className={`${o.lower} ${w.rise}`} style={delay(0.7)}>
             <nav className={o.standard} aria-label="The standard">
-              <p className={o.lowerHead}>The standard</p>
               <Link href="/docs/">
                 Read the docs
                 <Icon name="arrow" size={20} />

@@ -66,7 +66,6 @@ function FriendCorp() {
 function OpenBoard() {
   return (
     <div className={c.open} aria-hidden="true">
-      <p className={c.openNote}>same six groups, out on the open web</p>
       <div className={c.grid}>
         <div className={c.cell}>
           <div className={c.miniFlyer}>
@@ -77,7 +76,6 @@ function OpenBoard() {
               <br />
               Club
             </b>
-            <span>Thursdays, 7 pm</span>
             <span className={c.miniTabs}>
               <i />
               <i />
@@ -89,15 +87,14 @@ function OpenBoard() {
           </div>
         </div>
         <div className={c.cell}>
-          <div className={c.miniRescue}>
+          <div className={c.miniMic}>
             <CoffeeArt />
-            <b>Open mic night</b>
-            <small>Matchbox Coffee Shop</small>
+            <b>Matchbox Coffee Shop</b>
           </div>
         </div>
         <div className={c.cell}>
           <div className={c.miniSticker}>
-            <RunSticker id="cmn-ring-mini" />
+            <RunSticker />
           </div>
         </div>
         <div className={c.cell}>
@@ -110,14 +107,12 @@ function OpenBoard() {
               </svg>
             </span>
             <b>Maple Street Garden</b>
-            <small>Plot sign-ups open</small>
           </div>
         </div>
         <div className={c.cell}>
           <div className={c.miniChoir}>
             <span className={c.staff} />
             <b>Low Tide Choir</b>
-            <small>Sings Sundays by the water</small>
           </div>
         </div>
         <div className={c.cell}>
@@ -125,7 +120,6 @@ function OpenBoard() {
             <span className={c.tagHole} />
             <small>Northside</small>
             <b>Tool Library</b>
-            <span>Borrow a drill. Bring it back.</span>
           </div>
         </div>
       </div>
@@ -209,10 +203,7 @@ export function Contrast() {
     <section className={c.section} aria-labelledby="commons-contrast">
       <h2 id="commons-contrast" className={c.title}>
         <span className={c.flat}>On FriendCorp, every group gets the same box.</span>
-        <span className={c.loud}>
-          <span className={c.w1}>Out here,</span> <span className={c.w2}>each one</span>{" "}
-          <span className={c.w3}>looks like</span> <span className={c.w4}>itself.</span>
-        </span>
+        <span className={c.loud}>Out here, each one looks like itself.</span>
       </h2>
 
       <p className={c.sr}>
@@ -246,12 +237,6 @@ export function Contrast() {
             </svg>
           </span>
         </div>
-        <span className={c.tagLeft} aria-hidden="true">
-          Compressed
-        </span>
-        <span className={c.tagRight} aria-hidden="true">
-          Itself
-        </span>
       </div>
     </section>
   );

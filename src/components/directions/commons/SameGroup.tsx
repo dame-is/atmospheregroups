@@ -3,9 +3,10 @@
 import { useEffect, useRef, useState } from "react";
 import g from "./samegroup.module.css";
 
-// One group, drawn by six different apps. The record on the left is the
-// group; each app draws it its own way. Change the record and every one of
-// them changes with it.
+// One group, drawn by five different apps. The record is the group; each app
+// draws it its own way. Change the record and every one of them changes with
+// it. On a phone the apps come first and the record sits under them, so its
+// buttons are within reach of a thumb and what they change is in view.
 
 const SLOTS = [
   { day: "Thursday", short: "Thu", big: "7", ampm: "pm", place: "Room B" },
@@ -153,40 +154,6 @@ function Chat({ name, members, slot }: Data) {
   );
 }
 
-function Classified({ name, members, slot }: Data) {
-  return (
-    <article className={g.paper}>
-      <p className={g.paperHead}>
-        <span>Clubs &amp; Societies</span>
-        <span>B7</span>
-      </p>
-      <div className={g.paperCols}>
-        <div className={g.paperFill} aria-hidden="true">
-          <i />
-          <i />
-          <i />
-          <i />
-          <i />
-          <i />
-          <i />
-          <i />
-          <i />
-        </div>
-        <div className={g.ad}>
-          <h3>
-            <Ink v={name} />
-          </h3>
-          <p>
-            <Ink v={members} /> members and room for more. Meets <Ink v={`${slot.day}s`} />,{" "}
-            <Ink v={`${slot.big} ${slot.ampm}`} />, <Ink v={slot.place} />. All welcome. Ask for
-            Maya.
-          </p>
-        </div>
-      </div>
-    </article>
-  );
-}
-
 const FLOWER = (() => {
   const pts: string[] = [];
   const n = 9;
@@ -250,12 +217,11 @@ function Calendar({ name, members, slot }: Data) {
 }
 
 const APPS = [
-  { key: "zine", label: "in a zine maker", View: Zine },
-  { key: "app", label: "in a group app", View: AppCard },
-  { key: "chat", label: "in a chat app", View: Chat },
-  { key: "paper", label: "in the local paper", View: Classified },
-  { key: "sticker", label: "in a sticker app", View: Sticker },
-  { key: "cal", label: "in a calendar", View: Calendar },
+  { key: "zine", label: "In a zine maker", View: Zine },
+  { key: "app", label: "In a group app", View: AppCard },
+  { key: "chat", label: "In a chat app", View: Chat },
+  { key: "sticker", label: "In a sticker app", View: Sticker },
+  { key: "cal", label: "In a calendar", View: Calendar },
 ];
 
 export function SameGroup() {
@@ -278,10 +244,7 @@ export function SameGroup() {
           </p>
 
           <form className={g.record} onSubmit={(e) => e.preventDefault()}>
-            <p className={g.recordHead}>
-              <span>The group record</span>
-              <span>group.opensocial</span>
-            </p>
+            <p className={g.recordHead}>The group record</p>
             <label className={g.row}>
               <span className={g.key}>Name</span>
               <input
@@ -322,11 +285,7 @@ export function SameGroup() {
                 Move it
               </button>
             </div>
-            <div className={g.row}>
-              <span className={g.key}>Host</span>
-              <output className={g.val}>Maya</output>
-            </div>
-            <p className={g.recordNote}>Change the record. Every app on the right keeps up.</p>
+            <p className={g.recordNote}>Change the record. Every app keeps up.</p>
           </form>
         </div>
 
