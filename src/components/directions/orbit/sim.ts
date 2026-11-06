@@ -577,7 +577,9 @@ export class OrbitSim {
     }
 
     // Chapter 1: walled gardens. Each group is a column block in a box.
-    const gardenRows = mobile ? [10, 8, 7] : [12, 10, 8];
+    // Phones keep the boxes short, so the squares can be bigger and the two
+    // lower boxes come out wide enough for their names.
+    const gardenRows = mobile ? [8, 5, 5] : [12, 10, 8];
     const plan = GARDENS.map((gd, k) => {
       const gids: number[] = [];
       this.groups.forEach((g, i) => {
@@ -595,18 +597,32 @@ export class OrbitSim {
     // beside it, the other two in a row below, small enough to fit above the
     // chapter's text. Top to bottom: a tab, FriendCorp, its caption and the
     // next tab, the row, its caption.
-    const LABEL_ROOM = 130;
+    // Room for the book club's name beside the box: the leader, then the
+    // name as drawIndoorTitle sets it (12.5px, a touch larger on phones).
+    this.ctx.font = `500 14px ${this.opts.sans}`;
+    this.ctx.letterSpacing = "0px";
+    const LABEL_ROOM = this.ctx.measureText(this.groups[0].name).width + 21 + 8;
     const stackRows = gardenRows[0] + Math.max(gardenRows[1], gardenRows[2]) + 5.2;
     // On short phones the picture's half of the screen is less than the
     // region's minimum; the boxes fit the half, not the minimum.
     const stackH = Math.min(region.h, H * 0.53 - region.y);
     const sb = mobile
-      ? clamp(Math.min((region.w - LABEL_ROOM - 10) / fcUnits, (stackH - 84) / stackRows), 5, 11)
+      ? clamp(
+          Math.min((region.w - LABEL_ROOM - 10) / fcUnits, (stackH - 84) / stackRows),
+          5,
+          W > 600 ? 15 : 11,
+        )
       : clamp((region.w * 0.5) / fcUnits, 7, 13);
-    const sizes = plan.map((pl) => ({
-      w: (pl.cols.reduce((a, b) => a + b, 0) + (pl.cols.length - 1) * 1.4 + 2.6) * sb,
-      h: (pl.rows + 2.6) * sb,
-    }));
+    // A box is never narrower than its own product tab; any extra room is
+    // shared out on both sides of the groups inside.
+    const sizes = plan.map((pl) => {
+      const inner = (pl.cols.reduce((a, b) => a + b, 0) + (pl.cols.length - 1) * 1.4) * sb;
+      return {
+        inner,
+        w: Math.max(inner + 2.6 * sb, this.tabWidth(pl.gd.name, mobile) + 4),
+        h: (pl.rows + 2.6) * sb,
+      };
+    });
     let corners: V[];
     if (mobile) {
       const [fc, a, b] = sizes;
@@ -627,9 +643,9 @@ export class OrbitSim {
     }
     const gardens: Garden[] = plan.map((pl, k) => {
       const pad = sb * 1.3;
-      const { w, h } = sizes[k];
+      const { w, h, inner } = sizes[k];
       const { x, y } = corners[k];
-      let cx = x + pad;
+      let cx = x + (w - inner) / 2;
       pl.gids.forEach((gid, j) => {
         const g = this.groups[gid];
         const cw = pl.cols[j] * sb;
@@ -1171,6 +1187,14 @@ export class OrbitSim {
 
   // ------------------------------------------------------------------- draw
 
+  // A box's product tab: its name, then a lock. Sets the tab's font.
+  private tabWidth(name: string, mobile: boolean) {
+    const c = this.ctx;
+    c.font = `400 10px ${this.opts.mono}`;
+    c.letterSpacing = "0.04em";
+    return c.measureText(name.toUpperCase()).width + (mobile ? 26 : 30);
+  }
+
   private font(size: number, mono: boolean, weight = 400) {
     const fam = mono ? this.opts.mono : this.opts.sans;
     // Phones get slightly larger labels; the figure is small there.
@@ -1395,18 +1419,17 @@ export class OrbitSim {
       c.setLineDash([]);
       // Product tab.
       c.globalAlpha = clamp(w * 1.6 - 0.4);
-      this.font(10, true);
       const name = gd.name.toUpperCase();
-      const tw = c.measureText(name).width + 30;
+      const tw = this.tabWidth(gd.name, L.mobile);
       const th = 18;
       c.fillStyle = INK;
       c.fillRect(Math.round(x), Math.round(y - th), Math.round(tw), th);
       c.fillStyle = PAPER;
       c.textBaseline = "middle";
       c.textAlign = "left";
-      c.fillText(name, Math.round(x) + 8, Math.round(y - th / 2) + 0.5);
+      c.fillText(name, Math.round(x) + (L.mobile ? 7 : 8), Math.round(y - th / 2) + 0.5);
       // A small lock.
-      const lx = Math.round(x + tw - 13);
+      const lx = Math.round(x + tw - (L.mobile ? 12 : 13));
       const ly = Math.round(y - th / 2);
       c.strokeStyle = PAPER;
       c.lineWidth = 1.1;
