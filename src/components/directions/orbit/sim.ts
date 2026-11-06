@@ -1415,13 +1415,20 @@ export class OrbitSim {
     const halo = this.bg();
     for (const gd of L.gardens) {
       const { x, y, w: bw, h } = gd.rect;
-      const per = 2 * (bw + h);
+      const rw = Math.round(bw);
+      const rh = Math.round(h);
+      const per = 2 * (rw + rh);
       c.globalAlpha = clamp(w * 1.4);
       c.strokeStyle = INK;
       c.lineWidth = 1.5;
-      c.setLineDash([per * w, per]);
+      // The wall draws itself around the box from the top-left corner and
+      // closes there well before the walls finish easing in, rather than
+      // creeping shut over the last few pixels. Once it's up, it's a plain
+      // closed outline, so that corner joins cleanly with no seam.
+      const drawn = smooth(0, 0.9, w);
+      c.setLineDash(drawn >= 1 ? [] : [per * drawn, per]);
       c.beginPath();
-      c.rect(Math.round(x) + 0.5, Math.round(y) + 0.5, Math.round(bw), Math.round(h));
+      c.rect(Math.round(x) + 0.5, Math.round(y) + 0.5, rw, rh);
       c.stroke();
       c.setLineDash([]);
       // Compartments.
