@@ -6,7 +6,7 @@
 
 import type { CSSProperties, ReactNode } from "react";
 import { Icon } from "./art";
-import { APPS, type AppId, GROUP, memberTotal, useLive, WORLD } from "./store";
+import { APPS, type AppId, memberTotal, useLive, WORLD } from "./store";
 import w from "./world.module.css";
 
 // A stagger for things that rise in when a world appears.
@@ -63,7 +63,8 @@ export function Gone({
       <p className={w.goneKicker}>You left {name}</p>
       <h2 className={w.goneTitle}>{name} says goodbye. The group doesn't.</h2>
       <p className={w.goneText}>
-        {GROUP.name} is still {memberTotal(state)} members with the same roles, in its own account.{" "}
+        No Boys Book Club is still {memberTotal(state)} members with the same roles, in its own
+        account.{" "}
         {others.length
           ? `It carries on in ${list(others)}.`
           : "Every app is gone and the group is still all there."}

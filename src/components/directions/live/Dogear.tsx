@@ -8,7 +8,7 @@ import { AppIcon, Icon } from "./art";
 import { GroupAvatar } from "./avatar";
 import g from "./dogear.module.css";
 import { delay, Gone, Head } from "./shared";
-import { GROUP, hostOf, memberTotal, useLive } from "./store";
+import { hostOf, memberTotal, useLive } from "./store";
 import w from "./world.module.css";
 
 export function Dogear() {
@@ -39,7 +39,7 @@ export function Dogear() {
                 <GroupAvatar size={80} crop="circle" tilt={-8} />
               </span>
               <p className={`${g.label} ${w.rise}`} style={delay(0.2)}>
-                {GROUP.name} is reading
+                No Boys Book Club is reading
               </p>
               <h2 id="dogear-now" className={`${g.book} ${w.rise}`} style={delay(0.3)}>
                 The Overstory

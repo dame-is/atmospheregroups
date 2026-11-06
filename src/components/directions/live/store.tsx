@@ -49,7 +49,7 @@ export function hostOf(id: string) {
 }
 
 export const GROUP = {
-  name: "The Lexicon Club",
+  name: "No Boys Book Club",
   did: "did:plc:rvbk7q2m4xz6tyl3hcw5np",
   shortDid: "did:plc:rvbk7q…5np",
   walledId: "friendcorp.com/groups/88213",
@@ -140,7 +140,7 @@ export interface State {
 
 const COLORS = ["#ff7a59", "#2fae6b", "#4f8dff", "#e8a400", "#a66bff", "#16b3a4", "#ff6f9c"];
 
-// Six photos from the reading picnic. The scene numbers pick a picture in art.tsx.
+// Six photos from the summer picnic. The scene numbers pick a picture in art.tsx.
 const PHOTO_TITLES = [
   "The river at golden hour",
   "Blanket, books and scones",
@@ -181,13 +181,7 @@ const initial: State = {
       text: "Tree fact: a whole grove of aspens can share one root.",
       time: "9:47",
     },
-    {
-      id: "c4",
-      kind: "msg",
-      by: "sam",
-      text: "I wrote a short piece after chapter 8. Can I read it Thursday?",
-      time: "9:51",
-    },
+    { id: "c4", kind: "msg", by: "sam", text: "Save me a seat by the window?", time: "9:51" },
   ],
   going: ["mara", "priya", "jonah", "ada"],
   goingBase: 19,
@@ -465,7 +459,7 @@ function reducer(s: State, a: Action): State {
       const title = added === 0 ? PHOTO_TITLES[6] : `${PHOTO_TITLES[scene]}, again`;
       return write(
         s,
-        "Photo added to the reading picnic",
+        "Photo added to Summer picnic",
         [
           {
             kind: "app record",

@@ -9,7 +9,7 @@ import a from "./albedo.module.css";
 import { AppIcon, Icon, Scene } from "./art";
 import { GroupAvatar } from "./avatar";
 import { delay, Gone, Head } from "./shared";
-import { GROUP, hostOf, memberTotal, person, useLive } from "./store";
+import { hostOf, memberTotal, person, useLive } from "./store";
 import w from "./world.module.css";
 
 export function Albedo() {
@@ -56,10 +56,10 @@ export function Albedo() {
                 <span className={a.kicker}>
                   Album by
                   <br />
-                  {GROUP.name}
+                  No Boys Book Club
                 </span>
               </p>
-              <h2 className={a.album}>Reading picnic</h2>
+              <h2 className={a.album}>Summer picnic</h2>
               <p className={a.count}>
                 <b key={`p-${state.photoTotal}`} className={a.bump}>
                   {state.photoTotal}

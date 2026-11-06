@@ -11,7 +11,7 @@
 
 import { type TouchEvent, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Albedo } from "./Albedo";
-import { GroupPicture } from "./avatar";
+import { BookClubPicture } from "./avatar";
 import av from "./avatar.module.css";
 import { Badge, captureBadge, Guide, Switcher } from "./chrome";
 import c from "./chrome.module.css";
@@ -25,7 +25,7 @@ import s from "./live.module.css";
 import { Murmur } from "./Murmur";
 import { Outside } from "./Outside";
 import { Porch } from "./Porch";
-import { GROUP, LiveProvider, useLive, WORLD, WORLDS, type WorldId } from "./store";
+import { LiveProvider, useLive, WORLD, WORLDS, type WorldId } from "./store";
 
 export function LiveGroup() {
   return (
@@ -152,7 +152,7 @@ function Stage() {
     }
     setWall(calm() ? null : "breaking");
     setReveal((r) => r + 1);
-    setSaid(`The walls are down. ${GROUP.name} has its own account now.`);
+    setSaid("The walls are down. No Boys Book Club has its own account now.");
   };
 
   const inside = () => {
@@ -296,7 +296,7 @@ function Stage() {
           </div>
         )}
         <div ref={flight} className={av.flight} aria-hidden="true">
-          <GroupPicture />
+          <BookClubPicture />
         </div>
         <p className={s.sr} aria-live="polite">
           {said}
