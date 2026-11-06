@@ -47,7 +47,7 @@ export function Daybreak() {
             </div>
             <section className={d.info} aria-labelledby="daybreak-title">
               <p className={d.host}>
-                <GroupAvatar size={48} crop="soft" className={d.avatar} />
+                <GroupAvatar size={48} crop="square" className={d.avatar} />
                 <span className={w.rise} style={delay(0.24)}>
                   <span className={d.hostKicker}>Hosted by</span>
                   <b>No Boys Book Club</b>

@@ -115,7 +115,7 @@ export function Badge({ mode }: { mode: "open" | "walled" }) {
       <div ref={ref} className={c.badge} data-group-badge="" data-mode="walled">
         <div className={c.face}>
           <span className={c.emblem}>
-            <GroupAvatar size={38} crop="round" grey />
+            <GroupAvatar size={38} crop="circle" grey />
             <span className={c.emblemLock}>
               <Icon name="lock" size={11} />
             </span>
@@ -141,7 +141,7 @@ export function Badge({ mode }: { mode: "open" | "walled" }) {
         onClick={() => setOpen((o) => !o)}
       >
         <span className={c.emblem} data-badge-avatar="">
-          <GroupAvatar size={36} crop="round" />
+          <GroupAvatar size={36} crop="circle" />
         </span>
         <span className={c.ident}>
           <span className={c.name}>{GROUP.name}</span>
@@ -217,7 +217,7 @@ function Account({ onClose }: { onClose: () => void }) {
 
       <section className={c.part} aria-label="Picture">
         <div className={c.picture}>
-          <GroupAvatar size={52} crop="round" />
+          <GroupAvatar size={52} crop="circle" />
           <p>
             <b>The group's picture</b> is kept here too. Each app shows it cropped its own way.
           </p>

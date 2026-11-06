@@ -15,7 +15,7 @@ export interface Spot {
 
 function cropOf(el: HTMLElement) {
   return {
-    radius: Number(el.dataset.radius ?? 24),
+    radius: Number(el.dataset.radius ?? 0),
     tilt: Number(el.dataset.tilt ?? 0),
   };
 }

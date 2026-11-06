@@ -109,8 +109,8 @@
   min-width: 0;
 }
 
-/* The group's avatar, the way a site builder shows a logo: a rounded square
-   with a white edge, set above the name. */
+/* The group's avatar, the way a site builder shows a logo: a square with a
+   white edge, set above the name. */
 .avatar {
   margin: 0 0 26px 4px;
   box-shadow:

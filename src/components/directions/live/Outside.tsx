@@ -47,7 +47,7 @@ export function Outside({ onInside }: { onInside: () => void }) {
               Draft copy. The group, the apps and the hosts are made up.
             </p>
           </header>
-          <GroupAvatar size="clamp(104px, 9vw, 148px)" crop="round" className={o.avatar} />
+          <GroupAvatar size="clamp(104px, 9vw, 148px)" crop="circle" className={o.avatar} />
 
           <nav className={o.doors} aria-label="Who it's for">
             {AUDIENCES.map((a, i) => (

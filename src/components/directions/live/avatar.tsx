@@ -1,6 +1,7 @@
 // The group's avatar: one square picture, kept in the group's own account.
-// Every app shows the same picture, cropped its own way: a circle in the
-// chat, a rounded square on the group's site, sharp corners in the gallery.
+// Every app shows the same picture, cropped one of two ways: a circle (the
+// badge, the chat) or a plain square (the group's site, the gallery). Never
+// a rounded square, which would read as an app icon.
 // When you switch apps it flies from one to the next (see flight.ts), so you
 // can watch it go with the group.
 //
@@ -33,8 +34,8 @@ export function BookClubPicture() {
 }
 
 // Corner rounding for each crop, as a share of the width, so it holds at any
-// size and can be animated from one crop to another.
-export const CROP = { circle: 50, round: 24, soft: 13, square: 0 } as const;
+// size and can be animated from one crop to the other.
+export const CROP = { circle: 50, square: 0 } as const;
 export type Crop = keyof typeof CROP;
 
 export function GroupAvatar({

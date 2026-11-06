@@ -77,7 +77,7 @@ export function Porch() {
         ) : (
           <div className={p.body}>
             <section className={p.hero}>
-              <GroupAvatar size="clamp(84px, 8.6vw, 128px)" crop="round" className={p.avatar} />
+              <GroupAvatar size="clamp(84px, 8.6vw, 128px)" crop="square" className={p.avatar} />
               <h2 className={`${p.title} ${w.rise}`} style={delay(0.35)}>
                 No Boys
                 <br />
