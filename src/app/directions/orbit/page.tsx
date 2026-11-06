@@ -1,10 +1,9 @@
 import type { Metadata } from "next";
-import { Fragment_Mono, Host_Grotesk } from "next/font/google";
+import { Host_Grotesk } from "next/font/google";
 import { Orbit } from "@/components/directions/orbit/Orbit";
 
-// Orbit's own type: a refined grotesk for words, a Swiss-style mono for notes.
+// Orbit's own type: one grotesk for everything, words, numbers and notes.
 const sans = Host_Grotesk({ subsets: ["latin"], variable: "--orbit-sans" });
-const mono = Fragment_Mono({ subsets: ["latin"], weight: "400", variable: "--orbit-mono" });
 
 export const metadata: Metadata = {
   title: "Orbit · Directions",
@@ -12,7 +11,7 @@ export const metadata: Metadata = {
 
 export default function Page() {
   return (
-    <div className={`${sans.variable} ${mono.variable}`}>
+    <div className={`${sans.variable}`}>
       <Orbit />
     </div>
   );

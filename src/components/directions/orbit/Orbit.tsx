@@ -41,10 +41,8 @@ export function Orbit() {
     const cs = getComputedStyle(root);
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const sansVar = cs.getPropertyValue("--orbit-sans").trim();
-    const monoVar = cs.getPropertyValue("--orbit-mono").trim();
     const sim = new OrbitSim(canvas, {
       sans: `${sansVar ? `${sansVar}, ` : ""}system-ui, sans-serif`,
-      mono: `${monoVar ? `${monoVar}, ` : ""}ui-monospace, monospace`,
       reduced,
       onInfo: (info) => {
         setHubs(info.hubs);
@@ -249,7 +247,6 @@ export function Orbit() {
             data-step={0}
           >
             <div className={s.head} ref={headRef}>
-              <p className={s.kicker}>{CHAPTERS[0].kicker}</p>
               <h1 className={s.display}>{CHAPTERS[0].title}</h1>
               <p className={s.body}>{CHAPTERS[0].body}</p>
             </div>
@@ -276,9 +273,7 @@ export function Orbit() {
                 <div className={s.stepInner}>
                   <p className={s.num} aria-hidden="true">
                     {num(i)}
-                    <small>/{num(LAST)}</small>
                   </p>
-                  <p className={s.kicker}>{c.kicker}</p>
                   <h2 className={c.big ? s.display : s.title} id={`orbit-ch-${i}`}>
                     {c.title}
                   </h2>

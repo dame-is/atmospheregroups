@@ -128,10 +128,8 @@ export function OrbitSteps() {
     reducedRef.current = isReduced;
     setReduced(isReduced);
     const sansVar = cs.getPropertyValue("--orbit-sans").trim();
-    const monoVar = cs.getPropertyValue("--orbit-mono").trim();
     const sim = new OrbitSim(canvas, {
       sans: `${sansVar ? `${sansVar}, ` : ""}system-ui, sans-serif`,
-      mono: `${monoVar ? `${monoVar}, ` : ""}ui-monospace, monospace`,
       reduced: isReduced,
       // The story bar runs along the top.
       insetTop: 28,
@@ -454,19 +452,14 @@ export function OrbitSteps() {
         <div className={t.col}>
           {chapter === 0 ? (
             <div className={t.head} ref={headRef}>
-              <p className={s.kicker}>{c.kicker}</p>
               <h1 className={s.display}>{c.title}</h1>
               <p className={s.body}>{c.body}</p>
             </div>
           ) : (
             <div className={t.panel} key={chapter} aria-live={playing ? "off" : "polite"}>
-              <div className={t.panelTop}>
-                <p className={s.num} aria-hidden="true">
-                  {num(chapter)}
-                  <small>/{num(LAST)}</small>
-                </p>
-                <p className={s.kicker}>{c.kicker}</p>
-              </div>
+              <p className={s.num} aria-hidden="true">
+                {num(chapter)}
+              </p>
               <h2 className={c.big ? s.display : s.title}>{c.title}</h2>
               <p className={s.body}>{c.body}</p>
               {chapter === LAST ? (

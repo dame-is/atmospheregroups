@@ -122,9 +122,9 @@ export const NEW_GROUPS: { name: string; short: string; accent: Accent; hub: num
 ];
 
 export const GARDENS = [
-  { name: "FriendCorp", owner: "owner: FriendCorp Inc." },
-  { name: "WhatChat", owner: "owner: WhatChat Inc." },
-  { name: "NextFence", owner: "owner: NextFence Inc." },
+  { name: "FriendCorp", owner: "Owned by FriendCorp Inc." },
+  { name: "WhatChat", owner: "Owned by WhatChat Inc." },
+  { name: "NextFence", owner: "Owned by NextFence Inc." },
 ];
 
 export type Glyph = "book" | "calendar" | "photo" | "chat" | "site" | "plus";
@@ -213,7 +213,7 @@ export const CHAPTERS: {
     scene: 4,
     readout: [
       ["Moved", "214 of 214"],
-      ["Roles", "kept"],
+      ["Roles", "Kept"],
       ["Lost", "0"],
     ],
   },

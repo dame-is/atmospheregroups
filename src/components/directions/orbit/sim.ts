@@ -151,7 +151,6 @@ export interface SimInfo {
 
 interface Options {
   sans: string;
-  mono: string;
   reduced: boolean;
   /** Room to keep clear along the top of the picture, for controls over it. */
   insetTop?: number;
@@ -181,6 +180,8 @@ const TARGETS: number[][] = [
 ];
 
 const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+// Labels are in sentence case: "group account" reads "Group account".
+const sentence = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 const smooth = (a: number, b: number, v: number) => {
   const t = clamp((v - a) / (b - a));
@@ -1190,17 +1191,19 @@ export class OrbitSim {
   // A box's product tab: its name, then a lock. Sets the tab's font.
   private tabWidth(name: string, mobile: boolean) {
     const c = this.ctx;
-    c.font = `400 10px ${this.opts.mono}`;
-    c.letterSpacing = "0.04em";
-    return c.measureText(name.toUpperCase()).width + (mobile ? 26 : 30);
+    c.font = `500 11px ${this.opts.sans}`;
+    c.letterSpacing = "0px";
+    return c.measureText(name).width + (mobile ? 26 : 30);
   }
 
-  private font(size: number, mono: boolean, weight = 400) {
-    const fam = mono ? this.opts.mono : this.opts.sans;
+  // One typeface throughout. Notes (small) are a size up from the number
+  // asked for, so they stay legible in sentence case.
+  private font(size: number, small: boolean, weight = 400) {
+    const base = small ? size + 1 : size;
     // Phones get slightly larger labels; the figure is small there.
-    const px = this.L?.mobile ? Math.round(size * 1.1 * 2) / 2 : size;
-    this.ctx.font = `${weight} ${px}px ${fam}`;
-    this.ctx.letterSpacing = mono ? "0.04em" : "0px";
+    const px = this.L?.mobile ? Math.round(base * 1.1 * 2) / 2 : base;
+    this.ctx.font = `${weight} ${px}px ${this.opts.sans}`;
+    this.ctx.letterSpacing = "0px";
   }
 
   private bg() {
@@ -1419,7 +1422,7 @@ export class OrbitSim {
       c.setLineDash([]);
       // Product tab.
       c.globalAlpha = clamp(w * 1.6 - 0.4);
-      const name = gd.name.toUpperCase();
+      const name = gd.name;
       const tw = this.tabWidth(gd.name, L.mobile);
       const th = 18;
       c.fillStyle = INK;
@@ -1440,7 +1443,7 @@ export class OrbitSim {
       // Caption.
       this.font(L.mobile ? 9 : 10, true);
       c.textBaseline = "top";
-      const cap = L.mobile ? "export: none" : `${gd.owner} · export: none`;
+      const cap = L.mobile ? "No export" : `${gd.owner} · No export`;
       this.label(cap, Math.round(x), Math.round(y + h + 8), INK_2, halo);
     }
   }
@@ -1528,7 +1531,7 @@ export class OrbitSim {
       this.label(small ? g.short : g.name, g.x, y, INK, halo);
       if (!small || this.focus === i) {
         this.font(10, true);
-        this.label(g.fresh ? "new group" : `${g.members} members`, g.x, y + 17, INK_2, halo);
+        this.label(g.fresh ? "New group" : `${g.members} members`, g.x, y + 17, INK_2, halo);
       }
     });
   }
@@ -1569,7 +1572,7 @@ export class OrbitSim {
     c.arc(dx, dy, 2, 0, TAU);
     c.fill();
     c.textBaseline = "alphabetic";
-    const sub = `${g.members} members`.toUpperCase();
+    const sub = `${g.members} members`;
     if (L.mobile) {
       c.textAlign = "left";
       this.font(12.5, false, 500);
@@ -1615,7 +1618,7 @@ export class OrbitSim {
     this.font(L.mobile ? 12.5 : 14, false, 500);
     this.label(g.name, g.x, ty, INK, halo);
     this.font(10, true);
-    this.label(sub.toUpperCase(), g.x, ty + 14, INK_2, halo);
+    this.label(sentence(sub), g.x, ty + 14, INK_2, halo);
   }
 
   private drawOrbits() {
@@ -1691,7 +1694,7 @@ export class OrbitSim {
       c.textBaseline = "middle";
       const right = s.x < this.W - 130;
       c.textAlign = right ? "left" : "right";
-      this.label(s.def.name.toUpperCase(), s.x + (right ? r + 6 : -r - 6), s.y + 0.5, INK, halo);
+      this.label(s.def.name, s.x + (right ? r + 6 : -r - 6), s.y + 0.5, INK, halo);
     }
   }
 
@@ -1703,8 +1706,8 @@ export class OrbitSim {
     const { A, B, zoneR } = L;
     const halo = this.bg();
     const zones: [V, string, string, string][] = [
-      [A, "HOST A", "host-a.example", ACCENT.sky],
-      [B, "HOST B", "host-b.example", ACCENT.field],
+      [A, "Host A", "host-a.example", ACCENT.sky],
+      [B, "Host B", "host-b.example", ACCENT.field],
     ];
     for (const [p, name, host, col] of zones) {
       c.globalAlpha = a * 0.09;
@@ -1889,7 +1892,7 @@ export class OrbitSim {
     this.font(10, true);
     c.textAlign = dir === 1 ? "right" : "left";
     c.textBaseline = "middle";
-    this.label(text.toUpperCase(), lx, ly + 0.5, INK, halo);
+    this.label(sentence(text), lx, ly + 0.5, INK, halo);
   }
 
   private drawCallouts(now: number) {
@@ -2009,7 +2012,7 @@ export class OrbitSim {
     this.font(13, false, 500);
     this.label(title, tx, ey + 1, INK, halo);
     this.font(10, true);
-    this.label(sub.toUpperCase(), tx, ey + 15, INK_2, halo);
+    this.label(sentence(sub), tx, ey + 15, INK_2, halo);
   }
 }
 
