@@ -104,14 +104,12 @@ export interface LogEntry {
   n?: number;
 }
 
-// The last thing written: the guide line confirms it for a moment, and the
-// badge's tally ticks.
+// The last thing written: the guide line confirms it for a moment.
 export interface Receipt {
   key: number;
   title: string;
   entries: LogEntry[];
   first?: boolean;
-  checkIn?: boolean;
 }
 
 export interface State {
@@ -288,8 +286,8 @@ export function goingCount(s: State) {
 
 type Entry = Omit<LogEntry, "id" | "time">;
 
-// Write a change: add it to the log, count it on the badge, and keep it as
-// the last receipt.
+// Write a change: add it to the log, count it, and keep it as the last
+// receipt.
 function write(
   s: State,
   title: string,
@@ -597,7 +595,6 @@ function reducer(s: State, a: Action): State {
             },
           ],
         },
-        { checkIn: true },
       );
     }
     case "settle":
@@ -612,7 +609,7 @@ const Ctx = createContext<{ state: State; dispatch: Dispatch<Action> } | null>(n
 export function LiveProvider({ children }: { children: ReactNode }) {
   const [state, dispatch] = useReducer(reducer, initial);
 
-  // A move takes a couple of seconds, then every app checks in.
+  // A move takes a couple of seconds, then the group is settled at its new host.
   const { phase } = state.move;
   useEffect(() => {
     if (phase === "idle") return;

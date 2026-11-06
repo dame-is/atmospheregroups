@@ -28,7 +28,7 @@ export function Albedo() {
           brand={
             <span className={a.brand}>
               <AppIcon app="albedo" size={28} />
-              <span className={a.word}>ALBEDO</span>
+              <span className={a.word}>Albedo</span>
             </span>
           }
         />
@@ -53,10 +53,10 @@ export function Albedo() {
             <aside className={`${a.side} ${w.rise}`} style={delay(0.32)}>
               <p className={a.owner}>
                 <GroupAvatar size={52} crop="square" />
-                <span className={a.kicker}>
+                <span className={a.byline}>
                   Album by
                   <br />
-                  No Boys Book Club
+                  <b>No Boys Book Club</b>
                 </span>
               </p>
               <h2 className={a.album}>Summer picnic</h2>
@@ -69,12 +69,8 @@ export function Albedo() {
                   {members}
                 </b>{" "}
                 members
-                {fresh.length > 0 && (
-                  <>
-                    , including {fresh.map((x) => x.name.split(" ")[0]).join(" and ")}{" "}
-                    <span className={a.newTag}>new</span>
-                  </>
-                )}
+                {fresh.length > 0 &&
+                  `, including ${fresh.map((x) => x.name.split(" ")[0]).join(" and ")}`}
               </p>
               <button type="button" className={a.add} onClick={() => dispatch({ type: "photo" })}>
                 <Icon name="plus" size={18} />

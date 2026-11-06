@@ -2,8 +2,10 @@
 
 // The chrome that never changes while the apps around it do, kept to one
 // calm unit at the top: the group's badge (its own account), the app
-// switcher tucked under it, and the guide line under that. Clicking the
-// badge opens the account: its host, its roles and what this visit wrote.
+// switcher tucked under it, and the guide line under that. On a phone the
+// badge stays at the top and the switcher and guide sit low, within thumb
+// reach. Clicking the badge opens the account: its host, its roles and what
+// this visit wrote.
 
 import {
   type FormEvent,
@@ -18,7 +20,7 @@ import {
 import { AppIcon, Face, Icon } from "./art";
 import { GroupAvatar } from "./avatar";
 import c from "./chrome.module.css";
-import { STEPS, type Step, useCue, useCurrentCue } from "./guide";
+import { type Step, useCue, useCurrentCue } from "./guide";
 import {
   GROUP,
   HOSTS,
@@ -91,8 +93,6 @@ export function Badge({ mode }: { mode: "open" | "walled" }) {
   const walled = mode === "walled";
   const moving = state.move.phase === "moving";
   const host = hostOf(state.hostId);
-  const changes = state.changes;
-  const tick = state.receipt?.key;
 
   useEffect(() => {
     if (!open) return;
@@ -136,7 +136,7 @@ export function Badge({ mode }: { mode: "open" | "walled" }) {
         className={c.face}
         aria-expanded={open}
         aria-controls="lg-account"
-        aria-label={`${GROUP.name}, the group's own account: ${members} members, home host ${host.name}, ${changes} ${changes === 1 ? "change" : "changes"} written this visit. Open the account`}
+        aria-label={`${GROUP.name}, the group's own account: ${members} members, home host ${host.name}. Open the account`}
         data-cue={(cued && !open) || undefined}
         onClick={() => setOpen((o) => !o)}
       >
@@ -159,16 +159,7 @@ export function Badge({ mode }: { mode: "open" | "walled" }) {
             </span>
           </span>
         </span>
-        <span className={c.tally}>
-          <span key={`tick-${tick}`} className={c.tick} data-on={tick ? "" : undefined}>
-            <Icon name="check" size={11} />
-          </span>
-          <span key={`n-${changes}`} className={c.roll}>
-            {changes}
-          </span>{" "}
-          {changes === 1 ? "change" : "changes"}
-          <Icon name="caret" size={14} className={c.chev} />
-        </span>
+        <Icon name="caret" size={16} className={c.chev} />
       </button>
       {open && <Account onClose={() => setOpen(false)} />}
     </div>
@@ -228,7 +219,7 @@ function Account({ onClose }: { onClose: () => void }) {
         <p className={c.partHead}>
           Home host
           <span>
-            {host.name}, {host.place} · <span className={c.mono}>{host.domain}</span>
+            {host.name}, {host.place} · {host.domain}
           </span>
         </p>
         <div className={c.moveRow}>
@@ -354,15 +345,20 @@ export function InviteForm({
   );
 }
 
+// "record · create", in sentence case: "Record · create".
+function kindLabel(e: LogEntry) {
+  const text =
+    (e.kind === "record" || e.kind === "app record") && e.op ? `${e.kind} · ${e.op}` : e.kind;
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
+
 export function LogList({ entries, className }: { entries: LogEntry[]; className?: string }) {
   return (
     <ol className={`${c.log} ${className ?? ""}`}>
       {entries.map((e) => (
         <li key={e.id}>
           <span className={c.kind} data-kind={e.kind}>
-            {e.kind === "record" || e.kind === "app record"
-              ? `${e.kind}${e.op ? ` · ${e.op}` : ""}`
-              : e.kind}
+            {kindLabel(e)}
           </span>
           <span className={c.nsid}>{e.nsid}</span>
           <span className={c.detail}>{e.detail}</span>
@@ -372,14 +368,13 @@ export function LogList({ entries, className }: { entries: LogEntry[]; className
   );
 }
 
-/* The app switcher, tucked under the badge ------------------------------------ */
+/* The app switcher: tucked under the badge on wide screens, docked low on a
+   phone where a thumb reaches it ------------------------------------------- */
 
 export function Switcher({ current, onGo }: { current: WorldId; onGo: (w: WorldId) => void }) {
   const { state } = useLive();
   const cue = useCurrentCue();
   const refs = useRef<(HTMLButtonElement | null)[]>([]);
-  // After a move every app checks in, one after another.
-  const checkIn = state.receipt?.checkIn ? state.receipt.key : null;
 
   const onKey = (e: KeyboardEvent<HTMLElement>) => {
     if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
@@ -419,17 +414,6 @@ export function Switcher({ current, onGo }: { current: WorldId; onGo: (w: WorldI
                   {WORLD[w].name}
                 </span>
               )}
-              {checkIn !== null && w !== "open" && (
-                <span
-                  key={checkIn}
-                  className={c.checked}
-                  data-left={left || undefined}
-                  style={{ animationDelay: `${0.15 + i * 0.18}s` }}
-                  aria-hidden="true"
-                >
-                  <Icon name={left ? "close" : "check"} size={9} />
-                </span>
-              )}
             </button>
           </span>
         );
@@ -440,27 +424,9 @@ export function Switcher({ current, onGo }: { current: WorldId; onGo: (w: WorldI
 
 /* The guide line ------------------------------------------------------------- */
 
-// What one write amounts to, in a few words: "1 call, 2 records".
-function summary(entries: LogEntry[]) {
-  const app = entries.find((e) => e.kind === "app");
-  if (app) return app.detail;
-  const counts = new Map<string, number>();
-  for (const e of entries) {
-    const label =
-      e.kind === "migration"
-        ? e.nsid.endsWith("importRepo")
-          ? "repo import"
-          : "DID update"
-        : e.kind;
-    counts.set(label, (counts.get(label) ?? 0) + (e.n ?? 1));
-  }
-  return [...counts]
-    .map(([k, n]) => `${n.toLocaleString("en-US")} ${k}${n === 1 ? "" : "s"}`)
-    .join(", ");
-}
-
-// The guide's line under the badge. When something is written it shows a
-// one-line confirmation for a moment, then the next step.
+// One line that says what to try next. When something is written it says so
+// for a moment, then moves on to the next step. The records themselves are
+// in the account sheet.
 export function Guide({ step }: { step: Step | null }) {
   const { state } = useLive();
   const r = state.receipt;
@@ -489,20 +455,10 @@ export function Guide({ step }: { step: Step | null }) {
             <Icon name="check" size={11} />
           </span>
           <span>{done.title}</span>
-          <span className={c.guideMeta}>{summary(done.entries)}</span>
         </p>
       ) : step ? (
         <p key={key} className={c.guideLine} data-kind="step">
-          {step.n > 0 && (
-            <span className={c.guideNum}>
-              <span className={c.sr}>Step </span>
-              {step.n}
-              <span aria-hidden="true">/</span>
-              <span className={c.sr}> of </span>
-              {STEPS}
-            </span>
-          )}
-          <span>{step.text}</span>
+          {step.text}
         </p>
       ) : null}
     </div>

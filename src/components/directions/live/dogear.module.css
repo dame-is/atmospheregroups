@@ -1,4 +1,4 @@
-/* Dogear: a reading club on cream paper, set in Newsreader. */
+/* Dogear: a reading club on cream paper, set in Newsreader throughout. */
 
 .world {
   --ink: #2a2017;
@@ -45,9 +45,9 @@
   letter-spacing: -0.01em;
 }
 
-.leave {
+.world .leave {
   color: var(--soft);
-  font-family: var(--font-geist), system-ui, sans-serif;
+  font-size: 15px;
 }
 
 /* Kept clear of the margin rule on the left. */
@@ -75,18 +75,16 @@
   border: 1.5px dashed rgb(60 40 20 / 0.35);
 }
 
+/* "No Boys Book Club is reading", leading into the title like the start of
+   a sentence. */
 .label {
   margin: 0;
-  font-family: var(--font-geist), system-ui, sans-serif;
-  font-size: 13px;
-  font-weight: 500;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  font-size: 24px;
   color: var(--soft);
 }
 
 .book {
-  margin: 18px 0 0;
+  margin: 10px 0 0;
   font-size: clamp(60px, 7.6vw, 116px);
   font-style: italic;
   font-weight: 400;
@@ -210,13 +208,13 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  font-family: var(--font-geist), system-ui, sans-serif;
-  font-size: 14px;
+  font-size: 16px;
   color: var(--soft);
 }
 
 .votes b {
   color: var(--ink);
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
 
@@ -254,8 +252,7 @@
 
 .synced {
   font-style: normal;
-  font-family: var(--font-geist), system-ui, sans-serif;
-  font-size: 14px;
+  font-size: 16px;
   color: #2f5d3a;
 }
 
@@ -266,7 +263,6 @@
 .goneButton {
   background: var(--ox);
   color: var(--paper);
-  font-family: var(--font-geist), system-ui, sans-serif;
 }
 
 @media (max-width: 899px) {
@@ -285,8 +281,12 @@
     padding-left: 0;
   }
 
+  .label {
+    font-size: 20px;
+  }
+
   .book {
-    margin-top: 12px;
+    margin-top: 6px;
     font-size: 58px;
   }
 
@@ -311,7 +311,7 @@
   }
 
   .coverAuthor {
-    font-size: 11.5px;
+    font-size: 12px;
   }
 
   .voteNote {

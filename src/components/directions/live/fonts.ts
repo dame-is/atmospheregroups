@@ -1,12 +1,10 @@
-import { Archivo, Funnel_Display, Newsreader, Space_Grotesk, Syne } from "next/font/google";
+import { Archivo, Newsreader, Space_Grotesk, Syne } from "next/font/google";
 
-// Each app world is made by a different (made-up) company, so each gets its
-// own face. The chrome that stays the same everywhere (the group's badge and
-// the app switcher) uses Geist and Geist Mono from the root layout, and the
-// closing world speaks in the site's own Instrument Serif.
-
-// Porch, the group's own site: an airy display grotesk.
-export const porchFont = Funnel_Display({ subsets: ["latin"], variable: "--lg-porch" });
+// Each app world is made by a different (made-up) company, so most get their
+// own face. Everything in the page's own voice (the group's badge, the app
+// switcher, the guide, the FriendCorp pitch and the closing world) is Geist
+// from the root layout, in sentence case. Porch, the group's own site, uses
+// the same plain grotesk.
 
 // Murmur, the chat app: a techy, friendly grotesk.
 export const murmurFont = Space_Grotesk({ subsets: ["latin"], variable: "--lg-murmur" });
@@ -30,6 +28,6 @@ export const dogearFont = Newsreader({
   variable: "--lg-dogear",
 });
 
-export const fontVars = [porchFont, murmurFont, daybreakFont, albedoFont, dogearFont]
+export const fontVars = [murmurFont, daybreakFont, albedoFont, dogearFont]
   .map((f) => f.variable)
   .join(" ");

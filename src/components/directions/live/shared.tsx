@@ -60,7 +60,6 @@ export function Gone({
   const others = APPS.filter((a) => a !== app && !state.left[a]).map((a) => WORLD[a].name);
   return (
     <div className={`${w.gone} ${className ?? ""}`}>
-      <p className={w.goneKicker}>You left {name}</p>
       <h2 className={w.goneTitle}>{name} says goodbye. The group doesn't.</h2>
       <p className={w.goneText}>
         No Boys Book Club is still {memberTotal(state)} members with the same roles, in its own

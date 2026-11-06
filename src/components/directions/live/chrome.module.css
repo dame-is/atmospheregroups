@@ -1,6 +1,9 @@
 /* The chrome: one material (warm white, hairline, soft shadow) and one voice
-   (Geist and Geist Mono), so it reads the same on navy, paper, black or sky.
-   It's one unit at the top: badge, switcher, guide. */
+   (Geist, in sentence case), so it reads the same on navy, paper, black or
+   sky. It's one unit at the top: badge, switcher, guide. On a phone the
+   switcher and the guide dock low instead, within thumb reach. Monospace is
+   kept for the account's identifiers (its DID and the record types), which
+   are code. */
 
 .unit,
 .badge,
@@ -54,6 +57,12 @@
 
 .unit > * {
   pointer-events: auto;
+}
+
+/* The switcher and the guide. On wide screens they sit in the unit as if the
+   wrapper weren't there. */
+.dock {
+  display: contents;
 }
 
 /* Badge ------------------------------------------------------------------- */
@@ -140,8 +149,7 @@ button.face:hover {
 }
 
 .sub {
-  font-family: var(--font-geist-mono), ui-monospace, monospace;
-  font-size: 11.5px;
+  font-size: 13px;
   color: var(--c-muted);
   white-space: nowrap;
   overflow: hidden;
@@ -165,59 +173,10 @@ button.face:hover {
   }
 }
 
-/* The tally of what this visit wrote. It ticks when something is written. */
-.tally {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  flex: none;
-  height: 32px;
-  margin-left: 6px;
-  padding: 0 6px 0 7px;
-  border-radius: 11px;
-  background: rgb(19 21 26 / 0.05);
-  font-size: 12.5px;
-  color: var(--c-muted);
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-
-.tally .roll {
-  color: var(--c-ink);
-  font-weight: 600;
-}
-
-.tick {
-  display: grid;
-  place-items: center;
-  width: 17px;
-  height: 17px;
-  border-radius: 50%;
-  background: #c9ccd2;
-  color: #ffffff;
-}
-
-.tick[data-on] {
-  background: var(--c-green);
-  animation: tick 0.7s var(--c-ease) 0.1s both;
-}
-
-@keyframes tick {
-  0% {
-    transform: scale(0.4);
-    box-shadow: 0 0 0 0 rgb(34 163 90 / 0.5);
-  }
-  60% {
-    transform: scale(1.15);
-  }
-  100% {
-    transform: none;
-    box-shadow: 0 0 0 8px rgb(34 163 90 / 0);
-  }
-}
-
 .chev {
-  margin-left: -1px;
+  flex: none;
+  margin-right: 4px;
+  color: var(--c-muted);
   transition: transform 0.25s var(--c-ease);
 }
 
@@ -356,42 +315,6 @@ button.face:hover {
   background: var(--c-line);
 }
 
-/* Each app checking in after the group moves. */
-.checked {
-  position: absolute;
-  top: -2px;
-  right: -2px;
-  display: grid;
-  place-items: center;
-  width: 15px;
-  height: 15px;
-  border-radius: 50%;
-  background: var(--c-green);
-  color: #ffffff;
-  box-shadow: 0 0 0 2px var(--c-bg);
-  animation: checked 3.6s var(--c-ease) both;
-}
-
-.checked[data-left] {
-  background: #8d939b;
-}
-
-@keyframes checked {
-  0% {
-    opacity: 0;
-    transform: scale(0.3);
-  }
-  8%,
-  82% {
-    opacity: 1;
-    transform: none;
-  }
-  100% {
-    opacity: 0;
-    transform: none;
-  }
-}
-
 /* Guide ------------------------------------------------------------------------ */
 
 .guide {
@@ -409,9 +332,9 @@ button.face:hover {
   display: inline-flex;
   align-items: center;
   gap: 9px;
-  min-height: 32px;
+  min-height: 34px;
   margin: 0;
-  padding: 5px 15px 5px 6px;
+  padding: 6px 16px;
   border-radius: 999px;
   background: rgb(16 18 24 / 0.86);
   box-shadow:
@@ -434,20 +357,8 @@ button.face:hover {
   }
 }
 
-.guideLine:not(:has(.guideNum, .guideTick)) {
-  padding-left: 15px;
-}
-
-.guideNum {
-  flex: none;
-  padding: 3px 7px;
-  border-radius: 999px;
-  background: rgb(255 255 255 / 0.14);
-  font-family: var(--font-geist-mono), ui-monospace, monospace;
-  font-size: 11px;
-  font-weight: 400;
-  color: rgb(255 255 255 / 0.78);
-  font-variant-numeric: tabular-nums;
+.guideLine[data-kind="done"] {
+  padding-left: 7px;
 }
 
 .guideTick {
@@ -459,14 +370,6 @@ button.face:hover {
   margin-left: 1px;
   border-radius: 50%;
   background: var(--c-green);
-}
-
-.guideMeta {
-  font-family: var(--font-geist-mono), ui-monospace, monospace;
-  font-size: 11.5px;
-  font-weight: 400;
-  color: rgb(255 255 255 / 0.62);
-  white-space: nowrap;
 }
 
 /* Account sheet ------------------------------------------------------------- */
@@ -514,7 +417,7 @@ button.face:hover {
 .sheetDid {
   margin: 4px 0 0;
   font-family: var(--font-geist-mono), ui-monospace, monospace;
-  font-size: 11.5px;
+  font-size: 12.5px;
   color: var(--c-muted);
   word-break: break-all;
 }
@@ -583,11 +486,6 @@ button.face:hover {
 .picture b {
   font-weight: 600;
   color: var(--c-ink);
-}
-
-.mono {
-  font-family: var(--font-geist-mono), ui-monospace, monospace;
-  font-size: 11.5px;
 }
 
 .moveRow {
@@ -697,6 +595,7 @@ button.face:hover {
 
 .inviteForm {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 8px;
 }
 
@@ -788,12 +687,10 @@ button.face:hover {
 
 .kind {
   justify-self: start;
-  padding: 3px 7px;
+  padding: 2px 8px;
   border-radius: 6px;
-  font-family: var(--font-geist-mono), ui-monospace, monospace;
-  font-size: 10px;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  font-size: 12px;
+  font-weight: 500;
   white-space: nowrap;
   background: #eef0f3;
   color: #4f5560;
@@ -828,8 +725,7 @@ button.face:hover {
 
 .detail {
   grid-column: 2;
-  font-family: var(--font-geist-mono), ui-monospace, monospace;
-  font-size: 11.5px;
+  font-size: 12.5px;
   color: var(--c-muted);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
@@ -860,17 +756,11 @@ button.face:hover {
   }
 
   .name {
-    font-size: 14.5px;
+    font-size: 15px;
   }
 
   .sub {
-    font-size: 11px;
-  }
-
-  .tally {
-    height: 30px;
-    margin-left: 0;
-    font-size: 12px;
+    font-size: 13px;
   }
 
   .badge[data-mode="walled"] {
@@ -881,36 +771,60 @@ button.face:hover {
     height: 58px;
   }
 
-  .tray {
-    align-self: center;
-    justify-content: space-between;
-    width: calc(100% - 16px);
-    min-width: 0;
-    padding: 17px 5px 5px;
-    border-radius: 0 0 16px 16px;
+  /* Low on the screen, clear of the directions bar under it: the guide line,
+     then the switcher, where a thumb reaches. */
+  .dock {
+    position: fixed;
+    left: 10px;
+    right: 10px;
+    bottom: 66px;
+    display: flex;
+    flex-direction: column-reverse;
+    align-items: center;
+    gap: 8px;
+    pointer-events: none;
   }
 
-  .app {
-    height: 34px;
-    min-width: 34px;
-    padding: 0 4px;
+  .dock > * {
+    pointer-events: auto;
+  }
+
+  .tray {
+    width: auto;
+    min-width: 0;
+    max-width: 100%;
+    margin: 0;
+    padding: 4px;
+    border-radius: 22px;
+    background: rgb(255 253 248 / 0.94);
+    box-shadow:
+      0 0 0 1px var(--c-line),
+      0 18px 34px -16px rgb(8 18 40 / 0.55);
+    animation-name: trayUp;
+  }
+
+  /* Icons only, each a full tap target; the app's own header names it. */
+  .app,
+  .app[aria-current="page"] {
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    padding: 0;
+    border-radius: 18px;
   }
 
   .app > svg:first-child {
-    width: 24px;
-    height: 24px;
-  }
-
-  .app[aria-current="page"] {
-    padding-right: 9px;
+    width: 28px;
+    height: 28px;
   }
 
   .appName {
-    font-size: 13px;
+    display: none;
   }
 
   .sep {
-    margin: 0 1px;
+    margin: 0 3px;
   }
 
   .tip {
@@ -918,20 +832,14 @@ button.face:hover {
   }
 
   .guide {
-    align-self: center;
-    margin-top: 8px;
     max-width: 100%;
+    margin: 0;
   }
 
   .guideLine {
     gap: 8px;
-    padding: 5px 13px 5px 5px;
-    border-radius: 17px;
-    font-size: 13px;
-  }
-
-  .guideMeta {
-    display: none;
+    border-radius: 18px;
+    font-size: 14px;
   }
 
   .sheet {
@@ -941,21 +849,39 @@ button.face:hover {
     right: 12px;
     width: auto;
     translate: none;
-    max-height: calc(100svh - 160px);
+    max-height: calc(100svh - 72px - 72px);
     padding: 18px 16px 20px;
+  }
+
+  /* With the account open, it's the one thing on screen: the switcher and
+     the guide step aside until it closes. */
+  .unit:has(.sheet) .dock {
+    visibility: hidden;
+  }
+}
+
+@media (max-width: 479px) {
+  .log > li {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .detail {
+    grid-column: 1;
+  }
+}
+
+@keyframes trayUp {
+  from {
+    transform: translateY(26px);
+    opacity: 0;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .roll,
-  .tick[data-on],
   .tray,
   .guideLine,
   .sheet {
-    animation: none;
-  }
-
-  .checked {
     animation: none;
   }
 }
