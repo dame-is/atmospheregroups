@@ -106,7 +106,7 @@
   border-radius: 4px;
 }
 
-/* The header's right end: Docs, and on phones the pause button beside it. */
+/* The header's right end. */
 .mastEnd {
   display: flex;
   align-items: center;
@@ -114,45 +114,9 @@
   margin-left: auto;
 }
 
-/* The phone's pause button and hint; wider screens use the deck instead.
-   The header lets clicks through to the picture, so the button takes its own. */
-.toggle {
-  all: unset;
-  display: none;
-  place-items: center;
-  pointer-events: auto;
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  cursor: pointer;
-  background: var(--ink);
-  color: var(--paper);
-}
-
-.toggle:focus-visible {
-  outline: 1.5px solid var(--ink);
-  outline-offset: 3px;
-  border-radius: 50%;
-}
-
 /* While a hold pauses the story, the bar steps back. */
 .story[data-held] .segs {
   opacity: 0.45;
-}
-
-.hint {
-  display: none;
-  margin: 4px 0 0;
-  font-size: 12.5px;
-  line-height: 1.3;
-  color: var(--ink-2);
-  animation: hint-in 0.6s ease 0.8s both;
-}
-
-@keyframes hint-in {
-  from {
-    opacity: 0;
-  }
 }
 
 /* --------------------------------------------- tapping the picture moves */
@@ -438,8 +402,7 @@
 }
 
 @media (max-width: 759px), (max-width: 1099px) and (orientation: portrait) {
-  /* Stories-style: thin segments along the very top, the header under them
-     with pause beside Docs, and the first chapter's hint under that. */
+  /* Stories-style: thin segments along the very top, the header under them. */
   .story {
     top: 4px;
     left: 18px;
@@ -448,10 +411,6 @@
 
   header.mast {
     top: 30px;
-  }
-
-  .toggle {
-    display: grid;
   }
 
   .segs {
@@ -466,25 +425,56 @@
     display: none;
   }
 
-  .hint {
-    display: block;
-    position: absolute;
-    top: 64px;
-    left: 0;
-    right: 0;
-    margin: 0;
-  }
-
   .tap {
     inset: 96px 0 0;
   }
 
-  /* The text sits over the picture on its own; no deck. */
+  /* The controls sit low, under the text, where a thumb reaches them; the
+     text sits on them. The chapter's number gives way: the bar shows it. */
   .col {
     display: contents;
   }
 
   .deck {
+    position: absolute;
+    z-index: 4;
+    left: 18px;
+    right: 18px;
+    bottom: 86px;
+    gap: 12px;
+    margin: 0;
+  }
+
+  .back {
+    width: 44px;
+    height: 44px;
+  }
+
+  .play {
+    width: 48px;
+    height: 48px;
+  }
+
+  .ring {
+    width: 60px;
+    height: 60px;
+  }
+
+  .next {
+    flex: 0 1 auto;
+    min-width: 0;
+    height: 44px;
+    gap: 10px;
+    padding: 0 14px 0 18px;
+  }
+
+  .next small {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .num {
     display: none;
   }
 
@@ -493,7 +483,7 @@
     z-index: 4;
     left: 18px;
     right: 18px;
-    bottom: 86px;
+    bottom: 160px;
     width: auto;
     max-width: 560px;
     margin: 0;
@@ -504,7 +494,7 @@
     z-index: 4;
     left: 18px;
     right: 18px;
-    bottom: 86px;
+    bottom: 160px;
     width: auto;
     max-width: 560px;
     margin: 0;
@@ -512,6 +502,20 @@
 
   .after {
     padding: 56px 18px 32px;
+  }
+
+  /* Short phones: the text sets a size down, so the picture keeps its room. */
+  @media (max-height: 620px) {
+    .head h1,
+    .panel h2 {
+      font-size: 1.5rem;
+    }
+
+    .head p,
+    .panel p {
+      font-size: 14.5px;
+      line-height: 1.4;
+    }
   }
 
   .doors a {
@@ -526,8 +530,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .panel,
-  .hint {
+  .panel {
     animation: none;
   }
 

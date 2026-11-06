@@ -572,7 +572,9 @@ export class OrbitSim {
     let colRight = 0;
     const inset = this.opts.insetTop ?? 0;
     if (mobile) {
-      const top = 78 + inset;
+      // Phones keep their controls low and the header clear, so the picture
+      // needs no extra room at the top.
+      const top = 78;
       // The picture takes the top half; the chapter text gets the rest.
       region = { x: 18, y: top, w: W - 36, h: Math.max(240, H * 0.53 - top) };
     } else {
