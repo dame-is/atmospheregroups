@@ -145,6 +145,19 @@ export function Avatar({ person, className }: { person: Person; className?: stri
   );
 }
 
+// The dot between parts of a short line, with room around it. A line can
+// break after it, never before.
+export function Dot() {
+  return (
+    <>
+      {" "}
+      <span className={s.dot} aria-hidden="true">
+        ·
+      </span>{" "}
+    </>
+  );
+}
+
 export function GroupMark({ className }: { className?: string }) {
   return (
     <span className={className ? `${s.mark} ${className}` : s.mark} aria-hidden="true">

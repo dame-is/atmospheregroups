@@ -1,4 +1,4 @@
-import { GroupMark, Icon, type IconName, LampArt } from "./parts";
+import { Dot, GroupMark, Icon, type IconName, LampArt } from "./parts";
 import { MEMBER_COUNT } from "./script";
 import s from "./thread.module.css";
 
@@ -28,7 +28,6 @@ export function FriendCorpChrome() {
           ))}
         </span>
         <span className={s.fcRight}>
-          <span className={s.fcBoost}>Boost your group</span>
           <span className={s.fcBell}>
             <Icon name="bell" />
             <span className={s.fcBadge}>99+</span>
@@ -42,9 +41,7 @@ export function FriendCorpChrome() {
         <ul>
           <li>Your feed</li>
           <li>Discover</li>
-          <li>
-            Notifications <b>99+</b>
-          </li>
+          <li>Notifications</li>
         </ul>
         <p className={s.fcSub}>Your groups</p>
         <ul>
@@ -58,11 +55,6 @@ export function FriendCorpChrome() {
             <span className={s.fcDot} /> Austin Run Club
           </li>
         </ul>
-        <div className={s.fcPromo}>
-          <p className={s.fcTag}>Sponsored</p>
-          <p>Try FriendCorp Gold. See who viewed your group.</p>
-          <span className={s.fcBtn}>Start free trial</span>
-        </div>
       </div>
 
       <div className={`${s.fcRail} ${s.fcRightRail}`}>
@@ -73,18 +65,6 @@ export function FriendCorpChrome() {
             <b>PageTurner Lamps</b>
             Read more this winter.
           </p>
-        </div>
-        <p className={s.fcSub}>Group insights</p>
-        <div className={s.fcInsight}>
-          <p>
-            Reach this week <b>6%</b>
-          </p>
-          <span className={s.fcBars}>
-            {[80, 64, 52, 40, 28, 18, 9].map((h) => (
-              <i key={h} style={{ transform: `scaleY(${h / 80})` }} />
-            ))}
-          </span>
-          <span className={s.fcBtn}>Boost for $4.99</span>
         </div>
         <p className={s.fcSub}>Suggested groups</p>
         <ul className={s.fcSuggest}>
@@ -161,7 +141,6 @@ export function AdItem() {
             <b>PageTurner Lamps</b>
             <span>Sponsored</span>
           </span>
-          <span className={s.adWhy}>Why am I seeing this?</span>
         </p>
         <div className={s.adArt}>
           <LampArt />
@@ -212,7 +191,7 @@ export function TermsItem() {
 export function StartItem() {
   return (
     <div className={s.start}>
-      <h1 className={s.kicker}>
+      <h1 className={s.intro}>
         <span>Open Social</span> A proposed standard for groups on atproto
       </h1>
       <div className={s.startRow}>
@@ -221,7 +200,11 @@ export function StartItem() {
           <p className={s.startName}>No Boys Book Club</p>
           <p className={s.startMeta}>
             <span className={s.inOnly}>A FriendCorp group</span>
-            <span className={s.outOnly}>Its own account</span> · {MEMBER_COUNT} members · since 2017
+            <span className={s.outOnly}>Its own account</span>
+            <Dot />
+            {MEMBER_COUNT}&nbsp;members
+            <Dot />
+            since&nbsp;2017
           </p>
         </div>
       </div>
@@ -235,10 +218,13 @@ export function MoveItem() {
       <span className={s.moveRing}>
         <Icon name="check" />
       </span>
-      <p className={s.moveKicker}>19:31 · Maya moved the group</p>
       <p className={s.moveText}>No Boys Book Club has its own account now.</p>
       <p className={s.moveMeta}>
-        {MEMBER_COUNT} members came along · 9 years of photos · same admins
+        {MEMBER_COUNT}&nbsp;members came along
+        <Dot />
+        9&nbsp;years of photos
+        <Dot />
+        same&nbsp;admins
       </p>
     </div>
   );

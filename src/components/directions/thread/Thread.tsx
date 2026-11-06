@@ -24,7 +24,7 @@ import {
 import { AUDIENCES } from "@/content/audiences";
 import { CardFor, DoorCard } from "./cards";
 import { AdItem, FriendCorpChrome, MoveItem, NudgeItem, Sky, StartItem, TermsItem } from "./chrome";
-import { Avatar, GroupMark, Icon } from "./parts";
+import { Avatar, Dot, GroupMark, Icon } from "./parts";
 import {
   DOORS,
   type Door,
@@ -43,7 +43,7 @@ import s from "./thread.module.css";
 const { timed: TIMED, total: TOTAL } = timeline(SCRIPT);
 const atOf = (id: string) => TIMED.find((t) => t.item.id === id)?.at ?? 0;
 const MOVE_AT = atOf("move");
-const PIN_AT = atOf("s-pin");
+const PIN_AT = atOf("m27");
 const END_AT = TIMED[TIMED.length - 1].at;
 const SPLIT = TIMED.findIndex((t) => t.item.id === "move");
 // Space between the newest message and the composer.
@@ -101,7 +101,6 @@ function Message({ m, attrs, first }: { m: Msg; attrs: Attrs; first: boolean }) 
           {first && (
             <p className={s.meta}>
               <span className={s.name}>{person.name}</span>
-              {person.role && <span className={s.role}>{person.role}</span>}
               <time className={s.time}>{m.time}</time>
             </p>
           )}
@@ -304,7 +303,8 @@ export function Thread() {
     const track = trackRef.current;
     const vp = vpRef.current;
     const col = colRef.current;
-    if (!root || !track || !vp || !col) return;
+    const chips = chipsRef.current;
+    if (!root || !track || !vp || !col || !chips) return;
 
     const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
     let reduced = mq.matches;
@@ -319,11 +319,13 @@ export function Thread() {
     const bottoms = els.map(() => 0);
     const typingH = els.map(() => 0);
     const moveEl = col.querySelector<HTMLElement>("[data-move]");
-    const pinIndex = TIMED.findIndex((t) => t.item.id === "s-pin");
+    const pinIndex = TIMED.findIndex((t) => t.item.id === "m27");
 
     let vpH = 1;
     let scrollable = 1;
     let extraAnchor: number | null = null;
+    // How far the quick replies reach above the composer when they wrap.
+    let chipsExtra = 0;
     let y = 0;
     let target = 0;
     let raf = 0;
@@ -340,7 +342,7 @@ export function Thread() {
         headInRef.current?.setAttribute("aria-hidden", String(on));
         headOutRef.current?.setAttribute("aria-hidden", String(!on));
       }
-      if (name === "ended" && chipsRef.current) chipsRef.current.inert = !on;
+      if (name === "ended") chips.inert = !on;
       if (name === "pinned" && pinRef.current) pinRef.current.inert = !on;
     };
 
@@ -358,6 +360,7 @@ export function Thread() {
         bottoms[i] = el.offsetTop + el.offsetHeight;
         typingH[i] = typingBottom(el) - el.offsetTop;
       }
+      chipsExtra = Math.max(0, chips.offsetHeight - (chips.parentElement?.offsetHeight ?? 0));
       const ex = col.querySelectorAll<HTMLElement>("[data-extra]");
       const last = ex[ex.length - 1];
       extraAnchor = last
@@ -424,8 +427,10 @@ export function Thread() {
 
       let anchor = lastState === "typing" ? tops[last] + typingH[last] : bottoms[last];
       if (flags.ended && extraAnchor !== null) anchor = Math.max(anchor, extraAnchor);
-      // Until the reader scrolls, keep the start of the history in view.
-      target = flags.begun ? Math.min(0, vpH - BOTTOM_GAP - anchor) : 0;
+      // Until the reader scrolls, keep the start of the history in view. At
+      // the end, the newest message sits above the quick replies.
+      const room = vpH - BOTTOM_GAP - (flags.ended ? chipsExtra : 0);
+      target = flags.begun ? Math.min(0, room - anchor) : 0;
       if (!ready) {
         y = target;
         write();
@@ -484,6 +489,7 @@ export function Thread() {
     ro.observe(vp);
     ro.observe(col);
     ro.observe(track);
+    ro.observe(chips);
 
     remeasure();
     engineRef.current = { refresh: remeasure };
@@ -545,29 +551,30 @@ export function Thread() {
             <div className={s.headerBg} aria-hidden="true" />
             <div className={s.headerInner}>
               <GroupMark className={s.headMark} />
-              <div className={s.titles}>
-                <p className={s.title}>
-                  <span ref={headInRef} className={s.titleIn}>
-                    <span className={s.fcName}>FriendCorp</span> · No Boys Book Club
+              <p className={s.titles}>
+                <span ref={headInRef} className={s.titleIn}>
+                  <span className={s.title}>
+                    <span className={s.fcName}>FriendCorp</span>
+                    <Dot />
+                    No Boys Book Club
                   </span>
-                  <span ref={headOutRef} className={s.titleOut} aria-hidden="true">
-                    No Boys Book Club · <span className={s.own}>its own account</span>
+                  <span className={s.sub}>{MEMBER_COUNT} members</span>
+                </span>
+                <span ref={headOutRef} className={s.titleOut} aria-hidden="true">
+                  <span className={s.title}>No Boys Book Club</span>
+                  <span className={s.sub}>
+                    <span className={s.own}>Its own account</span>
+                    <Dot />
+                    {MEMBER_COUNT} members
                   </span>
-                </p>
-                <p className={s.sub}>{MEMBER_COUNT} members</p>
-              </div>
-              <span className={s.headStack} aria-hidden="true">
-                <Avatar person={PEOPLE.maya} />
-                <Avatar person={PEOPLE.sam} />
-                <Avatar person={PEOPLE.priya} />
-                <Avatar person={PEOPLE.jonah} />
-              </span>
+                </span>
+              </p>
             </div>
           </header>
 
           <a ref={pinRef} className={s.pinbar} href="/docs/" inert>
             <Icon name="pin" />
-            <span className={s.pinLabel}>Pinned</span>
+            <span className={s.vh}>Pinned: </span>
             <span className={s.pinText}>Read the standard</span>
             <Icon name="arrow" className={s.pinArrow} />
           </a>
@@ -602,9 +609,6 @@ export function Thread() {
             </div>
             <fieldset ref={chipsRef} className={s.chips} inert>
               <legend className={s.vh}>Quick replies</legend>
-              <span className={s.chipsLabel} aria-hidden="true">
-                Reply
-              </span>
               {DOORS.map((d) => {
                 const done = sent.includes(d.slug);
                 return (
@@ -616,7 +620,6 @@ export function Thread() {
                     disabled={done}
                     onClick={() => send(d)}
                   >
-                    {done && <Icon name="check" />}
                     {d.chip}
                   </button>
                 );
