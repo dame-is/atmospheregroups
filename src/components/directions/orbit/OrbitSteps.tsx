@@ -114,6 +114,8 @@ export function OrbitSteps() {
     const st = stage.getBoundingClientRect();
     const r = head.getBoundingClientRect();
     sim.setQuiet({ x: r.left - st.left, y: r.top - st.top, w: r.width, h: r.height });
+    // On phones the walled gardens centre in the room above the opening's text.
+    sim.setFloor(r.top - st.top);
   }, []);
 
   // The diagram and the story clock, set up once.
@@ -370,9 +372,13 @@ export function OrbitSteps() {
             <span>Open Social</span>
           </Link>
           <span className={s.tag}>A proposed standard for groups on atproto</span>
-          <Link href="/docs/" className={`${s.docs} ${t.docs}`}>
-            Docs
-          </Link>
+          <div className={t.mastEnd} data-controls>
+            {/* Phones: pause sits beside Docs, as in stories; wider screens use the deck. */}
+            {toggle(t.toggle, false)}
+            <Link href="/docs/" className={s.docs}>
+              Docs
+            </Link>
+          </div>
         </header>
 
         <div className={t.story} ref={barRef} data-held={held || undefined} data-controls>
@@ -396,8 +402,6 @@ export function OrbitSteps() {
               </li>
             ))}
           </ol>
-          {/* Phones: a pause button by the bar, as in stories. */}
-          <div className={t.ctrls}>{toggle(t.toggle, false)}</div>
           {chapter === 0 && !touched ? (
             <p className={t.hint} aria-hidden="true">
               {reduced

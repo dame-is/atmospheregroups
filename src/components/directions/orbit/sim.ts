@@ -272,6 +272,8 @@ export class OrbitSim {
   private built = "";
   private first = true;
   private quiet: Rect | null = null;
+  private floor: number | null = null;
+  private laidAt = 0;
   private v = { box: 0, walls: 0, free: 0, apps: 0, zones: 0, net: 0, friends: 0, travel: 0 };
   private pointer = { x: -1e4, y: -1e4, on: false };
   private hover: Hover | null = null;
@@ -319,6 +321,23 @@ export class OrbitSim {
   // The area under the first screen's headline, kept quiet so it reads.
   setQuiet(r: Rect | null) {
     this.quiet = r;
+  }
+
+  // On phones, where the chapter's text starts, so the walled gardens can sit
+  // centred in the room between the header and the text.
+  setFloor(y: number | null) {
+    const next = y === null ? null : Math.round(y);
+    if (
+      next === this.floor ||
+      (next !== null && this.floor !== null && Math.abs(next - this.floor) < 2)
+    )
+      return;
+    this.floor = next;
+    if (!this.L?.mobile) return;
+    // Moments after the first layout, place everyone again rather than glide.
+    if (performance.now() - this.laidAt < 800) this.first = true;
+    this.layout();
+    this.kick();
   }
 
   setInView(on: boolean) {
@@ -604,9 +623,9 @@ export class OrbitSim {
     this.ctx.letterSpacing = "0px";
     const LABEL_ROOM = this.ctx.measureText(this.groups[0].name).width + 21 + 8;
     const stackRows = gardenRows[0] + Math.max(gardenRows[1], gardenRows[2]) + 5.2;
-    // On short phones the picture's half of the screen is less than the
-    // region's minimum; the boxes fit the half, not the minimum.
-    const stackH = Math.min(region.h, H * 0.53 - region.y);
+    // The boxes fill the room above the chapter's text when the page has said
+    // where that starts, and otherwise the top half of the screen.
+    const stackH = Math.max(160, (this.floor !== null ? this.floor - 24 : H * 0.53) - region.y);
     const sb = mobile
       ? clamp(
           Math.min((region.w - LABEL_ROOM - 10) / fcUnits, (stackH - 84) / stackRows),
@@ -819,6 +838,7 @@ export class OrbitSim {
       apps5,
     };
 
+    if (!this.laidAt) this.laidAt = performance.now();
     if (this.first) {
       this.first = false;
       for (const p of this.people) {

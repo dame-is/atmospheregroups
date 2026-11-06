@@ -25,10 +25,6 @@
   top: 68px;
   left: var(--col-left);
   right: 32px;
-  display: grid;
-  grid-template-columns: 1fr auto;
-  align-items: start;
-  column-gap: 20px;
 }
 
 .segs {
@@ -110,16 +106,21 @@
   border-radius: 4px;
 }
 
-/* The phone's pause button and hint; wider screens use the deck instead. */
-.ctrls,
-.hint {
-  display: none;
+/* The header's right end: Docs, and on phones the pause button beside it. */
+.mastEnd {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-left: auto;
 }
 
+/* The phone's pause button and hint; wider screens use the deck instead.
+   The header lets clicks through to the picture, so the button takes its own. */
 .toggle {
   all: unset;
-  display: grid;
+  display: none;
   place-items: center;
+  pointer-events: auto;
   width: 28px;
   height: 28px;
   border-radius: 50%;
@@ -135,13 +136,12 @@
 }
 
 /* While a hold pauses the story, the bar steps back. */
-.story[data-held] .segs,
-.story[data-held] .ctrls {
+.story[data-held] .segs {
   opacity: 0.45;
 }
 
 .hint {
-  grid-column: 1 / -1;
+  display: none;
   margin: 4px 0 0;
   font-size: 12.5px;
   line-height: 1.3;
@@ -438,17 +438,20 @@
 }
 
 @media (max-width: 759px), (max-width: 1099px) and (orientation: portrait) {
-  .docs {
-    margin-left: auto;
-  }
-
-  /* Stories-style: thin segments under the header, and just the pause button. */
+  /* Stories-style: thin segments along the very top, the header under them
+     with pause beside Docs, and the first chapter's hint under that. */
   .story {
-    top: 50px;
+    top: 4px;
     left: 18px;
     right: 18px;
-    align-items: center;
-    column-gap: 12px;
+  }
+
+  header.mast {
+    top: 30px;
+  }
+
+  .toggle {
+    display: grid;
   }
 
   .segs {
@@ -463,13 +466,13 @@
     display: none;
   }
 
-  .ctrls {
-    display: flex;
-    transition: opacity 0.25s ease;
-  }
-
   .hint {
     display: block;
+    position: absolute;
+    top: 64px;
+    left: 0;
+    right: 0;
+    margin: 0;
   }
 
   .tap {
@@ -529,7 +532,6 @@
   }
 
   .segs,
-  .ctrls,
   .segLabel,
   .back,
   .play,

@@ -71,6 +71,10 @@ export function Orbit() {
         const st = stage.getBoundingClientRect();
         const r = head.getBoundingClientRect();
         sim.setQuiet({ x: r.left - st.left, y: r.top - st.top, w: r.width, h: r.height });
+        // On phones the walled gardens centre in the room above the opening's
+        // text, measured from the top of the story so scrolling doesn't move it.
+        const top = stage.parentElement?.getBoundingClientRect().top ?? st.top;
+        sim.setFloor(r.top - top);
       }
       sim.setScroll(CHAPTERS[active].scene, local);
       root.style.setProperty("--progress", String(Math.min(1, (active + local) / LAST)));
