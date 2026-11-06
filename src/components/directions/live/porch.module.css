@@ -120,11 +120,20 @@
 
 .title {
   margin: 0;
-  font-size: clamp(64px, 8.4vw, 128px);
+  font-size: clamp(64px, 7.6vw, 116px);
   font-weight: 700;
   line-height: 0.9;
   letter-spacing: -0.035em;
   text-shadow: 0 2px 30px rgb(0 40 120 / 0.25);
+}
+
+.tagline {
+  margin: 18px 0 0;
+  max-width: 26em;
+  font-size: clamp(18px, 1.6vw, 22px);
+  font-weight: 500;
+  line-height: 1.35;
+  text-shadow: 0 1px 16px rgb(0 40 120 / 0.3);
 }
 
 .next {

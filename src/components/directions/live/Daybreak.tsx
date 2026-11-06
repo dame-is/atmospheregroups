@@ -8,7 +8,7 @@ import { AppIcon, Face, Icon } from "./art";
 import { GroupAvatar } from "./avatar";
 import d from "./daybreak.module.css";
 import { delay, Gone, Head } from "./shared";
-import { goingCount, hostOf, person, useLive } from "./store";
+import { GROUP, goingCount, hostOf, person, useLive } from "./store";
 import w from "./world.module.css";
 
 export function Daybreak() {
@@ -50,7 +50,7 @@ export function Daybreak() {
                 <GroupAvatar size={48} crop="square" className={d.avatar} />
                 <span className={w.rise} style={delay(0.24)}>
                   <span className={d.hostKicker}>Hosted by</span>
-                  <b>No Boys Book Club</b>
+                  <b>{GROUP.name}</b>
                 </span>
               </p>
               <p className={`${d.when} ${w.rise}`} style={delay(0.3)}>

@@ -68,7 +68,7 @@ export function Porch() {
             <span className={p.brand}>
               <AppIcon app="porch" size={30} />
               <span className={p.word}>porch</span>
-              <span className={p.path}>/ noboys</span>
+              <span className={p.path}>/ lexicon</span>
             </span>
           }
         />
@@ -79,10 +79,13 @@ export function Porch() {
             <section className={p.hero}>
               <GroupAvatar size="clamp(84px, 8.6vw, 128px)" crop="square" className={p.avatar} />
               <h2 className={`${p.title} ${w.rise}`} style={delay(0.35)}>
-                No Boys
+                The Lexicon
                 <br />
-                Book Club
+                Club
               </h2>
+              <p className={`${p.tagline} ${w.rise}`} style={delay(0.45)}>
+                We read a book a month, then write a little about it.
+              </p>
               <p className={`${p.next} ${w.rise}`} style={delay(0.55)}>
                 <span className={p.nextTag}>Next</span>
                 <span>

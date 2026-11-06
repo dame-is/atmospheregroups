@@ -10,6 +10,7 @@ import { Badge } from "./chrome";
 import c from "./chrome.module.css";
 import f from "./friendcorp.module.css";
 import { STEPS, type Step } from "./guide";
+import { GROUP } from "./store";
 
 export type WallPhase = "shown" | "breaking" | "closing";
 
@@ -46,7 +47,7 @@ export function FriendCorp({
       </div>
 
       <div className={f.center}>
-        <section className={`${f.panel} ${f.card}`} aria-label="No Boys Book Club on FriendCorp">
+        <section className={`${f.panel} ${f.card}`} aria-label={`${GROUP.name} on FriendCorp`}>
           <div className={f.cover}>
             <div className={f.frame}>
               <span className={f.frameTag}>
