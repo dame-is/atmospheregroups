@@ -1,7 +1,8 @@
 "use client";
 
-// Drawn pieces: line icons, the group's emblem, an icon for each app (each
-// from a different maker), faces, and the made-up photos. No image files.
+// Drawn pieces: line icons, an icon for each app (each from a different
+// maker), faces, and the made-up photos. No image files. The group's own
+// picture is in avatar.tsx.
 
 import { type CSSProperties, type ReactNode, useId } from "react";
 import type { Person, WorldId } from "./store";
@@ -66,42 +67,6 @@ export function Icon({
       style={{ display: "inline-block", flex: "none" }}
     >
       {ICONS[name]}
-    </svg>
-  );
-}
-
-// The group's own picture: an open book on a green hill under a wide sky,
-// with the river below. It travels with the group into every app.
-export function Emblem({ size = 36, grey = false }: { size?: number; grey?: boolean }) {
-  const id = useId().replace(/:/g, "");
-  return (
-    <svg
-      viewBox="0 0 40 40"
-      width={size}
-      height={size}
-      aria-hidden="true"
-      style={{ display: "block", flex: "none", filter: grey ? "grayscale(1)" : undefined }}
-    >
-      <defs>
-        <linearGradient id={`${id}s`} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#2f8cff" />
-          <stop offset="0.7" stopColor="#a8dcff" />
-        </linearGradient>
-        <clipPath id={`${id}c`}>
-          <circle cx="20" cy="20" r="20" />
-        </clipPath>
-      </defs>
-      <g clipPath={`url(#${id}c)`}>
-        <rect width="40" height="40" fill={`url(#${id}s)`} />
-        <path d="M0 27c9-4.5 21-4.8 40-1v14H0Z" fill="#43b968" />
-        <path d="M0 31.5c12-2.6 26-2 40 0V40H0Z" fill="#23864a" />
-        <path d="M-2 35.5c11-2.6 24 2.2 44-1.6" stroke="#c5ebff" strokeWidth="1.8" fill="none" />
-        <path
-          d="M10.5 14.6c3.2-1.3 6.3-1 9.5 1 3.2-2 6.3-2.3 9.5-1v9.2c-3.2-1.3-6.3-1-9.5 1-3.2-2-6.3-2.3-9.5-1Z"
-          fill="#fff"
-        />
-        <path d="M20 15.6v9.2" stroke="#23864a" strokeWidth="1" />
-      </g>
     </svg>
   );
 }

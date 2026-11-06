@@ -1,13 +1,14 @@
 "use client";
 
-// The last world isn't an app. It's outside: open sky, a green field, and
-// where to go next. The three audience doors read src/content/audiences.ts;
-// the standard links go to the docs and the lexicons. What the visit wrote is
-// in the badge's sheet. Draft copy.
+// The last world isn't an app. It's outside: open sky, a green field, the
+// group's avatar up in the sky, and where to go next. The three audience doors
+// read src/content/audiences.ts; the standard links go to the docs and the
+// lexicons. What the visit wrote is in the badge's sheet. Draft copy.
 
 import Link from "next/link";
 import { AUDIENCES } from "@/content/audiences";
 import { Icon } from "./art";
+import { GroupAvatar } from "./avatar";
 import o from "./outside.module.css";
 import { delay } from "./shared";
 import w from "./world.module.css";
@@ -46,6 +47,7 @@ export function Outside({ onInside }: { onInside: () => void }) {
               Draft copy. The group, the apps and the hosts are made up.
             </p>
           </header>
+          <GroupAvatar size="clamp(104px, 9vw, 148px)" crop="circle" className={o.avatar} />
 
           <nav className={o.doors} aria-label="Who it's for">
             {AUDIENCES.map((a, i) => (

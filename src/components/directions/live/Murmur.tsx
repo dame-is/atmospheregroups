@@ -6,7 +6,8 @@
 // the room, a few messages, and a way to invite someone.
 
 import { type FormEvent, useEffect, useRef, useState } from "react";
-import { AppIcon, Emblem, Face, Icon, Scene } from "./art";
+import { AppIcon, Face, Icon, Scene } from "./art";
+import { GroupAvatar } from "./avatar";
 import { InviteForm } from "./chrome";
 import { useCue } from "./guide";
 import m from "./murmur.module.css";
@@ -85,7 +86,7 @@ function Room() {
   return (
     <div className={m.room}>
       <header className={`${m.roomHead} ${w.rise}`} style={delay(0.2)}>
-        <Emblem size={48} />
+        <GroupAvatar size={58} crop="circle" className={m.avatar} />
         <div className={m.roomText}>
           <h2>{GROUP.name}</h2>
           <p>

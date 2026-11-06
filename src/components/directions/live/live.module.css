@@ -21,6 +21,12 @@
   outline: none;
 }
 
+/* While the group's avatar is in the air between apps, the copies it left and
+   is heading for stay hidden, so there's only ever one. */
+.root[data-flying] :global([data-layer] [data-avatar]) {
+  visibility: hidden;
+}
+
 /* The next world opens like a door from the side it's on; the last one sinks
    back into the dark. */
 .layer[data-phase="in"] {

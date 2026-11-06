@@ -7,6 +7,7 @@
 
 import a from "./albedo.module.css";
 import { AppIcon, Icon, Scene } from "./art";
+import { GroupAvatar } from "./avatar";
 import { delay, Gone, Head } from "./shared";
 import { hostOf, memberTotal, person, useLive } from "./store";
 import w from "./world.module.css";
@@ -50,7 +51,14 @@ export function Albedo() {
             </figure>
 
             <aside className={`${a.side} ${w.rise}`} style={delay(0.32)}>
-              <p className={a.kicker}>Album · No Boys Book Club</p>
+              <p className={a.owner}>
+                <GroupAvatar size={52} crop="square" />
+                <span className={a.kicker}>
+                  Album by
+                  <br />
+                  No Boys Book Club
+                </span>
+              </p>
               <h2 className={a.album}>Summer picnic</h2>
               <p className={a.count}>
                 <b key={`p-${state.photoTotal}`} className={a.bump}>
