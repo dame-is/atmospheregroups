@@ -23,9 +23,19 @@ import {
 } from "react";
 import { AUDIENCES } from "@/content/audiences";
 import { CardFor, DoorCard } from "./cards";
-import { AdItem, FriendCorpChrome, MoveItem, NudgeItem, Sky, StartItem, TermsItem } from "./chrome";
+import {
+  AdItem,
+  FriendCorpBanner,
+  FriendCorpChrome,
+  MoveItem,
+  NudgeItem,
+  Sky,
+  StartItem,
+  TermsItem,
+} from "./chrome";
 import { Avatar, Dot, GroupMark, Icon } from "./parts";
 import {
+  DECAY_AT,
   DOORS,
   type Door,
   type Line,
@@ -297,6 +307,8 @@ export function Thread() {
   const nextId = useRef(1);
   const [extras, setExtras] = useState<Extra[]>([]);
   const [sent, setSent] = useState<Door["slug"][]>([]);
+  // How far FriendCorp has slid, from the scroll: see DECAY_AT.
+  const [decay, setDecay] = useState(0);
 
   useEffect(() => {
     const root = rootRef.current;
@@ -422,6 +434,10 @@ export function Thread() {
       }
       setFlag("open", p >= MOVE_AT);
       setFlag("pinned", p >= PIN_AT);
+      setDecay(DECAY_AT.filter((b) => p >= b).length);
+      // Narrow screens show FriendCorp's nags in a banner over the chat (from
+      // the second one on); the chat fades out above it rather than peek.
+      setFlag("ad", p >= DECAY_AT[1] && p < MOVE_AT);
       setFlag("ended", p >= END_AT);
       setFlag("begun", p > 0.3);
 
@@ -545,7 +561,7 @@ export function Thread() {
       <div ref={trackRef} className={s.track} style={{ "--beats": TOTAL } as CSSProperties}>
         <div className={s.stage}>
           <Sky />
-          <FriendCorpChrome />
+          <FriendCorpChrome decay={decay} />
 
           <header className={s.header}>
             <div className={s.headerBg} aria-hidden="true" />
@@ -571,6 +587,8 @@ export function Thread() {
               </p>
             </div>
           </header>
+
+          <FriendCorpBanner decay={decay} />
 
           <a ref={pinRef} className={s.pinbar} href="/docs/" inert>
             <Icon name="pin" />

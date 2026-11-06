@@ -225,6 +225,11 @@ export const SCRIPT: Item[] = [
   ),
 ];
 
+// FriendCorp gets worse the longer you stay: at each of these beats one more
+// ad, upsell or nag turns up around the chat (see FriendCorpChrome). The last
+// arrives a while before the move, and the move clears them all away.
+export const DECAY_AT = [0.6, 1.6, 3.4, 5.6, 7.4, 9.6, 12];
+
 // Scroll left over after the last message, so the ending can sit still.
 export const END_DWELL = 1.6;
 
