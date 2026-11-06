@@ -3,7 +3,8 @@ import { Footer } from "@/components/site/Footer";
 import { Header } from "@/components/site/Header";
 
 // The site's own pages: header, content, footer. The design directions
-// under /directions/ use their own layout instead.
+// under /directions/, and the home page while it lists them, use their own
+// layout instead.
 export default function SiteLayout({ children }: { children: ReactNode }) {
   return (
     <>

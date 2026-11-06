@@ -73,9 +73,16 @@
 }
 
 .back {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem 1.6rem;
   margin-top: 2.5rem;
 }
 
 .back a {
   color: rgb(242 242 240 / 0.7);
+}
+
+.back a:hover {
+  color: #f2f2f0;
 }

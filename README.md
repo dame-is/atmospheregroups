@@ -23,8 +23,10 @@ It has three parts:
 
 ## Status
 
-A first designed pass. The landing page, the three audience pages (friends and family,
-organizers, builders) and the projects directory are built, with draft copy. The projects
+A first designed pass. Until a landing page direction is picked, the home page lists the
+directions (see below); the first pass at a landing page is at `/first-pass/`. That page, the
+three audience pages (friends and family, organizers, builders) and the projects directory
+are built, with draft copy. The projects
 listed are placeholders until the team picks them. The docs are a stub that points at the
 proposal and the old docs, and no content from the old site has moved in yet.
 
@@ -34,7 +36,10 @@ Five explorations for the landing page live at `/directions/` (Orbit, Thread, Br
 Commons, Live group, plus Orbit, story: the same story playing on its own like a set of
 stories), each in its own folder under `src/app/directions/` and
 `src/components/directions/`, with a switcher pinned to the bottom of each. They're sketches
-with placeholder copy, kept out of the sitemap and marked noindex.
+with placeholder copy, kept out of the sitemap and marked noindex. For now the home page, `/`,
+shows the same list as `/directions/` (`src/components/directions/DirectionsIndex.tsx`), and
+is marked noindex too. Once a direction is picked, it becomes the landing page at `/`, and the
+list stays at `/directions/`.
 
 In Live group, the book club has its own avatar, and when you switch apps it flies from where
 one app shows it to where the next one does (`src/components/directions/live/flight.ts`).
@@ -71,7 +76,9 @@ HTML, CSS and JS to `out/`, so any static host can serve it.
 ```
 src/app/                    routes
   layout.tsx                fonts, header, footer, theme script
-  page.tsx                  the landing page
+  page.tsx                  the home page: for now, the list of directions
+  first-pass/               the first pass at a landing page
+  directions/               the landing page directions
   for/[slug]/               the audience pages
   projects/                 the directory
   docs/                     the docs, in MDX
