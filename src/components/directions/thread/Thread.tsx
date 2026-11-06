@@ -30,7 +30,6 @@ import {
   MoveItem,
   NudgeItem,
   Sky,
-  StartItem,
   TermsItem,
 } from "./chrome";
 import { Avatar, Dot, GroupMark, Icon } from "./parts";
@@ -175,10 +174,6 @@ function Row({ t, first }: { t: Timed; first: boolean }) {
   let inner: ReactNode;
   let cls = s.line;
   switch (item.kind) {
-    case "start":
-      inner = <StartItem />;
-      cls = s.startRow0;
-      break;
     case "ad":
       inner = <AdItem />;
       cls = s.fcRow;
@@ -555,6 +550,9 @@ export function Thread() {
 
   return (
     <div ref={rootRef} className={s.root}>
+      {/* The page's heading, for screen readers: the header and the chat
+          already show the group, so there's no title card in the chat. */}
+      <h1 className={s.vh}>Open Social, a proposed standard for groups on atproto</h1>
       <p id="th-react-hint" className={s.vh}>
         Press to react with a heart.
       </p>

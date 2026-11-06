@@ -1602,83 +1602,6 @@ button.bubble:active,
   color: var(--sun);
 }
 
-/* The start of the group's history. */
-
-.startRow0 {
-  margin-bottom: 10px;
-}
-
-/* The page's h1: what the site is, in a plain line at the top of the
-   group's history. */
-.intro {
-  margin: 0 0 30px;
-  font: 400 17px / 1.4 var(--sans);
-  color: var(--ink-2);
-  text-wrap: pretty;
-}
-
-.intro span {
-  margin-right: 0.35em;
-  color: var(--ink);
-  font-weight: 600;
-}
-
-.startRow {
-  display: flex;
-  align-items: center;
-  gap: 18px;
-}
-
-.startMark {
-  width: 64px;
-  height: 64px;
-  border-radius: 19px;
-}
-
-.startName {
-  margin: 0;
-  font: 560 clamp(2.1rem, min(1.1rem + 3.4vw, 0.6rem + 6vh), 4.4rem) / 0.96 var(--sans);
-  font-stretch: 88%;
-  letter-spacing: -0.04em;
-}
-
-.startMeta {
-  margin: 10px 0 0;
-  font: 400 15px / 1.4 var(--sans);
-  font-variant-numeric: tabular-nums;
-  color: var(--ink-3);
-}
-
-.root[data-open] .inOnly,
-.outOnly {
-  display: none;
-}
-
-.root[data-open] .outOnly {
-  display: inline;
-}
-
-@media (max-width: 720px) {
-  .startMark {
-    width: 46px;
-    height: 46px;
-    border-radius: 14px;
-  }
-
-  .startRow {
-    gap: 14px;
-  }
-
-  .intro {
-    margin-bottom: 20px;
-    font-size: 15px;
-  }
-
-  .startMeta {
-    font-size: 14px;
-  }
-}
-
 /* What FriendCorp put in the chat. */
 
 .fcRow {
@@ -2219,14 +2142,6 @@ button.bubble:active,
 
   .root .seg[data-seg="in"] .fcInner {
     opacity: 1;
-  }
-
-  .root .seg[data-seg="in"] .inOnly {
-    display: inline;
-  }
-
-  .root .seg[data-seg="in"] .outOnly {
-    display: none;
   }
 
   .composer {
