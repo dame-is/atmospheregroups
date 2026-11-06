@@ -333,30 +333,6 @@ export function TermsItem() {
   );
 }
 
-export function StartItem() {
-  return (
-    <div className={s.start}>
-      <h1 className={s.intro}>
-        <span>Open Social</span> A proposed standard for groups on atproto
-      </h1>
-      <div className={s.startRow}>
-        <GroupMark className={s.startMark} />
-        <div>
-          <p className={s.startName}>No Boys Book Club</p>
-          <p className={s.startMeta}>
-            <span className={s.inOnly}>A FriendCorp group</span>
-            <span className={s.outOnly}>Its own account</span>
-            <Dot />
-            {MEMBER_COUNT}&nbsp;members
-            <Dot />
-            since&nbsp;2017
-          </p>
-        </div>
-      </div>
-    </div>
-  );
-}
-
 export function MoveItem() {
   return (
     <div className={s.move}>

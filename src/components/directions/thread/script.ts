@@ -65,7 +65,7 @@ export interface Line extends Base {
 }
 
 export interface Special extends Base {
-  kind: "start" | "ad" | "nudge" | "terms" | "move";
+  kind: "ad" | "nudge" | "terms" | "move";
 }
 
 export type Item = Msg | Line | Special;
@@ -81,7 +81,6 @@ const msg = (
 
 export const SCRIPT: Item[] = [
   // 1. Inside FriendCorp.
-  { id: "start", beat: 0, kind: "start" },
   { id: "d-tue", beat: 0, kind: "date", text: "Tuesday" },
   msg(
     "m1",
