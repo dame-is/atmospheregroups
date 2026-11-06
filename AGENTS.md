@@ -53,6 +53,8 @@ projects that use it. Background: https://discourse.atmosphere.community/t/websi
 
 - `docs/hosting.md`: how it deploys, environment variables, moving hosts
 - `docs/lexicons.md`: the lexicon pipeline and open questions about the schemas
+- `docs/inspiration/`: things other projects did that we may borrow from, with notes on
+  what fits and what doesn't
 
 A change that alters what one of those says updates it in the same change.
 
