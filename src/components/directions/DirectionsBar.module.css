@@ -8,6 +8,9 @@
   align-items: center;
   gap: 2px;
   max-width: calc(100% - 20px);
+  /* A last resort on very narrow screens: scroll rather than cut a name off. */
+  overflow-x: auto;
+  scrollbar-width: none;
   padding: 5px;
   border-radius: 999px;
   background: rgb(12 12 16 / 0.78);
@@ -63,12 +66,31 @@
   background: rgb(255 255 255 / 0.14);
 }
 
+.short {
+  display: none;
+}
+
+/* Phones: "All" instead of "Directions", and only the current direction
+   keeps its name. */
 @media (max-width: 720px) {
+  .long,
   .name {
     display: none;
   }
 
+  .short,
   .link[aria-current="page"] .name {
     display: inline;
+  }
+
+  .bar a {
+    padding: 8px 8px;
+  }
+}
+
+/* The narrowest phones: numbers only, the current one highlighted. */
+@media (max-width: 374px) {
+  .link[aria-current="page"] .name {
+    display: none;
   }
 }
