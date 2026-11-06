@@ -1,4 +1,4 @@
-/* Fig. 1 to Fig. 2: the box, the walls, and the open ground. */
+/* The box, the walls, and the open ground. */
 
 .opening {
   --lift: 0;
@@ -13,12 +13,17 @@
 }
 
 .stage {
-  /* Wall thickness, inner padding, and how wide the word ends up. */
-  --T: clamp(9px, 1.3vw, 19px);
+  /* Wall thickness, lid height, inner padding, and how wide the word ends
+     up: --em is the word's width at full stretch, in em. */
+  --T: clamp(10px, 1.3vw, 19px);
+  --L: 24px;
   --P: clamp(3px, 0.35vw, 6px);
   --wEnd: 151;
-  --em: 5.92;
+  --em: 4.9;
   --fs: min(calc((100cqw - 2 * var(--m)) / var(--em)), 34svh);
+  /* The p hangs below the baseline. The box makes room for it; the horizon
+     stays on the baseline, so once outside it stands in the field. */
+  --dsc: calc(var(--fs) * 0.23);
 
   position: sticky;
   top: 0;
@@ -65,7 +70,7 @@
 .inside {
   position: absolute;
   z-index: 1;
-  inset: calc(-1 * var(--P));
+  inset: calc(-1 * var(--P)) calc(-1 * var(--P)) calc(-1 * (var(--P) + var(--dsc)));
   background: var(--paper-2);
   opacity: calc(1 - var(--lift));
 }
@@ -76,10 +81,7 @@
   position: absolute;
   z-index: 4;
   background: var(--ink);
-  color: rgb(241 238 230 / 0.7);
-  font-family: var(--mono);
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
+  color: rgb(241 238 230 / 0.78);
 }
 
 .top,
@@ -90,16 +92,19 @@
   padding: 0 calc(var(--T) + 3px);
 }
 
+/* The lid carries the name of the app, and of the group inside it. */
 .top {
   bottom: calc(100% + var(--P));
-  height: var(--T);
+  height: var(--L);
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 1em;
-  font-size: calc(var(--T) * 0.47);
-  font-weight: 500;
+  font-size: 13px;
   line-height: 1;
+  font-variation-settings:
+    "wdth" 100,
+    "wght" 560;
   white-space: nowrap;
   transform-origin: 15% 100%;
   transform: translate(calc(var(--lift) * -8cqw), calc(var(--lift) * -62svh))
@@ -108,9 +113,9 @@
 }
 
 .bottom {
-  top: calc(100% + var(--P));
+  top: calc(100% + var(--P) + var(--dsc));
   min-height: var(--T);
-  padding-block: calc(var(--T) * 0.45);
+  padding-block: 8px 9px;
   transform-origin: 85% 0;
   transform: translate(calc(var(--lift) * 5cqw), calc(var(--lift) * 80svh))
     rotate(calc(var(--lift) * 12deg));
@@ -118,26 +123,18 @@
 
 .bottom p {
   margin: 0;
-  font-size: max(6.5px, calc(var(--T) * 0.45));
-  line-height: 1.32;
+  font-size: 12px;
+  line-height: 1.3;
+  font-variation-settings:
+    "wdth" 100,
+    "wght" 440;
   text-wrap: pretty;
 }
 
 .side {
-  top: calc(-1 * (var(--P) + var(--T)));
-  bottom: calc(-1 * var(--P));
+  top: calc(-1 * (var(--P) + var(--L)));
+  bottom: calc(-1 * (var(--P) + var(--dsc)));
   width: var(--T);
-  display: grid;
-  place-items: center;
-  overflow: hidden;
-}
-
-.side span {
-  writing-mode: vertical-rl;
-  font-size: calc(var(--T) * 0.47);
-  font-weight: 500;
-  line-height: 1;
-  white-space: nowrap;
 }
 
 .left {
@@ -145,48 +142,9 @@
   transform: translateX(calc(var(--fly) * -50cqw));
 }
 
-.left span {
-  transform: rotate(180deg);
-}
-
 .right {
   left: calc(100% + var(--P));
   transform: translateX(calc(var(--fly) * 50cqw));
-}
-
-/* A dimension line, measuring the room between the walls. */
-.dim {
-  position: absolute;
-  z-index: 4;
-  left: calc(-1 * (var(--P) + var(--T)) - var(--fly) * 50cqw);
-  right: calc(-1 * (var(--P) + var(--T)) - var(--fly) * 50cqw);
-  bottom: calc(100% + var(--P) + var(--T) + 26px);
-  height: 11px;
-  border-inline: 1px solid var(--ink);
-  opacity: calc(1 - var(--open) * 1.6);
-}
-
-.dim::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 5px;
-  border-top: 1px solid var(--ink);
-}
-
-.dim span {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  transform: translate(-50%, -50%);
-  padding: 0 8px;
-  background: var(--paper);
-  font: 500 10px / 1 var(--mono);
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
 }
 
 /* Open sky above the word, a field below it. The horizon is the baseline. */
@@ -210,56 +168,6 @@
   top: 100%;
   background: var(--field);
   transform: translateY(calc((1 - var(--open)) * 100%));
-}
-
-/* Annotations. */
-.cols {
-  position: absolute;
-  z-index: 2;
-  top: calc(var(--head) + 10px);
-  left: var(--m);
-  right: var(--m);
-  display: grid;
-  grid-template-columns: repeat(var(--cols), 1fr);
-  font: 500 10px / 1 var(--mono);
-  color: var(--ink-soft);
-  opacity: calc(1 - var(--open));
-}
-
-.cols span {
-  padding-left: 6px;
-}
-
-.fig {
-  position: absolute;
-  z-index: 2;
-  top: calc(var(--head) + 46px);
-  left: var(--m);
-  margin: 0;
-  padding-left: 6px;
-  display: flex;
-  gap: 1.2em;
-  font: 500 11px / 1.3 var(--mono);
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-}
-
-.fig b {
-  font-weight: 500;
-  color: var(--signal);
-}
-
-.fig1 {
-  opacity: calc(1 - var(--lift));
-}
-
-.fig2 {
-  color: var(--paper);
-  opacity: var(--cap);
-}
-
-.fig2 b {
-  color: var(--paper);
 }
 
 .caption {
@@ -300,9 +208,11 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  font: 500 11px / 1 var(--mono);
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  font-size: 13.5px;
+  line-height: 1;
+  font-variation-settings:
+    "wdth" 100,
+    "wght" 480;
   opacity: calc(1 - var(--lift) * 2);
 }
 
@@ -322,24 +232,30 @@
   }
 }
 
-@media (max-width: 960px) {
-  .cols span:nth-child(n + 7) {
+@media (max-width: 1180px) {
+  /* The small print needs more room than the box has here. */
+  .bottom {
+    padding-block: 0;
+  }
+
+  .bottom p {
     display: none;
   }
 }
 
 @media (max-width: 560px) {
   .stage {
+    --T: 10px;
+    --L: 22px;
     --wEnd: 92;
-    --em: 3.8;
+    --em: 3.64;
   }
 
-  .cols span:nth-child(n + 5) {
-    display: none;
+  .top {
+    font-size: 12px;
   }
 
-  .top span,
-  .side span {
+  .group {
     display: none;
   }
 

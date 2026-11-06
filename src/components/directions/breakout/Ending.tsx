@@ -2,31 +2,38 @@
 
 import Link from "next/link";
 import type { CSSProperties } from "react";
-import shared from "./breakout.module.css";
 import s from "./ending.module.css";
 import { easeInOut, setVars, span, useScene } from "./useScene";
 
-// § 06: the name of the thing, set in outline, filling in from the ground up
-// as you reach the bottom of the page. Each line is sized to the full width.
+// The name of the thing, set in outline, filling in from the ground up as you
+// reach the bottom of the page. Each line is sized to the full width: `em` is
+// its width at full stretch, in em. A line with a descender (the p in open)
+// keeps room under it so the next line doesn't run into it.
 
-const WIDE = [
-  { text: "The open", em: 6.82 },
-  { text: "Social web", em: 8.63 },
+interface Line {
+  text: string;
+  em: number;
+  descends?: boolean;
+}
+
+const WIDE: Line[] = [
+  { text: "The open", em: 6.15, descends: true },
+  { text: "social web", em: 7.15 },
 ];
-const NARROW = [
-  { text: "The", em: 2.68 },
-  { text: "Open", em: 3.77 },
-  { text: "Social", em: 5.13 },
-  { text: "Web", em: 3.12 },
+const NARROW: Line[] = [
+  { text: "The", em: 2.5 },
+  { text: "open", em: 3.28, descends: true },
+  { text: "social", em: 3.95 },
+  { text: "web", em: 2.85 },
 ];
 
-function Lines({ lines, className }: { lines: typeof WIDE; className: string }) {
+function Lines({ lines, className }: { lines: Line[]; className: string }) {
   return (
     <span className={className} aria-hidden="true">
       {lines.map((l, i) => (
         <span
           key={l.text}
-          className={s.row}
+          className={l.descends ? `${s.row} ${s.descends}` : s.row}
           style={{ "--em": l.em, "--j": i / Math.max(1, lines.length - 1) } as CSSProperties}
         >
           <span className={s.outline}>{l.text}</span>
@@ -43,17 +50,11 @@ export function Ending() {
   });
 
   return (
-    <section ref={ref} className={s.end} data-section="5" aria-labelledby="bo-end">
-      <div className={s.top}>
-        <p className={shared.kicker}>
-          <b>§ 06</b>
-          <span>The standard</span>
-        </p>
-        <p className={s.lede}>
-          Open Social is a proposed open standard for groups on atproto. Read it, build on it, tell
-          us what's missing.
-        </p>
-      </div>
+    <section ref={ref} className={s.end} aria-labelledby="bo-end">
+      <p className={s.lede}>
+        Open Social is a proposed open standard for groups on atproto. Read it, build on it, tell us
+        what's missing.
+      </p>
 
       <h2 id="bo-end" className={s.type} aria-label="The open social web">
         <Lines lines={WIDE} className={s.wide} />
@@ -63,9 +64,7 @@ export function Ending() {
       <ul className={s.links}>
         <li>
           <Link href="/docs/">
-            <span className={s.n}>A</span>
             <span className={s.label}>Read the spec</span>
-            <span className={s.where}>/docs/</span>
             <span className={s.arrow} aria-hidden="true">
               →
             </span>
@@ -73,7 +72,6 @@ export function Ending() {
         </li>
         <li>
           <Link href="/reference/lexicons/">
-            <span className={s.n}>B</span>
             <span className={s.label}>Browse the lexicons</span>
             <span className={s.where}>group.opensocial.*</span>
             <span className={s.arrow} aria-hidden="true">
@@ -86,7 +84,7 @@ export function Ending() {
       <footer className={s.foot}>
         <span>opensocial.group</span>
         <span>A layout sketch. All copy is placeholder.</span>
-        <a href="#bo-title">Back to the top ↑</a>
+        <a href="#bo-top">Back to the top ↑</a>
       </footer>
     </section>
   );
