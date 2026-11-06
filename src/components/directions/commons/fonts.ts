@@ -1,15 +1,11 @@
-import {
-  Bricolage_Grotesque,
-  Caveat,
-  Rubik_Mono_One,
-  Shrikhand,
-  Special_Elite,
-} from "next/font/google";
+import { Bricolage_Grotesque, Caveat, Shrikhand } from "next/font/google";
 
-// Commons gives each printed thing its own face, the way a real notice board
-// does. Bricolage is the page's own voice and the poster type; the others
-// belong to one artifact each. Instrument Serif and Geist Mono come from the
-// root layout.
+// Commons speaks in one face, Bricolage: every heading, note, label and link
+// on the page. The printed things on the boards share two more, the way a
+// real notice board mixes a little handwriting and one loud poster face in
+// with the type: Caveat for anything written by hand, Shrikhand for the
+// stickers and posters that shout. The pictured apps use the device's own
+// UI font, as apps do.
 export const sans = Bricolage_Grotesque({
   subsets: ["latin"],
   axes: ["opsz", "wdth"],
@@ -18,14 +14,6 @@ export const sans = Bricolage_Grotesque({
 
 export const sticker = Shrikhand({ subsets: ["latin"], weight: "400", variable: "--c-sticker" });
 
-export const block = Rubik_Mono_One({ subsets: ["latin"], weight: "400", variable: "--c-block" });
-
-export const typewriter = Special_Elite({
-  subsets: ["latin"],
-  weight: "400",
-  variable: "--c-type",
-});
-
 export const hand = Caveat({ subsets: ["latin"], variable: "--c-hand" });
 
-export const fontVars = [sans, sticker, block, typewriter, hand].map((f) => f.variable).join(" ");
+export const fontVars = [sans, sticker, hand].map((f) => f.variable).join(" ");

@@ -1,4 +1,4 @@
-/* Same group, every app: one record, six very different drawings of it. */
+/* Same group, every app: one record, five very different drawings of it. */
 
 .section {
   position: relative;
@@ -77,54 +77,45 @@
 }
 
 .recordHead {
-  display: flex;
-  justify-content: space-between;
-  margin: 0 0 8px;
+  margin: 0 0 6px;
   padding-bottom: 10px;
   border-bottom: 2px solid var(--ink);
-  font: 500 11px / 1 var(--font-geist-mono);
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-}
-
-.recordHead span + span {
-  color: rgb(28 26 23 / 0.5);
-  letter-spacing: 0.04em;
-  text-transform: none;
+  font: 700 16px / 1.2 var(--c-sans);
 }
 
 .row {
   display: grid;
-  grid-template-columns: 76px 1fr auto;
+  grid-template-columns: 80px 1fr auto;
   align-items: center;
   gap: 10px;
-  min-height: 50px;
+  min-height: 56px;
   padding: 6px 0;
   border-bottom: 1px dashed rgb(28 26 23 / 0.28);
 }
 
 .key {
-  font: 500 11px / 1 var(--font-geist-mono);
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: rgb(28 26 23 / 0.55);
+  font: 500 14px / 1.2 var(--c-sans);
+  color: rgb(28 26 23 / 0.62);
 }
 
 .val {
-  font: 650 16px / 1.2 var(--c-sans);
+  font: 650 17px / 1.2 var(--c-sans);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
 .input {
   grid-column: 2 / -1;
   width: 100%;
   min-width: 0;
+  min-height: 44px;
   padding: 6px 2px;
   border: 0;
   border-bottom: 2px solid var(--ink);
   border-radius: 0;
   background: transparent;
   color: var(--ink);
-  font: 650 16px / 1.2 var(--c-sans);
+  font: 650 17px / 1.2 var(--c-sans);
 }
 
 .input:focus {
@@ -134,13 +125,13 @@
 }
 
 .btn {
-  height: 36px;
-  padding: 0 14px;
+  height: 44px;
+  padding: 0 16px;
   border: 1.5px solid var(--ink);
   border-radius: 999px;
   background: transparent;
   color: var(--ink);
-  font: 650 13px / 1 var(--c-sans);
+  font: 650 15px / 1 var(--c-sans);
   white-space: nowrap;
   cursor: pointer;
   transition:
@@ -164,14 +155,14 @@
 
 .recordNote {
   margin: 14px 0 0;
-  font: 600 19px / 1.1 var(--c-hand);
+  font: 600 15px / 1.35 var(--c-sans);
   color: var(--blue);
 }
 
-/* The six apps. */
+/* The five apps: three across, then two set between them. */
 .cards {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: 56px clamp(24px, 2.6vw, 40px);
   align-items: start;
   margin: 0;
@@ -182,6 +173,7 @@
 .card {
   --r: 0deg;
   --ty: 0px;
+  grid-column: span 2;
   position: relative;
   transform: translateY(var(--ty)) rotate(var(--r));
   transition: transform 0.45s cubic-bezier(0.2, 1.3, 0.4, 1);
@@ -207,12 +199,8 @@
   --ty: 30px;
 }
 
-.card[data-app="paper"] {
-  --r: 2deg;
-  --ty: 8px;
-}
-
 .card[data-app="sticker"] {
+  grid-column: 2 / span 2;
   --r: -7deg;
   --ty: -4px;
 }
@@ -228,24 +216,22 @@
 
 .card figcaption {
   margin-top: 16px;
-  font: 500 11px / 1 var(--font-geist-mono);
-  letter-spacing: 0.14em;
+  font: 500 15px / 1.2 var(--c-sans);
   text-align: center;
-  text-transform: uppercase;
-  color: rgb(251 247 238 / 0.72);
+  color: rgb(251 247 238 / 0.78);
 }
 
 .ink {
   border-radius: 3px;
 }
 
-/* 1. A photocopied zine. */
+/* 1. A photocopied zine, written by hand. */
 .zine {
   position: relative;
-  padding: 26px 22px 24px;
+  padding: 26px 22px 20px;
   background: #f3f1ea;
   color: #141414;
-  font: 400 15px / 1.4 var(--c-type);
+  font: 500 21px / 1.15 var(--c-hand);
   box-shadow: 0 18px 30px -18px rgb(0 0 20 / 0.6);
 }
 
@@ -262,7 +248,7 @@
 }
 
 .zine p {
-  margin: 0 0 12px;
+  margin: 0 0 10px;
 }
 
 .staple {
@@ -278,18 +264,18 @@
 
 .zineLabel {
   display: inline-block;
-  padding: 5px 9px 4px;
+  padding: 3px 10px 4px;
   background: #141414;
   color: #f3f1ea;
-  font-size: 17px;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  font-size: 23px;
+  font-weight: 700;
   rotate: -1.5deg;
 }
 
 .zineBig {
-  font-size: 30px;
-  line-height: 1.05;
+  font-size: 40px;
+  font-weight: 700;
+  line-height: 1;
 }
 
 .circled {
@@ -312,17 +298,17 @@
 }
 
 .zineAside {
-  font-size: 13px;
+  font-size: 18px;
   color: #555;
 }
 
-/* 2. A glossy group app. */
+/* 2. A glossy group app, in the device's own UI font. */
 .app {
   overflow: hidden;
   border-radius: 24px;
   background: #fff;
   color: #10131a;
-  font-family: var(--font-geist), system-ui, sans-serif;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
   box-shadow:
     0 1px 0 rgb(255 255 255 / 0.8) inset,
     0 26px 46px -22px rgb(0 0 30 / 0.65);
@@ -516,7 +502,7 @@
 
 .bubbleIn b {
   display: block;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 650;
   color: #ff7cc6;
 }
@@ -527,77 +513,7 @@
   background: linear-gradient(180deg, #5f7bff, #3e5cf0);
 }
 
-/* 4. The classifieds in the local paper. */
-.paper {
-  padding: 14px 14px 16px;
-  background: #efe9da;
-  color: #1d1c1a;
-  font-family: var(--font-instrument-serif), Georgia, serif;
-  box-shadow: 0 18px 30px -18px rgb(0 0 20 / 0.6);
-}
-
-.paperHead {
-  display: flex;
-  justify-content: space-between;
-  margin: 0 0 12px;
-  padding: 6px 0 5px;
-  border-top: 4px double #1d1c1a;
-  border-bottom: 1px solid #1d1c1a;
-  font-size: 13px;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-}
-
-.paperCols {
-  display: grid;
-  grid-template-columns: 0.8fr 1.4fr;
-  gap: 12px;
-}
-
-.paperFill {
-  display: flex;
-  flex-direction: column;
-  gap: 7px;
-  padding-top: 4px;
-}
-
-.paperFill i {
-  height: 5px;
-  background: #cdc5b2;
-}
-
-.paperFill i:nth-child(3n) {
-  width: 70%;
-}
-
-.paperFill i:nth-child(4) {
-  height: 11px;
-  margin-top: 6px;
-  background: #b9b09a;
-}
-
-.ad {
-  padding: 9px 10px 10px;
-  border: 1.5px solid #1d1c1a;
-}
-
-.ad h3 {
-  margin: 0 0 4px;
-  font-size: 19px;
-  font-weight: 400;
-  line-height: 1;
-  letter-spacing: 0.01em;
-  text-transform: uppercase;
-}
-
-.ad p {
-  margin: 0;
-  font-size: 14.5px;
-  line-height: 1.22;
-  hyphens: auto;
-}
-
-/* 5. A sticker. */
+/* 4. A sticker. */
 .stick {
   position: relative;
   display: grid;
@@ -630,18 +546,17 @@
 }
 
 .stickNum {
-  font: 400 11px / 1 var(--c-block);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  font: 800 14px / 1 var(--c-sans);
+  font-variant-numeric: tabular-nums;
   color: var(--blue);
 }
 
 .stickWhen {
-  font: 700 19px / 1 var(--c-hand);
+  font: 700 22px / 1 var(--c-hand);
   color: var(--ink);
 }
 
-/* 6. A desk calendar page. */
+/* 5. A desk calendar page. */
 .cal {
   position: relative;
   padding-bottom: 18px;
@@ -671,13 +586,11 @@
 
 .calDay {
   margin: 0;
-  padding: 18px 10px 12px;
+  padding: 16px 10px 11px;
   border-radius: 8px 8px 0 0;
   background: var(--pink);
   color: #fff;
-  font: 400 14px / 1 var(--c-block);
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  font: 700 18px / 1 var(--c-sans);
 }
 
 .calBig {
@@ -690,6 +603,7 @@
   font-size: 88px;
   line-height: 1;
   letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
 }
 
 .calBig small {
@@ -706,10 +620,9 @@
 
 .calMeta {
   margin: 6px 14px 0;
-  font: 500 11px / 1.3 var(--font-geist-mono);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: rgb(28 26 23 / 0.6);
+  font: 500 13px / 1.3 var(--c-sans);
+  font-variant-numeric: tabular-nums;
+  color: rgb(28 26 23 / 0.62);
 }
 
 @media (max-width: 1099px) {
@@ -736,24 +649,35 @@
     padding-bottom: 56px;
   }
 
+  /* The apps first, then the record under them. */
+  .inner {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+  }
+
   .side {
-    display: block;
+    display: contents;
   }
 
   .title {
+    order: 1;
     font-size: clamp(54px, 16vw, 76px);
   }
 
   .lede {
+    order: 2;
     font-size: 17px;
-    margin-bottom: 32px;
+    margin: 20px 0 0;
   }
 
   .cards {
+    order: 3;
     display: flex;
     gap: 22px;
-    margin: 8px -16px 0;
-    padding: 40px 28px 36px;
+    margin: 0 -16px;
+    padding: 36px 28px 28px;
     overflow-x: auto;
     overscroll-behavior-x: contain;
     scroll-snap-type: x mandatory;
@@ -768,6 +692,26 @@
   .card {
     flex: 0 0 min(74vw, 290px);
     scroll-snap-align: center;
+  }
+
+  .record {
+    order: 4;
+  }
+}
+
+/* The narrowest phones: a tighter slip, so a row's value and button fit. */
+@media (max-width: 400px) {
+  .record {
+    padding-inline: 16px;
+  }
+
+  .row {
+    grid-template-columns: 64px 1fr auto;
+    gap: 8px;
+  }
+
+  .btn {
+    padding: 0 12px;
   }
 }
 

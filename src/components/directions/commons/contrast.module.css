@@ -17,49 +17,22 @@
 
 .flat {
   max-width: 15em;
-  font:
-    400 clamp(22px, 2.3vw, 31px) / 1.22 system-ui,
-    -apple-system,
-    "Segoe UI",
-    Roboto,
-    sans-serif;
+  font: 400 clamp(22px, 2.3vw, 31px) / 1.22 var(--c-sans);
   letter-spacing: -0.01em;
-  color: #8a8d93;
+  color: #85878c;
 }
 
 .loud {
-  font-size: clamp(36px, 4.4vw, 64px);
-  line-height: 0.98;
-  color: var(--ink);
-}
-
-.w1 {
+  max-width: 11em;
   font-family: var(--c-sans);
   font-weight: 800;
   font-variation-settings:
     "wdth" 75,
     "opsz" 96;
-  letter-spacing: -0.03em;
-}
-
-.w2 {
-  font-family: var(--c-sticker);
-  font-size: 0.9em;
-  color: var(--pink);
-}
-
-.w3 {
-  font-family: var(--c-hand);
-  font-weight: 700;
-  font-size: 1.15em;
-  color: var(--blue);
-}
-
-.w4 {
-  font-family: var(--c-block);
-  font-size: 0.78em;
-  letter-spacing: -0.04em;
-  color: var(--green);
+  font-size: clamp(40px, 5vw, 72px);
+  line-height: 0.92;
+  letter-spacing: -0.015em;
+  color: var(--ink);
 }
 
 .sr {
@@ -232,18 +205,22 @@
   min-width: 0;
 }
 
-.corpText b {
+.corpText b,
+.corpText span {
   overflow: hidden;
-  font-size: 14px;
-  font-weight: 600;
-  color: #50545a;
   white-space: nowrap;
   text-overflow: ellipsis;
 }
 
+.corpText b {
+  font-size: 14px;
+  font-weight: 600;
+  color: #50545a;
+}
+
 .corpText span {
   font-size: 12px;
-  color: #9a9ea5;
+  color: #92969d;
 }
 
 .corpBtn {
@@ -260,16 +237,6 @@
 .open {
   background-color: var(--wall);
   background-image: var(--wall-texture);
-}
-
-.openNote {
-  position: absolute;
-  top: 30px;
-  right: 40px;
-  margin: 0;
-  font: 700 24px / 1 var(--c-hand);
-  color: var(--blue);
-  rotate: -2deg;
 }
 
 .cell {
@@ -310,29 +277,26 @@
 }
 
 .miniFlyer small {
-  font: 800 3.8cqh / 1 var(--c-sans);
-  letter-spacing: 0.24em;
-  text-transform: uppercase;
+  font: 800 max(12px, 6cqh) / 1 var(--c-sans);
 }
 
 .miniFlyer b {
   margin-top: 2cqh;
-  font: 400 13cqh / 0.86 var(--c-block);
-  letter-spacing: -0.05em;
-  text-transform: uppercase;
+  font-family: var(--c-sans);
+  font-weight: 800;
+  font-variation-settings:
+    "wdth" 100,
+    "opsz" 96;
+  font-size: 15cqh;
+  line-height: 0.84;
+  letter-spacing: -0.04em;
   mix-blend-mode: multiply;
-}
-
-.miniFlyer > span:not([class]) {
-  margin-top: auto;
-  font: 700 4.6cqh / 1 var(--c-sans);
-  color: var(--ink);
 }
 
 .miniTabs {
   display: flex;
   height: 16cqh;
-  margin: 4cqh -6cqh 0;
+  margin: auto -6cqh 0;
   border-top: 1px dashed rgb(43 71 207 / 0.5);
 }
 
@@ -345,7 +309,7 @@
   border-left: 0;
 }
 
-.miniRescue {
+.miniMic {
   width: min(78cqh, 92cqw);
   padding: 3.5cqh 3.5cqh 5cqh;
   background: var(--blush);
@@ -353,27 +317,16 @@
   rotate: 3deg;
 }
 
-.miniRescue svg {
+.miniMic svg {
   display: block;
   width: 100%;
   height: auto;
 }
 
-.miniRescue b {
+.miniMic b {
   display: block;
   margin-top: 4cqh;
-  font: 400 6.6cqh / 1 var(--c-block);
-  letter-spacing: -0.04em;
-  text-transform: uppercase;
-}
-
-.miniRescue small {
-  display: block;
-  margin-top: 2.4cqh;
-  font: 500 3.4cqh / 1 var(--font-geist-mono);
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--ink);
+  font: 400 max(12px, 7cqh) / 1.05 var(--c-sticker);
 }
 
 .miniSticker {
@@ -424,14 +377,7 @@
 
 .miniSeed b {
   margin-top: 6cqh;
-  font: italic 400 9cqh / 0.95 var(--font-instrument-serif);
-}
-
-.miniSeed small {
-  margin-top: auto;
-  font: 500 3.4cqh / 1 var(--font-geist-mono);
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  font: 700 max(14px, 11cqh) / 0.95 var(--c-hand);
 }
 
 .miniChoir {
@@ -464,13 +410,8 @@
 }
 
 .miniChoir b {
-  font: 400 12cqh / 0.95 var(--c-sticker);
+  font: 400 max(12px, 10cqh) / 1 var(--c-sticker);
   color: var(--pink);
-}
-
-.miniChoir small {
-  margin-top: 3cqh;
-  font: 600 6cqh / 1 var(--c-hand);
 }
 
 .miniTag {
@@ -500,22 +441,20 @@
 }
 
 .miniTag small {
-  font: 500 3.6cqh / 1 var(--font-geist-mono);
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
+  font: 700 max(12px, 5cqh) / 1 var(--c-sans);
 }
 
 .miniTag b {
   margin-top: 1.6cqh;
-  font: 400 8.4cqh / 0.95 var(--c-block);
-  letter-spacing: -0.04em;
-  text-transform: uppercase;
+  font-family: var(--c-sans);
+  font-weight: 800;
+  font-variation-settings:
+    "wdth" 100,
+    "opsz" 96;
+  font-size: max(13px, 10cqh);
+  line-height: 0.95;
+  letter-spacing: -0.03em;
   color: var(--orange);
-}
-
-.miniTag > span:not([class]) {
-  margin-top: 3cqh;
-  font: 600 6cqh / 1 var(--c-hand);
 }
 
 /* The line you drag. */
@@ -583,36 +522,6 @@
   outline-offset: 4px;
 }
 
-.tagLeft,
-.tagRight {
-  position: absolute;
-  z-index: 4;
-  bottom: 14px;
-  padding: 6px 10px;
-  border-radius: 999px;
-  font-size: 12px;
-  line-height: 1;
-  pointer-events: none;
-}
-
-.tagLeft {
-  left: 14px;
-  background: #fff;
-  color: #8a8d93;
-  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
-  box-shadow: 0 1px 2px rgb(0 0 0 / 0.1);
-}
-
-.tagRight {
-  right: 14px;
-  border-radius: 2px;
-  background: var(--ink);
-  color: var(--paper);
-  font-family: var(--c-block);
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-}
-
 @media (max-width: 759px) {
   .title {
     grid-template-columns: 1fr;
@@ -628,7 +537,7 @@
     top: 92px;
     left: 14px;
     right: 14px;
-    bottom: 48px;
+    bottom: 24px;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     grid-template-rows: repeat(3, minmax(0, 1fr));
     gap: 12px;
@@ -668,19 +577,9 @@
     font-size: 12px;
   }
 
-  .corpText span {
-    font-size: 10.5px;
-  }
-
   .corpBtn {
     padding: 5px;
-    font-size: 11px;
-  }
-
-  .openNote {
-    top: 58px;
-    right: 16px;
-    font-size: 19px;
+    font-size: 12px;
   }
 
   .knob {

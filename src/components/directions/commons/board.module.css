@@ -1,13 +1,17 @@
 /*
-  A board: a wall with a frame of pinned things on it. --u is one board unit.
-  Wide screens lay the frame out 144 units across, phones 56 across, so the
-  whole arrangement scales like a printed sheet.
+  A board: a wall with a frame of pinned things on it. --bu is one board
+  unit. Wide screens lay the frame out 144 units across, so the whole
+  arrangement scales like a printed sheet. Phones are 56 units across and
+  stack things one under another, so nothing can land on top of something
+  it shouldn't. --u is the unit a thing is drawn in: the board unit on a wide
+  board, and on a phone whatever makes it as wide as it hangs there (--mw).
 */
 
 .board {
   position: relative;
   container-type: inline-size;
-  --u: calc(min(100cqw, 1640px) / 144);
+  --bu: calc(min(100cqw, 1640px) / 144);
+  --u: var(--bu);
   display: grid;
   align-content: center;
   overflow: clip;
@@ -16,23 +20,27 @@
 
 .frame {
   position: relative;
-  width: calc(144 * var(--u));
-  height: calc(var(--h) * var(--u));
+  width: calc(144 * var(--bu));
+  height: calc(var(--h) * var(--bu));
   margin-inline: auto;
 }
 
 @media (max-width: 999px) {
   .board {
-    --u: calc(min(100cqw, 620px) / 56);
+    --bu: calc(min(100cqw, 620px) / 56);
   }
 
   .frame {
-    width: calc(56 * var(--u));
-    height: calc(var(--mh) * var(--u));
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    width: calc(56 * var(--bu));
+    height: auto;
+    padding-bottom: calc(8 * var(--bu));
   }
 }
 
-/* The strip across the top of a board: the label maker's brand, links, reset. */
+/* The strip across the top of a board: the label maker's brand and links. */
 .bar {
   position: absolute;
   z-index: 1000000;
@@ -49,28 +57,57 @@
   pointer-events: auto;
 }
 
-.reset {
+.bar > :last-child:not(:first-child) {
   margin-left: auto;
+}
+
+/* The foot of the board. It sticks to the bottom of the screen while the
+   board is in view, and holds the way to put everything back, above the
+   directions switcher, which takes the bottom 60px. */
+.dock {
+  position: sticky;
+  z-index: 1000000;
+  bottom: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+.reset {
+  position: absolute;
+  right: clamp(14px, 2vw, 28px);
+  bottom: 76px;
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  height: 34px;
-  padding: 0 14px 0 11px;
+  gap: 8px;
+  height: 44px;
+  padding: 0 18px 0 14px;
   border: 0;
   border-radius: 999px;
   background: var(--paper);
   color: var(--ink);
   box-shadow:
     0 0 0 1px rgb(30 24 12 / 0.12),
-    0 6px 16px -6px rgb(30 24 12 / 0.35);
-  font: 600 13px / 1 var(--c-sans);
+    0 8px 20px -8px rgb(30 24 12 / 0.45);
+  font: 600 15px / 1 var(--c-sans);
+  white-space: nowrap;
   cursor: pointer;
   opacity: 0;
-  translate: 0 -6px;
+  translate: 0 8px;
   pointer-events: none;
   transition:
     opacity 0.25s ease,
     translate 0.25s ease;
+}
+
+@media (max-width: 999px) {
+  .reset {
+    right: 50%;
+    translate: 50% 8px;
+  }
+
+  .reset[data-show] {
+    translate: 50% 0;
+  }
 }
 
 .reset[data-show] {
@@ -80,8 +117,8 @@
 }
 
 .reset svg {
-  width: 15px;
-  height: 15px;
+  width: 16px;
+  height: 16px;
   fill: none;
   stroke: currentColor;
   stroke-width: 1.8;
@@ -93,12 +130,17 @@
   background: var(--yellow);
 }
 
+.reset:focus-visible {
+  outline: 2px solid var(--pink);
+  outline-offset: 3px;
+}
+
 /* Anything pinned up. */
 .item {
   position: absolute;
-  left: calc(var(--x) * var(--u));
-  top: calc(var(--y) * var(--u));
-  width: calc(var(--w) * var(--u));
+  left: calc(var(--x) * var(--bu));
+  top: calc(var(--y) * var(--bu));
+  width: calc(var(--w) * var(--bu));
   --rot: var(--r);
   translate: calc(var(--dx, 0) * var(--u)) calc(var(--dy, 0) * var(--u));
   transform: rotate(calc(var(--rot) * 1deg + var(--tilt, 0deg))) scale(var(--lift, 1));
@@ -122,9 +164,31 @@
 
 @media (max-width: 999px) {
   .item {
-    left: calc(var(--mx) * var(--u));
-    top: calc(var(--my) * var(--u));
+    --u: calc(var(--bu) * var(--mw) / var(--w));
+    position: relative;
+    flex: none;
+    left: auto;
+    top: auto;
+    width: calc(var(--mw) * var(--bu));
+    margin: calc(var(--my) * var(--bu)) 0 0 calc(var(--mx) * var(--bu));
     --rot: var(--mr);
+  }
+
+  .item[data-phone="over"] {
+    position: absolute;
+    left: calc(var(--mx) * var(--bu));
+    top: calc(var(--my) * var(--bu));
+    margin: 0;
+  }
+
+  /* Hidden without display: none, which would replay the pin-up when the
+     window widens again. */
+  .item[data-phone="off"] {
+    position: absolute;
+    top: 0;
+    left: 0;
+    visibility: hidden;
+    pointer-events: none;
   }
 }
 
@@ -180,7 +244,7 @@
   border: 0;
   background: var(--ink);
   color: var(--paper);
-  font: 600 12px / 1 var(--c-sans);
+  font: 600 13px / 1 var(--c-sans);
 }
 
 .grip:focus-visible {
@@ -278,13 +342,16 @@
 
 .spot {
   position: absolute;
-  left: calc(var(--x) * var(--u));
-  top: calc(var(--y) * var(--u));
+  left: calc(var(--x) * var(--bu));
+  top: calc(var(--y) * var(--bu));
 }
 
 @media (max-width: 999px) {
   .spot {
-    left: calc(var(--mx) * var(--u));
-    top: calc(var(--my) * var(--u));
+    position: relative;
+    flex: none;
+    left: auto;
+    top: auto;
+    margin: calc(var(--my) * var(--bu)) 0 0 calc(var(--mx) * var(--bu));
   }
 }
