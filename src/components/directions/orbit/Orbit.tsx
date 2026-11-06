@@ -10,14 +10,15 @@ const LAST = CHAPTERS.length - 1;
 
 // What the canvas shows in each chapter, for screen readers.
 export const FIGURES = [
-  "People drift in open space, not yet in groups.",
-  "Nine groups packed into three closed boxes named FriendCorp, WhatChat and NextFence.",
+  "Nine groups packed into three closed boxes named FriendCorp, WhatChat and NextFence. No Boys Book Club is one of them, inside FriendCorp.",
   "The boxes break. Each group keeps its shape around its own account.",
   "Five apps orbit No Boys Book Club and link to it.",
   "No Boys Book Club moves from host A to host B with all its members.",
   "Twelve groups and six apps form one network, with doors for friends and family, organizers and builders.",
 ];
 const pad = (n: number) => String(n).padStart(2, "0");
+// Chapters are numbered from 01 on the page.
+export const num = (i: number) => pad(i + 1);
 
 // The page is the network: a sticky canvas, with a scroll story in a narrow
 // column beside it. Each chapter sets where the people on the canvas go.
@@ -40,10 +41,8 @@ export function Orbit() {
     const cs = getComputedStyle(root);
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const sansVar = cs.getPropertyValue("--orbit-sans").trim();
-    const monoVar = cs.getPropertyValue("--orbit-mono").trim();
     const sim = new OrbitSim(canvas, {
       sans: `${sansVar ? `${sansVar}, ` : ""}system-ui, sans-serif`,
-      mono: `${monoVar ? `${monoVar}, ` : ""}ui-monospace, monospace`,
       reduced,
       onInfo: (info) => {
         setHubs(info.hubs);
@@ -72,8 +71,12 @@ export function Orbit() {
         const st = stage.getBoundingClientRect();
         const r = head.getBoundingClientRect();
         sim.setQuiet({ x: r.left - st.left, y: r.top - st.top, w: r.width, h: r.height });
+        // On phones the walled gardens centre in the room above the opening's
+        // text, measured from the top of the story so scrolling doesn't move it.
+        const top = stage.parentElement?.getBoundingClientRect().top ?? st.top;
+        sim.setFloor(r.top - top);
       }
-      sim.setScroll(active, local);
+      sim.setScroll(CHAPTERS[active].scene, local);
       root.style.setProperty("--progress", String(Math.min(1, (active + local) / LAST)));
       if (active !== current) {
         current = active;
@@ -114,7 +117,7 @@ export function Orbit() {
     canvas.addEventListener("pointermove", onMove);
     canvas.addEventListener("pointerleave", onLeave);
     canvas.addEventListener("click", onClick);
-    document.fonts?.ready.then(() => sim.setScroll(Math.max(0, current), 0));
+    document.fonts?.ready.then(() => sim.setScroll(CHAPTERS[Math.max(0, current)].scene, 0));
 
     return () => {
       cancelAnimationFrame(frame);
@@ -168,7 +171,7 @@ export function Orbit() {
             </Link>
             <span className={s.tag}>A proposed standard for groups on atproto</span>
             <span className={s.mstat} aria-hidden="true">
-              {pad(chapter)} / {pad(LAST)}
+              {num(chapter)} / {num(LAST)}
             </span>
             <Link href="/docs/" className={s.docs}>
               Docs
@@ -190,7 +193,7 @@ export function Orbit() {
                 aria-current={chapter === i ? "step" : undefined}
               >
                 <span className={s.railName}>{c.kicker}</span>
-                <span className={s.railNum}>{pad(i)}</span>
+                <span className={s.railNum}>{num(i)}</span>
                 <span className={s.tick} />
               </button>
             ))}
@@ -198,7 +201,7 @@ export function Orbit() {
 
           <aside className={s.readout} aria-label="Figure notes">
             <p className={s.fig}>
-              Fig. {pad(chapter)} <span>{CHAPTERS[chapter].kicker}</span>
+              Fig. {num(chapter)} <span>{CHAPTERS[chapter].kicker}</span>
             </p>
             <dl>
               {readout.map(([k, v]) => (
@@ -248,13 +251,8 @@ export function Orbit() {
             data-step={0}
           >
             <div className={s.head} ref={headRef}>
-              <h1 className={s.headline}>
-                Groups,
-                <span>set free.</span>
-              </h1>
-              <p className={s.lede}>
-                Open Social is a proposed open standard for groups on the open social web.
-              </p>
+              <h1 className={s.display}>{CHAPTERS[0].title}</h1>
+              <p className={s.body}>{CHAPTERS[0].body}</p>
             </div>
             <p className={s.cue} aria-hidden="true">
               <span />
@@ -278,11 +276,9 @@ export function Orbit() {
               >
                 <div className={s.stepInner}>
                   <p className={s.num} aria-hidden="true">
-                    {pad(i)}
-                    <small>/{pad(LAST)}</small>
+                    {num(i)}
                   </p>
-                  <p className={s.kicker}>{c.kicker}</p>
-                  <h2 className={s.title} id={`orbit-ch-${i}`}>
+                  <h2 className={c.big ? s.display : s.title} id={`orbit-ch-${i}`}>
                     {c.title}
                   </h2>
                   <p className={s.body}>{c.body}</p>

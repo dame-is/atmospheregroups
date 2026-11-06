@@ -136,9 +136,6 @@ interface Layout {
   hubs: V[];
   hubSide: ("left" | "right")[];
   apps5: V[];
-  c0: number;
-  c1: number;
-  c1l: V;
 }
 
 export interface HubPoint {
@@ -154,7 +151,6 @@ export interface SimInfo {
 
 interface Options {
   sans: string;
-  mono: string;
   reduced: boolean;
   /** Room to keep clear along the top of the picture, for controls over it. */
   insetTop?: number;
@@ -171,7 +167,9 @@ const GOLDEN = 2.399963229728653;
 const STAGGER = 520;
 const ORBIT_SPEED = 0.11;
 
-// Per chapter: [box, walls, free, apps, zones, net, friends]
+// Per scene: [box, walls, free, apps, zones, net, friends]. Scene 0 is people
+// before there are any groups; the stories start at scene 1, the walled
+// gardens, and each chapter in data.ts names its scene.
 const TARGETS: number[][] = [
   [0, 0, 0, 0, 0, 0, 1],
   [1, 1, 0, 0, 0, 0, 0],
@@ -182,6 +180,8 @@ const TARGETS: number[][] = [
 ];
 
 const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+// Labels are in sentence case: "group account" reads "Group account".
+const sentence = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 const smooth = (a: number, b: number, v: number) => {
   const t = clamp((v - a) / (b - a));
@@ -260,8 +260,8 @@ export class OrbitSim {
   private sats: Sat[] = [];
   private frags: Frag[] = [];
   private L: Layout | null = null;
-  private ch = 0;
-  private prevCh = 0;
+  private ch = 1;
+  private prevCh = 1;
   private chAt = 0;
   private local = 0;
   private t = 0;
@@ -272,7 +272,9 @@ export class OrbitSim {
   private built = "";
   private first = true;
   private quiet: Rect | null = null;
-  private v = { box: 0, walls: 0, free: 0, apps: 0, zones: 0, net: 0, friends: 1, travel: 0 };
+  private floor: number | null = null;
+  private laidAt = 0;
+  private v = { box: 0, walls: 0, free: 0, apps: 0, zones: 0, net: 0, friends: 0, travel: 0 };
   private pointer = { x: -1e4, y: -1e4, on: false };
   private hover: Hover | null = null;
   private focus = -1;
@@ -319,6 +321,23 @@ export class OrbitSim {
   // The area under the first screen's headline, kept quiet so it reads.
   setQuiet(r: Rect | null) {
     this.quiet = r;
+  }
+
+  // On phones, where the chapter's text starts, so the walled gardens can sit
+  // centred in the room between the header and the text.
+  setFloor(y: number | null) {
+    const next = y === null ? null : Math.round(y);
+    if (
+      next === this.floor ||
+      (next !== null && this.floor !== null && Math.abs(next - this.floor) < 2)
+    )
+      return;
+    this.floor = next;
+    if (!this.L?.mobile) return;
+    // Moments after the first layout, place everyone again rather than glide.
+    if (performance.now() - this.laidAt < 800) this.first = true;
+    this.layout();
+    this.kick();
   }
 
   setInView(on: boolean) {
@@ -553,7 +572,9 @@ export class OrbitSim {
     let colRight = 0;
     const inset = this.opts.insetTop ?? 0;
     if (mobile) {
-      const top = 78 + inset;
+      // Phones keep their controls low and the header clear, so the picture
+      // needs no extra room at the top.
+      const top = 78;
       // The picture takes the top half; the chapter text gets the rest.
       region = { x: 18, y: top, w: W - 36, h: Math.max(240, H * 0.53 - top) };
     } else {
@@ -578,31 +599,75 @@ export class OrbitSim {
     }
 
     // Chapter 1: walled gardens. Each group is a column block in a box.
-    const gardenRows = mobile ? [10, 8, 7] : [12, 10, 8];
+    // Phones keep the boxes short, so the squares can be bigger and the two
+    // lower boxes come out wide enough for their names.
+    const gardenRows = mobile ? [8, 5, 5] : [12, 10, 8];
     const plan = GARDENS.map((gd, k) => {
       const gids: number[] = [];
       this.groups.forEach((g, i) => {
         if (!g.fresh && GROUPS[i].garden === k) gids.push(i);
       });
+      // The book club sits at the right end of its box, clear of the
+      // product tab, so its name can hang off it.
+      if (gids[0] === 0) gids.push(gids.shift() as number);
       const rows = gardenRows[k];
       const cols = gids.map((i) => Math.ceil(this.groups[i].n / rows));
       return { gd, gids, rows, cols };
     });
     const fcUnits = plan[0].cols.reduce((a, b) => a + b, 0) + (plan[0].cols.length - 1) * 1.4 + 2.6;
+    // Phones stack the boxes: FriendCorp on top with the book club's name
+    // beside it, the other two in a row below, small enough to fit above the
+    // chapter's text. Top to bottom: a tab, FriendCorp, its caption and the
+    // next tab, the row, its caption.
+    // Room for the book club's name beside the box: the leader, then the
+    // name as drawIndoorTitle sets it (12.5px, a touch larger on phones).
+    this.ctx.font = `500 14px ${this.opts.sans}`;
+    this.ctx.letterSpacing = "0px";
+    const LABEL_ROOM = this.ctx.measureText(this.groups[0].name).width + 21 + 8;
+    const stackRows = gardenRows[0] + Math.max(gardenRows[1], gardenRows[2]) + 5.2;
+    // The boxes fill the room above the chapter's text when the page has said
+    // where that starts, and otherwise the top half of the screen.
+    const stackH = Math.max(160, (this.floor !== null ? this.floor - 24 : H * 0.53) - region.y);
     const sb = mobile
-      ? clamp((region.w * 0.62) / fcUnits, 5, 11)
+      ? clamp(
+          Math.min((region.w - LABEL_ROOM - 10) / fcUnits, (stackH - 84) / stackRows),
+          5,
+          W > 600 ? 15 : 11,
+        )
       : clamp((region.w * 0.5) / fcUnits, 7, 13);
-    const anchors = mobile
-      ? [rel(0.5, 0.21), rel(0.27, 0.82), rel(0.76, 0.84)]
-      : [rel(0.27, 0.42), rel(0.8, 0.18), rel(0.62, 0.84)];
+    // A box is never narrower than its own product tab; any extra room is
+    // shared out on both sides of the groups inside.
+    const sizes = plan.map((pl) => {
+      const inner = (pl.cols.reduce((a, b) => a + b, 0) + (pl.cols.length - 1) * 1.4) * sb;
+      return {
+        inner,
+        w: Math.max(inner + 2.6 * sb, this.tabWidth(pl.gd.name, mobile) + 4),
+        h: (pl.rows + 2.6) * sb,
+      };
+    });
+    let corners: V[];
+    if (mobile) {
+      const [fc, a, b] = sizes;
+      const total = 18 + fc.h + 48 + Math.max(a.h, b.h) + 18;
+      const top = region.y + 18 + Math.max(0, (stackH - total) / 2);
+      const rowX = region.x + (region.w - (a.w + 24 + b.w)) / 2;
+      corners = [
+        { x: region.x + (region.w - fc.w - LABEL_ROOM) / 2, y: top },
+        { x: rowX, y: top + fc.h + 48 },
+        { x: rowX + a.w + 24, y: top + fc.h + 48 },
+      ];
+    } else {
+      const anchors = [rel(0.27, 0.42), rel(0.8, 0.18), rel(0.62, 0.84)];
+      corners = anchors.map((p, k) => ({
+        x: clamp(p.x - sizes[k].w / 2, region.x, region.x + region.w - sizes[k].w),
+        y: p.y - sizes[k].h / 2,
+      }));
+    }
     const gardens: Garden[] = plan.map((pl, k) => {
       const pad = sb * 1.3;
-      const innerW = pl.cols.reduce((a, b) => a + b, 0) * sb + (pl.cols.length - 1) * sb * 1.4;
-      const w = innerW + pad * 2;
-      const h = pl.rows * sb + pad * 2;
-      const x = clamp(anchors[k].x - w / 2, region.x, region.x + region.w - w);
-      const y = anchors[k].y - h / 2;
-      let cx = x + pad;
+      const { w, h, inner } = sizes[k];
+      const { x, y } = corners[k];
+      let cx = x + (w - inner) / 2;
       pl.gids.forEach((gid, j) => {
         const g = this.groups[gid];
         const cw = pl.cols[j] * sb;
@@ -752,32 +817,6 @@ export class OrbitSim {
     const g5 = items5.slice(0, this.groups.length);
     const apps5 = items5.slice(this.groups.length);
 
-    // A person to point at on the first screen, and one indoors.
-    let c0 = 0;
-    let bd = Number.POSITIVE_INFINITY;
-    const aim = mobile ? { x: 0.62, y: 0.22 } : { x: 0.72, y: 0.3 };
-    this.people.forEach((p, i) => {
-      const d = (p.hx - aim.x) ** 2 + (p.hy - aim.y) ** 2;
-      if (d < bd) {
-        bd = d;
-        c0 = i;
-      }
-    });
-    const fc = gardens[0].rect;
-    let c1: number;
-    let c1l: V;
-    if (mobile) {
-      const last = plan[0].gids[plan[0].gids.length - 1];
-      c1 = this.members[last][0];
-      const p = this.people[c1];
-      // Keep the note below the header on short screens.
-      c1l = { x: p.sx - 22, y: Math.max(fc.y - 34, region.y - 4) };
-    } else {
-      c1 = this.members[0][3];
-      const p = this.people[c1];
-      c1l = { x: fc.x - 26, y: p.sy };
-    }
-
     this.L = {
       mobile,
       region,
@@ -799,11 +838,9 @@ export class OrbitSim {
       hubs,
       hubSide,
       apps5,
-      c0,
-      c1,
-      c1l,
     };
 
+    if (!this.laidAt) this.laidAt = performance.now();
     if (this.first) {
       this.first = false;
       for (const p of this.people) {
@@ -1173,12 +1210,22 @@ export class OrbitSim {
 
   // ------------------------------------------------------------------- draw
 
-  private font(size: number, mono: boolean, weight = 400) {
-    const fam = mono ? this.opts.mono : this.opts.sans;
+  // A box's product tab: its name, then a lock. Sets the tab's font.
+  private tabWidth(name: string, mobile: boolean) {
+    const c = this.ctx;
+    c.font = `500 11px ${this.opts.sans}`;
+    c.letterSpacing = "0px";
+    return c.measureText(name).width + (mobile ? 26 : 30);
+  }
+
+  // One typeface throughout. Notes (small) are a size up from the number
+  // asked for, so they stay legible in sentence case.
+  private font(size: number, small: boolean, weight = 400) {
+    const base = small ? size + 1 : size;
     // Phones get slightly larger labels; the figure is small there.
-    const px = this.L?.mobile ? Math.round(size * 1.1 * 2) / 2 : size;
-    this.ctx.font = `${weight} ${px}px ${fam}`;
-    this.ctx.letterSpacing = mono ? "0.04em" : "0px";
+    const px = this.L?.mobile ? Math.round(base * 1.1 * 2) / 2 : base;
+    this.ctx.font = `${weight} ${px}px ${this.opts.sans}`;
+    this.ctx.letterSpacing = "0px";
   }
 
   private bg() {
@@ -1343,17 +1390,20 @@ export class OrbitSim {
       }
       c.fill();
     }
-    // Indoors: everyone is a grey square in a grid.
+    // Indoors: everyone is a square in a grid, grey but for the book club,
+    // the group the story follows.
     if (box > 0.01 && ch !== 5) {
-      c.fillStyle = GREY;
       c.globalAlpha = box;
       const sq = L.sb * 0.66;
-      c.beginPath();
-      for (const p of people) {
-        if (p.g < 0) continue;
-        c.rect(p.x - sq / 2, p.y - sq / 2, sq, sq);
+      for (const ink of [false, true]) {
+        c.fillStyle = ink ? INK : GREY;
+        c.beginPath();
+        for (const p of people) {
+          if (p.g < 0 || (p.g === 0) !== ink) continue;
+          c.rect(p.x - sq / 2, p.y - sq / 2, sq, sq);
+        }
+        c.fill();
       }
-      c.fill();
     }
   }
 
@@ -1394,18 +1444,17 @@ export class OrbitSim {
       c.setLineDash([]);
       // Product tab.
       c.globalAlpha = clamp(w * 1.6 - 0.4);
-      this.font(10, true);
-      const name = gd.name.toUpperCase();
-      const tw = c.measureText(name).width + 30;
+      const name = gd.name;
+      const tw = this.tabWidth(gd.name, L.mobile);
       const th = 18;
       c.fillStyle = INK;
       c.fillRect(Math.round(x), Math.round(y - th), Math.round(tw), th);
       c.fillStyle = PAPER;
       c.textBaseline = "middle";
       c.textAlign = "left";
-      c.fillText(name, Math.round(x) + 8, Math.round(y - th / 2) + 0.5);
+      c.fillText(name, Math.round(x) + (L.mobile ? 7 : 8), Math.round(y - th / 2) + 0.5);
       // A small lock.
-      const lx = Math.round(x + tw - 13);
+      const lx = Math.round(x + tw - (L.mobile ? 12 : 13));
       const ly = Math.round(y - th / 2);
       c.strokeStyle = PAPER;
       c.lineWidth = 1.1;
@@ -1416,7 +1465,7 @@ export class OrbitSim {
       // Caption.
       this.font(L.mobile ? 9 : 10, true);
       c.textBaseline = "top";
-      const cap = L.mobile ? "export: none" : `${gd.owner} · export: none`;
+      const cap = L.mobile ? "No export" : `${gd.owner} · No export`;
       this.label(cap, Math.round(x), Math.round(y + h + 8), INK_2, halo);
     }
   }
@@ -1504,9 +1553,61 @@ export class OrbitSim {
       this.label(small ? g.short : g.name, g.x, y, INK, halo);
       if (!small || this.focus === i) {
         this.font(10, true);
-        this.label(g.fresh ? "new group" : `${g.members} members`, g.x, y + 17, INK_2, halo);
+        this.label(g.fresh ? "New group" : `${g.members} members`, g.x, y + 17, INK_2, halo);
       }
     });
+  }
+
+  // Indoors, the book club's name hangs off its compartment the way it hangs
+  // over the group later: above the box on wide screens, and beside it on
+  // phones, where the header leaves no room above.
+  private drawIndoorTitle(alpha: number) {
+    const L = this.L;
+    const cp = this.groups[0].comp;
+    if (!L || !cp || alpha < 0.02) return;
+    const c = this.ctx;
+    const halo = this.bg();
+    const box = L.gardens[0].rect;
+    const g = this.groups[0];
+    const m = L.sb * 0.45;
+    let dx: number;
+    let dy: number;
+    c.globalAlpha = alpha;
+    c.strokeStyle = INK;
+    c.lineWidth = 1;
+    c.beginPath();
+    if (L.mobile) {
+      const y = Math.round(cp.y + cp.h * 0.3) + 0.5;
+      dx = Math.round(box.x + box.w + 14) + 0.5;
+      dy = y;
+      c.moveTo(cp.x + cp.w + m, y);
+      c.lineTo(dx, y);
+    } else {
+      dx = Math.round(cp.x + cp.w / 2) + 0.5;
+      dy = box.y - 26;
+      c.moveTo(dx, cp.y - m);
+      c.lineTo(dx, dy);
+    }
+    c.stroke();
+    c.fillStyle = INK;
+    c.beginPath();
+    c.arc(dx, dy, 2, 0, TAU);
+    c.fill();
+    c.textBaseline = "alphabetic";
+    const sub = `${g.members} members`;
+    if (L.mobile) {
+      c.textAlign = "left";
+      this.font(12.5, false, 500);
+      this.label(g.name, dx + 7, dy + 4, INK, halo);
+      this.font(10, true);
+      this.label(sub, dx + 7, dy + 18, INK_2, halo);
+    } else {
+      c.textAlign = "center";
+      this.font(14, false, 500);
+      this.label(g.name, dx, dy - 22, INK, halo);
+      this.font(10, true);
+      this.label(sub, dx, dy - 8, INK_2, halo);
+    }
   }
 
   // The featured group's title, hung above its orbits on a leader line.
@@ -1539,7 +1640,7 @@ export class OrbitSim {
     this.font(L.mobile ? 12.5 : 14, false, 500);
     this.label(g.name, g.x, ty, INK, halo);
     this.font(10, true);
-    this.label(sub.toUpperCase(), g.x, ty + 14, INK_2, halo);
+    this.label(sentence(sub), g.x, ty + 14, INK_2, halo);
   }
 
   private drawOrbits() {
@@ -1615,7 +1716,7 @@ export class OrbitSim {
       c.textBaseline = "middle";
       const right = s.x < this.W - 130;
       c.textAlign = right ? "left" : "right";
-      this.label(s.def.name.toUpperCase(), s.x + (right ? r + 6 : -r - 6), s.y + 0.5, INK, halo);
+      this.label(s.def.name, s.x + (right ? r + 6 : -r - 6), s.y + 0.5, INK, halo);
     }
   }
 
@@ -1627,8 +1728,8 @@ export class OrbitSim {
     const { A, B, zoneR } = L;
     const halo = this.bg();
     const zones: [V, string, string, string][] = [
-      [A, "HOST A", "host-a.example", ACCENT.sky],
-      [B, "HOST B", "host-b.example", ACCENT.field],
+      [A, "Host A", "host-a.example", ACCENT.sky],
+      [B, "Host B", "host-b.example", ACCENT.field],
     ];
     for (const [p, name, host, col] of zones) {
       c.globalAlpha = a * 0.09;
@@ -1813,26 +1914,17 @@ export class OrbitSim {
     this.font(10, true);
     c.textAlign = dir === 1 ? "right" : "left";
     c.textBaseline = "middle";
-    this.label(text.toUpperCase(), lx, ly + 0.5, INK, halo);
+    this.label(sentence(text), lx, ly + 0.5, INK, halo);
   }
 
   private drawCallouts(now: number) {
     const L = this.L;
     if (!L) return;
-    const c = this.ctx;
     const since = this.opts.reduced ? 1e9 : now - this.chAt;
     const a = smooth(900, 1400, since);
     const ch = this.ch;
-    if (ch === 0) {
-      const p = this.people[L.c0];
-      const text = "1 person, no group yet";
-      this.font(10, true);
-      const w = c.measureText(text.toUpperCase()).width;
-      const right = p.x + 50 + w < this.W - 16;
-      this.note(p.x, p.y, p.x + (right ? 46 : -46), p.y - 32, text, a * this.v.friends);
-    } else if (ch === 1) {
-      const p = this.people[L.c1];
-      this.note(p.x, p.y, L.c1l.x, L.c1l.y, `user_${p.uid}`, a * clamp(this.v.walls * 2 - 1));
+    if (ch === 1) {
+      this.drawIndoorTitle(clamp(this.v.walls * 2 - 1) * smooth(300, 900, since));
     } else if (ch === 2) {
       const g = this.groups[0];
       const R = g.R * g.s;
@@ -1942,7 +2034,7 @@ export class OrbitSim {
     this.font(13, false, 500);
     this.label(title, tx, ey + 1, INK, halo);
     this.font(10, true);
-    this.label(sub.toUpperCase(), tx, ey + 15, INK_2, halo);
+    this.label(sentence(sub), tx, ey + 15, INK_2, halo);
   }
 }
 

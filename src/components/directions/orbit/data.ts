@@ -122,9 +122,9 @@ export const NEW_GROUPS: { name: string; short: string; accent: Accent; hub: num
 ];
 
 export const GARDENS = [
-  { name: "FriendCorp", owner: "owner: FriendCorp Inc." },
-  { name: "WhatChat", owner: "owner: WhatChat Inc." },
-  { name: "NextFence", owner: "owner: NextFence Inc." },
+  { name: "FriendCorp", owner: "Owned by FriendCorp Inc." },
+  { name: "WhatChat", owner: "Owned by WhatChat Inc." },
+  { name: "NextFence", owner: "Owned by NextFence Inc." },
 ];
 
 export type Glyph = "book" | "calendar" | "photo" | "chat" | "site" | "plus";
@@ -159,26 +159,24 @@ export const HUBS: { label: string; href: string; path: string; accent: Accent }
 ];
 
 // Draft copy. Short on purpose: the picture carries the story.
+// The story, in order. It opens indoors, on the old way: groups living inside
+// someone else's app. Each chapter names the scene the diagram shows for it
+// (see TARGETS in sim.ts). Big chapters get the display type: the opening,
+// and the breakout, where the walls come down.
 export const CHAPTERS: {
   kicker: string;
   title: string;
   body: string;
+  scene: number;
+  big?: boolean;
   readout: [string, string][];
 }[] = [
   {
-    kicker: "Open space",
-    title: "Groups, set free.",
-    body: "",
-    readout: [
-      ["People", "412"],
-      ["Groups", "none yet"],
-      ["Walls", "0"],
-    ],
-  },
-  {
     kicker: "Walled gardens",
-    title: "Today a group lives inside someone else's app.",
+    title: "Your group lives in someone else's app.",
     body: "FriendCorp owns the room, the member list and the door. Leave the app and you leave the group behind.",
+    scene: 1,
+    big: true,
     readout: [
       ["Groups", "9"],
       ["Inside an app", "9"],
@@ -187,8 +185,10 @@ export const CHAPTERS: {
   },
   {
     kicker: "Breakout",
-    title: "On Open Social, a group has its own account.",
-    body: "Its home is on the open network. The name, the members and the roles belong to the group.",
+    title: "Groups, set free.",
+    body: "On Open Social a group has its own account on the open network. Its name, members and roles belong to the group.",
+    scene: 2,
+    big: true,
     readout: [
       ["Groups", "9"],
       ["Own accounts", "9"],
@@ -199,6 +199,7 @@ export const CHAPTERS: {
     kicker: "Apps come to the group",
     title: "Any app that speaks the standard can show the group.",
     body: "A reading app, a calendar, a chat, the group's own site. Members and roles come along to each one.",
+    scene: 3,
     readout: [
       ["Group", "No Boys Book Club"],
       ["Members", "214"],
@@ -209,9 +210,10 @@ export const CHAPTERS: {
     kicker: "Moving",
     title: "The group can change hosts and keep everything.",
     body: "Same account, same members, same roles. It packs up, moves, and nothing gets left behind.",
+    scene: 4,
     readout: [
       ["Moved", "214 of 214"],
-      ["Roles", "kept"],
+      ["Roles", "Kept"],
       ["Lost", "0"],
     ],
   },
@@ -219,6 +221,7 @@ export const CHAPTERS: {
     kicker: "One network",
     title: "Many groups. One open network.",
     body: "Open Social is a proposed standard, open to anyone who wants to build on it. Pick a way in.",
+    scene: 5,
     readout: [
       ["Groups", "12"],
       ["Apps", "6"],

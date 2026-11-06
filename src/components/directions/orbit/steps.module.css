@@ -25,10 +25,6 @@
   top: 68px;
   left: var(--col-left);
   right: 32px;
-  display: grid;
-  grid-template-columns: 1fr auto;
-  align-items: start;
-  column-gap: 20px;
 }
 
 .segs {
@@ -87,9 +83,8 @@
   display: block;
   margin-top: 9px;
   overflow: hidden;
-  font: 10px / 1 var(--mono);
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
+  font-size: 12px;
+  line-height: 1;
   white-space: nowrap;
   text-overflow: ellipsis;
   color: var(--ink-3);
@@ -111,50 +106,17 @@
   border-radius: 4px;
 }
 
-/* The phone's pause button and hint; wider screens use the deck instead. */
-.ctrls,
-.hint {
-  display: none;
-}
-
-.toggle {
-  all: unset;
-  display: grid;
-  place-items: center;
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  cursor: pointer;
-  background: var(--ink);
-  color: var(--paper);
-}
-
-.toggle:focus-visible {
-  outline: 1.5px solid var(--ink);
-  outline-offset: 3px;
-  border-radius: 50%;
+/* The header's right end. */
+.mastEnd {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-left: auto;
 }
 
 /* While a hold pauses the story, the bar steps back. */
-.story[data-held] .segs,
-.story[data-held] .ctrls {
+.story[data-held] .segs {
   opacity: 0.45;
-}
-
-.hint {
-  grid-column: 1 / -1;
-  margin: 4px 0 0;
-  font: 10.5px / 1.3 var(--mono);
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  color: var(--ink-2);
-  animation: hint-in 0.6s ease 0.8s both;
-}
-
-@keyframes hint-in {
-  from {
-    opacity: 0;
-  }
 }
 
 /* --------------------------------------------- tapping the picture moves */
@@ -200,6 +162,7 @@
 }
 
 .head {
+  width: calc(var(--col-w) + 60px);
   pointer-events: none;
 }
 
@@ -269,9 +232,8 @@
 }
 
 .next small {
-  font: 10.5px / 1 var(--mono);
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
+  font-size: 12.5px;
+  line-height: 1;
   color: var(--ink-2);
   transition: color 0.2s ease;
 }
@@ -391,9 +353,9 @@
   grid-row: 1 / span 2;
   grid-column: 2;
   align-self: center;
-  font: 11px / 1 var(--mono);
+  font-size: 13px;
+  line-height: 1;
   font-style: normal;
-  letter-spacing: 0.04em;
   color: var(--ink-2);
 }
 
@@ -408,9 +370,8 @@
   flex-wrap: wrap;
   gap: 10px 28px;
   margin: 28px 0 0;
-  font: 11px / 1 var(--mono);
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
+  font-size: 13px;
+  line-height: 1;
 }
 
 .std a {
@@ -441,17 +402,15 @@
 }
 
 @media (max-width: 759px), (max-width: 1099px) and (orientation: portrait) {
-  .docs {
-    margin-left: auto;
-  }
-
-  /* Stories-style: thin segments under the header, and just the pause button. */
+  /* Stories-style: thin segments along the very top, the header under them. */
   .story {
-    top: 50px;
+    top: 4px;
     left: 18px;
     right: 18px;
-    align-items: center;
-    column-gap: 12px;
+  }
+
+  header.mast {
+    top: 30px;
   }
 
   .segs {
@@ -466,25 +425,56 @@
     display: none;
   }
 
-  .ctrls {
-    display: flex;
-    transition: opacity 0.25s ease;
-  }
-
-  .hint {
-    display: block;
-  }
-
   .tap {
     inset: 96px 0 0;
   }
 
-  /* The text sits over the picture on its own; no deck. */
+  /* The controls sit low, under the text, where a thumb reaches them; the
+     text sits on them. The chapter's number gives way: the bar shows it. */
   .col {
     display: contents;
   }
 
   .deck {
+    position: absolute;
+    z-index: 4;
+    left: 18px;
+    right: 18px;
+    bottom: 86px;
+    gap: 12px;
+    margin: 0;
+  }
+
+  .back {
+    width: 44px;
+    height: 44px;
+  }
+
+  .play {
+    width: 48px;
+    height: 48px;
+  }
+
+  .ring {
+    width: 60px;
+    height: 60px;
+  }
+
+  .next {
+    flex: 0 1 auto;
+    min-width: 0;
+    height: 44px;
+    gap: 10px;
+    padding: 0 14px 0 18px;
+  }
+
+  .next small {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .num {
     display: none;
   }
 
@@ -493,12 +483,10 @@
     z-index: 4;
     left: 18px;
     right: 18px;
-    top: 34svh;
+    bottom: 160px;
+    width: auto;
+    max-width: 560px;
     margin: 0;
-  }
-
-  .lede {
-    max-width: 22rem;
   }
 
   .panel {
@@ -506,25 +494,28 @@
     z-index: 4;
     left: 18px;
     right: 18px;
-    bottom: 86px;
+    bottom: 160px;
     width: auto;
     max-width: 560px;
     margin: 0;
   }
 
-  .panelTop {
-    display: flex;
-    align-items: flex-end;
-    gap: 14px;
-    margin-bottom: 14px;
-  }
-
-  .panelTop > p {
-    margin: 0;
-  }
-
   .after {
     padding: 56px 18px 32px;
+  }
+
+  /* Short phones: the text sets a size down, so the picture keeps its room. */
+  @media (max-height: 620px) {
+    .head h1,
+    .panel h2 {
+      font-size: 1.5rem;
+    }
+
+    .head p,
+    .panel p {
+      font-size: 14.5px;
+      line-height: 1.4;
+    }
   }
 
   .doors a {
@@ -539,13 +530,11 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .panel,
-  .hint {
+  .panel {
     animation: none;
   }
 
   .segs,
-  .ctrls,
   .segLabel,
   .back,
   .play,

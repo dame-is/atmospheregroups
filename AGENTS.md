@@ -31,6 +31,10 @@ projects that use it. Background: https://discourse.atmosphere.community/t/websi
   open sky. Day and night are a day sky and a night sky (`src/components/sky/`). Colors and
   type are tokens in `src/app/globals.css`. Don't copy design, styles or components from
   atproto.com, bsky.network or the old docs.opensocial.fyi.
+- **Type that doesn't read as machine-made.** One typeface for a design, in sentence case.
+  No all-caps labels, no small eyebrow labels over headings, and no second monospace face
+  for numbers and notes. Monospace is for code only, as in the docs and the lexicon
+  reference.
 - **Content lives in data files.** The audience pages and the landing page's doors read
   `src/content/audiences.ts`; the directory reads `src/content/projects.ts`, which the team
   (later the stewards) curates. Don't add projects on your own; the examples in
