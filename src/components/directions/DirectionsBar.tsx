@@ -14,7 +14,7 @@ export function DirectionsBar() {
       <Link
         href="/directions/"
         className={s.home}
-        aria-current={pathname === "/directions/" ? "page" : undefined}
+        aria-current={pathname === "/directions/" || pathname === "/" ? "page" : undefined}
         aria-label="All directions"
       >
         <span className={s.long}>Directions</span>
