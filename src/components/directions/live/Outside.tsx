@@ -1,37 +1,26 @@
 "use client";
 
-// The last world isn't an app. It's outside: open sky, a green field, the
-// group's avatar up in the sky, and where to go next. The three audience doors
-// read src/content/audiences.ts; the standard links go to the docs and the
-// lexicons. What the visit wrote is in the badge's sheet. Draft copy.
+// The last world isn't an app. It's outside: a green hill under open sky (the
+// 3D hillside, ../hillside), the group's avatar up in the sky, and where to go
+// next. The three audience doors read src/content/audiences.ts; the standard
+// links go to the docs and the lexicons. What the visit wrote is in the
+// badge's sheet. Draft copy.
 
 import Link from "next/link";
 import { AUDIENCES } from "@/content/audiences";
+import { Hillside } from "../hillside/Hillside";
 import { Icon } from "./art";
 import { GroupAvatar } from "./avatar";
 import o from "./outside.module.css";
 import { delay } from "./shared";
 import w from "./world.module.css";
 
-const RAYS = Array.from({ length: 23 }, (_, i) => -1100 + i * 172);
-
 export function Outside({ onInside }: { onInside: () => void }) {
   return (
     <div className={`${w.world} ${o.world}`}>
-      <div className={`${w.bg} ${o.bg}`} aria-hidden="true">
-        <svg
-          aria-hidden="true"
-          className={o.field}
-          viewBox="0 0 1600 600"
-          preserveAspectRatio="none"
-        >
-          {RAYS.map((x) => (
-            <path key={x} d={`M800 0L${800 + (x - 800) * 1.6} 600`} />
-          ))}
-          {[18, 44, 80, 128, 192, 276, 384, 520].map((y) => (
-            <path key={y} d={`M0 ${y}H1600`} />
-          ))}
-        </svg>
+      <div className={w.bg}>
+        <Hillside intro />
+        <div className={o.shade} />
       </div>
       <div className={w.shell}>
         <div className={o.body}>

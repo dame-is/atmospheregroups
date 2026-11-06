@@ -1,44 +1,16 @@
-/* Outside: open sky over a green field, in the page's own voice: Geist, in
-   sentence case. */
+/* Outside: a green hill under open sky (the 3D hillside), in the page's own
+   voice: Geist, in sentence case. The words over the sky are dark, so they
+   read on blue and on the clouds that drift behind them; on a phone they sit
+   on the grass, in white. */
 
 .world {
   --ink: #0b2140;
   --horizon: 46%;
+  --crest: var(--horizon);
+  --lift: none;
   color: var(--ink);
   font-family: var(--font-geist), system-ui, sans-serif;
   background: #2fa24f;
-}
-
-.bg {
-  background: linear-gradient(
-    180deg,
-    #3d9bff 0%,
-    #8ccbff 18%,
-    #d6efff calc(var(--horizon) - 6%),
-    #f3fbff calc(var(--horizon) - 0.5%),
-    #8fe07c var(--horizon),
-    #47b85c calc(var(--horizon) + 14%),
-    #1f8a45 calc(var(--horizon) + 32%),
-    #0f5a2d 100%
-  );
-}
-
-.field {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: var(--horizon);
-  bottom: 0;
-  width: 100%;
-  height: calc(100% - var(--horizon));
-  stroke: rgb(255 255 255 / 0.13);
-  stroke-width: 1.4;
-  fill: none;
-  vector-effect: non-scaling-stroke;
-}
-
-.field path {
-  vector-effect: non-scaling-stroke;
 }
 
 .body {
@@ -87,10 +59,24 @@
   letter-spacing: -0.04em;
 }
 
+.title,
+.lede,
+.draft {
+  text-shadow: var(--lift);
+}
+
+/* White on the grass. */
+.standard a,
+.compare {
+  text-shadow:
+    0 1px 2px rgb(4 40 12 / 0.35),
+    0 2px 18px rgb(4 40 12 / 0.4);
+}
+
 .title em {
   display: block;
   font-style: normal;
-  color: #1a6be0;
+  color: #0c2f78;
 }
 
 .lede {
@@ -98,13 +84,12 @@
   margin: 16px 0 0;
   font-size: clamp(16px, 1.3vw, 19px);
   line-height: 1.5;
-  color: #28466e;
 }
 
 .draft {
   margin: 8px 0 0;
   font-size: 13px;
-  color: #4a6488;
+  color: #14305e;
 }
 
 .doors {
@@ -267,19 +252,19 @@
      it. */
   .world {
     --horizon: calc(var(--chrome, 62px) + 30px);
+    --lift: 0 1px 2px rgb(4 40 12 / 0.35), 0 2px 18px rgb(4 40 12 / 0.4);
     color: #ffffff;
   }
 
-  .bg {
+  /* The grass in shade under the words, so they read on the bright slope. */
+  .shade {
+    position: absolute;
+    inset: 0;
     background: linear-gradient(
       180deg,
-      #3d9bff 0%,
-      #9ed4ff calc(var(--horizon) * 0.55),
-      #dff3ff calc(var(--horizon) - 6px),
-      #8fe07c var(--horizon),
-      #3aa956 calc(var(--horizon) + 26px),
-      #1d8241 55%,
-      #0f5a2d 100%
+      rgb(6 44 16 / 0) var(--horizon),
+      rgb(6 44 16 / 0.3) calc(var(--horizon) + 90px),
+      rgb(6 44 16 / 0.22) 100%
     );
   }
 
@@ -299,12 +284,11 @@
   }
 
   .lede {
-    color: rgb(255 255 255 / 0.92);
     font-size: 17px;
   }
 
   .draft {
-    color: rgb(255 255 255 / 0.75);
+    color: rgb(255 255 255 / 0.8);
   }
 
   .doors {

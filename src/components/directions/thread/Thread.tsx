@@ -304,6 +304,8 @@ export function Thread() {
   const [sent, setSent] = useState<Door["slug"][]>([]);
   // How far FriendCorp has slid, from the scroll: see DECAY_AT.
   const [decay, setDecay] = useState(0);
+  // Whether the group has moved out, for the sky behind.
+  const [open, setOpen] = useState(false);
 
   useEffect(() => {
     const root = rootRef.current;
@@ -346,6 +348,7 @@ export function Thread() {
       flags[name] = on;
       root.toggleAttribute(`data-${name}`, on);
       if (name === "open") {
+        setOpen(on);
         headInRef.current?.setAttribute("aria-hidden", String(on));
         headOutRef.current?.setAttribute("aria-hidden", String(!on));
       }
@@ -558,7 +561,7 @@ export function Thread() {
       </p>
       <div ref={trackRef} className={s.track} style={{ "--beats": TOTAL } as CSSProperties}>
         <div className={s.stage}>
-          <Sky />
+          <Sky open={open} />
           <FriendCorpChrome decay={decay} />
 
           <header className={s.header}>
