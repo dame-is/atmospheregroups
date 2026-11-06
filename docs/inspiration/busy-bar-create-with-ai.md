@@ -69,20 +69,7 @@ About 160 lines, addressed to the agent. It has:
 - **A finish line you can see.** The app runs on the thing on your desk. We'd want a
   similar moment: the group shows up somewhere you can look at it.
 
-## What it doesn't answer for us
+## What it leaves open for us
 
-These are still open.
-
-- **What the first project is.** There's no device. Maybe a small app that shows a group's
-  members and posts, a bot, or a page for one group. We'd want to pick something that ends
-  with something you can see.
-- **What the agent starts from.** BUSY has a scaffolding tool and a stable device API. As
-  far as this repo knows, we have no starter project or CLI for Open Social yet, and the
-  agent would need one, or a clear choice of existing atproto libraries.
-- **Accounts and secrets.** Making a group means writing records with an atproto account,
-  so "keep secrets out" matters more here than on BUSY's page. A test account, OAuth, or
-  something else; this needs a decision before we tell a beginner's agent anything.
-- **Which lexicons the agent uses.** The published `fyi.opensocial.*` schemas and the
-  proposal's `group.opensocial.*` drafts differ (see `docs/lexicons.md`). The agent
-  instructions can't settle that on their own.
-- **Which agents to name,** if any.
+The questions it raises for Open Social are in
+[building-with-agents.md](../building-with-agents.md), to answer when we build that path.

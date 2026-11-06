@@ -55,6 +55,8 @@ projects that use it. Background: https://discourse.atmosphere.community/t/websi
 - `docs/lexicons.md`: the lexicon pipeline and open questions about the schemas
 - `docs/inspiration/`: things other projects did that we may borrow from, with notes on
   what fits and what doesn't
+- `docs/building-with-agents.md`: open questions for a path that helps people build with
+  groups using an AI agent, to answer when we start on it
 
 A change that alters what one of those says updates it in the same change.
 
