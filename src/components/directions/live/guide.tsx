@@ -3,16 +3,17 @@
 // The guide: one short line that says what's happening and what to try next,
 // one step at a time. Each step moves on when something real changes (a
 // world opened, a person invited, the group moved), never on a timer. Once
-// the tour is done it goes quiet. The step's target carries data-cue so it
-// can glow. Draft copy for Dame to rewrite.
+// the tour is done it goes quiet. Inside FriendCorp there's nothing to say
+// that the way out doesn't already. The step's target carries data-cue so
+// it can glow. Draft copy for Dame to rewrite.
 
 import { createContext, useContext } from "react";
 import { hostOf, type State, type WorldId } from "./store";
 
-export type Cue = "outside" | "murmur" | "daybreak" | "open" | "invite" | "move" | "badge";
+export type Cue = "murmur" | "daybreak" | "open" | "invite" | "move" | "badge";
 
 export interface Step {
-  // Which of the STEPS this is; 0 for a line that isn't one.
+  // Where this is in the tour, so a new step reads as new.
   n: number;
   text: string;
   cue: Cue | null;
@@ -25,19 +26,8 @@ export interface Seen {
   open: boolean;
 }
 
-export const STEPS = 6;
-
 export function stepFor(s: State, cur: WorldId, seen: Seen): Step | null {
-  if (s.walled) {
-    // Coming back in to compare isn't a step, so it has no number.
-    return s.outside
-      ? {
-          n: 0,
-          text: "Back inside FriendCorp, to compare. Take the group outside again.",
-          cue: "outside",
-        }
-      : { n: 1, text: "Your group lives in FriendCorp's app. Take it outside.", cue: "outside" };
-  }
+  if (s.walled) return null;
   if (!seen.chat) {
     return {
       n: 2,

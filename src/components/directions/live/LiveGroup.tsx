@@ -4,9 +4,10 @@
 // with the group locked inside FriendCorp; take it outside and one app fills
 // the screen at a time, each its own world from its own maker, while the
 // group's badge (its own account) stays put at the top with the app switcher
-// under it and one guide line saying what to try next. The group's avatar
-// travels with it: each app shows it in its own place, and on a switch it
-// flies from one to the next. Sketch copy, a draft for Dame to rewrite.
+// under it and one guide line saying what to try next (on a phone those two
+// sit low, within thumb reach). The group's avatar travels with it: each app
+// shows it in its own place, and on a switch it flies from one to the next.
+// Sketch copy, a draft for Dame to rewrite.
 // Every group, person, app and host here is made up.
 
 import { type TouchEvent, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
@@ -216,6 +217,17 @@ function Stage() {
     return () => ro.disconnect();
   }, []);
 
+  // On a phone the switcher and the guide sit low, and the worlds keep their
+  // content clear of them too.
+  const measureDock = useCallback((el: HTMLDivElement | null) => {
+    if (!el) return;
+    const set = () => root.current?.style.setProperty("--dock", `${el.offsetHeight}px`);
+    set();
+    const ro = new ResizeObserver(set);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+
   // Arrow keys and number keys switch apps, unless you're typing.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -287,12 +299,14 @@ function Stage() {
             );
           })}
         </div>
-        {wall && <FriendCorp phase={wall} onOutside={outside} step={walled ? step : null} />}
+        {wall && <FriendCorp phase={wall} onOutside={outside} />}
         {!walled && (
           <div ref={measure} className={c.unit}>
             <Badge mode="open" />
-            <Switcher current={view.cur} onGo={go} />
-            <Guide step={step} />
+            <div ref={measureDock} className={c.dock}>
+              <Switcher current={view.cur} onGo={go} />
+              <Guide step={step} />
+            </div>
           </div>
         )}
         <div ref={flight} className={av.flight} aria-hidden="true">

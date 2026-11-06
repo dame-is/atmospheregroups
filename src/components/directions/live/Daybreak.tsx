@@ -53,19 +53,19 @@ export function Daybreak() {
                   <b>No Boys Book Club</b>
                 </span>
               </p>
-              <p className={`${d.when} ${w.rise}`} style={delay(0.3)}>
-                <b>Thursday</b> 12 November · 7 pm
-              </p>
-              <h2 id="daybreak-title" className={`${d.title} ${w.rise}`} style={delay(0.38)}>
+              <h2 id="daybreak-title" className={`${d.title} ${w.rise}`} style={delay(0.3)}>
                 The Overstory, part two
               </h2>
+              <p className={`${d.when} ${w.rise}`} style={delay(0.38)}>
+                <b>Thursday</b> 12 November · 7 pm
+              </p>
               <p className={`${d.where} ${w.rise}`} style={delay(0.44)}>
                 Oak Hill Library, room 2
               </p>
               <div className={`${d.going} ${w.rise}`} style={delay(0.5)}>
                 <span className={d.faces}>
                   {named.slice(0, 7).map((x) => (
-                    <span key={x.id} className={d.faceWrap} data-fresh={x.fresh ? "" : undefined}>
+                    <span key={x.id} className={d.faceWrap}>
                       <Face p={x} size={38} ring="#fff4e6" />
                     </span>
                   ))}
