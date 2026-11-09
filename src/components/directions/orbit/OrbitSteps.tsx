@@ -62,7 +62,6 @@ export function OrbitSteps() {
   const [paused, setPaused] = useState(false);
   const [held, setHeld] = useState(false);
   const [reduced, setReduced] = useState(false);
-  const [people, setPeople] = useState(0);
 
   // What the animation loop reads every frame.
   const chapterRef = useRef(0);
@@ -139,9 +138,7 @@ export function OrbitSteps() {
       insetTop: 28,
       // The ways in are under the story, not in the picture.
       doors: false,
-      onInfo: (info) => {
-        setPeople(info.people);
-      },
+      onInfo: () => {},
     });
     simRef.current = sim;
 
@@ -339,9 +336,6 @@ export function OrbitSteps() {
     );
 
   const c = CHAPTERS[chapter];
-  const readout = c.readout.map(([k, v]) =>
-    k === "People" && people ? ([k, String(people)] as const) : ([k, v] as const),
-  );
 
   return (
     <div className={`${s.root} ${t.root}`} data-ch={chapter}>
@@ -401,20 +395,6 @@ export function OrbitSteps() {
             ))}
           </ol>
         </div>
-
-        <aside className={s.readout} aria-label="Figure notes">
-          <p className={s.fig}>
-            Fig. {num(chapter)} <span>{c.kicker}</span>
-          </p>
-          <dl>
-            {readout.map(([k, v]) => (
-              <div key={k}>
-                <dt>{k}</dt>
-                <dd>{v}</dd>
-              </div>
-            ))}
-          </dl>
-        </aside>
 
         <div className={t.col}>
           {chapter === 0 ? (

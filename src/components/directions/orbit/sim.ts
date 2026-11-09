@@ -951,8 +951,7 @@ export class OrbitSim {
     const top = mobile ? 0.12 : 0.13;
     // On phones the chapter's text starts right under the picture, so the
     // bottom row, with Your group's name under it, sits a little higher.
-    // Elsewhere, high enough that Your group's name stays inside the picture,
-    // clear of the figure's notes in the corner.
+    // Elsewhere, high enough that Your group's name stays inside the picture.
     const bottom = mobile ? 0.8 : Math.min(0.87, 1 - (this.mineR(false) + 48) / region.h);
     const rad = this.rad5(mobile);
     const pad = mobile ? 3 : 8;
