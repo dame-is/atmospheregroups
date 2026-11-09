@@ -1,7 +1,7 @@
 "use client";
 
 // Direction "Thread": the landing page is a group chat, and it plays on its
-// own. Night Owls Book Club starts inside FriendCorp, gets its own account,
+// own. Overdue Book Club starts inside FriendCorp, gets its own account,
 // and carries on under open sky, in whatever apps its members pick. Sketch
 // copy, for Dame to rewrite.
 //
@@ -42,7 +42,7 @@ import {
 } from "./script";
 import s from "./thread.module.css";
 
-const GROUP_NAME = "Night Owls Book Club";
+const GROUP_NAME = "Overdue Book Club";
 
 const TIMED = timeline(SCRIPT);
 const atOf = (id: string) => TIMED.find((t) => t.item.id === id)?.at ?? 0;

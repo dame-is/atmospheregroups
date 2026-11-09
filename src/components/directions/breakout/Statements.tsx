@@ -99,7 +99,7 @@ export function Anywhere() {
 }
 
 const ROWS = [
-  { n: "1", unit: "group", note: "Night Owls Book Club" },
+  { n: "1", unit: "group", note: "Overdue Book Club" },
   { n: "3", unit: "roles", note: "Owner, moderator, member" },
   { n: "214", unit: "members", note: "Nobody joins twice" },
   { n: "Every", unit: "app", note: "That supports the standard" },

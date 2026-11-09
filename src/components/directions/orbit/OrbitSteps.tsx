@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import {
-  type CSSProperties,
   type PointerEvent as ReactPointerEvent,
   useCallback,
   useEffect,
@@ -13,7 +12,7 @@ import { AUDIENCES } from "@/content/audiences";
 import { CHAPTERS, HUBS } from "./data";
 import { FIGURES, Mark, num } from "./Orbit";
 import s from "./orbit.module.css";
-import { type HubPoint, OrbitSim } from "./sim";
+import { OrbitSim } from "./sim";
 import t from "./steps.module.css";
 
 // Orbit as a story: the same living diagram, playing through its chapters on
@@ -56,7 +55,6 @@ export function OrbitSteps() {
   const [paused, setPaused] = useState(false);
   const [held, setHeld] = useState(false);
   const [reduced, setReduced] = useState(false);
-  const [hubs, setHubs] = useState<HubPoint[]>([]);
   const [people, setPeople] = useState(0);
 
   // What the animation loop reads every frame.
@@ -132,8 +130,9 @@ export function OrbitSteps() {
       reduced: isReduced,
       // The story bar runs along the top.
       insetTop: 28,
+      // The ways in are under the story, not in the picture.
+      doors: false,
       onInfo: (info) => {
-        setHubs(info.hubs);
         setPeople(info.people);
       },
     });
@@ -325,7 +324,6 @@ export function OrbitSteps() {
       </button>
     );
 
-  const hub = (i: number) => simRef.current?.setHubHover(i);
   const c = CHAPTERS[chapter];
   const readout = c.readout.map(([k, v]) =>
     k === "People" && people ? ([k, String(people)] as const) : ([k, v] as const),
@@ -404,34 +402,6 @@ export function OrbitSteps() {
           </dl>
         </aside>
 
-        <div className={s.hubs} data-on={chapter === LAST}>
-          {HUBS.map((h, i) => {
-            const p = hubs[i];
-            return (
-              <Link
-                key={h.href}
-                href={h.href}
-                className={s.hub}
-                data-side={p?.side ?? "right"}
-                style={
-                  {
-                    left: p ? `${p.x}px` : "-999px",
-                    top: p ? `${p.y}px` : "-999px",
-                    "--i": i,
-                  } as CSSProperties
-                }
-                onMouseEnter={() => hub(i)}
-                onMouseLeave={() => hub(-1)}
-                onFocus={() => hub(i)}
-                onBlur={() => hub(-1)}
-              >
-                <span className={s.hubLabel}>{h.label}</span>
-                <span className={s.hubPath}>{h.path}</span>
-              </Link>
-            );
-          })}
-        </div>
-
         <div className={t.col}>
           {chapter === 0 ? (
             <div className={t.head} ref={headRef}>
@@ -468,7 +438,7 @@ export function OrbitSteps() {
             {toggle()}
             {chapter === LAST ? (
               <button type="button" className={t.next} onClick={toWays}>
-                Pick a way in <Chevron to="down" />
+                Ways to get started <Chevron to="down" />
               </button>
             ) : (
               <button type="button" className={t.next} onClick={() => jump(chapterRef.current + 1)}>
@@ -482,7 +452,7 @@ export function OrbitSteps() {
 
       <section ref={waysRef} className={t.after} aria-labelledby="orbit-steps-ways">
         <h2 className={t.afterHead} id="orbit-steps-ways">
-          Pick a way in.
+          Ways to get started
         </h2>
         <ul className={t.doors}>
           {AUDIENCES.map((a) => (

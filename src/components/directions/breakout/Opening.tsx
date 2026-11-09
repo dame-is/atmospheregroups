@@ -39,7 +39,7 @@ export function Opening() {
           </div>
           <div className={s.top} aria-hidden="true">
             <span>FriendCorp</span>
-            <span className={s.group}>Night Owls Book Club</span>
+            <span className={s.group}>Overdue Book Club</span>
           </div>
           <div className={s.bottom}>
             <p>
