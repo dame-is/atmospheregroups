@@ -157,7 +157,7 @@ export const HUBS: { label: string; href: string; path: string; accent: Accent }
     accent: "coral",
   },
   { label: "Organizers", href: "/for/organizers/", path: "/for/organizers", accent: "field" },
-  { label: "Builders", href: "/for/builders/", path: "/for/builders", accent: "sky" },
+  { label: "App makers", href: "/for/builders/", path: "/for/builders", accent: "sky" },
 ];
 
 // Draft copy. Short on purpose: the picture carries the story.
