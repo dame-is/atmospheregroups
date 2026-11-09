@@ -54,17 +54,6 @@
   gap: 3rem;
 }
 
-.kicker {
-  display: inline-block;
-  margin: 0 0 1.4rem;
-  padding: 0.4rem 0.95rem;
-  border-radius: 999px;
-  font-size: 0.85rem;
-  background: rgb(6 18 52 / 0.22);
-  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.3);
-  backdrop-filter: blur(8px);
-}
-
 .title {
   font-size: clamp(2.8rem, 6.2vw, 5.4rem);
   text-shadow: 0 2px 40px rgb(6 20 70 / 0.25);
@@ -93,7 +82,7 @@
 
 .h2 {
   font-size: clamp(2.3rem, 4.6vw, 3.8rem);
-  margin: 0.6rem 0 1rem;
+  margin: 0 0 1rem;
 }
 
 .head {
@@ -259,6 +248,12 @@
 .others {
   padding: 3.5rem 0 4.5rem;
   border-top: 1px solid var(--line);
+}
+
+.othersTitle {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 600;
 }
 
 .otherGrid {

@@ -9,7 +9,7 @@ export interface Audience {
   label: string;
   tone: "sunrise" | "field" | "sky";
   door: { title: string; text: string };
-  hero: { eyebrow: string; title: string; lede: string };
+  hero: { title: string; lede: string };
   group: ExampleGroup;
   story: {
     title: string;
@@ -33,7 +33,6 @@ export const AUDIENCES: Audience[] = [
       text: "The book club, the family chat, the group that plans the yearly trip. Keep your people together when an app changes.",
     },
     hero: {
-      eyebrow: "For friends and family",
       title: "Keep your people together, whichever app you're in.",
       lede: "Most group chats live inside one company's app. When that app adds ads or changes hands, the group starts over somewhere else. A group on Open Social has its own account, so it carries on when you switch apps.",
     },
@@ -118,7 +117,6 @@ export const AUDIENCES: Audience[] = [
       text: "Cafés, clubs, volunteer groups and local organizations. Roles, rules and members-only spaces, in a group you can move to another host.",
     },
     hero: {
-      eyebrow: "For community organizers",
       title: "Run your community without renting it from a platform.",
       lede: "Plenty of groups run on a chat server, a social page and a spreadsheet, each with its own member list. An Open Social group keeps one list of members, roles and rules, and every app that supports the standard reads from it.",
     },
@@ -203,7 +201,6 @@ export const AUDIENCES: Audience[] = [
       text: "Add groups to your app without building membership, roles and invites from scratch. People arrive with their groups.",
     },
     hero: {
-      eyebrow: "For app makers",
       title: "Your users already have groups. Let them bring them.",
       lede: "Groups need membership, invites, roles and moderation, and every app that builds its own keeps its groups to itself. Open Social defines them once, as atproto lexicons, so a running app can add run clubs without building a social network.",
     },
