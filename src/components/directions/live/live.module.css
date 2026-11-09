@@ -109,6 +109,44 @@
   }
 }
 
+/* What works here: after a click on something that's only drawn, every
+   button, link and field in the app, and the arrows, are outlined for a
+   moment. One colour for all the worlds, light enough for the dark ones and
+   strong enough for the pale ones. */
+.spots {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  pointer-events: none;
+}
+
+.spot {
+  position: absolute;
+  min-width: 12px;
+  background: rgb(47 140 255 / 0.16);
+  box-shadow:
+    0 0 0 2px #2f8cff,
+    0 0 0 4px rgb(255 255 255 / 0.55);
+  animation: spot 1.2s ease-out both;
+}
+
+@keyframes spot {
+  0% {
+    opacity: 0;
+    transform: scale(1.08);
+  }
+  18% {
+    opacity: 1;
+    transform: none;
+  }
+  65% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
 .sr {
   position: absolute;
   width: 1px;
@@ -127,5 +165,9 @@
     animation: none;
     outline: 2px solid rgb(var(--cue-rgb) / 0.95);
     outline-offset: 3px;
+  }
+
+  .spot {
+    animation: none;
   }
 }

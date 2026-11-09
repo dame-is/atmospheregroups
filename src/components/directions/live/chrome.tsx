@@ -1,11 +1,12 @@
 "use client";
 
-// The chrome that never changes while the apps around it do, kept to one
-// calm unit at the top: the group's badge (its own account), the app
-// switcher tucked under it, and the guide line under that. On a phone the
-// badge stays at the top and the switcher and guide sit low, within thumb
-// reach. Clicking the badge opens the account: its host, its roles and what
-// this visit wrote.
+// The chrome that never changes while the apps around it do: one calm unit at
+// the top (the group's badge, which is its own account, the app switcher
+// tucked under it, and the guide line under that) and an arrow on either
+// side of the screen to the app before and the app after. On a phone the
+// badge stays at the top and the arrows, switcher and guide sit low, within
+// thumb reach. Clicking the badge opens the account: its host, its roles and
+// what this visit wrote.
 
 import {
   type FormEvent,
@@ -366,10 +367,83 @@ export function LogList({ entries, className }: { entries: LogEntry[]; className
   );
 }
 
-/* The app switcher: tucked under the badge on wide screens, docked low on a
-   phone where a thumb reaches it ------------------------------------------- */
+/* Moving between apps: an arrow on either side of the screen and the
+   switcher. On a phone the arrows sit either side of the switcher, low where
+   a thumb reaches them ------------------------------------------------------ */
 
-export function Switcher({ current, onGo }: { current: WorldId; onGo: (w: WorldId) => void }) {
+// What the arrow says is next: the kind of app, since the apps' names are
+// made up and mean nothing yet.
+function arrowLabel(w: WorldId) {
+  const kind = WORLD[w].kind;
+  return w === "open" ? WORLD[w].name : kind.charAt(0).toUpperCase() + kind.slice(1);
+}
+
+function ArrowTo({
+  dir,
+  to,
+  onGo,
+}: {
+  dir: 1 | -1;
+  to: WorldId | undefined;
+  onGo: (w: WorldId) => void;
+}) {
+  const cue = useCurrentCue();
+  const word = dir === 1 ? "Next" : "Back";
+  const cued = to !== undefined && (cue === to || (dir === 1 && cue === "next"));
+  return (
+    <button
+      type="button"
+      className={c.arrow}
+      data-arrow={dir === 1 ? "next" : "back"}
+      disabled={!to}
+      aria-label={to ? `${word}: ${WORLD[to].name}, ${WORLD[to].kind}` : word}
+      data-cue={cued || undefined}
+      onClick={() => to && onGo(to)}
+    >
+      {to && (
+        <span className={c.arrowTo}>
+          <AppIcon app={to} size={32} />
+          <span className={c.arrowLabel}>{arrowLabel(to)}</span>
+        </span>
+      )}
+      <Icon name={dir === 1 ? "arrow" : "back"} size={20} />
+    </button>
+  );
+}
+
+export function Pager({
+  current,
+  onGo,
+  touring,
+}: {
+  current: WorldId;
+  onGo: (w: WorldId) => void;
+  // The tour has somewhere left to go, so the current app shows its clock.
+  touring: boolean;
+}) {
+  const i = WORLDS.indexOf(current);
+  return (
+    <div className={c.pager}>
+      <ArrowTo dir={-1} to={WORLDS[i - 1]} onGo={onGo} />
+      <Switcher current={current} onGo={onGo} touring={touring} />
+      <ArrowTo dir={1} to={WORLDS[i + 1]} onGo={onGo} />
+    </div>
+  );
+}
+
+/* The app switcher: tucked under the badge on wide screens, docked low on a
+   phone where a thumb reaches it. While the tour plays, a line under the
+   current app fills until it moves on ------------------------------------- */
+
+function Switcher({
+  current,
+  onGo,
+  touring,
+}: {
+  current: WorldId;
+  onGo: (w: WorldId) => void;
+  touring: boolean;
+}) {
   const { state } = useLive();
   const cue = useCurrentCue();
   const refs = useRef<(HTMLButtonElement | null)[]>([]);
@@ -407,6 +481,11 @@ export function Switcher({ current, onGo }: { current: WorldId; onGo: (w: WorldI
             >
               <AppIcon app={w} size={26} />
               {here && <span className={c.appName}>{WORLD[w].name}</span>}
+              {here && touring && (
+                <span className={c.clock} aria-hidden="true">
+                  <span className={c.clockFill} />
+                </span>
+              )}
               {!here && (
                 <span className={c.tip} aria-hidden="true">
                   {WORLD[w].name}
@@ -422,10 +501,23 @@ export function Switcher({ current, onGo }: { current: WorldId; onGo: (w: WorldI
 
 /* The guide line ------------------------------------------------------------- */
 
-// One line that says what to try next. When something is written it says so
-// for a moment, then moves on to the next step. The records themselves are
-// in the account sheet.
-export function Guide({ step }: { step: Step | null }) {
+// One line that says what's on screen while the tour plays, and what to try
+// next once it's stopped. When something is written it says so for a moment,
+// then moves on. The records themselves are in the account sheet. Beside it
+// is the tour's button: pause and play while there are apps left to show,
+// and play it again once it has ended outside.
+export interface Tour {
+  state: "playing" | "paused" | "ended";
+  onToggle: () => void;
+}
+
+const TOUR_BUTTON = {
+  playing: { icon: "pause", label: "Pause the tour" },
+  paused: { icon: "play", label: "Play the tour" },
+  ended: { icon: "replay", label: "Play the tour again" },
+} as const;
+
+export function Guide({ step, tour }: { step: Step | null; tour: Tour | null }) {
   const { state } = useLive();
   const r = state.receipt;
   const [shown, setShown] = useState<Receipt | null>(null);
@@ -446,19 +538,36 @@ export function Guide({ step }: { step: Step | null }) {
   const key = done ? `r${done.key}` : step ? `s${step.n}${step.text}` : "none";
 
   return (
-    <div className={c.guide} aria-live="polite" data-quiet={(!done && !step) || undefined}>
-      {done ? (
-        <p key={key} className={c.guideLine} data-kind="done">
-          <span className={c.guideTick} aria-hidden="true">
-            <Icon name="check" size={11} />
-          </span>
-          <span>{done.title}</span>
-        </p>
-      ) : step ? (
-        <p key={key} className={c.guideLine} data-kind="step">
-          {step.text}
-        </p>
-      ) : null}
+    <div className={c.guide} data-quiet={(!done && !step && !tour) || undefined}>
+      <div className={c.guideRow}>
+        {tour && (
+          <button
+            type="button"
+            className={c.toggle}
+            data-tour-toggle=""
+            aria-label={TOUR_BUTTON[tour.state].label}
+            onClick={tour.onToggle}
+          >
+            <Icon name={TOUR_BUTTON[tour.state].icon} size={16} />
+          </button>
+        )}
+        {/* While it plays by itself the line changes every few seconds, which
+            is too much to read out. */}
+        <div className={c.guideSays} aria-live={tour?.state === "playing" ? "off" : "polite"}>
+          {done ? (
+            <p key={key} className={c.guideLine} data-kind="done">
+              <span className={c.guideTick} aria-hidden="true">
+                <Icon name="check" size={11} />
+              </span>
+              <span>{done.title}</span>
+            </p>
+          ) : step ? (
+            <p key={key} className={c.guideLine} data-kind="step">
+              {step.text}
+            </p>
+          ) : null}
+        </div>
+      </div>
     </div>
   );
 }

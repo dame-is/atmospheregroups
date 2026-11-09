@@ -1,7 +1,8 @@
 /* The chrome: one material (warm white, hairline, soft shadow) and one voice
    (Geist, in sentence case), so it reads the same on navy, paper, black or
-   sky. It's one unit at the top: badge, switcher, guide. On a phone the
-   switcher and the guide dock low instead, within thumb reach. Monospace is
+   sky. It's one unit at the top (badge, switcher, guide) and an arrow on
+   either side of the screen. On a phone the arrows, the switcher and the
+   guide dock low instead, within thumb reach. Monospace is
    kept for the account's identifiers (its DID and the record types), which
    are code. */
 
@@ -60,9 +61,97 @@
 }
 
 /* The switcher and the guide. On wide screens they sit in the unit as if the
-   wrapper weren't there. */
-.dock {
+   wrappers weren't there, and the arrows go out to the sides of the screen. */
+.dock,
+.pager {
   display: contents;
+}
+
+/* Arrows --------------------------------------------------------------------- */
+
+/* One on either side of the screen, halfway down: the app it goes to, what
+   kind of app that is, and an arrow. The worlds keep their content clear of
+   them (--side in world.module.css). */
+.arrow {
+  position: fixed;
+  top: 50%;
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  width: 68px;
+  padding: 12px 4px 11px;
+  border: 0;
+  border-radius: 22px;
+  background: var(--c-bg);
+  box-shadow:
+    var(--c-shadow),
+    inset 0 1px 0 rgb(255 255 255 / 0.9);
+  translate: 0 -50%;
+  cursor: pointer;
+  transition:
+    translate 0.25s var(--c-ease),
+    box-shadow 0.2s ease;
+  animation: arrowIn 0.6s var(--c-ease) 1.3s both;
+}
+
+.arrow[data-arrow="back"] {
+  left: 14px;
+  --from: -22px;
+}
+
+.arrow[data-arrow="next"] {
+  right: 14px;
+  --from: 22px;
+}
+
+@keyframes arrowIn {
+  from {
+    transform: translateX(var(--from));
+    opacity: 0;
+  }
+}
+
+.arrow[data-arrow="back"]:hover {
+  translate: -3px -50%;
+}
+
+.arrow[data-arrow="next"]:hover {
+  translate: 3px -50%;
+}
+
+.arrow:hover {
+  box-shadow:
+    0 0 0 1px rgb(19 21 26 / 0.16),
+    0 22px 44px -22px rgb(8 18 40 / 0.55),
+    0 6px 14px -8px rgb(8 18 40 / 0.25);
+}
+
+.arrow:focus-visible {
+  outline: 3px solid var(--c-sky);
+  outline-offset: 3px;
+}
+
+/* Nothing that way: the first app has no arrow back, the last none on. */
+.arrow:disabled {
+  visibility: hidden;
+}
+
+.arrowTo {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+}
+
+.arrowTo > svg {
+  border-radius: 9px;
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 0.08);
+}
+
+.arrowLabel {
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.15;
+  text-align: center;
 }
 
 /* Badge ------------------------------------------------------------------- */
@@ -212,7 +301,7 @@ button.face:hover {
   width: calc(100% - 22px);
   min-width: max-content;
   margin-top: -14px;
-  padding: 18px 6px 6px;
+  padding: 18px 6px 9px;
   border-radius: 0 0 18px 18px;
   background: rgb(255 253 248 / 0.9);
   box-shadow:
@@ -278,6 +367,32 @@ button.face:hover {
   white-space: nowrap;
 }
 
+/* The tour's clock: a line under the current app that fills until the tour
+   moves on. --tour runs from 0 to 1 and is set on the unit as it plays. */
+.clock {
+  position: absolute;
+  left: 6px;
+  right: 6px;
+  bottom: -6px;
+  height: 3px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: rgb(19 21 26 / 0.12);
+}
+
+.clockFill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--c-sky);
+  transform: scaleX(var(--tour, 0));
+  transform-origin: 0 50%;
+}
+
+.unit[data-paused] .clockFill {
+  background: #9a9fa8;
+}
+
 .app[data-left] > svg:first-child {
   opacity: 0.4;
   filter: grayscale(1);
@@ -317,11 +432,58 @@ button.face:hover {
 
 /* Guide ------------------------------------------------------------------------ */
 
+/* The line is often wider than the badge. It has no width of its own, so
+   the badge and the switcher over it keep theirs whatever it says, and it
+   spills out evenly on both sides. */
 .guide {
   display: flex;
   justify-content: center;
-  max-width: min(600px, calc(100vw - 32px));
+  width: 0;
   margin-top: 10px;
+}
+
+.guideRow {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: max-content;
+  max-width: min(640px, calc(100vw - 32px));
+}
+
+.guideSays {
+  display: flex;
+  min-width: 0;
+}
+
+/* Pause and play, in the guide's own material. */
+.guide .toggle {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgb(16 18 24 / 0.86);
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.1),
+    0 12px 26px -14px rgb(0 0 0 / 0.55);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  color: #ffffff;
+  cursor: pointer;
+  animation: guideIn 0.45s var(--c-ease) both;
+}
+
+.guide .toggle:hover {
+  background: rgb(16 18 24 / 0.96);
+}
+
+.guide .toggle:focus-visible {
+  outline: 3px solid var(--c-sky);
+  outline-offset: 2px;
 }
 
 .guide[data-quiet] {
@@ -789,7 +951,44 @@ button.face:hover {
     pointer-events: auto;
   }
 
+  .pager {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    width: 100%;
+  }
+
+  /* Just the arrow, a full tap target; the switcher beside it shows where
+     it goes. At either end it stays, dimmed, so the row doesn't jump. */
+  .arrow {
+    position: static;
+    flex: none;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border-radius: 50%;
+    translate: none;
+    animation-name: trayUp;
+    animation-delay: 1.15s;
+  }
+
+  .arrow[data-arrow]:hover {
+    translate: none;
+  }
+
+  .arrow:disabled {
+    visibility: visible;
+    opacity: 0.4;
+  }
+
+  .arrowTo {
+    display: none;
+  }
+
   .tray {
+    flex: 0 1 auto;
     width: auto;
     min-width: 0;
     max-width: 100%;
@@ -806,12 +1005,19 @@ button.face:hover {
   /* Icons only, each a full tap target; the app's own header names it. */
   .app,
   .app[aria-current="page"] {
+    flex: 0 1 44px;
     justify-content: center;
     width: 44px;
     height: 44px;
-    min-width: 44px;
+    min-width: 30px;
     padding: 0;
     border-radius: 18px;
+  }
+
+  .clock {
+    left: 9px;
+    right: 9px;
+    bottom: 3px;
   }
 
   .app > svg:first-child {
@@ -832,8 +1038,18 @@ button.face:hover {
   }
 
   .guide {
+    width: auto;
     max-width: 100%;
     margin: 0;
+  }
+
+  .guideRow {
+    max-width: 100%;
+  }
+
+  .guide .toggle {
+    width: 40px;
+    height: 40px;
   }
 
   .guideLine {
@@ -880,8 +1096,14 @@ button.face:hover {
 @media (prefers-reduced-motion: reduce) {
   .roll,
   .tray,
+  .arrow,
   .guideLine,
+  .guide .toggle,
   .sheet {
     animation: none;
+  }
+
+  .arrow {
+    transition: none;
   }
 }

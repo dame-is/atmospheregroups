@@ -19,7 +19,8 @@
 
 .shell {
   --top: calc(var(--chrome, 158px) + 16px);
-  --side: clamp(40px, 6vw, 112px);
+  /* Room for the arrow on either side of the screen. */
+  --side: clamp(96px, 7vw, 120px);
   --bottom: 96px;
   position: absolute;
   inset: 0;
