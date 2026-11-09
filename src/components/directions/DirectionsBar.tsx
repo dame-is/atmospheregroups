@@ -6,17 +6,13 @@ import s from "./DirectionsBar.module.css";
 import { DIRECTIONS } from "./list";
 
 // A small switcher pinned to the bottom of every direction, to flip
-// between them and back to the site.
+// between them and back to the list. The list itself doesn't need it.
 export function DirectionsBar() {
   const pathname = usePathname();
+  if (pathname === "/directions/" || pathname === "/") return null;
   return (
     <nav className={s.bar} aria-label="Design directions">
-      <Link
-        href="/directions/"
-        className={s.home}
-        aria-current={pathname === "/directions/" || pathname === "/" ? "page" : undefined}
-        aria-label="All directions"
-      >
+      <Link href="/directions/" className={s.home} aria-label="All directions">
         <span className={s.long}>Directions</span>
         <span className={s.short} aria-hidden="true">
           All

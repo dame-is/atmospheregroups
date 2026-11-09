@@ -36,19 +36,23 @@ Five explorations for the landing page live at `/directions/` (Orbit, Thread, Br
 Commons, Live group), each in its own folder under `src/app/directions/` and
 `src/components/directions/`, with a switcher pinned to the bottom of each. Orbit plays on
 its own like a set of stories; the first Orbit, where scrolling moves the story along, is
-kept at `/directions/orbit-scroll/`, off the switcher. Thread is a group chat that plays on
-its own, with Skip and Replay; you scroll back through it like any chat. They're sketches
-with placeholder copy, kept out of the sitemap and marked noindex. For now the home page, `/`,
-shows the same list as `/directions/` (`src/components/directions/DirectionsIndex.tsx`), and
-is marked noindex too. Once a direction is picked, it becomes the landing page at `/`, and the
-list stays at `/directions/`.
+kept at `/directions/orbit-scroll/`, off the switcher and the list. Thread is a group chat
+that plays on its own, with Skip and Replay; you scroll back through it like any chat.
+They're sketches with placeholder copy, kept out of the sitemap and marked noindex. For now
+the home page, `/`, shows the same list as `/directions/`
+(`src/components/directions/DirectionsIndex.tsx`): the five directions' numbers and names and
+nothing else, so it can be sent to someone to try them. It's marked noindex too, and links
+nowhere else on the site; the first pass, the audience pages and the docs are reached by
+their addresses for now. Once a direction is picked, it becomes the landing page at `/`, and
+the list stays at `/directions/`.
 
-The directions follow one made-up group, Night Owls Book Club (`src/content/groups.ts` says
-how to rename it). In Live group it has its own picture, an owl, and when you switch apps it
-flies from where one app shows it to where the next one does
-(`src/components/directions/live/flight.ts`). Live group's apps are each a plain stand-in for a kind
-of app people already use (books, chat, events, a film diary, photos), with that kind of
-app's usual top bar and layout, so the thing that stands out is the group carrying across.
+The directions follow one made-up group, Overdue Book Club (`src/content/groups.ts` says
+how to rename it). In Live group it has its own picture, a library book with a clock on it,
+and when you switch apps it flies from where one app shows it to where the next one does
+(`src/components/directions/live/flight.ts`). Live group's apps are each a plain stand-in
+for a kind of app people already use (books, chat, events, a film diary, photos), with that
+kind of app's usual top bar and layout, so the thing that stands out is the group carrying
+across.
 
 Live group's last world and Thread's sky open onto the hillside
 (`src/components/directions/hillside/`): a 3D green hill under a deep blue sky with

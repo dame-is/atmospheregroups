@@ -76,7 +76,7 @@ export function Indoors() {
                 NB
               </span>
               <span>
-                <strong>Night Owls Book Club</strong>
+                <strong>Overdue Book Club</strong>
                 <small>Member since 2016 · 214 members · 9 years of photos</small>
               </span>
             </div>
@@ -90,7 +90,7 @@ export function Indoors() {
               <p>You'll leave behind</p>
               <ul>
                 <li>Your name and your profile</li>
-                <li>The 214 people in Night Owls Book Club</li>
+                <li>The 214 people in Overdue Book Club</li>
                 <li>9 years of photos and posts</li>
               </ul>
               <div className={s.fcButtons} aria-hidden="true">
@@ -140,7 +140,7 @@ export function Outdoors() {
               </li>
               <li>
                 <Icon name="check" size={18} />
-                The 214 people in Night Owls Book Club
+                The 214 people in Overdue Book Club
               </li>
               <li>
                 <Icon name="check" size={18} />9 years of photos and posts

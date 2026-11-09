@@ -5,41 +5,30 @@
 // When you switch apps it flies from one to the next (see flight.ts), so you
 // can watch it go with the group.
 //
-// The book club's picture is made up for this sketch: a night owl, drawn as
-// plain shapes so it reads at any size, down to the badge's.
+// The book club's picture is made up for this sketch: a library book with a
+// clock on its cover, for a club called Overdue. Plain shapes, so it reads at
+// any size, down to the badge's.
 
 import type { CSSProperties } from "react";
 import s from "./avatar.module.css";
 
-const NIGHT = "#2b1d5c";
-const DUSK = "#46358f";
+const CREAM = "#fff4e0";
+const INK = "#2a1a3d";
 
 export function BookClubPicture() {
   return (
     <svg viewBox="0 0 100 100" aria-hidden="true">
-      <rect width="100" height="100" fill="#ffc53d" />
+      <rect width="100" height="100" fill="#1f6f63" />
+      <rect x="25" y="16" width="52" height="68" rx="4" fill={CREAM} />
+      <rect x="21" y="14" width="52" height="68" rx="4" fill="#ff6b4a" />
+      <rect x="21" y="14" width="9" height="68" rx="3" fill="#d84a2c" />
+      <circle cx="51" cy="46" r="17" fill={CREAM} />
       <path
-        d="M17 100C11 74 12 46 18 25L13 9L35 25C45 22 55 22 65 25L87 9L82 25C88 46 89 74 83 100Z"
-        fill={NIGHT}
-      />
-      <path
-        d="M50 38C45 31 38 29 31 30C22 32 17 40 17 50C17 61 26 69 37 69C43 69 48 66 50 62C52 66 57 69 63 69C74 69 83 61 83 50C83 40 78 32 69 30C62 29 55 31 50 38Z"
-        fill={DUSK}
-      />
-      <circle cx="37" cy="50" r="13.5" fill="#fff" />
-      <circle cx="63" cy="50" r="13.5" fill="#fff" />
-      <circle cx="38.5" cy="51" r="7.5" fill={NIGHT} />
-      <circle cx="61.5" cy="51" r="7.5" fill={NIGHT} />
-      <circle cx="41" cy="48.5" r="2.4" fill="#fff" />
-      <circle cx="64" cy="48.5" r="2.4" fill="#fff" />
-      <path d="M45 62H55L50 72Z" fill="#ff6a3d" />
-      <path
-        d="M33 82l5 5l5-5M45 82l5 5l5-5M57 82l5 5l5-5M39 91l5 5l5-5M51 91l5 5l5-5"
-        fill="none"
-        stroke={DUSK}
-        strokeWidth="2.6"
+        d="M51 46V35M51 46l8 6"
+        stroke={INK}
+        strokeWidth="4.5"
         strokeLinecap="round"
-        strokeLinejoin="round"
+        fill="none"
       />
     </svg>
   );

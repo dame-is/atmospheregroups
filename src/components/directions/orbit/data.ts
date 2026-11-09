@@ -26,19 +26,21 @@ export interface GroupDef {
   accent: Accent;
   // Which walled garden holds it in chapter 1.
   garden: number;
-  // Which door it hangs off in chapter 5, or -1 for none.
+  // Which way in it's for, as an index into HUBS, or -1 for none. In the
+  // first Orbit's last chapter it hangs off that door; in the story version,
+  // choosing it opens that page.
   hub: number;
 }
 
 export const GROUPS: GroupDef[] = [
   {
-    name: "Night Owls Book Club",
-    short: "Night Owls Book Club",
+    name: "Overdue Book Club",
+    short: "Overdue Book Club",
     members: 214,
     dots: 58,
     accent: "sky",
     garden: 0,
-    hub: -1,
+    hub: 0,
   },
   {
     name: "Matchbox Coffee Shop",
@@ -201,7 +203,7 @@ export const CHAPTERS: {
     body: "A reading app, a calendar, a chat, the group's own site. Members and roles come along to each one.",
     scene: 3,
     readout: [
-      ["Group", "Night Owls Book Club"],
+      ["Group", "Overdue Book Club"],
       ["Members", "214"],
       ["Apps", "5"],
     ],
@@ -220,7 +222,7 @@ export const CHAPTERS: {
   {
     kicker: "One network",
     title: "Many groups. One open network.",
-    body: "Open Social is a proposed standard, open to anyone who wants to build on it. Pick a way in.",
+    body: "Open Social is a proposed standard, open to anyone who wants to build on it.",
     scene: 5,
     readout: [
       ["Groups", "12"],
@@ -283,7 +285,7 @@ export const FIRST = [
 
 export const LAST = "ABCDEFGHJKLMNOPRSTVWY";
 
-// Names for Night Owls Book Club's members, so hovering a dot there fits the
+// Names for Overdue Book Club's members, so hovering a dot there fits the
 // group's name.
 export const BOOK_CLUB_FIRST = [
   "Maya",

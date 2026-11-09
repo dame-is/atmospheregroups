@@ -51,7 +51,7 @@ export function hostOf(id: string) {
 }
 
 export const GROUP = {
-  name: "Night Owls Book Club",
+  name: "Overdue Book Club",
   did: "did:plc:rvbk7q2m4xz6tyl3hcw5np",
   shortDid: "did:plc:rvbk7q…5np",
   walledId: "friendcorp.com/groups/88213",

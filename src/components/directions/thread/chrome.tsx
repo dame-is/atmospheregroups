@@ -85,7 +85,7 @@ export function FriendCorpChrome({ decay }: { decay: number }) {
         <p className={s.fcSub}>Your groups</p>
         <ul>
           <li className={s.fcActive}>
-            <GroupMark className={s.fcMark} /> Night Owls Book Club
+            <GroupMark className={s.fcMark} /> Overdue Book Club
           </li>
           <li>
             <span className={s.fcDot} /> Sam's Game Night
@@ -291,7 +291,7 @@ export function MoveItem() {
       <span className={s.moveRing}>
         <Icon name="check" />
       </span>
-      <p className={s.moveText}>Night Owls Book Club has its own account now.</p>
+      <p className={s.moveText}>Overdue Book Club has its own account now.</p>
       <p className={s.moveMeta}>
         {MEMBER_COUNT}&nbsp;members came along
         <Dot />

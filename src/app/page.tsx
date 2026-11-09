@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { DirectionsBar } from "@/components/directions/DirectionsBar";
 import { DirectionsIndex } from "@/components/directions/DirectionsIndex";
 
 // The home page, for now: the landing page directions, the same list as
@@ -15,10 +14,5 @@ export const metadata: Metadata = {
 };
 
 export default function Home() {
-  return (
-    <>
-      <DirectionsIndex />
-      <DirectionsBar />
-    </>
-  );
+  return <DirectionsIndex />;
 }
