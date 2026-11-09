@@ -26,7 +26,9 @@ export interface GroupDef {
   accent: Accent;
   // Which walled garden holds it in chapter 1.
   garden: number;
-  // Which door it hangs off in chapter 5, or -1 for none.
+  // Which way in it's for, as an index into HUBS, or -1 for none. In the
+  // first Orbit's last chapter it hangs off that door; in the story version,
+  // choosing it opens that page.
   hub: number;
 }
 
@@ -38,7 +40,7 @@ export const GROUPS: GroupDef[] = [
     dots: 58,
     accent: "sky",
     garden: 0,
-    hub: -1,
+    hub: 0,
   },
   {
     name: "Matchbox Coffee Shop",

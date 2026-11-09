@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   type PointerEvent as ReactPointerEvent,
   useCallback,
@@ -44,6 +45,7 @@ function chapterFromHash(): number {
 }
 
 export function OrbitSteps() {
+  const router = useRouter();
   const stageRef = useRef<HTMLElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const headRef = useRef<HTMLDivElement>(null);
@@ -290,7 +292,11 @@ export function OrbitSteps() {
     if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.4) {
       step(dx < 0 ? 1 : -1);
     } else if (performance.now() - p.at < HOLD_MS && Math.hypot(dx, dy) < 12) {
-      step(p.dir);
+      // In the last chapter a group, or Your app, is a way in.
+      const r = stageRef.current?.getBoundingClientRect();
+      const href = r && simRef.current?.doorAt(e.clientX - r.left, e.clientY - r.top);
+      if (href) router.push(href);
+      else step(p.dir);
     }
   };
   const onCancel = () => {
@@ -415,6 +421,11 @@ export function OrbitSteps() {
               </p>
               <h2 className={c.big ? s.display : s.title}>{c.title}</h2>
               <p className={s.body}>{c.body}</p>
+              {chapter === LAST ? (
+                <p className={t.hint}>
+                  Choose a group like yours, or Your app, to see where to start.
+                </p>
+              ) : null}
               {chapter === LAST ? (
                 <p className={s.more}>
                   <Link href="/docs/">Read the docs</Link>

@@ -285,6 +285,9 @@ export class OrbitSim {
   private hover: Hover | null = null;
   private focus = -1;
   private hubHover = -1;
+  // In the plain diagram, which way in the pointer is on (an index into
+  // HUBS), so the groups it's for stand out.
+  private door = -1;
   private buckets: number[][] = Array.from({ length: 6 * 11 }, () => []);
   private tmp: V = { x: 0, y: 0 };
 
@@ -385,6 +388,16 @@ export class OrbitSim {
       this.focus = -1;
     }
     this.kick();
+  }
+
+  /**
+   * In the last chapter's plain diagram, the page a point leads to: a group
+   * opens the page for groups like it, and Your app opens the one for app
+   * makers. Null anywhere else.
+   */
+  doorAt(x: number, y: number): string | null {
+    const d = this.doorHit(x, y);
+    return d >= 0 ? HUBS[d].href : null;
   }
 
   destroy() {
@@ -1021,6 +1034,7 @@ export class OrbitSim {
         lab = L.mobile ? 0 : 1;
       }
       if (this.focus >= 0 && this.focus !== i) dim *= 0.3;
+      if (ch === 5 && this.door >= 0 && !this.forDoor(i, this.door)) dim *= 0.3;
       const follow = i === 0 && ch === 4 ? 7 : gr;
       g.x = ease(g.x, tx, follow);
       g.y = ease(g.y, ty, follow);
@@ -1246,8 +1260,42 @@ export class OrbitSim {
     return best;
   }
 
+  // Whether the last chapter is the plain diagram, where the groups and Your
+  // app lead to the ways in.
+  private plain() {
+    return this.ch === 5 && this.v.net > 0.5 && !!this.L && !this.L.hubs.length;
+  }
+
+  // The app for app makers: the one that isn't built yet.
+  private yourApp() {
+    return this.sats.findIndex((s) => s.def.late);
+  }
+
+  private yourAppR() {
+    return this.L?.mobile ? 15 : 22;
+  }
+
+  // Which way in a point is on, as an index into HUBS, or -1.
+  private doorHit(x: number, y: number) {
+    if (!this.plain()) return -1;
+    const ai = this.yourApp();
+    const s = this.sats[ai];
+    const r = this.yourAppR() + 8;
+    if (s && (s.x - x) ** 2 + (s.y - y) ** 2 < r * r) return 2;
+    const gi = this.hitGroup(x, y);
+    return gi >= 0 ? this.groups[gi].hub : -1;
+  }
+
+  // Whether a group is one the given way in is for: its own door, or for app
+  // makers, the groups Your app reads.
+  private forDoor(gi: number, door: number) {
+    if (door === 2) return this.sats[this.yourApp()]?.def.links.includes(gi) ?? false;
+    return this.groups[gi].hub === door;
+  }
+
   private findHover() {
     const P = this.pointer;
+    this.door = P.on ? this.doorHit(P.x, P.y) : -1;
     if (!P.on) {
       this.hover = null;
       return;
@@ -1775,27 +1823,51 @@ export class OrbitSim {
     const small = v.net > 0.5;
     const r = (L.mobile ? 11 : 15) * (small ? 0.85 : 1);
     const showLabel = !(L.mobile && (small || this.ch === 4));
+    // In the plain diagram, Your app is the way in for app makers: bigger,
+    // in their blue, with a slow pulse around it.
+    const row = this.ch === 5 && !L.hubs.length;
     for (const s of this.sats) {
       const a = s.arr * (s.def.late ? v.net : 1) * v.apps;
       if (a < 0.02) continue;
+      const own = row && s.def.late;
+      const rr = own ? this.yourAppR() : r;
+      const hot = own && this.door === 2;
+      if (own) {
+        for (let k = 0; k < 2; k++) {
+          const u = (t * 0.3 + k * 0.5) % 1;
+          c.globalAlpha = a * (1 - u) * (hot ? 0.7 : 0.4);
+          c.strokeStyle = ACCENT.sky;
+          c.lineWidth = 1;
+          c.beginPath();
+          c.arc(s.x, s.y, rr + 2 + u * rr * 0.9, 0, TAU);
+          c.stroke();
+        }
+      }
       c.globalAlpha = a;
-      c.fillStyle = PAPER;
-      c.strokeStyle = INK;
-      c.lineWidth = 1;
-      if (s.def.late) c.setLineDash([2, 2.5]);
+      c.fillStyle = hot ? "#e8efff" : PAPER;
+      c.strokeStyle = own ? ACCENT.sky : INK;
+      c.lineWidth = own ? 1.5 : 1;
+      if (s.def.late) c.setLineDash(own ? [3, 3] : [2, 2.5]);
       c.beginPath();
-      c.arc(s.x, s.y, r, 0, TAU);
+      c.arc(s.x, s.y, rr, 0, TAU);
       c.fill();
       c.stroke();
       c.setLineDash([]);
-      glyph(c, s.def.glyph, s.x, s.y, r);
-      if (!showLabel) continue;
+      glyph(c, s.def.glyph, s.x, s.y, rr);
+      if (!showLabel && !own) continue;
       this.font(L.mobile ? 9 : 10, true);
       // In the row of apps, each name goes under its app, clear of the next.
-      if (this.ch === 5 && !L.hubs.length) {
+      if (row) {
         c.textAlign = "center";
         c.textBaseline = "top";
-        this.label(s.def.name, s.x, s.y + r + 6, INK, halo);
+        if (own) {
+          this.font(L.mobile ? 10 : 11.5, false, 600);
+          this.label(s.def.name, s.x, s.y + rr + 7, INK, halo);
+          this.font(L.mobile ? 9 : 10, true);
+          this.label("Build with it", s.x, s.y + rr + (L.mobile ? 20 : 22), ACCENT.sky, halo);
+        } else {
+          this.label(s.def.name, s.x, s.y + rr + 6, INK, halo);
+        }
         continue;
       }
       c.textBaseline = "middle";
@@ -1914,16 +1986,23 @@ export class OrbitSim {
     });
     c.setLineDash([]);
     c.strokeStyle = INK;
-    c.globalAlpha = a * (L.mobile ? 0.12 : 0.24);
-    c.beginPath();
-    for (const s of this.sats) {
-      for (const gi of s.def.links) {
-        const g = this.groups[gi];
-        c.moveTo(s.x, s.y);
-        c.lineTo(g.x, g.y);
+    // With the pointer on a way in, the links of the groups it's for stay,
+    // and the rest fade back.
+    const door = this.ch === 5 ? this.door : -1;
+    for (const lit of door >= 0 ? [false, true] : [true]) {
+      c.globalAlpha = a * (L.mobile ? 0.12 : 0.24) * (lit ? 1 : 0.3);
+      c.beginPath();
+      for (const s of this.sats) {
+        for (const gi of s.def.links) {
+          const on = door < 0 || (door === 2 ? !!s.def.late : this.forDoor(gi, door));
+          if (on !== lit) continue;
+          const g = this.groups[gi];
+          c.moveTo(s.x, s.y);
+          c.lineTo(g.x, g.y);
+        }
       }
+      c.stroke();
     }
-    c.stroke();
     this.sats.forEach((s, si) => {
       s.def.links.forEach((gi, k) => {
         const g = this.groups[gi];
@@ -2080,6 +2159,16 @@ export class OrbitSim {
         title = p.name;
         sub = "no group yet";
       }
+    } else if (h.kind === "group" && this.plain()) {
+      const g = this.groups[h.i];
+      x = g.x;
+      y = g.y;
+      rr = 12;
+      title = g.name;
+      sub =
+        g.hub >= 0
+          ? `${HUBS[g.hub].label} · click to start here`
+          : `${g.fresh ? "new group" : `${g.members} members`}`;
     } else if (h.kind === "group") {
       const g = this.groups[h.i];
       x = g.x;
@@ -2099,7 +2188,12 @@ export class OrbitSim {
       y = s.y;
       rr = 18;
       title = s.def.name;
-      sub = s.def.late ? "build one" : "reads the group";
+      sub = s.def.late
+        ? this.plain()
+          ? "for app makers · click to start here"
+          : "build one"
+        : "reads the group";
+      if (s.def.late && this.plain()) rr = this.yourAppR() + 6;
     }
     c.globalAlpha = 1;
     c.strokeStyle = INK;
