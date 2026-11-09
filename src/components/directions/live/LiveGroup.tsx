@@ -1,7 +1,7 @@
 "use client";
 
-// Direction 5, "Live group": you're inside a working group. The page opens
-// with the group locked inside FriendCorp; take it outside and one app fills
+// Direction 5, "Flight": a working group you can use. The page opens with
+// the group locked inside FriendCorp; set it free and one app fills
 // the screen at a time, each its own world from its own maker, while the
 // group's badge (its own account) stays put at the top with the app switcher
 // under it and one guide line saying what to try next (on a phone those two

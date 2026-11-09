@@ -2,7 +2,7 @@
 
 // Where the page opens: the group the way most groups live today, inside one
 // company's app. A grey frame, the group's badge locked in a cage, three
-// limits and the way out. "Take the group outside" brings the walls down; on
+// limits and the way out. "Set the group free" brings the walls down; on
 // a phone it waits low on the screen, within thumb reach.
 
 import { useEffect, useRef } from "react";
@@ -67,7 +67,7 @@ export function FriendCorp({ phase, onOutside }: { phase: WallPhase; onOutside: 
         <section className={`${f.panel} ${f.pitch}`}>
           <h2 className={f.headline}>Most groups live inside someone else's app.</h2>
           <button ref={cta} type="button" className={f.cta} onClick={onOutside}>
-            Take the group outside
+            Set the group free
             <Icon name="arrow" size={20} />
           </button>
         </section>

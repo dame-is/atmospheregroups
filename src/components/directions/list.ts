@@ -30,8 +30,8 @@ export const DIRECTIONS = [
   {
     slug: "live",
     num: "5",
-    name: "Live group",
-    idea: "You're inside a working group. One app fills the screen at a time, each its own world, while the group itself stays the same in all of them.",
+    name: "Flight",
+    idea: "A working group you can use. It starts locked inside FriendCorp. Set it free and its picture, an owl, flies from app to app. One app fills the screen at a time, and the group is the same in each.",
   },
 ] as const;
 

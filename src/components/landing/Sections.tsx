@@ -341,7 +341,7 @@ export function Closing() {
   return (
     <Sky size="band" ground="#04110d" className={s.dusk}>
       <div className={s.closing}>
-        <h2 className={`display ${s.closingTitle}`}>Bring your group outside.</h2>
+        <h2 className={`display ${s.closingTitle}`}>Set your group free.</h2>
         <div className={s.heroActions}>
           {AUDIENCES.map((a) => (
             <Link

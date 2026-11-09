@@ -659,7 +659,7 @@ function reducer(s: State, a: Action): State {
       const seq = s.seq + 1;
       return write(
         s,
-        `Moved to ${to.name}. Nothing lost.`,
+        `Moved to ${to.name} with every member and role`,
         [
           {
             kind: "migration",

@@ -191,7 +191,7 @@ export const AUDIENCES: Audience[] = [
           text: "Invite them by handle, or let them ask to join.",
         },
       ],
-      note: "Open Social is a proposal, and the tools for running a group are early. Expect rough edges.",
+      note: "Open Social is a proposal, and the tools for running a group are early. Some of them won't work yet.",
     },
   },
   {
@@ -229,7 +229,7 @@ export const AUDIENCES: Audience[] = [
         },
         {
           icon: "lock",
-          title: "Respect the edges",
+          title: "Keep members-only content members-only",
           text: "Spaces decide who can read. They aren't encryption. When someone leaves a club, stop showing them its content.",
         },
       ],
