@@ -1,13 +1,14 @@
 "use client";
 
-// Murmur: a chat app. Deep navy, sky blue, a murmuration of birds in the
-// corner. It reads the group's name, picture and members from the group's own
-// account, so new members and new roles show up here on their own. On screen:
-// the room, a few messages, and a way to invite someone.
+// Murmur: a chat app. Deep navy and sky blue, a list of chats on the left and
+// the open one on the right, like most chat apps on a computer. It reads the
+// group's name, picture and members from the group's own account, so new
+// members and new roles show up here on their own. On screen: the group's
+// chat, a few messages, and a way to invite someone.
 
 import { type FormEvent, useEffect, useRef, useState } from "react";
 import { AppIcon, Face, Icon, Scene } from "./art";
-import { GroupAvatar } from "./avatar";
+import { BookClubPicture, GroupAvatar } from "./avatar";
 import { InviteForm } from "./chrome";
 import { useCue } from "./guide";
 import m from "./murmur.module.css";
@@ -15,35 +16,24 @@ import { delay, Gone, Head } from "./shared";
 import { type ChatLine, GROUP, memberTotal, person, type State, useLive } from "./store";
 import w from "./world.module.css";
 
-// A flock, drawn once.
-const BIRDS = Array.from({ length: 140 }, (_, i) => {
-  const t = i / 140;
-  const a = t * Math.PI * 2.4;
-  const r = 120 + 180 * t + 40 * Math.sin(i * 1.7);
-  return {
-    x: 520 + Math.cos(a) * r * 1.3 + Math.sin(i * 2.3) * 30,
-    y: 280 + Math.sin(a) * r * 0.55 + Math.cos(i * 1.1) * 26,
-    r: 1.2 + ((i * 7) % 5) * 0.35,
-  };
-});
+// The other chats in the list. They're only there to make it look like a chat
+// app; they don't open.
+const OTHER_CHATS = [
+  { name: "Sam's Game Night", last: "Who's bringing snacks?", color: "#e8a400", time: "Tue" },
+  { name: "Mara Ellison", last: "See you Thursday!", color: "#ff7a59", time: "Mon" },
+  { name: "Austin Run Club", last: "Saturday, 7 am at the bridge", color: "#2fae6b", time: "Sun" },
+  { name: "Ada Lindqvist", last: "Thanks for the book", color: "#16b3a4", time: "Fri" },
+];
 
 export function Murmur() {
   const { state } = useLive();
   return (
     <div className={`${w.world} ${m.world}`}>
-      <div className={`${w.bg} ${m.bg}`} aria-hidden="true">
-        <svg aria-hidden="true" className={m.flock} viewBox="0 0 1000 600">
-          <g className={m.flockG}>
-            {BIRDS.map((b) => (
-              <circle key={`${b.x}-${b.y}`} cx={b.x} cy={b.y} r={b.r} />
-            ))}
-          </g>
-        </svg>
-      </div>
       <div className={w.shell}>
         <Head
           app="murmur"
           leaveClass={m.leave}
+          search="Search chats"
           brand={
             <span className={m.brand}>
               <AppIcon app="murmur" size={30} />
@@ -54,10 +44,52 @@ export function Murmur() {
         {state.left.murmur ? (
           <Gone app="murmur" className={m.gone} buttonClass={m.goneButton} />
         ) : (
-          <Room />
+          <div className={`${m.app} ${w.rise}`} style={delay(0.15)}>
+            <Chats />
+            <Room />
+          </div>
         )}
       </div>
     </div>
+  );
+}
+
+function Chats() {
+  const { state } = useLive();
+  const last = state.chat.at(-1);
+  const lastText = last
+    ? last.kind === "sys"
+      ? `${last.by === "you" ? "You" : (person(state, last.by)?.name.split(" ")[0] ?? GROUP.name)} ${last.text}`
+      : last.text
+    : "";
+  return (
+    <aside className={m.chats} aria-hidden="true">
+      <p className={m.chatsHead}>Chats</p>
+      <ul>
+        <li data-on="">
+          <span className={m.chatPic}>
+            <BookClubPicture />
+          </span>
+          <span className={m.chatText}>
+            <b>{GROUP.name}</b>
+            <small>{lastText}</small>
+          </span>
+          <span className={m.chatTime}>{last?.time}</span>
+        </li>
+        {OTHER_CHATS.map((c) => (
+          <li key={c.name}>
+            <span className={m.chatPic} style={{ background: c.color }}>
+              {c.name[0]}
+            </span>
+            <span className={m.chatText}>
+              <b>{c.name}</b>
+              <small>{c.last}</small>
+            </span>
+            <span className={m.chatTime}>{c.time}</span>
+          </li>
+        ))}
+      </ul>
+    </aside>
   );
 }
 
@@ -84,8 +116,8 @@ function Room() {
 
   return (
     <div className={m.room}>
-      <header className={`${m.roomHead} ${w.rise}`} style={delay(0.2)}>
-        <GroupAvatar size={58} crop="circle" className={m.avatar} />
+      <header className={m.roomHead}>
+        <GroupAvatar size={42} crop="circle" />
         <div className={m.roomText}>
           <h2>{GROUP.name}</h2>
           <p>
@@ -109,7 +141,7 @@ function Room() {
       {inviting && (
         <InviteForm className={m.inviteForm} autoFocus onDone={() => setInviting(false)} />
       )}
-      <ol ref={list} className={`${m.lines} ${w.rise}`} style={delay(0.38)} aria-label="Messages">
+      <ol ref={list} className={m.lines} aria-label="Messages">
         {state.chat.map((line, i) => (
           <Line key={line.id} line={line} state={state} prev={state.chat[i - 1]} />
         ))}
@@ -122,7 +154,7 @@ function Room() {
           id="murmur-say"
           value={text}
           onChange={(e) => setText(e.target.value)}
-          placeholder="Message No Boys Book Club"
+          placeholder={`Message ${GROUP.name}`}
           autoComplete="off"
         />
         <button type="submit" disabled={!text.trim()} aria-label="Send">
@@ -156,7 +188,7 @@ function Line({ line, state, prev }: { line: ChatLine; state: State; prev?: Chat
   const role = p.role === "member" ? null : p.role === "admin" ? "Admin" : "Mod";
   return (
     <li className={`${m.msg} ${mine ? m.mine : ""}`} data-same={same || undefined}>
-      {!mine && (same ? <span className={m.gap} /> : <Face p={p} size={34} />)}
+      {!mine && (same ? <span className={m.gap} /> : <Face p={p} size={30} />)}
       <div className={m.bubbleWrap}>
         {!mine && !same && (
           <span className={m.who}>

@@ -39,7 +39,7 @@ export const AUDIENCES: Audience[] = [
     },
     group: BOOK_CLUB,
     story: {
-      title: "No Boys Book Club, nine years in",
+      title: "Night Owls Book Club, nine years in",
       intro: "A made-up book club, to show how it works.",
       beats: [
         {

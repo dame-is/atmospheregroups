@@ -72,6 +72,17 @@
   color: rgb(242 242 240 / 0.65);
 }
 
+.earlier {
+  margin: 1.4rem 0 0;
+  max-width: 40rem;
+  color: rgb(242 242 240 / 0.55);
+  font-size: 0.95rem;
+}
+
+.earlier a {
+  color: rgb(242 242 240 / 0.8);
+}
+
 .back {
   display: flex;
   flex-wrap: wrap;

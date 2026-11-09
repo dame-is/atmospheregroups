@@ -1,16 +1,14 @@
-import { Archivo, Newsreader, Space_Grotesk, Syne } from "next/font/google";
+import { Archivo, Figtree, Newsreader, Space_Grotesk, Syne } from "next/font/google";
 
-// Each app world is made by a different (made-up) company, so most get their
+// Each app world is made by a different (made-up) company, so each gets its
 // own face. Everything in the page's own voice (the group's badge, the app
 // switcher, the guide, the FriendCorp pitch and the closing world) is Geist
-// from the root layout, in sentence case. Porch, the group's own site, uses
-// the same plain grotesk.
+// from the root layout, in sentence case.
 
 // Murmur, the chat app: a techy, friendly grotesk.
 export const murmurFont = Space_Grotesk({ subsets: ["latin"], variable: "--lg-murmur" });
 
-// Daybreak, the calendar: Archivo's width axis gives tall condensed numerals
-// and a wide wordmark from one family.
+// Daybreak, the events app: Archivo, with its width axis for a wide wordmark.
 export const daybreakFont = Archivo({
   subsets: ["latin"],
   axes: ["wdth"],
@@ -20,7 +18,10 @@ export const daybreakFont = Archivo({
 // Albedo, the photo app: a gallery face.
 export const albedoFont = Syne({ subsets: ["latin"], variable: "--lg-albedo" });
 
-// Dogear, the reading club: a book serif with real italics.
+// Matinee, the film diary: a plain, sturdy sans, like most apps of its kind.
+export const matineeFont = Figtree({ subsets: ["latin"], variable: "--lg-matinee" });
+
+// Dogear, the books app: a book serif with real italics.
 export const dogearFont = Newsreader({
   subsets: ["latin"],
   style: ["normal", "italic"],
@@ -28,6 +29,6 @@ export const dogearFont = Newsreader({
   variable: "--lg-dogear",
 });
 
-export const fontVars = [murmurFont, daybreakFont, albedoFont, dogearFont]
+export const fontVars = [murmurFont, daybreakFont, matineeFont, albedoFont, dogearFont]
   .map((f) => f.variable)
   .join(" ");

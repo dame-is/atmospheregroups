@@ -32,8 +32,8 @@ export interface GroupDef {
 
 export const GROUPS: GroupDef[] = [
   {
-    name: "No Boys Book Club",
-    short: "No Boys Book Club",
+    name: "Night Owls Book Club",
+    short: "Night Owls Book Club",
     members: 214,
     dots: 58,
     accent: "sky",
@@ -201,7 +201,7 @@ export const CHAPTERS: {
     body: "A reading app, a calendar, a chat, the group's own site. Members and roles come along to each one.",
     scene: 3,
     readout: [
-      ["Group", "No Boys Book Club"],
+      ["Group", "Night Owls Book Club"],
       ["Members", "214"],
       ["Apps", "5"],
     ],
@@ -283,7 +283,7 @@ export const FIRST = [
 
 export const LAST = "ABCDEFGHJKLMNOPRSTVWY";
 
-// Names for No Boys Book Club's members, so hovering a dot there fits the
+// Names for Night Owls Book Club's members, so hovering a dot there fits the
 // group's name.
 export const BOOK_CLUB_FIRST = [
   "Maya",

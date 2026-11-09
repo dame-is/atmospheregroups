@@ -1,40 +1,33 @@
 "use client";
 
-// Direction "Thread": the landing page is a group chat, and scroll is time.
-// No Boys Book Club starts inside FriendCorp, gets its own account, and
-// carries on under open sky, in whatever apps its members pick. Sketch copy,
-// for Dame to rewrite.
+// Direction "Thread": the landing page is a group chat, and it plays on its
+// own. Night Owls Book Club starts inside FriendCorp, gets its own account,
+// and carries on under open sky, in whatever apps its members pick. Sketch
+// copy, for Dame to rewrite.
 //
-// How it moves: a tall track holds a sticky stage the size of the screen.
-// Scroll position says which messages have arrived. The engine writes each
-// message's state (hidden, typing, shown) to a data attribute, and slides the
-// column so the newest message sits just above the composer, like a real chat.
-// Only opacity and transform animate. With reduced motion, the chat is a plain
-// page with every message present.
+// How it moves: messages arrive on a clock (see script.ts), with typing
+// bubbles first, like watching a real group chat. The chat is a plain
+// scrolling list: it keeps the newest message in view, and if you scroll
+// back up to reread, it leaves you there and offers a way back down. Skip
+// shows the rest at once; Replay starts over. The clock waits while the tab
+// is hidden. With reduced motion, the whole conversation is there from the
+// start, to scroll through.
 
 import {
   type CSSProperties,
-  memo,
   type ReactNode,
   useCallback,
   useEffect,
+  useLayoutEffect,
   useRef,
   useState,
 } from "react";
 import { AUDIENCES } from "@/content/audiences";
 import { CardFor, DoorCard } from "./cards";
-import {
-  AdItem,
-  FriendCorpBanner,
-  FriendCorpChrome,
-  MoveItem,
-  NudgeItem,
-  Sky,
-  TermsItem,
-} from "./chrome";
+import { AdItem, FriendCorpBanner, FriendCorpChrome, MoveItem, Sky, TermsItem } from "./chrome";
 import { Avatar, Dot, GroupMark, Icon } from "./parts";
 import {
-  DECAY_AT,
+  DECAY_SHARES,
   DOORS,
   type Door,
   type Line,
@@ -49,14 +42,23 @@ import {
 } from "./script";
 import s from "./thread.module.css";
 
-const { timed: TIMED, total: TOTAL } = timeline(SCRIPT);
+const GROUP_NAME = "Night Owls Book Club";
+
+const TIMED = timeline(SCRIPT);
 const atOf = (id: string) => TIMED.find((t) => t.item.id === id)?.at ?? 0;
 const MOVE_AT = atOf("move");
-const PIN_AT = atOf("m27");
-const END_AT = TIMED[TIMED.length - 1].at;
+const PIN_AT = atOf("m13");
+const END = TIMED[TIMED.length - 1].at;
 const SPLIT = TIMED.findIndex((t) => t.item.id === "move");
-// Space between the newest message and the composer.
-const BOTTOM_GAP = 22;
+const DECAY_AT = DECAY_SHARES.map((f) => f * MOVE_AT);
+// Every moment something changes, in order: the clock sleeps between them.
+const EVENTS = [...new Set([...TIMED.flatMap((t) => [t.start, t.at]), ...DECAY_AT])]
+  .filter((x) => x > 0)
+  .sort((a, b) => a - b);
+// A beat before the conversation starts moving, once the page is up.
+const LEAD = 0.8;
+// Closer than this to the bottom, in px, counts as at the bottom.
+const NEAR = 48;
 
 const REACTION_NAMES: Record<ReactionIcon, string> = {
   heart: "heart",
@@ -65,9 +67,7 @@ const REACTION_NAMES: Record<ReactionIcon, string> = {
   sun: "sun",
 };
 
-type LiveState = "hidden" | "typing" | "shown";
-
-type Attrs = { "data-at": number; "data-from"?: number; "data-live": LiveState };
+type Live = "typing" | "shown";
 
 function withMine(list: Reaction[], mine: boolean) {
   const out = list.map((r) => ({ ...r, mine: false }));
@@ -82,7 +82,7 @@ function withMine(list: Reaction[], mine: boolean) {
 
 function Typing({ person }: { person?: (typeof PEOPLE)[keyof typeof PEOPLE] }) {
   return (
-    <div className={s.typing} data-typing="" aria-hidden="true">
+    <div className={s.typing} aria-hidden="true">
       {person && <Avatar person={person} />}
       <span className={s.dots}>
         <i />
@@ -93,7 +93,7 @@ function Typing({ person }: { person?: (typeof PEOPLE)[keyof typeof PEOPLE] }) {
   );
 }
 
-function Message({ m, attrs, first }: { m: Msg; attrs: Attrs; first: boolean }) {
+function Message({ m, live, first }: { m: Msg; live: Live; first: boolean }) {
   const person = PEOPLE[m.from];
   const you = m.from === "you";
   const [mine, setMine] = useState(false);
@@ -101,9 +101,15 @@ function Message({ m, attrs, first }: { m: Msg; attrs: Attrs; first: boolean }) 
   const cls = [s.item, s.msg, you ? s.you : s.them, first ? s.first : s.cont, m.big ? s.big : ""]
     .filter(Boolean)
     .join(" ");
+  if (live === "typing") {
+    return (
+      <div className={cls} data-live="typing">
+        <Typing person={you ? undefined : person} />
+      </div>
+    );
+  }
   return (
-    <div className={cls} {...attrs}>
-      {attrs["data-from"] !== undefined && <Typing person={you ? undefined : person} />}
+    <div className={cls} data-live="shown">
       <div className={s.body}>
         {!you && <div className={s.gutter}>{first && <Avatar person={person} />}</div>}
         <div className={s.content}>
@@ -163,23 +169,14 @@ function SystemLine({ line }: { line: Line }) {
   );
 }
 
-function Row({ t, first }: { t: Timed; first: boolean }) {
+function Row({ t, live, first }: { t: Timed; live: Live; first: boolean }) {
   const { item } = t;
-  const attrs: Attrs = {
-    "data-at": t.at,
-    "data-from": t.typeFrom ?? undefined,
-    "data-live": t.at === 0 ? "shown" : "hidden",
-  };
-  if (item.kind === "msg") return <Message m={item} attrs={attrs} first={first} />;
+  if (item.kind === "msg") return <Message m={item} live={live} first={first} />;
   let inner: ReactNode;
   let cls = s.line;
   switch (item.kind) {
     case "ad":
       inner = <AdItem />;
-      cls = s.fcRow;
-      break;
-    case "nudge":
-      inner = <NudgeItem />;
       cls = s.fcRow;
       break;
     case "terms":
@@ -196,7 +193,7 @@ function Row({ t, first }: { t: Timed; first: boolean }) {
   return (
     <div
       className={`${s.item} ${cls}`}
-      {...attrs}
+      data-live="shown"
       data-move={item.kind === "move" ? "" : undefined}
     >
       <div className={s.body}>{inner}</div>
@@ -204,10 +201,11 @@ function Row({ t, first }: { t: Timed; first: boolean }) {
   );
 }
 
-// The scripted conversation never re-renders after the first paint, so the
-// engine's writes to data-live stay put.
-const Script = memo(function Script() {
-  const rows = TIMED.map((t, i) => {
+// The conversation so far: what has arrived, and who's typing.
+function Script({ now }: { now: number }) {
+  const rows: ReactNode[] = [];
+  TIMED.forEach((t, i) => {
+    if (t.start > now) return;
     const prev = TIMED[i - 1]?.item;
     const first = !(
       prev &&
@@ -217,32 +215,34 @@ const Script = memo(function Script() {
       !t.item.big &&
       !prev.big
     );
-    return <Row key={t.item.id} t={t} first={first} />;
+    rows.push(<Row key={t.item.id} t={t} live={t.at > now ? "typing" : "shown"} first={first} />);
   });
   return (
     <>
       <div className={s.seg} data-seg="in">
         {rows.slice(0, SPLIT)}
       </div>
-      <div className={s.seg} data-seg="out">
-        {rows.slice(SPLIT)}
-      </div>
+      {rows.length > SPLIT && (
+        <div className={s.seg} data-seg="out">
+          {rows.slice(SPLIT)}
+        </div>
+      )}
     </>
   );
-});
+}
 
 interface Extra {
   id: number;
   door: Door;
   who: "you" | "lena";
-  state: "typing" | "shown";
+  state: Live;
 }
 
 function ExtraRow({ e, first }: { e: Extra; first: boolean }) {
   const audience = AUDIENCES.find((a) => a.slug === e.door.slug);
   if (e.who === "you") {
     return (
-      <div className={`${s.item} ${s.msg} ${s.you} ${s.first}`} data-extra="" data-live="shown">
+      <div className={`${s.item} ${s.msg} ${s.you} ${s.first}`} data-live="shown">
         <div className={s.body}>
           <div className={s.content}>
             <p className={s.meta}>
@@ -255,13 +255,16 @@ function ExtraRow({ e, first }: { e: Extra; first: boolean }) {
       </div>
     );
   }
+  const cls = `${s.item} ${s.msg} ${s.them} ${first ? s.first : s.cont}`;
+  if (e.state === "typing") {
+    return (
+      <div className={cls} data-live="typing">
+        <Typing person={PEOPLE.lena} />
+      </div>
+    );
+  }
   return (
-    <div
-      className={`${s.item} ${s.msg} ${s.them} ${first ? s.first : s.cont}`}
-      data-extra=""
-      data-live={e.state}
-    >
-      <Typing person={PEOPLE.lena} />
+    <div className={cls} data-live="shown">
       <div className={s.body}>
         <div className={s.gutter}>
           <Avatar person={PEOPLE.lena} />
@@ -283,248 +286,152 @@ function ExtraRow({ e, first }: { e: Extra; first: boolean }) {
   );
 }
 
-interface Engine {
-  refresh: () => void;
-}
-
 export function Thread() {
   const rootRef = useRef<HTMLDivElement>(null);
-  const trackRef = useRef<HTMLDivElement>(null);
   const vpRef = useRef<HTMLDivElement>(null);
   const colRef = useRef<HTMLDivElement>(null);
   const chipsRef = useRef<HTMLFieldSetElement>(null);
-  const pinRef = useRef<HTMLAnchorElement>(null);
-  const headInRef = useRef<HTMLSpanElement>(null);
-  const headOutRef = useRef<HTMLSpanElement>(null);
-  const engineRef = useRef<Engine | null>(null);
-  const reducedRef = useRef(false);
   const timers = useRef<number[]>([]);
   const nextId = useRef(1);
+  // Whether the chat keeps the newest message in view, and where it was
+  // scrolled last, to tell the reader scrolling up from the chat scrolling
+  // itself down.
+  const follow = useRef(true);
+  const lastTop = useRef(0);
+
+  // Seconds into the conversation.
+  const [now, setNow] = useState(0);
+  const [calm, setCalm] = useState(false);
   const [extras, setExtras] = useState<Extra[]>([]);
   const [sent, setSent] = useState<Door["slug"][]>([]);
-  // How far FriendCorp has slid, from the scroll: see DECAY_AT.
-  const [decay, setDecay] = useState(0);
-  // Whether the group has moved out, for the sky behind.
-  const [open, setOpen] = useState(false);
+  const [unread, setUnread] = useState(false);
+  // With reduced motion the conversation is all there from the start, and
+  // where you've scrolled to says whether the group has moved out yet.
+  const [scrolledOpen, setScrolledOpen] = useState(false);
+
+  const ended = now >= END;
+  const open = calm ? scrolledOpen : now >= MOVE_AT;
+  const pinned = !calm && now >= PIN_AT;
+  const decay = open ? 0 : DECAY_AT.filter((b) => now >= b).length;
 
   useEffect(() => {
-    const root = rootRef.current;
-    const track = trackRef.current;
-    const vp = vpRef.current;
-    const col = colRef.current;
-    const chips = chipsRef.current;
-    if (!root || !track || !vp || !col || !chips) return;
-
     const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
-    let reduced = mq.matches;
-    reducedRef.current = reduced;
-    root.dataset.mode = reduced ? "static" : "live";
-
-    const els = Array.from(col.querySelectorAll<HTMLElement>("[data-at]"));
-    const at = els.map((e) => Number(e.dataset.at));
-    const from = els.map((e) => (e.dataset.from === undefined ? null : Number(e.dataset.from)));
-    const states = els.map((e) => (e.dataset.live ?? "hidden") as LiveState);
-    const tops = els.map(() => 0);
-    const bottoms = els.map(() => 0);
-    const typingH = els.map(() => 0);
-    const moveEl = col.querySelector<HTMLElement>("[data-move]");
-    const pinIndex = TIMED.findIndex((t) => t.item.id === "m27");
-
-    let vpH = 1;
-    let scrollable = 1;
-    let extraAnchor: number | null = null;
-    // How far the quick replies reach above the composer when they wrap.
-    let chipsExtra = 0;
-    let y = 0;
-    let target = 0;
-    let raf = 0;
-    let pending = 0;
-    let lastT = 0;
-    let ready = false;
-    const flags: Record<string, boolean> = {};
-
-    const setFlag = (name: string, on: boolean) => {
-      if (flags[name] === on) return;
-      flags[name] = on;
-      root.toggleAttribute(`data-${name}`, on);
-      if (name === "open") {
-        setOpen(on);
-        headInRef.current?.setAttribute("aria-hidden", String(on));
-        headOutRef.current?.setAttribute("aria-hidden", String(!on));
-      }
-      if (name === "ended") chips.inert = !on;
-      if (name === "pinned" && pinRef.current) pinRef.current.inert = !on;
-    };
-
-    const typingBottom = (el: HTMLElement) => {
-      const t = el.querySelector<HTMLElement>("[data-typing]");
-      return t ? el.offsetTop + t.offsetTop + t.offsetHeight : el.offsetTop + el.offsetHeight;
-    };
-
-    const measure = () => {
-      vpH = vp.clientHeight;
-      scrollable = Math.max(1, track.offsetHeight - window.innerHeight);
-      for (let i = 0; i < els.length; i++) {
-        const el = els[i];
-        tops[i] = el.offsetTop;
-        bottoms[i] = el.offsetTop + el.offsetHeight;
-        typingH[i] = typingBottom(el) - el.offsetTop;
-      }
-      chipsExtra = Math.max(0, chips.offsetHeight - (chips.parentElement?.offsetHeight ?? 0));
-      const ex = col.querySelectorAll<HTMLElement>("[data-extra]");
-      const last = ex[ex.length - 1];
-      extraAnchor = last
-        ? last.dataset.live === "typing"
-          ? typingBottom(last)
-          : last.offsetTop + last.offsetHeight
-        : null;
-    };
-
-    const progress = () => {
-      const top = track.getBoundingClientRect().top;
-      return Math.min(1, Math.max(0, -top / scrollable)) * TOTAL;
-    };
-
-    const write = () => {
-      col.style.transform = `translate3d(0, ${y.toFixed(1)}px, 0)`;
-    };
-
-    const frame = (now: number) => {
-      const dt = lastT ? Math.min(48, now - lastT) : 16;
-      lastT = now;
-      y += (target - y) * (1 - Math.exp(-dt / 105));
-      if (Math.abs(target - y) < 0.3) y = target;
-      write();
-      if (y !== target) raf = requestAnimationFrame(frame);
-      else {
-        raf = 0;
-        lastT = 0;
+    const set = () => {
+      setCalm(mq.matches);
+      if (mq.matches) {
+        follow.current = false;
+        setNow(END);
       }
     };
-
-    const update = () => {
-      if (reduced) {
-        const mid = window.innerHeight * 0.55;
-        setFlag("open", !!moveEl && moveEl.getBoundingClientRect().top < mid);
-        setFlag("pinned", els[pinIndex] ? els[pinIndex].getBoundingClientRect().top < mid : true);
-        setFlag("ended", true);
-        setFlag("begun", true);
-        if (!ready) {
-          ready = true;
-          root.toggleAttribute("data-ready", true);
-        }
-        return;
-      }
-      const p = progress();
-      let last = 0;
-      let lastState: LiveState = "shown";
-      for (let i = 0; i < els.length; i++) {
-        const tf = from[i];
-        const st: LiveState = p >= at[i] ? "shown" : tf !== null && p >= tf ? "typing" : "hidden";
-        if (st !== states[i]) {
-          states[i] = st;
-          els[i].dataset.live = st;
-        }
-        if (st !== "hidden") {
-          last = i;
-          lastState = st;
-        }
-      }
-      setFlag("open", p >= MOVE_AT);
-      setFlag("pinned", p >= PIN_AT);
-      setDecay(DECAY_AT.filter((b) => p >= b).length);
-      // Narrow screens show FriendCorp's nags in a banner over the chat (from
-      // the second one on); the chat fades out above it rather than peek.
-      setFlag("ad", p >= DECAY_AT[1] && p < MOVE_AT);
-      setFlag("ended", p >= END_AT);
-      setFlag("begun", p > 0.3);
-
-      let anchor = lastState === "typing" ? tops[last] + typingH[last] : bottoms[last];
-      if (flags.ended && extraAnchor !== null) anchor = Math.max(anchor, extraAnchor);
-      // Until the reader scrolls, keep the start of the history in view. At
-      // the end, the newest message sits above the quick replies.
-      const room = vpH - BOTTOM_GAP - (flags.ended ? chipsExtra : 0);
-      target = flags.begun ? Math.min(0, room - anchor) : 0;
-      if (!ready) {
-        y = target;
-        write();
-        ready = true;
-        root.toggleAttribute("data-ready", true);
-      } else if (!raf) raf = requestAnimationFrame(frame);
-    };
-
-    // Scroll and resize share one frame; a resize also asks for a measure.
-    let needMeasure = false;
-    const schedule = () => {
-      if (!pending)
-        pending = requestAnimationFrame(() => {
-          pending = 0;
-          if (needMeasure) {
-            needMeasure = false;
-            measure();
-          }
-          update();
-        });
-    };
-
-    const remeasure = () => {
-      measure();
-      update();
-    };
-
-    // Tabbing to a message that hasn't arrived, or has scrolled out of view,
-    // moves time to it.
-    const scrollToBeat = (b: number) => {
-      const top = track.getBoundingClientRect().top + window.scrollY;
-      window.scrollTo({ top: top + (b / TOTAL) * scrollable + 2, behavior: "instant" });
-    };
-    const onFocus = (e: FocusEvent) => {
-      if (reduced || !(e.target instanceof Element)) return;
-      const el = e.target.closest<HTMLElement>("[data-at]");
-      if (!el) return;
-      const i = els.indexOf(el);
-      if (i < 0) return;
-      if (progress() < at[i] || tops[i] + y < 0) scrollToBeat(at[i]);
-    };
-
-    const onMotion = () => {
-      reduced = mq.matches;
-      reducedRef.current = reduced;
-      root.dataset.mode = reduced ? "static" : "live";
-      if (reduced) col.style.transform = "";
-      else ready = false;
-      remeasure();
-    };
-
-    const ro = new ResizeObserver(() => {
-      needMeasure = true;
-      schedule();
-    });
-    ro.observe(vp);
-    ro.observe(col);
-    ro.observe(track);
-    ro.observe(chips);
-
-    remeasure();
-    engineRef.current = { refresh: remeasure };
-    window.addEventListener("scroll", schedule, { passive: true });
-    col.addEventListener("focusin", onFocus);
-    mq.addEventListener("change", onMotion);
-    return () => {
-      ro.disconnect();
-      window.removeEventListener("scroll", schedule);
-      col.removeEventListener("focusin", onFocus);
-      mq.removeEventListener("change", onMotion);
-      cancelAnimationFrame(raf);
-      cancelAnimationFrame(pending);
-      engineRef.current = null;
-    };
+    set();
+    mq.addEventListener("change", set);
+    return () => mq.removeEventListener("change", set);
   }, []);
 
-  // New replies change where the newest message is.
+  // The clock: sleep until the next thing happens, and wait while the tab is
+  // hidden.
   useEffect(() => {
-    if (extras.length) engineRef.current?.refresh();
-  }, [extras]);
+    if (calm) return;
+    const next = EVENTS.find((x) => x > now);
+    if (next === undefined) return;
+    let left = (next - now + (now === 0 ? LEAD : 0)) * 1000;
+    let from = 0;
+    let timer = 0;
+    const run = () => {
+      from = performance.now();
+      timer = window.setTimeout(() => setNow(next), Math.max(0, left));
+    };
+    const onVisibility = () => {
+      window.clearTimeout(timer);
+      if (document.hidden) left -= performance.now() - from;
+      else run();
+    };
+    if (!document.hidden) run();
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => {
+      window.clearTimeout(timer);
+      document.removeEventListener("visibilitychange", onVisibility);
+    };
+  }, [now, calm]);
+
+  // Something new arrived: keep it in view, unless the reader has scrolled
+  // back up, in which case say so instead.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: runs when the chat grows
+  useLayoutEffect(() => {
+    const vp = vpRef.current;
+    if (!vp || calm) return;
+    if (follow.current) vp.scrollTo({ top: vp.scrollHeight, behavior: "smooth" });
+    else if (vp.scrollHeight - vp.scrollTop - vp.clientHeight > NEAR) setUnread(true);
+  }, [now, extras, calm]);
+
+  // The chat's height also changes as fonts load and cards settle: stay at
+  // the bottom through that.
+  useEffect(() => {
+    const vp = vpRef.current;
+    const col = colRef.current;
+    if (!vp || !col) return;
+    const ro = new ResizeObserver(() => {
+      if (follow.current) vp.scrollTo({ top: vp.scrollHeight, behavior: "smooth" });
+    });
+    ro.observe(col);
+    return () => ro.disconnect();
+  }, []);
+
+  // Where the quick replies wrap onto a second row, keep the newest message
+  // above them.
+  useEffect(() => {
+    const chips = chipsRef.current;
+    const root = rootRef.current;
+    if (!chips || !root) return;
+    const ro = new ResizeObserver(() => {
+      const extra = Math.max(0, chips.offsetHeight - (chips.parentElement?.offsetHeight ?? 0));
+      root.style.setProperty("--chips-extra", `${extra}px`);
+    });
+    ro.observe(chips);
+    return () => ro.disconnect();
+  }, []);
+
+  const onScroll = () => {
+    const vp = vpRef.current;
+    if (!vp) return;
+    const gap = vp.scrollHeight - vp.scrollTop - vp.clientHeight;
+    if (gap < NEAR) {
+      follow.current = true;
+      setUnread(false);
+    } else if (vp.scrollTop < lastTop.current - 2) {
+      // Only the reader scrolls up; the chat only ever scrolls itself down.
+      follow.current = false;
+    }
+    lastTop.current = vp.scrollTop;
+    if (calm) {
+      const move = vp.querySelector("[data-move]");
+      const mid = vp.getBoundingClientRect().top + vp.clientHeight * 0.55;
+      setScrolledOpen(!!move && move.getBoundingClientRect().top < mid);
+    }
+  };
+
+  const toBottom = () => {
+    follow.current = true;
+    setUnread(false);
+    vpRef.current?.scrollTo({ top: vpRef.current.scrollHeight, behavior: "smooth" });
+  };
+
+  const skip = () => {
+    follow.current = true;
+    setNow(END);
+  };
+
+  const replay = () => {
+    for (const t of timers.current) window.clearTimeout(t);
+    timers.current = [];
+    follow.current = true;
+    lastTop.current = 0;
+    setExtras([]);
+    setSent([]);
+    setUnread(false);
+    setNow(0);
+    vpRef.current?.scrollTo({ top: 0, behavior: "instant" });
+  };
 
   useEffect(() => {
     const list = timers.current;
@@ -533,118 +440,145 @@ export function Thread() {
     };
   }, []);
 
-  const send = useCallback((door: Door) => {
-    setSent((x) => (x.includes(door.slug) ? x : [...x, door.slug]));
-    const id = nextId.current;
-    nextId.current += 2;
-    const fast = reducedRef.current;
-    setExtras((x) => [...x, { id, door, who: "you", state: "shown" }]);
-    timers.current.push(
-      window.setTimeout(
-        () => setExtras((x) => [...x, { id: id + 1, door, who: "lena", state: "typing" }]),
-        fast ? 0 : 450,
-      ),
-      window.setTimeout(
-        () => setExtras((x) => x.map((e) => (e.id === id + 1 ? { ...e, state: "shown" } : e))),
-        fast ? 0 : 1700,
-      ),
-    );
-  }, []);
+  const send = useCallback(
+    (door: Door) => {
+      setSent((x) => (x.includes(door.slug) ? x : [...x, door.slug]));
+      const id = nextId.current;
+      nextId.current += 2;
+      follow.current = true;
+      setExtras((x) => [...x, { id, door, who: "you", state: "shown" }]);
+      timers.current.push(
+        window.setTimeout(
+          () => setExtras((x) => [...x, { id: id + 1, door, who: "lena", state: "typing" }]),
+          calm ? 0 : 450,
+        ),
+        window.setTimeout(
+          () => setExtras((x) => x.map((e) => (e.id === id + 1 ? { ...e, state: "shown" } : e))),
+          calm ? 0 : 1700,
+        ),
+      );
+    },
+    [calm],
+  );
+
+  const flag = (on: boolean) => (on ? "" : undefined);
 
   return (
-    <div ref={rootRef} className={s.root}>
+    <div
+      ref={rootRef}
+      className={s.root}
+      data-mode={calm ? "static" : "live"}
+      data-open={flag(open)}
+      data-pinned={flag(pinned)}
+      data-ended={flag(ended)}
+      data-ad={flag(!calm && decay >= 2)}
+      style={{ "--chips-extra": "0px" } as CSSProperties}
+    >
       {/* The page's heading, for screen readers: the header and the chat
           already show the group, so there's no title card in the chat. */}
       <h1 className={s.vh}>Open Social, a proposed standard for groups on atproto</h1>
       <p id="th-react-hint" className={s.vh}>
         Press to react with a heart.
       </p>
-      <div ref={trackRef} className={s.track} style={{ "--beats": TOTAL } as CSSProperties}>
-        <div className={s.stage}>
-          <Sky open={open} />
-          <FriendCorpChrome decay={decay} />
+      <div className={s.stage}>
+        <Sky open={open} />
+        <FriendCorpChrome decay={decay} />
 
-          <header className={s.header}>
-            <div className={s.headerBg} aria-hidden="true" />
-            <div className={s.headerInner}>
-              <GroupMark className={s.headMark} />
-              <p className={s.titles}>
-                <span ref={headInRef} className={s.titleIn}>
-                  <span className={s.title}>
-                    <span className={s.fcName}>FriendCorp</span>
-                    <Dot />
-                    No Boys Book Club
-                  </span>
-                  <span className={s.sub}>{MEMBER_COUNT} members</span>
+        <header className={s.header}>
+          <div className={s.headerBg} aria-hidden="true" />
+          <div className={s.headerInner}>
+            <GroupMark className={s.headMark} />
+            <p className={s.titles}>
+              <span className={s.titleIn} aria-hidden={open}>
+                <span className={s.title}>
+                  <span className={s.fcName}>FriendCorp</span>
+                  <Dot />
+                  {GROUP_NAME}
                 </span>
-                <span ref={headOutRef} className={s.titleOut} aria-hidden="true">
-                  <span className={s.title}>No Boys Book Club</span>
-                  <span className={s.sub}>
-                    <span className={s.own}>Its own account</span>
-                    <Dot />
-                    {MEMBER_COUNT} members
-                  </span>
+                <span className={s.sub}>{MEMBER_COUNT} members</span>
+              </span>
+              <span className={s.titleOut} aria-hidden={!open}>
+                <span className={s.title}>{GROUP_NAME}</span>
+                <span className={s.sub}>
+                  <span className={s.own}>Its own account</span>
+                  <Dot />
+                  {MEMBER_COUNT} members
                 </span>
-              </p>
-            </div>
-          </header>
+              </span>
+            </p>
+            {!calm &&
+              (ended ? (
+                <button type="button" className={s.control} onClick={replay}>
+                  <Icon name="replay" />
+                  Replay
+                </button>
+              ) : (
+                <button type="button" className={s.control} onClick={skip}>
+                  Skip
+                  <Icon name="skip" />
+                </button>
+              ))}
+          </div>
+        </header>
 
-          <FriendCorpBanner decay={decay} />
+        <FriendCorpBanner decay={decay} />
 
-          <a ref={pinRef} className={s.pinbar} href="/docs/" inert>
-            <Icon name="pin" />
-            <span className={s.vh}>Pinned: </span>
-            <span className={s.pinText}>Read the standard</span>
-            <Icon name="arrow" className={s.pinArrow} />
-          </a>
+        <a className={s.pinbar} href="/docs/" inert={!pinned}>
+          <Icon name="pin" />
+          <span className={s.vh}>Pinned: </span>
+          <span className={s.pinText}>Read the standard</span>
+          <Icon name="arrow" className={s.pinArrow} />
+        </a>
 
-          <div ref={vpRef} className={s.viewport}>
-            <div
-              ref={colRef}
-              className={s.column}
-              role="log"
-              aria-label="No Boys Book Club group chat"
-            >
-              <Script />
-              <div className={s.extras}>
-                {extras.map((e, i) => (
-                  <ExtraRow key={e.id} e={e} first={extras[i - 1]?.who !== e.who} />
-                ))}
-              </div>
+        <div ref={vpRef} className={s.viewport} onScroll={onScroll}>
+          <div ref={colRef} className={s.column} role="log" aria-label={`${GROUP_NAME} group chat`}>
+            <Script now={now} />
+            <div className={s.extras}>
+              {extras.map((e, i) => (
+                <ExtraRow key={e.id} e={e} first={extras[i - 1]?.who !== e.who} />
+              ))}
             </div>
           </div>
+        </div>
 
-          <div className={s.composer}>
-            <div className={s.pill} aria-hidden="true">
-              <span className={s.hint}>
-                <Icon name="down" /> Scroll to read the chat
-              </span>
-              <span className={s.phIn}>Write something to the group</span>
-              <span className={s.phOut}>Message No Boys Book Club</span>
-              <span className={s.boost}>Boost $4.99</span>
-              <span className={s.send}>
-                <Icon name="send" />
-              </span>
-            </div>
-            <fieldset ref={chipsRef} className={s.chips} inert>
-              <legend className={s.vh}>Quick replies</legend>
-              {DOORS.map((d) => {
-                const done = sent.includes(d.slug);
-                return (
-                  <button
-                    key={d.slug}
-                    type="button"
-                    className={s.chip}
-                    aria-pressed={done}
-                    disabled={done}
-                    onClick={() => send(d)}
-                  >
-                    {d.chip}
-                  </button>
-                );
-              })}
-            </fieldset>
+        <button
+          type="button"
+          className={s.unread}
+          data-on={flag(unread)}
+          inert={!unread}
+          onClick={toBottom}
+        >
+          New messages
+          <Icon name="down" />
+        </button>
+
+        <div className={s.composer}>
+          <div className={s.pill} aria-hidden="true">
+            <span className={s.phIn}>Write something to the group</span>
+            <span className={s.phOut}>Message {GROUP_NAME}</span>
+            <span className={s.boost}>Boost $4.99</span>
+            <span className={s.send}>
+              <Icon name="send" />
+            </span>
           </div>
+          <fieldset ref={chipsRef} className={s.chips} inert={!ended}>
+            <legend className={s.vh}>Quick replies</legend>
+            {DOORS.map((d) => {
+              const picked = sent.includes(d.slug);
+              return (
+                <button
+                  key={d.slug}
+                  type="button"
+                  className={s.chip}
+                  aria-pressed={picked}
+                  disabled={picked}
+                  onClick={() => send(d)}
+                >
+                  {d.chip}
+                </button>
+              );
+            })}
+          </fieldset>
         </div>
       </div>
     </div>

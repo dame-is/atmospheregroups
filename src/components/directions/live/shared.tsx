@@ -1,12 +1,14 @@
 "use client";
 
-// The parts every app world shares: its own header (wordmark and a quiet way
-// to leave) and the goodbye it shows once you've left. Each world styles them
-// in its own look.
+// The parts every app world shares: its own top bar (wordmark, the app's
+// usual nav and search, and a quiet way to leave) and the goodbye it shows
+// once you've left. Each world styles them in its own look. The nav and the
+// search are there to make the app look like the app it stands in for; only
+// Leave does anything.
 
 import type { CSSProperties, ReactNode } from "react";
 import { Icon } from "./art";
-import { APPS, type AppId, memberTotal, useLive, WORLD } from "./store";
+import { APPS, type AppId, GROUP, memberTotal, useLive, WORLD } from "./store";
 import w from "./world.module.css";
 
 // A stagger for things that rise in when a world appears.
@@ -17,26 +19,48 @@ export function delay(seconds: number) {
 export function Head({
   app,
   brand,
+  nav,
+  search,
   leaveClass,
 }: {
   app: AppId;
   brand: ReactNode;
+  // The app's own sections, the first one current.
+  nav?: string[];
+  search?: string;
   leaveClass?: string;
 }) {
   const { state, dispatch } = useLive();
   return (
     <header className={w.head}>
       <div className={w.brand}>{brand}</div>
-      {!state.left[app] && (
-        <button
-          type="button"
-          className={`${w.leave} ${leaveClass ?? ""}`}
-          onClick={() => dispatch({ type: "leave", app })}
-        >
-          <Icon name="exit" size={14} />
-          Leave {WORLD[app].name}
-        </button>
+      {nav && (
+        <div className={w.nav} aria-hidden="true">
+          {nav.map((n, i) => (
+            <span key={n} data-on={i === 0 || undefined}>
+              {n}
+            </span>
+          ))}
+        </div>
       )}
+      <div className={w.tools}>
+        {search && (
+          <span className={w.search} aria-hidden="true">
+            <Icon name="search" size={15} />
+            {search}
+          </span>
+        )}
+        {!state.left[app] && (
+          <button
+            type="button"
+            className={`${w.leave} ${leaveClass ?? ""}`}
+            onClick={() => dispatch({ type: "leave", app })}
+          >
+            <Icon name="exit" size={14} />
+            Leave {WORLD[app].name}
+          </button>
+        )}
+      </div>
     </header>
   );
 }
@@ -62,8 +86,7 @@ export function Gone({
     <div className={`${w.gone} ${className ?? ""}`}>
       <h2 className={w.goneTitle}>{name} says goodbye. The group doesn't.</h2>
       <p className={w.goneText}>
-        No Boys Book Club is still {memberTotal(state)} members with the same roles, in its own
-        account.{" "}
+        {GROUP.name} is still {memberTotal(state)} members with the same roles, in its own account.{" "}
         {others.length
           ? `It carries on in ${list(others)}.`
           : "Every app is gone and the group is still all there."}

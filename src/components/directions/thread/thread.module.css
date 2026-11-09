@@ -1,9 +1,10 @@
 /*
-  Thread: the landing page is a group chat.
+  Thread: the landing page is a group chat that plays on its own.
 
-  The stage is sticky and fills the screen. Layers, back to front: the sky,
-  FriendCorp's walls, the chat column, the header, the composer. Indoors is
-  the default; data-open on the root lets the walls fall and the color in.
+  The stage fills the screen and the page itself doesn't scroll: the chat
+  does, like any chat. Layers, back to front: the sky, FriendCorp's walls,
+  the chat, the header, the composer. Indoors is the default; data-open on
+  the root lets the walls fall and the color in.
   Only opacity and transform animate. One typeface, Instrument Sans, in
   sentence case; numbers that line up use tabular figures.
 */
@@ -41,7 +42,6 @@
   --top-gap: 30px;
   --msg: clamp(1.25rem, min(0.55rem + 1.75vw, 0.4rem + 3.3vh), 2.125rem);
   --big: clamp(1.75rem, min(0.6rem + 3.1vw, 0.5rem + 5.6vh), 3.4rem);
-  --beat: max(130px, 18svh);
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
 
   color-scheme: light;
@@ -63,7 +63,6 @@
     --av: 32px;
     --gap-av: 10px;
     --top-gap: 14px;
-    --beat: max(120px, 19svh);
   }
 }
 
@@ -88,14 +87,8 @@
   vertical-align: -0.18em;
 }
 
-.track {
-  position: relative;
-  height: calc(var(--beats) * var(--beat) + 100svh);
-}
-
 .stage {
-  position: sticky;
-  top: 0;
+  position: relative;
   height: 100dvh;
   overflow: clip;
   isolation: isolate;
@@ -983,7 +976,8 @@
   transform: translateX(3px);
 }
 
-/* The conversation. */
+/* The conversation: a plain scrolling list, as wide as the screen so the
+   wheel works anywhere over it. */
 
 .viewport {
   position: absolute;
@@ -992,7 +986,11 @@
   bottom: var(--bottom);
   left: 0;
   right: 0;
-  overflow: hidden;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: rgb(11 23 51 / 0.22) transparent;
   mask-image: linear-gradient(
     to bottom,
     transparent 0,
@@ -1014,78 +1012,52 @@
 }
 
 .column {
-  position: absolute;
-  top: 0;
-  left: 50%;
   width: var(--colw);
-  margin-left: calc(var(--colw) / -2);
-  padding: calc(var(--fc-top) + var(--top-gap)) var(--pad) 0;
-  opacity: 0;
-  transition: opacity 0.5s ease;
-  will-change: transform;
-}
-
-.root[data-ready] .column {
-  opacity: 1;
+  margin: 0 auto;
+  padding: calc(var(--fc-top) + var(--top-gap)) var(--pad) calc(22px + var(--chips-extra));
 }
 
 .item {
   position: relative;
 }
 
+/* Each message rises in as it arrives. */
 .body {
-  transition:
-    opacity 0.4s ease,
-    transform 0.6s var(--ease);
   transform-origin: 0 100%;
+  animation: arrive 0.6s var(--ease) both;
 }
 
 .you .body {
   transform-origin: 100% 100%;
 }
 
-.item[data-live="hidden"] {
-  pointer-events: none;
-}
-
-.item[data-live="hidden"] .body {
-  opacity: 0;
-  transform: translateY(28px) scale(0.96);
-  transition-duration: 0.2s;
-}
-
-.item[data-live="typing"] .body {
-  opacity: 0;
-  transform: translateY(14px);
-  transition-duration: 0.15s;
-}
-
-.root:not([data-ended]) .extras {
-  opacity: 0;
-  pointer-events: none;
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateY(24px) scale(0.96);
+  }
 }
 
 /* Typing. */
 
 .typing {
-  position: absolute;
-  top: 0;
-  left: 0;
   display: flex;
   align-items: flex-start;
   gap: var(--gap-av);
-  opacity: 0;
-  transform: translateY(10px) scale(0.9);
   transform-origin: 0 100%;
-  transition:
-    opacity 0.2s ease,
-    transform 0.3s var(--ease);
-  pointer-events: none;
+  animation: type-in 0.3s var(--ease) both;
 }
 
-.item[data-live="typing"] .typing {
-  opacity: 1;
-  transform: none;
+.you .typing {
+  justify-content: flex-end;
+  transform-origin: 100% 100%;
+}
+
+@keyframes type-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.9);
+  }
 }
 
 .dots {
@@ -1112,17 +1084,14 @@
   border-radius: 50%;
   background: var(--ink-3);
   opacity: 0.4;
-}
-
-.item[data-live="typing"] .dots i {
   animation: blink 1.2s ease-in-out infinite;
 }
 
-.item[data-live="typing"] .dots i:nth-child(2) {
+.dots i:nth-child(2) {
   animation-delay: 0.15s;
 }
 
-.item[data-live="typing"] .dots i:nth-child(3) {
+.dots i:nth-child(3) {
   animation-delay: 0.3s;
 }
 
@@ -1576,7 +1545,6 @@ button.bubble:active,
   white-space: nowrap;
 }
 
-.nudge .fcInner,
 .terms .fcInner {
   display: flex;
   align-items: center;
@@ -1586,13 +1554,8 @@ button.bubble:active,
   background: var(--fc-card);
 }
 
-.nudge .fcInner p,
 .terms .fcInner p {
   flex: 1;
-}
-
-.nudge b {
-  color: #57534c;
 }
 
 .terms .fcInner {
@@ -1600,7 +1563,7 @@ button.bubble:active,
   box-shadow: inset 3px 0 0 #b9776b;
 }
 
-.nudgeIcon {
+.termsIcon {
   display: grid;
   place-items: center;
   width: 34px;
@@ -1626,18 +1589,15 @@ button.bubble:active,
     height: 84px;
   }
 
-  .nudge .fcInner,
   .terms .fcInner {
     align-items: flex-start;
     flex-wrap: wrap;
   }
 
-  .nudge .fcInner p,
   .terms .fcInner p {
     flex-basis: calc(100% - 46px);
   }
 
-  .nudge .adBtn,
   .terms .adBtn {
     margin-left: 46px;
   }
@@ -1688,6 +1648,87 @@ button.bubble:active,
   font-variant-numeric: tabular-nums;
   color: var(--ink-2);
   text-wrap: balance;
+}
+
+/* Skip, while it plays, and Replay once it's done. */
+
+.control {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 38px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 999px;
+  background: rgb(11 23 51 / 0.06);
+  color: var(--ink-2);
+  font: 500 14px / 1 var(--sans);
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.control:hover {
+  background: rgb(11 23 51 / 0.11);
+}
+
+.control:focus-visible {
+  outline: 2.5px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.root:not([data-open]) .control {
+  background: var(--fc-card);
+  color: var(--fc-ink);
+}
+
+/* Scrolled back up while the chat carries on: a way back down. */
+
+.unread {
+  position: absolute;
+  z-index: 4;
+  left: 50%;
+  bottom: calc(var(--bottom) + 10px);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--you);
+  color: #fff;
+  font: 600 14px / 1 var(--sans);
+  box-shadow: 0 10px 24px -10px rgb(11 23 51 / 0.55);
+  cursor: pointer;
+  opacity: 0;
+  transform: translate(-50%, 8px);
+  pointer-events: none;
+  transition:
+    opacity 0.25s ease,
+    transform 0.35s var(--ease);
+}
+
+.unread[data-on] {
+  opacity: 1;
+  transform: translate(-50%, 0);
+  pointer-events: auto;
+}
+
+.root:not([data-open]) .unread {
+  background: var(--fc-you);
+}
+
+.unread:focus-visible {
+  outline: 2.5px solid var(--ink);
+  outline-offset: 3px;
+}
+
+@media (max-width: 720px) {
+  .control {
+    min-height: 40px;
+    padding: 0 12px;
+  }
 }
 
 /* The composer. */
@@ -1746,7 +1787,6 @@ button.bubble:active,
   transform: translateY(12px);
 }
 
-.hint,
 .phIn,
 .phOut {
   grid-area: 1 / 1;
@@ -1761,19 +1801,13 @@ button.bubble:active,
     transform 0.45s var(--ease);
 }
 
-.hint {
-  color: var(--ink);
-  font-weight: 500;
-}
-
 .phIn,
-.phOut,
-.root[data-begun] .hint {
+.phOut {
   opacity: 0;
   transform: translateY(6px);
 }
 
-.root[data-begun]:not([data-open]) .phIn,
+.root:not([data-open]) .phIn,
 .root[data-open] .phOut {
   opacity: 1;
   transform: none;
@@ -1932,8 +1966,8 @@ button.bubble:active,
   }
 }
 
-/* Reduced motion: no scroll-linked arrivals. The chat is a plain page with
-   every message present: FriendCorp's part boxed in, then the open part. */
+/* Reduced motion: nothing plays. The whole conversation is there to scroll
+   through: FriendCorp's part boxed in, then the open part. */
 
 @media (prefers-reduced-motion: reduce) {
   .root *,
@@ -1943,29 +1977,13 @@ button.bubble:active,
     animation: none !important;
   }
 
-  .track {
-    height: auto;
-  }
-
-  .stage {
-    position: relative;
-    height: auto;
-    overflow: visible;
-  }
-
-  .sky {
-    position: fixed;
-  }
-
   .chrome,
   .fcBanner,
-  .pinbar,
-  .typing {
+  .pinbar {
     display: none;
   }
 
   .header {
-    position: sticky;
     transform: none;
   }
 
@@ -1979,29 +1997,11 @@ button.bubble:active,
   }
 
   .viewport {
-    position: relative;
-    inset: auto;
-    overflow: visible;
     mask-image: none;
   }
 
   .column {
-    position: relative;
-    left: auto;
-    margin: 0 auto;
     padding-top: 28px;
-    padding-bottom: 32px;
-    opacity: 1;
-    transform: none;
-  }
-
-  .root .item[data-live] {
-    pointer-events: auto;
-  }
-
-  .root .item[data-live] .body {
-    opacity: 1;
-    transform: none;
   }
 
   .seg[data-seg="in"] {
@@ -2026,25 +2026,5 @@ button.bubble:active,
 
   .root .seg[data-seg="in"] .fcInner {
     opacity: 1;
-  }
-
-  .composer {
-    position: relative;
-    left: auto;
-    bottom: auto;
-    height: auto;
-    margin: 0 auto 110px;
-  }
-
-  .pill {
-    display: none;
-  }
-
-  .chips {
-    position: static;
-    min-height: var(--comp-h);
-    padding: 0 var(--pad);
-    opacity: 1;
-    transform: none;
   }
 }

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { MAIN_LINKS } from "@/lib/nav";
 import s from "./DirectionsIndex.module.css";
-import { DIRECTIONS } from "./list";
+import { DIRECTIONS, EARLIER } from "./list";
 
 // The list of landing page directions. It's the site's home for now, at /,
 // until one is picked, and stays at /directions/ after that. With no site
@@ -15,8 +15,7 @@ export function DirectionsIndex() {
         <h1>Five directions</h1>
         <p className={s.sub}>
           Layout and approach, not copy. Each is a sketch to react to. Pick one, mix them, or throw
-          them out. Orbit comes in two versions: one you scroll, one that plays like a set of
-          stories.
+          them out.
         </p>
       </header>
       <ol className={s.list}>
@@ -32,6 +31,15 @@ export function DirectionsIndex() {
           </li>
         ))}
       </ol>
+      <p className={s.earlier}>
+        Earlier versions:{" "}
+        {EARLIER.map((d, i) => (
+          <span key={d.slug}>
+            {i > 0 && ", "}
+            <Link href={`/directions/${d.slug}/`}>{d.name}</Link>. {d.idea}
+          </span>
+        ))}
+      </p>
       <nav className={s.back} aria-label="The rest of the site">
         <Link href="/first-pass/">The first pass at a landing page</Link>
         {MAIN_LINKS.map((l) => (
