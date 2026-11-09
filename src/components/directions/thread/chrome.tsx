@@ -37,7 +37,7 @@ function Stars() {
 }
 
 // `decay` is how far FriendCorp has slid: 0 when the page opens, up to
-// DECAY_AT.length a while before the group moves. Each step adds one more
+// DECAY_SHARES.length a while before the group moves. Each step adds one more
 // thing around the chat, never in it; the chat itself stays readable.
 export function FriendCorpChrome({ decay }: { decay: number }) {
   const badge = BADGE[Math.min(decay, BADGE.length - 1)];
@@ -85,7 +85,7 @@ export function FriendCorpChrome({ decay }: { decay: number }) {
         <p className={s.fcSub}>Your groups</p>
         <ul>
           <li className={s.fcActive}>
-            <GroupMark className={s.fcMark} /> No Boys Book Club
+            <GroupMark className={s.fcMark} /> Night Owls Book Club
           </li>
           <li>
             <span className={s.fcDot} /> Sam's Game Night
@@ -269,29 +269,11 @@ export function AdItem() {
   );
 }
 
-export function NudgeItem() {
-  return (
-    <div className={`${s.fcItem} ${s.nudge}`}>
-      <div className={s.fcInner}>
-        <span className={s.nudgeIcon}>
-          <Icon name="chart" />
-        </span>
-        <p>
-          <b>Only 6% of members saw Maya's post.</b> Boost it for $4.99?
-        </p>
-        <span className={s.adBtn} aria-hidden="true">
-          Boost post
-        </span>
-      </div>
-    </div>
-  );
-}
-
 export function TermsItem() {
   return (
     <div className={`${s.fcItem} ${s.terms}`}>
       <div className={s.fcInner}>
-        <span className={s.nudgeIcon}>
+        <span className={s.termsIcon}>
           <Icon name="info" />
         </span>
         <p>FriendCorp updated its terms. Groups and their photos now belong to FriendCorp.</p>
@@ -309,7 +291,7 @@ export function MoveItem() {
       <span className={s.moveRing}>
         <Icon name="check" />
       </span>
-      <p className={s.moveText}>No Boys Book Club has its own account now.</p>
+      <p className={s.moveText}>Night Owls Book Club has its own account now.</p>
       <p className={s.moveMeta}>
         {MEMBER_COUNT}&nbsp;members came along
         <Dot />

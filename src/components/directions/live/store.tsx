@@ -15,19 +15,21 @@ import {
   useReducer,
 } from "react";
 
-export type AppId = "porch" | "murmur" | "daybreak" | "albedo" | "dogear";
+export type AppId = "dogear" | "murmur" | "daybreak" | "matinee" | "albedo";
 export type WorldId = AppId | "open";
 export type Role = "admin" | "moderator" | "member";
 
-export const APPS: AppId[] = ["porch", "murmur", "daybreak", "albedo", "dogear"];
+// In the switcher's order. The reading app comes first: it's where the
+// group lands when it leaves FriendCorp.
+export const APPS: AppId[] = ["dogear", "murmur", "daybreak", "matinee", "albedo"];
 export const WORLDS: WorldId[] = [...APPS, "open"];
 
 export const WORLD: Record<WorldId, { name: string; kind: string }> = {
-  porch: { name: "Porch", kind: "the group's site" },
+  dogear: { name: "Dogear", kind: "books" },
   murmur: { name: "Murmur", kind: "chat" },
-  daybreak: { name: "Daybreak", kind: "calendar" },
+  daybreak: { name: "Daybreak", kind: "events" },
+  matinee: { name: "Matinee", kind: "films" },
   albedo: { name: "Albedo", kind: "photos" },
-  dogear: { name: "Dogear", kind: "reading club" },
   open: { name: "Open Social", kind: "the standard" },
 };
 
@@ -49,7 +51,7 @@ export function hostOf(id: string) {
 }
 
 export const GROUP = {
-  name: "No Boys Book Club",
+  name: "Night Owls Book Club",
   did: "did:plc:rvbk7q2m4xz6tyl3hcw5np",
   shortDid: "did:plc:rvbk7q…5np",
   walledId: "friendcorp.com/groups/88213",
@@ -79,6 +81,19 @@ export interface Photo {
   title: string;
   by: string;
   fresh?: number;
+}
+
+export interface Film {
+  id: string;
+  title: string;
+  year: number;
+  // The book it's from.
+  book: string;
+  // How many members logged it, and their average rating out of five.
+  logs: number;
+  rating: number;
+  // Which poster in art.tsx.
+  poster: number;
 }
 
 export interface Pick {
@@ -125,6 +140,8 @@ export interface State {
   photoTotal: number;
   picks: Pick[];
   myVote: string | null;
+  films: Film[];
+  myLogs: string[];
   records: number;
   hostId: string;
   move: { phase: "idle" | "moving" | "done"; from: string; to: string };
@@ -217,11 +234,59 @@ const initial: State = {
     },
   ],
   myVote: null,
+  films: [
+    {
+      id: "arrival",
+      title: "Arrival",
+      year: 2016,
+      book: "Story of Your Life",
+      logs: 61,
+      rating: 4.5,
+      poster: 0,
+    },
+    {
+      id: "littlewomen",
+      title: "Little Women",
+      year: 2019,
+      book: "Little Women",
+      logs: 88,
+      rating: 4.2,
+      poster: 1,
+    },
+    {
+      id: "annihilation",
+      title: "Annihilation",
+      year: 2018,
+      book: "Annihilation",
+      logs: 47,
+      rating: 3.8,
+      poster: 2,
+    },
+    {
+      id: "remains",
+      title: "The Remains of the Day",
+      year: 1993,
+      book: "The Remains of the Day",
+      logs: 39,
+      rating: 4.1,
+      poster: 3,
+    },
+    {
+      id: "neverletmego",
+      title: "Never Let Me Go",
+      year: 2010,
+      book: "Never Let Me Go",
+      logs: 33,
+      rating: 3.6,
+      poster: 4,
+    },
+  ],
+  myLogs: [],
   records: 1284,
   hostId: "meadow",
   move: { phase: "idle", from: "meadow", to: "meadow" },
   moves: 0,
-  left: { porch: false, murmur: false, daybreak: false, albedo: false, dogear: false },
+  left: { dogear: false, murmur: false, daybreak: false, matinee: false, albedo: false },
   log: [],
   changes: 0,
   receipt: null,
@@ -237,6 +302,7 @@ export type Action =
   | { type: "rsvp" }
   | { type: "photo" }
   | { type: "vote"; id: string }
+  | { type: "log"; id: string }
   | { type: "leave"; app: AppId }
   | { type: "return"; app: AppId }
   | { type: "move"; to: string }
@@ -509,6 +575,28 @@ function reducer(s: State, a: Action): State {
             ...p,
             votes: p.votes + (p.id === a.id ? 1 : 0) - (p.id === s.myVote ? 1 : 0),
           })),
+        },
+      );
+    }
+    case "log": {
+      const film = s.films.find((f) => f.id === a.id);
+      if (!film) return s;
+      const had = s.myLogs.includes(a.id);
+      return write(
+        s,
+        had ? `Took ${film.title} off your diary` : `You logged ${film.title}`,
+        [
+          {
+            kind: "app record",
+            op: had ? "delete" : "create",
+            nsid: "com.example.matinee.log",
+            detail: `Matinee's own record  "${film.title}"`,
+            by: "you",
+          },
+        ],
+        {
+          myLogs: had ? s.myLogs.filter((x) => x !== a.id) : [...s.myLogs, a.id],
+          films: s.films.map((f) => (f.id === a.id ? { ...f, logs: f.logs + (had ? -1 : 1) } : f)),
         },
       );
     }

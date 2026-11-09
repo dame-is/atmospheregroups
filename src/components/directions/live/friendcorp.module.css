@@ -144,12 +144,16 @@
   );
 }
 
+/* Sized to its words: from left: 50% it would otherwise only get half the
+   frame's width, and the words would spill out of it on a phone. */
 .frameTag {
   position: absolute;
   z-index: 2;
   top: -12px;
   left: 50%;
   translate: -50% 0;
+  width: max-content;
+  max-width: calc(100% - 16px);
   display: inline-flex;
   align-items: center;
   gap: 6px;

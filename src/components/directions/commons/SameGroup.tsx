@@ -225,7 +225,7 @@ const APPS = [
 ];
 
 export function SameGroup() {
-  const [name, setName] = useState("No Boys Book Club");
+  const [name, setName] = useState("Night Owls Book Club");
   const [members, setMembers] = useState(214);
   const [slotIndex, setSlotIndex] = useState(0);
   const data: Data = { name: name.trim() || "Your group", members, slot: SLOTS[slotIndex] };

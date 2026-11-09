@@ -9,8 +9,11 @@ export interface ExampleGroup {
   people: { initial: string; color: string }[];
 }
 
+// The book club is the group most of the directions follow. To rename it,
+// change it here and in the directions that spell it out (search for the
+// name), and redraw its picture in src/components/directions/live/avatar.tsx.
 export const BOOK_CLUB: ExampleGroup = {
-  name: "No Boys Book Club",
+  name: "Night Owls Book Club",
   detail: "214 members",
   icon: "book",
   people: [

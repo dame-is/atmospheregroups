@@ -23,10 +23,10 @@ import { avatarIn, fly, liveSpot, midAirSpot, type Spot, settledSpot } from "./f
 import { fontVars } from "./fonts";
 import { CueProvider, type Seen, stepFor } from "./guide";
 import s from "./live.module.css";
+import { Matinee } from "./Matinee";
 import { Murmur } from "./Murmur";
 import { Outside } from "./Outside";
-import { Porch } from "./Porch";
-import { LiveProvider, useLive, WORLD, WORLDS, type WorldId } from "./store";
+import { GROUP, LiveProvider, useLive, WORLD, WORLDS, type WorldId } from "./store";
 
 export function LiveGroup() {
   return (
@@ -58,11 +58,11 @@ interface View {
 
 function Stage() {
   const { state, dispatch } = useLive();
-  const [view, setView] = useState<View>({ cur: "porch", prev: null, dir: 1, n: 0 });
+  const [view, setView] = useState<View>({ cur: WORLDS[0], prev: null, dir: 1, n: 0 });
   const [wall, setWall] = useState<WallPhase | null>("shown");
   const [reveal, setReveal] = useState(0);
   const [said, setSaid] = useState("");
-  const [seen, setSeen] = useState<Seen>({ chat: false, list: false, open: false });
+  const [seen, setSeen] = useState<Seen>({ list: false, open: false });
   const touch = useRef<{ x: number; y: number; t: number } | null>(null);
   const root = useRef<HTMLDivElement>(null);
 
@@ -145,7 +145,7 @@ function Stage() {
   const outside = () => {
     captureBadge();
     dispatch({ type: "outside" });
-    // The group's own site waits for its avatar, which comes down from the
+    // The first app waits for the group's avatar, which comes down from the
     // badge once the walls are gone.
     if (!calm()) {
       intro.current = true;
@@ -153,7 +153,7 @@ function Stage() {
     }
     setWall(calm() ? null : "breaking");
     setReveal((r) => r + 1);
-    setSaid("The walls are down. No Boys Book Club has its own account now.");
+    setSaid(`The walls are down. ${GROUP.name} has its own account now.`);
   };
 
   const inside = () => {
@@ -196,11 +196,10 @@ function Stage() {
     if (walled) return;
     setSeen((was) => {
       const now = {
-        chat: was.chat || view.cur === "murmur",
         list: was.list || (view.cur === "daybreak" && invited),
         open: was.open || (view.cur === "open" && moved),
       };
-      return now.chat === was.chat && now.list === was.list && now.open === was.open ? was : now;
+      return now.list === was.list && now.open === was.open ? was : now;
     });
   }, [walled, view.cur, invited, moved]);
   const step = stepFor(state, view.cur, seen);
@@ -289,11 +288,11 @@ function Stage() {
                 inert={phase === "out"}
                 tabIndex={-1}
               >
-                {id === "porch" && <Porch />}
+                {id === "dogear" && <Dogear />}
                 {id === "murmur" && <Murmur />}
                 {id === "daybreak" && <Daybreak />}
+                {id === "matinee" && <Matinee />}
                 {id === "albedo" && <Albedo />}
-                {id === "dogear" && <Dogear />}
                 {id === "open" && <Outside onInside={inside} />}
               </section>
             );

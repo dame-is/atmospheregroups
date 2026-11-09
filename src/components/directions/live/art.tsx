@@ -39,6 +39,12 @@ const ICONS = {
       <path d="M6.5 9.5V19h11V9.5" />
     </>
   ),
+  eye: (
+    <>
+      <path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z" />
+      <circle cx="12" cy="12" r="3" />
+    </>
+  ),
 };
 
 export type IconName = keyof typeof ICONS;
@@ -107,17 +113,10 @@ export function AppIcon({ app, size = 40 }: { app: WorldId | "friendcorp"; size?
             fc
           </text>
         )}
-        {app === "porch" && (
+        {app === "matinee" && (
           <>
-            <path d="M0 35c10-3 26-3.5 48-1v14H0Z" fill="#3fb45f" />
-            <path
-              d="M13 25 24 15.5 35 25M16.5 23v12M31.5 23v12M13 35h22"
-              stroke="#fff"
-              strokeWidth="2.6"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              fill="none"
-            />
+            <path d="M10 15h28v6a3.2 3.2 0 0 0 0 6.4v6H10v-6a3.2 3.2 0 0 0 0-6.4Z" fill="#ffb547" />
+            <path d="M30 17v15.4" stroke="#14181d" strokeWidth="1.8" strokeDasharray="2 2.4" />
           </>
         )}
         {app === "murmur" && (
@@ -187,7 +186,7 @@ export function AppIcon({ app, size = 40 }: { app: WorldId | "friendcorp"; size?
 
 const GRAD: Record<WorldId | "friendcorp", [string, string]> = {
   friendcorp: ["#9ba1a9", "#7a8089"],
-  porch: ["#2b86ff", "#a8dbff"],
+  matinee: ["#2a333d", "#14181d"],
   murmur: ["#13285e", "#0a1434"],
   daybreak: ["#fff0dd", "#ffc79c"],
   albedo: ["#1c1c1c", "#050505"],
@@ -608,6 +607,104 @@ const SCENES: ((u: U, k: K) => ReactNode)[] = [
         return <path key={x} d={`M${x} ${y}V${y + 26}`} stroke="#1a0f24" strokeWidth="2.4" />;
       })}
       <path d={"M-10 240H410"} stroke="#1a0f24" strokeWidth="4" />
+    </>
+  ),
+];
+
+// Film posters for Matinee, drawn as flat shapes. The title is set over them
+// in the app's own type. `ink` is the color it's set in.
+export const POSTER_INK = ["#14181d", "#3a1420", "#f4fff9", "#ffe2b3", "#26323a"];
+
+export function Poster({ poster }: { poster: number }) {
+  const id = useId().replace(/:/g, "");
+  return (
+    <svg
+      viewBox="0 0 200 300"
+      preserveAspectRatio="xMidYMid slice"
+      aria-hidden="true"
+      style={{ display: "block", width: "100%", height: "100%" }}
+    >
+      {POSTERS[poster % POSTERS.length](id)}
+    </svg>
+  );
+}
+
+const POSTERS: ((id: string) => ReactNode)[] = [
+  // Fog, and a ring of ink.
+  (id) => (
+    <>
+      <defs>
+        <linearGradient id={`${id}f`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#dfe6e9" />
+          <stop offset="1" stopColor="#97a8b2" />
+        </linearGradient>
+      </defs>
+      <rect width="200" height="300" fill={`url(#${id}f)`} />
+      <circle
+        cx="100"
+        cy="128"
+        r="52"
+        fill="none"
+        stroke="#1d242b"
+        strokeWidth="10"
+        strokeDasharray="250 18 40 18"
+        strokeLinecap="round"
+      />
+      <path d="M0 236c50-10 140-12 200-4v68H0Z" fill="#3b464f" />
+      <ellipse cx="150" cy="214" rx="9" ry="30" fill="#2a3138" />
+    </>
+  ),
+  // Four sisters.
+  () => (
+    <>
+      <rect width="200" height="300" fill="#f4cbc6" />
+      {[
+        [44, "#7a2e3a", 150],
+        [80, "#2f5d62", 132],
+        [116, "#d98c3f", 140],
+        [152, "#4b3b6b", 156],
+      ].map(([x, c, y]) => (
+        <g key={x} fill={c as string}>
+          <circle cx={x as number} cy={(y as number) - 18} r="11" />
+          <rect x={(x as number) - 14} y={y as number} width="28" height="130" rx="14" />
+        </g>
+      ))}
+    </>
+  ),
+  // A shimmer over the lighthouse.
+  (id) => (
+    <>
+      <defs>
+        <radialGradient id={`${id}s`} cx="0.5" cy="0.4" r="0.6">
+          <stop offset="0" stopColor="#ff9bd8" />
+          <stop offset="0.45" stopColor="#7fffd4" stopOpacity="0.75" />
+          <stop offset="1" stopColor="#0f3b2e" stopOpacity="0" />
+        </radialGradient>
+      </defs>
+      <rect width="200" height="300" fill="#0f3b2e" />
+      <rect width="200" height="300" fill={`url(#${id}s)`} />
+      <path d="M92 252V160l8-14 8 14v92Z" fill="#082219" />
+      <path d="M0 250c60-8 140-8 200 0v50H0Z" fill="#082219" />
+    </>
+  ),
+  // A tall window at dusk.
+  () => (
+    <>
+      <rect width="200" height="300" fill="#1b2440" />
+      <path d="M66 252V188a34 34 0 0 1 68 0v64Z" fill="#e8a34a" />
+      <path d="M100 154v98M66 206h68" stroke="#1b2440" strokeWidth="5" />
+      <path d="M0 252h200v48H0Z" fill="#121a30" />
+      <path d="M66 252l-26 48h120l-26-48Z" fill="#e8a34a" opacity="0.25" />
+    </>
+  ),
+  // A boat left on the sand.
+  () => (
+    <>
+      <rect width="200" height="300" fill="#ece3d1" />
+      <rect y="176" width="200" height="40" fill="#a8bcc0" />
+      <rect y="216" width="200" height="84" fill="#d8c8a8" />
+      <path d="M96 232h68l-10 16h-50Z" fill="#26323a" />
+      <path d="M128 232v-46l-26 40Z" fill="#26323a" opacity="0.85" />
     </>
   ),
 ];

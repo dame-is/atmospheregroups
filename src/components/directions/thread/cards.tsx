@@ -38,7 +38,7 @@ function LinkCard() {
   );
 }
 
-const GOING = [PEOPLE.maya, PEOPLE.priya, PEOPLE.jonah, PEOPLE.lena];
+const GOING = [PEOPLE.maya, PEOPLE.priya, PEOPLE.june, PEOPLE.lena];
 
 function EventCard() {
   const [going, setGoing] = useState(false);
@@ -112,62 +112,6 @@ function PhotosCard() {
   );
 }
 
-const LIST = [
-  { title: "Piranesi", by: "Susanna Clarke", votes: 14 },
-  { title: "Braiding Sweetgrass", by: "Robin Wall Kimmerer", votes: 11 },
-  { title: "The Dispossessed", by: "Ursula K. Le Guin", votes: 9 },
-];
-
-function ListCard() {
-  return (
-    <div className={c.card}>
-      <From app="dogear" />
-      <p className={c.title}>Next year's picks</p>
-      <ol className={c.list}>
-        {LIST.map((b, i) => (
-          <li key={b.title}>
-            <span className={c.rank}>{i + 1}</span>
-            <span className={c.book}>
-              <span className={c.bookTitle}>{b.title}</span>
-              <span className={c.by}>{b.by}</span>
-            </span>
-            <span className={c.votes}>
-              <span className={c.bar} style={{ transform: `scaleX(${b.votes / 14})` }} />
-              {b.votes}
-            </span>
-          </li>
-        ))}
-      </ol>
-    </div>
-  );
-}
-
-function SiteCard() {
-  return (
-    <div className={`${c.card} ${c.site}`}>
-      <From app="porch" />
-      <div className={c.browser}>
-        <p className={c.address}>
-          <Icon name="lock" /> No Boys Book Club
-        </p>
-        <div className={c.page}>
-          <SkyArt className={c.pageArt} />
-          <p className={c.pageTitle}>No Boys Book Club</p>
-          <p className={c.pageText}>
-            We read one book a month and meet on the second Thursday at Oak Hill Library. New
-            members welcome.
-          </p>
-          <p className={c.pageNext}>
-            Next: The Overstory
-            <Dot />
-            Thu&nbsp;12&nbsp;Nov
-          </p>
-        </div>
-      </div>
-    </div>
-  );
-}
-
 function StandardCard() {
   return (
     <div className={`${c.card} ${c.standard}`}>
@@ -200,10 +144,6 @@ export function CardFor({ card }: { card: Card }) {
       return <EventCard />;
     case "photos":
       return <PhotosCard />;
-    case "list":
-      return <ListCard />;
-    case "site":
-      return <SiteCard />;
     case "standard":
       return <StandardCard />;
   }

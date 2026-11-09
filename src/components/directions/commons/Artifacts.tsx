@@ -50,7 +50,7 @@ export function BookFlyer() {
       <div className={a.flyerSheet}>
         <span className={a.flyerDot} />
         <h2 className={a.flyerTitle}>
-          <span>No Boys</span>
+          <span>Night Owls</span>
           Book
           <br />
           Club
@@ -65,7 +65,7 @@ export function BookFlyer() {
         </p>
         <p className={a.flyerSmall}>214 members. New faces welcome.</p>
       </div>
-      <TearTabs text="Thursdays, 7 pm" label="No Boys Book Club, Thursdays at 7 pm" />
+      <TearTabs text="Thursdays, 7 pm" label="Night Owls Book Club, Thursdays at 7 pm" />
     </article>
   );
 }
@@ -101,7 +101,7 @@ export function OpenMicPoster() {
 export function MemberCard() {
   return (
     <article className={a.member}>
-      <h2 className={a.memberName}>No Boys Book Club</h2>
+      <h2 className={a.memberName}>Night Owls Book Club</h2>
       <p className={a.memberSince}>Member since 2016</p>
       <span className={a.signature}>Priya N.</span>
       <span className={a.stamp}>Good in any app</span>

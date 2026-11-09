@@ -231,7 +231,7 @@ function Account({ onClose }: { onClose: () => void }) {
                 key={h.id}
                 type="button"
                 className={c.chip}
-                data-cue={(i === 0 && (cue === "badge" || cue === "move")) || undefined}
+                data-cue={(i === 0 && cue === "badge") || undefined}
                 onClick={() => dispatch({ type: "move", to: h.id })}
               >
                 Move to {h.name} <span>{h.place}</span>

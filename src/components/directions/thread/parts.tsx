@@ -43,6 +43,8 @@ const ICONS = {
   check: <path d="M5 12.5l4.2 4.2L19 7" />,
   arrow: <path d="M5 12h13M13 6.5l5.5 5.5-5.5 5.5" />,
   down: <path d="M12 5v13M6.5 12.5 12 18l5.5-5.5" />,
+  skip: <path d="M5.5 6.5 12 12l-6.5 5.5ZM12.5 6.5 19 12l-6.5 5.5Z" />,
+  replay: <path d="M5 12a7 7 0 1 0 2.1-5M5 4.5V9h4.5" />,
   send: <path d="M12 19V6M6.5 11 12 5.5l5.5 5.5" />,
   book: (
     <>

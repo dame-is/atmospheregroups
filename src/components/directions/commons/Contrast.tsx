@@ -16,7 +16,7 @@ import c from "./contrast.module.css";
 // the line to compare.
 
 const GROUPS = [
-  { key: "book", name: "No Boys Book Club", count: "214 members" },
+  { key: "book", name: "Night Owls Book Club", count: "214 members" },
   { key: "rescue", name: "Matchbox Coffee Shop", count: "312 members" },
   { key: "run", name: "Austin Run Club", count: "38 members" },
   { key: "garden", name: "Maple Street Garden", count: "61 members" },
@@ -70,7 +70,7 @@ function OpenBoard() {
         <div className={c.cell}>
           <div className={c.miniFlyer}>
             <span className={c.miniDot} />
-            <small>No Boys</small>
+            <small>Night Owls</small>
             <b>
               Book
               <br />

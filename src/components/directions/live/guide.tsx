@@ -10,7 +10,7 @@
 import { createContext, useContext } from "react";
 import { hostOf, type State, type WorldId } from "./store";
 
-export type Cue = "murmur" | "daybreak" | "open" | "invite" | "move" | "badge";
+export type Cue = "murmur" | "daybreak" | "open" | "invite" | "badge";
 
 export interface Step {
   // Where this is in the tour, so a new step reads as new.
@@ -21,23 +21,17 @@ export interface Step {
 
 // What the visitor has looked at so far, in the order the tour asks.
 export interface Seen {
-  chat: boolean;
   list: boolean;
   open: boolean;
 }
 
 export function stepFor(s: State, cur: WorldId, seen: Seen): Step | null {
   if (s.walled) return null;
-  if (!seen.chat) {
-    return {
-      n: 2,
-      text: cur === "porch" ? "This is the group's own site. Open the chat." : "Open the chat.",
-      cue: "murmur",
-    };
-  }
   // The newest person you invited.
   const fresh = s.people.find((p) => p.fresh);
   if (!fresh) {
+    if (cur === "dogear")
+      return { n: 3, text: "The club, in a books app. Now open the chat.", cue: "murmur" };
     if (cur !== "murmur") return { n: 3, text: "Open the chat and invite someone.", cue: "murmur" };
     if (s.left.murmur) return { n: 3, text: "Rejoin Murmur, then invite someone.", cue: null };
     return { n: 3, text: "Invite someone.", cue: "invite" };
@@ -54,16 +48,8 @@ export function stepFor(s: State, cur: WorldId, seen: Seen): Step | null {
     return { n: 5, text: `Moving the group to ${hostOf(s.move.to).name}.`, cue: null };
   }
   if (!s.moves) {
-    // On the group's site the move is right there; anywhere else it's in the
-    // group's own account, behind its name.
-    const here = cur === "porch" && !s.left.porch;
-    return {
-      n: 5,
-      text: here
-        ? "Move the group to another host."
-        : "Click the group's name to move it to another host.",
-      cue: here ? "move" : "badge",
-    };
+    // The move is in the group's own account, behind its name.
+    return { n: 5, text: "Click the group's name to move it to another host.", cue: "badge" };
   }
   if (!seen.open) {
     return { n: 6, text: "Every app still has everyone. Open the last one.", cue: "open" };

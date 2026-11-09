@@ -1,0 +1,354 @@
+/* Matinee: a film diary, dark like a cinema, in Oswald. */
+
+.world {
+  --ink: #e9eef2;
+  --soft: #93a1ad;
+  --line: rgb(255 255 255 / 0.1);
+  --star: #ffb547;
+  --seen: #45d483;
+  --cue-rgb: 255 181 71;
+  color: var(--ink);
+  font-family: var(--lg-matinee), var(--font-geist), system-ui, sans-serif;
+  background: #14181d;
+}
+
+/* A spotlight from above, as if from the projector. */
+.bg {
+  background:
+    radial-gradient(60% 50% at 70% 0%, rgb(255 181 71 / 0.1), transparent 70%),
+    radial-gradient(80% 60% at 20% 100%, rgb(69 212 131 / 0.06), transparent 70%);
+}
+
+.vh {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.brand svg {
+  border-radius: 9px;
+  box-shadow: 0 0 0 1px var(--line);
+}
+
+.word {
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+
+.world .leave {
+  color: var(--soft);
+  font-size: 15px;
+}
+
+.body {
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(300px, 0.9fr) minmax(0, 1.5fr);
+  align-content: center;
+  align-items: center;
+  column-gap: clamp(32px, 4.5vw, 80px);
+  row-gap: 28px;
+  width: 100%;
+  max-width: 1240px;
+  margin: 0 auto;
+}
+
+.list {
+  min-width: 0;
+}
+
+/* The list's owner: the group, in a circle like every profile here. */
+.owner {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 0;
+  color: var(--soft);
+  font-size: 17px;
+  line-height: 1.2;
+}
+
+.owner b {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.title {
+  margin: 22px 0 0;
+  font-size: clamp(56px, 5.4vw, 88px);
+  font-weight: 700;
+  line-height: 0.88;
+  letter-spacing: -0.005em;
+  text-wrap: pretty;
+}
+
+.meta {
+  margin: 18px 0 0;
+  max-width: 24em;
+  color: var(--soft);
+  font-size: 19px;
+  line-height: 1.35;
+}
+
+.meta b {
+  color: var(--ink);
+}
+
+.hint {
+  margin: 10px 0 0;
+  color: var(--star);
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.synced {
+  margin: 16px 0 0;
+  max-width: 26em;
+  color: #9ee6bb;
+  font-size: 17px;
+  line-height: 1.4;
+}
+
+.posters {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: clamp(12px, 1.4vw, 20px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.poster {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 2 / 3;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  overflow: hidden;
+  background: #222a32;
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.12),
+    0 24px 40px -24px rgb(0 0 0 / 0.9);
+  font: inherit;
+  cursor: pointer;
+  transition:
+    transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1),
+    box-shadow 0.25s ease;
+}
+
+.poster > svg {
+  position: absolute;
+  inset: 0;
+}
+
+.poster:hover {
+  transform: translateY(-3px);
+}
+
+.poster[aria-pressed="true"] {
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.12),
+    0 0 0 2px var(--seen),
+    0 24px 40px -24px rgb(0 0 0 / 0.9);
+}
+
+.poster:focus-visible {
+  outline: 3px solid var(--star);
+  outline-offset: 3px;
+}
+
+.posterTitle {
+  position: absolute;
+  left: 9%;
+  right: 9%;
+  top: 7%;
+  font-size: clamp(15px, 1.2vw, 20px);
+  font-weight: 700;
+  line-height: 1;
+  text-align: left;
+  text-wrap: balance;
+  hyphens: auto;
+}
+
+.logged {
+  position: absolute;
+  left: 8px;
+  bottom: 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 8px 4px 7px;
+  border-radius: 999px;
+  background: var(--seen);
+  color: #0c2416;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1;
+  animation: stamp 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+@keyframes stamp {
+  from {
+    opacity: 0;
+    transform: scale(0.7);
+  }
+}
+
+.film {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin: 10px 0 0;
+}
+
+.year {
+  color: var(--soft);
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+}
+
+.stars {
+  position: relative;
+  display: inline-block;
+  line-height: 0;
+}
+
+.starsDim,
+.starsOn {
+  display: inline-flex;
+  gap: 1px;
+}
+
+.starsOn {
+  position: absolute;
+  inset: 0 auto 0 0;
+  overflow: hidden;
+}
+
+.stars svg {
+  flex: none;
+  width: 13px;
+  height: 13px;
+}
+
+.starsDim svg {
+  fill: rgb(255 255 255 / 0.16);
+}
+
+.starsOn svg {
+  fill: var(--star);
+}
+
+.logs {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin: 4px 0 0;
+  color: var(--soft);
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+}
+
+.logs b {
+  color: var(--seen);
+  font-weight: 700;
+}
+
+.bump {
+  display: inline-block;
+  animation: bump 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@keyframes bump {
+  from {
+    transform: translateY(0.5em);
+    opacity: 0;
+  }
+}
+
+.gone {
+  color: var(--ink);
+}
+
+.goneButton {
+  background: var(--star);
+  color: #14181d;
+}
+
+@media (max-width: 1100px) and (min-width: 900px) {
+  .body {
+    grid-template-columns: 1fr;
+    align-content: center;
+  }
+}
+
+@media (max-width: 899px) {
+  .word {
+    font-size: 25px;
+  }
+
+  .body {
+    grid-template-columns: 1fr;
+    align-content: start;
+    row-gap: 22px;
+  }
+
+  .owner {
+    font-size: 15.5px;
+  }
+
+  .title {
+    margin-top: 14px;
+    font-size: 54px;
+  }
+
+  .meta {
+    margin-top: 12px;
+    font-size: 17px;
+  }
+
+  .hint {
+    font-size: 17px;
+  }
+
+  .posters {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px 12px;
+  }
+
+  .posterTitle {
+    font-size: 15px;
+  }
+
+  .year {
+    font-size: 14px;
+  }
+
+  .stars svg {
+    width: 11px;
+    height: 11px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .poster,
+  .logged,
+  .bump {
+    animation: none;
+    transition: none;
+  }
+}

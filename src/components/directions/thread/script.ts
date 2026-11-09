@@ -1,12 +1,14 @@
-// The conversation that tells the story. No Boys Book Club and everyone in
+// The conversation that tells the story. Night Owls Book Club and everyone in
 // it are made up, and so are FriendCorp and the apps. Sketch copy, for Dame to
 // rewrite.
 //
-// `beat` is how far you scroll, in beats, before an item arrives. Items with a
-// beat of 0 are already there when the page opens. `typing` shows a typing
-// bubble for the last part of that scroll first.
+// The chat plays on its own, like watching a group chat happen. Each item
+// waits a moment after the one before it (long enough to read that one),
+// then, if it's typed, shows a typing bubble for a moment before it arrives.
+// `after` and `typing` override those, in seconds. The first item is there
+// when the page opens.
 
-export type PersonId = "maya" | "sam" | "priya" | "jonah" | "lena" | "you";
+export type PersonId = "maya" | "nia" | "priya" | "june" | "lena" | "you";
 
 export interface Person {
   name: string;
@@ -17,35 +19,33 @@ export interface Person {
 
 export const PEOPLE: Record<PersonId, Person> = {
   maya: { name: "Maya", initial: "M", bg: "#ff9274", fg: "#4a1405" },
-  sam: { name: "Nia", initial: "N", bg: "#ffd166", fg: "#4a3300" },
+  nia: { name: "Nia", initial: "N", bg: "#ffd166", fg: "#4a3300" },
   priya: { name: "Priya", initial: "P", bg: "#86d38c", fg: "#0d3b17" },
-  jonah: { name: "June", initial: "J", bg: "#97bcff", fg: "#0c2a66" },
+  june: { name: "June", initial: "J", bg: "#97bcff", fg: "#0c2a66" },
   lena: { name: "Lena", initial: "L", bg: "#d3abff", fg: "#3a1066" },
   you: { name: "You", initial: "Y", bg: "#1d5ee0", fg: "#ffffff" },
 };
 
 export const MEMBER_COUNT = 214;
 
-export type AppId = "almanac" | "shutterbox" | "dogear" | "porch";
+export type AppId = "almanac" | "shutterbox";
 
 export const APPS: Record<AppId, { name: string; kind: string; color: string; glyph: string }> = {
   almanac: { name: "Almanac", kind: "Event", color: "#f2793d", glyph: "A" },
   shutterbox: { name: "Shutterbox", kind: "Album", color: "#2f9e5b", glyph: "S" },
-  dogear: { name: "Dog-ear", kind: "Reading list", color: "#d99a0b", glyph: "D" },
-  porch: { name: "Porch", kind: "Public page", color: "#2f72e6", glyph: "P" },
 };
 
 export type Reaction = { icon: ReactionIcon; count: number };
 export type ReactionIcon = "heart" | "smile" | "sad" | "sun";
 
-export type Card = "link" | "event" | "photos" | "list" | "site" | "standard";
+export type Card = "link" | "event" | "photos" | "standard";
 
 interface Base {
   id: string;
-  beat: number;
-  typing?: boolean;
-  // How many beats of typing come before it arrives, if not the default.
-  typeLead?: number;
+  // Seconds after the item before it arrives, before this one starts.
+  after?: number;
+  // Whether it's typed first, or for how many seconds.
+  typing?: boolean | number;
 }
 
 export interface Msg extends Base {
@@ -65,190 +65,117 @@ export interface Line extends Base {
 }
 
 export interface Special extends Base {
-  kind: "ad" | "nudge" | "terms" | "move";
+  kind: "ad" | "terms" | "move";
 }
 
 export type Item = Msg | Line | Special;
 
 const msg = (
   id: string,
-  beat: number,
   from: PersonId,
   time: string,
   text: string,
   extra: Partial<Msg> = {},
-): Msg => ({ id, beat, kind: "msg", from, time, text, ...extra });
+): Msg => ({ id, kind: "msg", from, time, text, typing: true, ...extra });
 
 export const SCRIPT: Item[] = [
-  // 1. Inside FriendCorp.
-  { id: "d-tue", beat: 0, kind: "date", text: "Tuesday" },
-  msg(
-    "m1",
-    0,
-    "maya",
-    "19:02",
-    "Next month is The Overstory. I left six copies at the library desk under my name.",
-  ),
-  msg(
-    "m2",
-    0.8,
-    "sam",
-    "19:05",
-    "Did the reminder for Thursday go out? Four people said they never saw it.",
-    { typing: true, typeLead: 0.8 },
-  ),
-  { id: "ad", beat: 1.3, kind: "ad" },
-  msg("m3", 1.1, "maya", "19:09", "I posted it twice.", { typing: true }),
-  { id: "nudge", beat: 1.1, kind: "nudge" },
-  msg("m4", 1.1, "priya", "19:12", "I barely see this group anymore. Mostly lamp ads.", {
-    typing: true,
-    reactions: [{ icon: "smile", count: 6 }],
+  // 1. Inside FriendCorp, where the group is getting lost.
+  { id: "d-tue", kind: "date", text: "Tuesday" },
+  msg("m1", "maya", "19:02", "Thursday at 7. We're on part one of The Overstory.", {
+    after: 0,
+    typing: false,
   }),
-  { id: "terms", beat: 1.3, kind: "terms" },
-  msg("m5", 1.1, "jonah", "19:15", "Wait. Our photos?", { big: true }),
-  msg("m6", 1, "you", "19:16", "Can we just leave?", { big: true }),
-  msg("m7", 1.2, "maya", "19:17", "We'd lose everyone. And nine years of photos.", {
-    typing: true,
+  { id: "ad", kind: "ad", after: 1.2 },
+  msg("m2", "nia", "19:05", "Four people never saw the last reminder."),
+  { id: "terms", kind: "terms" },
+  msg("m3", "june", "19:09", "Wait. Our photos?", { big: true }),
+  msg("m4", "you", "19:10", "Can we just leave?", { big: true }),
+  msg("m5", "maya", "19:11", "And lose everyone? And nine years of photos?", {
     reactions: [{ icon: "sad", count: 9 }],
   }),
-
-  // 2. A link.
-  msg("m8", 1.3, "lena", "19:20", "Not if the club has its own account. Look at this.", {
-    typing: true,
-  }),
-  msg("m9", 1.1, "lena", "19:20", "", { card: "link" }),
-  msg(
-    "m10",
-    1.4,
-    "sam",
-    "19:22",
-    "So the club holds the account? Not Maya, not FriendCorp. The club.",
-    {
-      typing: true,
-    },
-  ),
-  msg(
-    "m11",
-    1.1,
-    "lena",
-    "19:23",
-    "Yes. Apps come to the group. The group doesn't live inside any one of them.",
-  ),
-  msg("m12", 1, "jonah", "19:23", "And the photos?"),
-  msg("m13", 1.1, "lena", "19:24", "They come with it. Same people, same history.", {
-    typing: true,
-  }),
-  msg("m14", 1.2, "maya", "19:26", "Okay. Let's move.", {
-    typing: true,
+  msg("m6", "lena", "19:12", "Not if the club has its own account.", { card: "link" }),
+  msg("m7", "maya", "19:14", "Okay. Let's move.", {
     big: true,
     reactions: [{ icon: "heart", count: 14 }],
   }),
 
-  // 3. The move.
-  { id: "move", beat: 1.6, kind: "move" },
+  // 2. The move.
+  { id: "move", kind: "move", after: 1.2 },
 
-  // 4. Apps come to the group.
-  { id: "d-wed", beat: 2.4, kind: "date", text: "Wednesday" },
-  msg(
-    "m15",
-    1.1,
-    "priya",
-    "08:14",
-    "It's all still here. Even the photo of Nia's dog eating chapter four.",
-    { typing: true, reactions: [{ icon: "smile", count: 11 }] },
-  ),
-  msg("m16", 1.2, "sam", "08:20", "I put Thursday in Almanac. It already knew who's in the club.", {
-    typing: true,
+  // 3. The same group, out in the open, in whatever apps it likes.
+  { id: "d-wed", kind: "date", text: "Wednesday", after: 2 },
+  msg("m8", "priya", "08:14", "Everyone's here. Even the photo of Nia's dog eating chapter four.", {
+    reactions: [{ icon: "smile", count: 11 }],
   }),
-  msg("m17", 1.2, "sam", "08:20", "", { card: "event" }),
-  msg(
-    "m18",
-    1.4,
-    "priya",
-    "09:02",
-    "October's photos are up in Shutterbox. I didn't invite anyone, the group was already there.",
-    { typing: true },
-  ),
-  msg("m19", 1.1, "priya", "09:02", "", { card: "photos" }),
-  msg("m20", 1.4, "jonah", "12:40", "Started next year's list in Dog-ear. Vote by Friday.", {
-    typing: true,
+  msg("m9", "nia", "08:20", "Thursday's in Almanac now. It already knew who's in the club.", {
+    card: "event",
   }),
-  msg("m21", 1.1, "jonah", "12:41", "", { card: "list" }),
-  msg(
-    "m22",
-    1.4,
-    "lena",
-    "18:05",
-    "And we have our own page now, for people looking for a book club.",
-    {
-      typing: true,
-    },
-  ),
-  msg("m23", 1.1, "lena", "18:05", "", { card: "site" }),
-  msg(
-    "m24",
-    1.4,
-    "maya",
-    "18:30",
-    "I'm still admin in every one of these. I set the roles up once.",
-    {
-      typing: true,
-    },
-  ),
-  {
-    id: "s-apps",
-    beat: 1,
-    kind: "system",
-    icon: "apps",
-    text: "One group in four apps. Same 214 members, same roles.",
-  },
-  msg("m25", 1.1, "you", "18:31", "And if one of these apps goes bad?"),
-  msg("m26", 1.2, "lena", "18:33", "We stop using it. The group stays where it is.", {
-    typing: true,
+  msg("m10", "june", "09:02", "And the photos are in Shutterbox. Nobody had to invite anyone.", {
+    card: "photos",
+  }),
+  msg("m11", "you", "09:05", "What if one of these apps goes bad?"),
+  msg("m12", "lena", "09:06", "We stop using it. The group stays.", {
     big: true,
     reactions: [{ icon: "heart", count: 18 }],
   }),
 
-  // 5. The ending. Maya's message is what the pin bar holds.
-  msg("m27", 1.4, "maya", "18:40", "For anyone who asks how we did it.", {
-    typing: true,
-    card: "standard",
-  }),
+  // 4. The ending. Maya's message is what the pin bar holds.
+  msg("m13", "maya", "09:10", "For anyone who asks how we did it.", { card: "standard" }),
   msg(
-    "m28",
-    1.5,
+    "m14",
     "lena",
-    "18:41",
+    "09:11",
     "Want this for your own group? Tell me who you are and I'll send you the right page.",
-    { typing: true },
   ),
 ];
 
-// FriendCorp gets worse the longer you stay: at each of these beats one more
-// ad, upsell or nag turns up around the chat (see FriendCorpChrome). The last
-// arrives a while before the move, and the move clears them all away.
-export const DECAY_AT = [0.6, 1.6, 3.4, 5.6, 7.4, 9.6, 12];
+// How long a reader needs with an item before the next one starts, in seconds.
+function readFor(item: Item) {
+  switch (item.kind) {
+    case "msg": {
+      const words = item.text ? item.text.split(/\s+/).length : 0;
+      return Math.min(2.2, Math.max(0.8, 0.3 + words * 0.17)) + (item.card ? 1.8 : 0);
+    }
+    case "date":
+      return 0.4;
+    case "ad":
+      return 1.2;
+    case "terms":
+      return 1.8;
+    case "move":
+      return 2;
+    default:
+      return 1.4;
+  }
+}
 
-// Scroll left over after the last message, so the ending can sit still.
-export const END_DWELL = 1.6;
+function typeFor(item: Item) {
+  if (item.kind !== "msg" || !item.typing) return 0;
+  if (typeof item.typing === "number") return item.typing;
+  return Math.min(1.1, Math.max(0.6, 0.4 + (item.text?.length ?? 0) * 0.012));
+}
 
-// Where each item arrives and starts typing, in beats.
+// When each item starts (typing, or arriving if it isn't typed) and arrives,
+// in seconds from the start.
 export interface Timed {
   item: Item;
+  start: number;
   at: number;
-  typeFrom: number | null;
 }
 
-export function timeline(items: Item[]): { timed: Timed[]; total: number } {
+export function timeline(items: Item[]): Timed[] {
   let at = 0;
-  const timed = items.map((item) => {
-    at += item.beat;
-    const lead = item.typeLead ?? Math.min(0.55, item.beat * 0.5);
-    const typeFrom = item.typing ? at - lead : null;
-    return { item, at, typeFrom };
+  return items.map((item, i) => {
+    const start = i === 0 ? 0 : at + (item.after ?? readFor(items[i - 1]));
+    at = start + typeFor(item);
+    return { item, start, at };
   });
-  return { timed, total: at + END_DWELL };
 }
+
+// FriendCorp gets worse the longer you stay: at each of these shares of the
+// time before the move, one more ad, upsell or nag turns up around the chat
+// (see FriendCorpChrome). The move clears them all away.
+export const DECAY_SHARES = [0.06, 0.18, 0.32, 0.46, 0.6, 0.74, 0.86];
 
 // The quick replies at the end: the three doors.
 export interface Door {
