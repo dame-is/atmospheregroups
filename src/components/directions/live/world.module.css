@@ -1,6 +1,7 @@
 /* What every app world shares: a full-screen layer, a scrolling shell that
-   keeps clear of the chrome at the top, the app's own header, and the goodbye
-   state. */
+   keeps clear of the chrome at the top, the app's own top bar, and the
+   goodbye state. Each world sets the bar's colors: --bar, --bar-line,
+   --bar-soft and --search. */
 
 .world {
   position: absolute;
@@ -31,17 +32,22 @@
   scrollbar-width: thin;
 }
 
+/* The app's top bar, the width of the screen, under the group's badge. Its
+   nav and search are only there on screens wide enough to keep them clear
+   of the badge. */
 .head {
   position: absolute;
   z-index: 2;
-  top: 24px;
-  left: 30px;
-  right: 30px;
+  top: 0;
+  left: 0;
+  right: 0;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  min-height: 46px;
+  gap: 28px;
+  height: 64px;
+  padding: 0 24px;
+  background: var(--bar, transparent);
+  box-shadow: inset 0 -1px 0 var(--bar-line, transparent);
   pointer-events: none;
 }
 
@@ -54,6 +60,48 @@
   align-items: center;
   gap: 10px;
   min-width: 0;
+}
+
+.nav {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  font-size: 14.5px;
+  color: var(--bar-soft, inherit);
+  white-space: nowrap;
+}
+
+.nav [data-on] {
+  color: var(--bar-ink, currentColor);
+  font-weight: 600;
+}
+
+.tools {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-left: auto;
+}
+
+.search {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  width: 220px;
+  height: 36px;
+  padding: 0 12px;
+  border-radius: 8px;
+  background: var(--search, rgb(127 127 127 / 0.12));
+  color: var(--bar-soft, inherit);
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+@media (max-width: 1279px) {
+  .nav,
+  .search {
+    display: none;
+  }
 }
 
 /* Leaving is there when you want it, and quiet the rest of the time. */
@@ -170,8 +218,9 @@
   .head {
     position: static;
     flex: none;
-    min-height: 36px;
-    margin: 0 0 14px;
+    height: 52px;
+    margin: 0 calc(var(--side) * -1) 16px;
+    padding: 0 var(--side);
   }
 
   .leave {

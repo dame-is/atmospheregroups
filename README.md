@@ -46,8 +46,9 @@ list stays at `/directions/`.
 The directions follow one made-up group, Night Owls Book Club (`src/content/groups.ts` says
 how to rename it). In Live group it has its own picture, an owl, and when you switch apps it
 flies from where one app shows it to where the next one does
-(`src/components/directions/live/flight.ts`). Live group's apps are each a kind of app people
-already use: books, chat, events, a film diary and photos.
+(`src/components/directions/live/flight.ts`). Live group's apps are each a plain stand-in for a kind
+of app people already use (books, chat, events, a film diary, photos), with that kind of
+app's usual top bar and layout, so the thing that stands out is the group carrying across.
 
 Live group's last world and Thread's sky open onto the hillside
 (`src/components/directions/hillside/`): a 3D green hill under a deep blue sky with

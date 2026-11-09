@@ -40,7 +40,7 @@ export function stepFor(s: State, cur: WorldId, seen: Seen): Step | null {
   if (!seen.list) {
     return {
       n: 4,
-      text: `Now open the calendar. ${first} is already on the list.`,
+      text: `Now open the event. ${first} is already on the guest list.`,
       cue: "daybreak",
     };
   }

@@ -1,22 +1,20 @@
-/* Matinee: a film diary, dark like a cinema, in Oswald. */
+/* Matinee: a film diary, dark slate like a cinema, in Figtree. */
 
 .world {
-  --ink: #e9eef2;
-  --soft: #93a1ad;
-  --line: rgb(255 255 255 / 0.1);
+  --ink: #e4e9ee;
+  --soft: #8d9aa7;
+  --line: rgb(255 255 255 / 0.09);
   --star: #ffb547;
   --seen: #45d483;
+  --bar: #11151a;
+  --bar-line: var(--line);
+  --bar-soft: var(--soft);
+  --bar-ink: var(--ink);
+  --search: #1f262e;
   --cue-rgb: 255 181 71;
   color: var(--ink);
   font-family: var(--lg-matinee), var(--font-geist), system-ui, sans-serif;
-  background: #14181d;
-}
-
-/* A spotlight from above, as if from the projector. */
-.bg {
-  background:
-    radial-gradient(60% 50% at 70% 0%, rgb(255 181 71 / 0.1), transparent 70%),
-    radial-gradient(80% 60% at 20% 100%, rgb(69 212 131 / 0.06), transparent 70%);
+  background: #161b21;
 }
 
 .vh {
@@ -40,90 +38,69 @@
 }
 
 .word {
-  font-size: 28px;
-  font-weight: 700;
-  letter-spacing: 0.01em;
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
 }
 
 .world .leave {
   color: var(--soft);
-  font-size: 15px;
 }
 
 .body {
-  flex: 1;
-  display: grid;
-  grid-template-columns: minmax(300px, 0.9fr) minmax(0, 1.5fr);
-  align-content: center;
-  align-items: center;
-  column-gap: clamp(32px, 4.5vw, 80px);
-  row-gap: 28px;
   width: 100%;
-  max-width: 1240px;
+  max-width: 1000px;
   margin: 0 auto;
 }
 
-.list {
-  min-width: 0;
+/* The list's header: who made it, its name, what it's for. */
+.head {
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--line);
 }
 
-/* The list's owner: the group, in a circle like every profile here. */
 .owner {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 10px;
   margin: 0;
   color: var(--soft);
-  font-size: 17px;
-  line-height: 1.2;
+  font-size: 14px;
 }
 
 .owner b {
   color: var(--ink);
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .title {
-  margin: 22px 0 0;
-  font-size: clamp(56px, 5.4vw, 88px);
+  margin: 12px 0 0;
+  font-size: 28px;
   font-weight: 700;
-  line-height: 0.88;
-  letter-spacing: -0.005em;
-  text-wrap: pretty;
+  line-height: 1.15;
+  letter-spacing: -0.015em;
 }
 
-.meta {
-  margin: 18px 0 0;
-  max-width: 24em;
+.desc {
+  margin: 6px 0 0;
+  max-width: 40em;
   color: var(--soft);
-  font-size: 19px;
-  line-height: 1.35;
+  font-size: 15px;
+  line-height: 1.5;
 }
 
-.meta b {
-  color: var(--ink);
-}
-
-.hint {
-  margin: 10px 0 0;
-  color: var(--star);
-  font-size: 18px;
-  font-weight: 600;
-  line-height: 1.35;
-}
-
-.synced {
-  margin: 16px 0 0;
-  max-width: 26em;
-  color: #9ee6bb;
-  font-size: 17px;
-  line-height: 1.4;
+.cols {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 230px;
+  gap: 32px;
+  align-items: start;
+  margin-top: 22px;
 }
 
 .posters {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: clamp(12px, 1.4vw, 20px);
+  gap: 14px;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -136,17 +113,14 @@
   aspect-ratio: 2 / 3;
   padding: 0;
   border: 0;
-  border-radius: 6px;
+  border-radius: 4px;
   overflow: hidden;
   background: #222a32;
   box-shadow:
     inset 0 0 0 1px rgb(255 255 255 / 0.12),
-    0 24px 40px -24px rgb(0 0 0 / 0.9);
+    0 12px 24px -16px rgb(0 0 0 / 0.9);
   font: inherit;
   cursor: pointer;
-  transition:
-    transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1),
-    box-shadow 0.25s ease;
 }
 
 .poster > svg {
@@ -155,14 +129,15 @@
 }
 
 .poster:hover {
-  transform: translateY(-3px);
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.12),
+    0 0 0 2px var(--soft);
 }
 
 .poster[aria-pressed="true"] {
   box-shadow:
     inset 0 0 0 1px rgb(255 255 255 / 0.12),
-    0 0 0 2px var(--seen),
-    0 24px 40px -24px rgb(0 0 0 / 0.9);
+    0 0 0 2px var(--seen);
 }
 
 .poster:focus-visible {
@@ -175,9 +150,9 @@
   left: 9%;
   right: 9%;
   top: 7%;
-  font-size: clamp(15px, 1.2vw, 20px);
-  font-weight: 700;
-  line-height: 1;
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 1.05;
   text-align: left;
   text-wrap: balance;
   hyphens: auto;
@@ -185,25 +160,22 @@
 
 .logged {
   position: absolute;
-  left: 8px;
-  bottom: 8px;
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 4px 8px 4px 7px;
-  border-radius: 999px;
+  right: 6px;
+  bottom: 6px;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
   background: var(--seen);
   color: #0c2416;
-  font-size: 13px;
-  font-weight: 700;
-  line-height: 1;
   animation: stamp 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
 
 @keyframes stamp {
   from {
     opacity: 0;
-    transform: scale(0.7);
+    transform: scale(0.6);
   }
 }
 
@@ -212,13 +184,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 6px;
-  margin: 10px 0 0;
-}
-
-.year {
-  color: var(--soft);
-  font-size: 15px;
-  font-variant-numeric: tabular-nums;
+  margin: 8px 0 0;
 }
 
 .stars {
@@ -241,8 +207,8 @@
 
 .stars svg {
   flex: none;
-  width: 13px;
-  height: 13px;
+  width: 11px;
+  height: 11px;
 }
 
 .starsDim svg {
@@ -256,16 +222,83 @@
 .logs {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  margin: 4px 0 0;
+  gap: 4px;
   color: var(--soft);
-  font-size: 15px;
+  font-size: 12.5px;
   font-variant-numeric: tabular-nums;
 }
 
 .logs b {
-  color: var(--seen);
-  font-weight: 700;
+  font-weight: 600;
+}
+
+/* The sidebar: how much of the list you've seen. */
+.side {
+  display: grid;
+  gap: 14px;
+}
+
+.box {
+  padding: 14px;
+  border-radius: 8px;
+  background: #1d242c;
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.watched {
+  display: flex;
+  justify-content: space-between;
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.watched span {
+  color: var(--soft);
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+
+.meter {
+  display: block;
+  height: 5px;
+  margin-top: 10px;
+  border-radius: 3px;
+  background: rgb(255 255 255 / 0.1);
+  overflow: hidden;
+}
+
+.meter span {
+  display: block;
+  height: 100%;
+  background: var(--seen);
+  transition: width 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.hint {
+  margin: 10px 0 0;
+  color: var(--soft);
+  font-size: 13.5px;
+}
+
+.stat {
+  margin: 0;
+  color: var(--soft);
+  font-size: 14px;
+}
+
+.stat b {
+  color: var(--ink);
+}
+
+.synced {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: rgb(69 212 131 / 0.12);
+  color: #9ee6bb;
+  font-size: 13.5px;
+  line-height: 1.45;
 }
 
 .bump {
@@ -289,66 +322,44 @@
   color: #14181d;
 }
 
-@media (max-width: 1100px) and (min-width: 900px) {
-  .body {
+@media (max-width: 1099px) {
+  .cols {
     grid-template-columns: 1fr;
-    align-content: center;
+    gap: 20px;
   }
 }
 
 @media (max-width: 899px) {
   .word {
-    font-size: 25px;
-  }
-
-  .body {
-    grid-template-columns: 1fr;
-    align-content: start;
-    row-gap: 22px;
-  }
-
-  .owner {
-    font-size: 15.5px;
+    font-size: 21px;
   }
 
   .title {
-    margin-top: 14px;
-    font-size: 54px;
+    font-size: 23px;
   }
 
-  .meta {
-    margin-top: 12px;
-    font-size: 17px;
-  }
-
-  .hint {
-    font-size: 17px;
+  .desc {
+    font-size: 14.5px;
   }
 
   .posters {
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 16px 12px;
+    gap: 14px 10px;
   }
 
   .posterTitle {
-    font-size: 15px;
-  }
-
-  .year {
-    font-size: 14px;
+    font-size: 13px;
   }
 
   .stars svg {
-    width: 11px;
-    height: 11px;
+    width: 9px;
+    height: 9px;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .poster,
   .logged,
   .bump {
     animation: none;
-    transition: none;
   }
 }
