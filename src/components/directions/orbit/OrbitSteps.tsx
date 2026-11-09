@@ -40,9 +40,9 @@ const PLAY_MS = [0, 0, 7000, 5000, 0];
 const HOLD_MS = 220;
 
 // The last chapter here has no doors in the picture: the ways in are under
-// the story, and on Your group.
+// the story, and behind Start here.
 const LAST_FIGURE =
-  "Twelve groups and six apps form one network, with an empty spot for your own group and one for your own app.";
+  "Twelve groups and six apps form one network, with a spot to start from and one for your own app.";
 
 // The chapter the address points at, or -1.
 function chapterFromHash(): number {
@@ -411,7 +411,7 @@ export function OrbitSteps() {
               <p className={s.body}>{c.body}</p>
               {chapter === LAST ? (
                 <p className={t.hint}>
-                  Choose Your group to start one, or a group like yours, to see where to begin.
+                  Not sure where to begin? Choose Start here, or a group like yours.
                 </p>
               ) : null}
               {chapter === LAST ? (

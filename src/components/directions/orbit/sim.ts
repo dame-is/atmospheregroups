@@ -20,6 +20,7 @@ import {
   LAST,
   NEW_GROUPS,
   PAPER,
+  START,
 } from "./data";
 
 interface V {
@@ -290,7 +291,7 @@ export class OrbitSim {
   // In the plain diagram, which way in the pointer is on (an index into
   // HUBS), so the groups it's for stand out.
   private door = -1;
-  // Your group: how far the picture has zoomed in on it (0 to 1), where it's
+  // Start here: how far the picture has zoomed in on it (0 to 1), where it's
   // heading, and which of the three ways in around it the pointer is on.
   private zoom = 0;
   private zoomTo = 0;
@@ -402,8 +403,8 @@ export class OrbitSim {
   /**
    * A tap on the last chapter's plain diagram. Returns the page to open (a
    * group opens the page for groups like it, Your app the one for app
-   * makers, and once Your group is open, each of the three ways in around
-   * it), true when the tap opened or closed Your group, or null when the
+   * makers, and once Start here is open, each of the three ways in around
+   * it), true when the tap opened or closed Start here, or null when the
    * picture has nothing there and the tap should move the story.
    */
   tap(x: number, y: number): string | true | null {
@@ -425,7 +426,7 @@ export class OrbitSim {
     return d >= 0 ? HUBS[d].href : null;
   }
 
-  /** Close Your group, if it's open. True if it was. */
+  /** Close Start here, if it's open. True if it was. */
   unzoom() {
     if (!this.zoomTo) return false;
     this.zoomTo = 0;
@@ -950,8 +951,8 @@ export class OrbitSim {
       .sort((a, b) => over(a) - over(b));
     const top = mobile ? 0.12 : 0.13;
     // On phones the chapter's text starts right under the picture, so the
-    // bottom row, with Your group's name under it, sits a little higher.
-    // Elsewhere, high enough that Your group's name stays inside the picture.
+    // bottom row, with Start here's name under it, sits a little higher.
+    // Elsewhere, high enough that Start here's name stays inside the picture.
     const bottom = mobile ? 0.8 : Math.min(0.87, 1 - (this.mineR(false) + 48) / region.h);
     const rad = this.rad5(mobile);
     const pad = mobile ? 3 : 8;
@@ -960,7 +961,7 @@ export class OrbitSim {
       rows[k % 2 === 0 ? 1 : 0].push(gi);
     });
     const g5: V[] = this.groups.map(() => ({ x: 0, y: 0 }));
-    // Your group, empty, ends the bottom row (-1 below), under Your app.
+    // Start here ends the bottom row (-1 below), under Your app.
     const MINE = -1;
     const mineRoom = this.mineR(mobile) + (mobile ? 10 : 22);
     const radOf = (gi: number) => (gi === MINE ? mineRoom : rad[gi]);
@@ -1326,7 +1327,7 @@ export class OrbitSim {
     return mobile ? 22 : 38;
   }
 
-  // The camera on Your group: how far it's scaled, the point it's on (F, in
+  // The camera on Start here: how far it's scaled, the point it's on (F, in
   // the picture) and where that point is on screen (P). Null when there's
   // nothing to zoom on.
   private cam() {
@@ -1338,7 +1339,7 @@ export class OrbitSim {
     // higher, so the way in under it stays clear of the text below.
     const q = {
       x: L.region.x + L.region.w / 2,
-      y: L.region.y + L.region.h * (L.mobile ? 0.4 : 0.5),
+      y: L.region.y + L.region.h * (L.mobile ? 0.36 : 0.5),
     };
     return {
       S: 1 + z * (k - 1),
@@ -1354,13 +1355,13 @@ export class OrbitSim {
     return (cam.P.x - x) ** 2 + (cam.P.y - y) ** 2 < r * r;
   }
 
-  // Where the three ways in sit around Your group once it's open, on screen:
+  // Where the three ways in sit around Start here once it's open, on screen:
   // two above it, one below, sliding out as it opens.
   private paths() {
     const cam = this.cam();
     const L = this.L;
     if (!cam || !L) return [];
-    const gap = (L.mobile ? 56 : 108) * this.zoom;
+    const gap = (L.mobile ? 66 : 108) * this.zoom;
     const R = this.mineR(L.mobile) * cam.S + gap;
     return [-150, -30, 90].map((deg) => {
       const a = (deg * Math.PI) / 180;
@@ -1401,7 +1402,7 @@ export class OrbitSim {
     this.door = P.on ? this.doorHit(P.x, P.y) : -1;
     this.pathHover = P.on ? this.pathHit(P.x, P.y) : -1;
     this.mineHover = P.on && this.mineHit(P.x, P.y);
-    // With Your group open, the rest of the picture is in the background.
+    // With Start here open, the rest of the picture is in the background.
     if (!P.on || this.zoom > 0.05 || this.mineHover) {
       this.hover = null;
       return;
@@ -1484,7 +1485,7 @@ export class OrbitSim {
     c.globalAlpha = 1;
     const v = this.v;
 
-    // Zoomed in on Your group, the whole picture is drawn through the camera.
+    // Zoomed in on Start here, the whole picture is drawn through the camera.
     const cam = this.cam();
     const zoomed = !!cam && this.zoom > 0.001;
     if (cam && zoomed) {
@@ -1521,7 +1522,8 @@ export class OrbitSim {
     c.globalAlpha = 1;
   }
 
-  // Your group: an empty group, bigger than the rest, waiting to be started.
+  // Start here: an empty spot, bigger than the groups, with an arrow in it.
+  // It isn't a group; it's where a visitor finds their way in.
   private drawMine() {
     const c = this.ctx;
     const cam = this.cam();
@@ -1553,28 +1555,31 @@ export class OrbitSim {
     c.fill();
     c.stroke();
     c.setLineDash([]);
-    const s = r * 0.32;
+    const s = r * 0.34;
     c.lineWidth = 2;
     c.lineCap = "round";
+    c.lineJoin = "round";
     c.beginPath();
     c.moveTo(x - s, y);
     c.lineTo(x + s, y);
-    c.moveTo(x, y - s);
-    c.lineTo(x, y + s);
+    c.moveTo(x + s * 0.35, y - s * 0.62);
+    c.lineTo(x + s, y);
+    c.lineTo(x + s * 0.35, y + s * 0.62);
     c.stroke();
     c.lineCap = "butt";
+    c.lineJoin = "miter";
     c.textAlign = "center";
     c.textBaseline = "top";
     this.font(L.mobile ? 11 : 13, false, 600);
-    this.label("Your group", x, y + r + 8, INK, halo);
+    this.label(START.label, x, y + r + 8, INK, halo);
     // On phones there's only room for the name until it opens.
     if (L.mobile && z < 0.5) return;
     this.font(L.mobile ? 9 : 10.5, true);
-    const sub = z > 0.5 ? "Who's it for?" : "Start one";
+    const sub = z > 0.5 ? START.prompt : START.sub;
     this.label(sub, x, y + r + (L.mobile ? 22 : 26), INK_2, halo);
   }
 
-  // Once Your group is open: the three ways in around it, each its page.
+  // Once Start here is open: the three ways in around it, each its page.
   private drawPaths() {
     const c = this.ctx;
     const cam = this.cam();
@@ -1590,7 +1595,7 @@ export class OrbitSim {
       const col = ACCENT[h.accent];
       const hot = this.pathHover === i;
       const R = this.pathR() * (hot ? 1.15 : 1);
-      // A dotted line out from Your group.
+      // A dotted line out from Start here.
       const dx = p.x - cam.P.x;
       const dy = p.y - cam.P.y;
       const d = Math.hypot(dx, dy) || 1;
@@ -1629,7 +1634,7 @@ export class OrbitSim {
       c.beginPath();
       c.arc(p.x, p.y, R * (hot ? 0.32 : 0.26), 0, TAU);
       c.fill();
-      // Its name and address, on the far side from Your group.
+      // Its name and address, on the far side from Start here.
       const above = p.y < cam.P.y;
       c.textAlign = "center";
       c.textBaseline = above ? "bottom" : "top";
@@ -1640,10 +1645,10 @@ export class OrbitSim {
         this.font(small, true);
         this.label(h.path, p.x, ty, INK_2, halo);
         this.font(big, false, 600);
-        this.label(h.label, p.x, ty - (L.mobile ? 13 : 16), INK, halo);
+        this.label(h.intent, p.x, ty - (L.mobile ? 13 : 16), INK, halo);
       } else {
         this.font(big, false, 600);
-        this.label(h.label, p.x, ty, INK, halo);
+        this.label(h.intent, p.x, ty, INK, halo);
         this.font(small, true);
         this.label(h.path, p.x, ty + (L.mobile ? 15 : 19), INK_2, halo);
       }

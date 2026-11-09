@@ -149,16 +149,45 @@ export const APPS: AppDef[] = [
   { name: "Your app", glyph: "plus", links: [11, 7], late: true },
 ];
 
-export const HUBS: { label: string; href: string; path: string; accent: Accent }[] = [
+// The three ways in: the audience pages. `intent` is how a visitor would
+// say it, as an answer to START.prompt.
+export const HUBS: {
+  label: string;
+  intent: string;
+  href: string;
+  path: string;
+  accent: Accent;
+}[] = [
   {
     label: "Friends & family",
+    intent: "My friends or family",
     href: "/for/friends-and-family/",
     path: "/for/friends-and-family",
     accent: "coral",
   },
-  { label: "Organizers", href: "/for/organizers/", path: "/for/organizers", accent: "field" },
-  { label: "App makers", href: "/for/builders/", path: "/for/builders", accent: "sky" },
+  {
+    label: "Organizers",
+    intent: "A community I run",
+    href: "/for/organizers/",
+    path: "/for/organizers",
+    accent: "field",
+  },
+  {
+    label: "App makers",
+    intent: "An app I'm building",
+    href: "/for/builders/",
+    path: "/for/builders",
+    accent: "sky",
+  },
 ];
+
+// In the story version's last chapter, the spot a visitor starts from: it
+// opens onto the three ways in, asking what brought them.
+export const START = {
+  label: "Start here",
+  sub: "Find your way in",
+  prompt: "What brings you here?",
+};
 
 // Draft copy. Short on purpose: the picture carries the story.
 // The story, in order. It opens indoors, on the old way: groups living inside
