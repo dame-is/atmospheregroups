@@ -13,7 +13,7 @@ export interface ExampleGroup {
 // change it here and in the directions that spell it out (search for the
 // name), and redraw its picture in src/components/directions/live/avatar.tsx.
 export const BOOK_CLUB: ExampleGroup = {
-  name: "Night Owls Book Club",
+  name: "Overdue Book Club",
   detail: "214 members",
   icon: "book",
   people: [

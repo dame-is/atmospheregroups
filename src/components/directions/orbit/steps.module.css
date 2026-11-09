@@ -172,6 +172,15 @@
   animation: panel-in 0.5s ease both;
 }
 
+/* Under the last chapter's text: the picture is a way in too. */
+.hint {
+  margin: 12px 0 0;
+  max-width: 30em;
+  color: var(--ink-2);
+  font-size: 0.86rem;
+  line-height: 1.45;
+}
+
 @keyframes panel-in {
   from {
     opacity: 0;

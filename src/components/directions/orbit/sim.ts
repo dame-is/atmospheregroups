@@ -154,6 +154,12 @@ interface Options {
   reduced: boolean;
   /** Room to keep clear along the top of the picture, for controls over it. */
   insetTop?: number;
+  /**
+   * Whether the last chapter hangs the network off three doors (one per
+   * audience page). Without them it's a plain diagram: apps in a row, groups
+   * above and below. Defaults to true, as in the first Orbit.
+   */
+  doors?: boolean;
   onInfo: (info: SimInfo) => void;
 }
 
@@ -279,6 +285,9 @@ export class OrbitSim {
   private hover: Hover | null = null;
   private focus = -1;
   private hubHover = -1;
+  // In the plain diagram, which way in the pointer is on (an index into
+  // HUBS), so the groups it's for stand out.
+  private door = -1;
   private buckets: number[][] = Array.from({ length: 6 * 11 }, () => []);
   private tmp: V = { x: 0, y: 0 };
 
@@ -379,6 +388,16 @@ export class OrbitSim {
       this.focus = -1;
     }
     this.kick();
+  }
+
+  /**
+   * In the last chapter's plain diagram, the page a point leads to: a group
+   * opens the page for groups like it, and Your app opens the one for app
+   * makers. Null anywhere else.
+   */
+  doorAt(x: number, y: number): string | null {
+    const d = this.doorHit(x, y);
+    return d >= 0 ? HUBS[d].href : null;
   }
 
   destroy() {
@@ -737,8 +756,72 @@ export class OrbitSim {
       return { x: A.x + (dx / d) * want, y: A.y + (dy / d) * want };
     });
 
-    // Chapter 5: the constellation, hung off three doors. The doors' labels
-    // are HTML; circles along each label keep groups off it.
+    // Chapter 5: the constellation, hung off three doors, or without them, the
+    // plain diagram (see network()).
+    const doors = this.opts.doors ?? true;
+    const net = doors ? this.doorLayout(rel, region, mobile) : this.rowLayout(rel, region, mobile);
+    const { hubs, hubSide, g5, apps5 } = net;
+    const s5 = mobile ? 0.72 : 0.82;
+
+    this.L = {
+      mobile,
+      region,
+      colRight,
+      sp,
+      dot,
+      sb,
+      gardens,
+      g2,
+      g3,
+      g5,
+      A,
+      B,
+      zoneR,
+      orbit,
+      s3,
+      s4,
+      s5,
+      hubs,
+      hubSide,
+      apps5,
+    };
+
+    if (!this.laidAt) this.laidAt = performance.now();
+    if (this.first) {
+      this.first = false;
+      for (const p of this.people) {
+        this.target(p, this.ch, 0, this.tmp);
+        p.x = this.tmp.x;
+        p.y = this.tmp.y;
+      }
+      this.groups.forEach((g, i) => {
+        const p = g.comp ? { x: g.comp.x + g.comp.w / 2, y: g.comp.y + g.comp.h / 2 } : g5[i];
+        g.x = p.x;
+        g.y = p.y;
+      });
+      for (const s of this.sats) {
+        s.x = region.x + region.w * 2;
+        s.y = region.y;
+      }
+    }
+
+    this.opts.onInfo({
+      people: this.people.length,
+      hubs: hubs.map((p, i) => ({ x: p.x, y: p.y, side: hubSide[i] })),
+    });
+  }
+
+  // How big a group is drawn in the last chapter, with room for its name.
+  private rad5(mobile: boolean) {
+    const s5 = mobile ? 0.72 : 0.82;
+    return this.groups.map((g) =>
+      Math.max(g.R5 * s5 + (mobile ? 6 : 16), mobile ? 0 : g.short.length * 3.6),
+    );
+  }
+
+  // The first Orbit's last chapter: the constellation, hung off three doors.
+  // The doors' labels are HTML; circles along each label keep groups off it.
+  private doorLayout(rel: (x: number, y: number) => V, region: Rect, mobile: boolean) {
     const hubs = mobile
       ? [rel(0.04, 0.03), rel(0.96, 0.5), rel(0.04, 0.97)]
       : [rel(0.02, 0.04), rel(0.98, 0.06), rel(0.36, 1)];
@@ -799,14 +882,8 @@ export class OrbitSim {
           [0.36, 0.82],
           [0.56, 0.84],
         ];
-    const s5 = mobile ? 0.72 : 0.82;
     const items5 = [...seeds5, ...apps5Seeds].map(([x, y]) => rel(x, y));
-    const rad5 = [
-      ...this.groups.map((g) =>
-        Math.max(g.R5 * s5 + (mobile ? 6 : 16), mobile ? 0 : g.short.length * 3.6),
-      ),
-      ...apps5Seeds.map(() => (mobile ? 16 : 34)),
-    ];
+    const rad5 = [...this.rad5(mobile), ...apps5Seeds.map(() => (mobile ? 16 : 34))];
     relax(
       items5,
       rad5,
@@ -816,53 +893,60 @@ export class OrbitSim {
     );
     const g5 = items5.slice(0, this.groups.length);
     const apps5 = items5.slice(this.groups.length);
+    return { hubs, hubSide, g5, apps5 };
+  }
 
-    this.L = {
-      mobile,
-      region,
-      colRight,
-      sp,
-      dot,
-      sb,
-      gardens,
-      g2,
-      g3,
-      g5,
-      A,
-      B,
-      zoneR,
-      orbit,
-      s3,
-      s4,
-      s5,
-      hubs,
-      hubSide,
-      apps5,
+  // The last chapter as a plain diagram. The apps sit in a row across the
+  // middle, in an order that keeps apps sharing a group side by side. Each
+  // group sits above or below the row, over the apps it uses, so the lines
+  // between them stay short. The book club, which uses most of them, goes on
+  // top in the middle.
+  private rowLayout(rel: (x: number, y: number) => V, region: Rect, mobile: boolean) {
+    const slots = [0, 1, 2, 4, 3, 5];
+    const n = APPS.length;
+    const slotX = (i: number) => 0.06 + ((slots[i] ?? i) + 0.5) * (0.88 / n);
+    const apps5 = APPS.map((_, i) => rel(slotX(i), 0.5));
+    const over = (gi: number) => {
+      const xs = APPS.flatMap((a, i) => (a.links.includes(gi) ? [slotX(i)] : []));
+      return xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : 0.5;
     };
-
-    if (!this.laidAt) this.laidAt = performance.now();
-    if (this.first) {
-      this.first = false;
-      for (const p of this.people) {
-        this.target(p, this.ch, 0, this.tmp);
-        p.x = this.tmp.x;
-        p.y = this.tmp.y;
-      }
-      this.groups.forEach((g, i) => {
-        const p = g.comp ? { x: g.comp.x + g.comp.w / 2, y: g.comp.y + g.comp.h / 2 } : g5[i];
-        g.x = p.x;
-        g.y = p.y;
-      });
-      for (const s of this.sats) {
-        s.x = region.x + region.w * 2;
-        s.y = region.y;
-      }
-    }
-
-    this.opts.onInfo({
-      people: this.people.length,
-      hubs: hubs.map((p, i) => ({ x: p.x, y: p.y, side: hubSide[i] })),
+    const rest = this.groups
+      .map((_, i) => i)
+      .filter((i) => i > 0)
+      .sort((a, b) => over(a) - over(b));
+    const top = mobile ? 0.12 : 0.13;
+    const bottom = mobile ? 0.88 : 0.87;
+    const rad = this.rad5(mobile);
+    const pad = mobile ? 3 : 8;
+    const rows: number[][] = [[0], []];
+    rest.forEach((gi, k) => {
+      rows[k % 2 === 0 ? 1 : 0].push(gi);
     });
+    const g5: V[] = this.groups.map(() => ({ x: 0, y: 0 }));
+    rows.forEach((row, r) => {
+      // Along the row, each group as close over its apps as there's room for:
+      // left to right, then the whole row shifted back inside the picture.
+      const order = [...row].sort((a, b) => over(a) - over(b));
+      const xs = order.map((gi) => region.x + over(gi) * region.w);
+      for (let k = 1; k < xs.length; k++) {
+        const gap = rad[order[k - 1]] + rad[order[k]] + pad;
+        xs[k] = Math.max(xs[k], xs[k - 1] + gap);
+      }
+      const left = region.x + rad[order[0]] * 0.75;
+      const right = region.x + region.w - rad[order[order.length - 1]] * 0.75;
+      const shift = Math.max(Math.min(0, right - xs[xs.length - 1]), left - xs[0]);
+      order.forEach((gi, k) => {
+        g5[gi] = { x: xs[k] + shift, y: rel(0, r === 0 ? top : bottom).y };
+      });
+    });
+    relax(
+      g5,
+      rad,
+      apps5.map((p) => ({ p, r: mobile ? 18 : 40 })),
+      { x: region.x - 6, y: region.y - 6, w: region.w + 12, h: region.h + 12 },
+      pad,
+    );
+    return { hubs: [] as V[], hubSide: [] as ("left" | "right")[], g5, apps5 };
   }
 
   // ----------------------------------------------------------------- update
@@ -950,6 +1034,7 @@ export class OrbitSim {
         lab = L.mobile ? 0 : 1;
       }
       if (this.focus >= 0 && this.focus !== i) dim *= 0.3;
+      if (ch === 5 && this.door >= 0 && !this.forDoor(i, this.door)) dim *= 0.3;
       const follow = i === 0 && ch === 4 ? 7 : gr;
       g.x = ease(g.x, tx, follow);
       g.y = ease(g.y, ty, follow);
@@ -1175,8 +1260,42 @@ export class OrbitSim {
     return best;
   }
 
+  // Whether the last chapter is the plain diagram, where the groups and Your
+  // app lead to the ways in.
+  private plain() {
+    return this.ch === 5 && this.v.net > 0.5 && !!this.L && !this.L.hubs.length;
+  }
+
+  // The app for app makers: the one that isn't built yet.
+  private yourApp() {
+    return this.sats.findIndex((s) => s.def.late);
+  }
+
+  private yourAppR() {
+    return this.L?.mobile ? 15 : 22;
+  }
+
+  // Which way in a point is on, as an index into HUBS, or -1.
+  private doorHit(x: number, y: number) {
+    if (!this.plain()) return -1;
+    const ai = this.yourApp();
+    const s = this.sats[ai];
+    const r = this.yourAppR() + 8;
+    if (s && (s.x - x) ** 2 + (s.y - y) ** 2 < r * r) return 2;
+    const gi = this.hitGroup(x, y);
+    return gi >= 0 ? this.groups[gi].hub : -1;
+  }
+
+  // Whether a group is one the given way in is for: its own door, or for app
+  // makers, the groups Your app reads.
+  private forDoor(gi: number, door: number) {
+    if (door === 2) return this.sats[this.yourApp()]?.def.links.includes(gi) ?? false;
+    return this.groups[gi].hub === door;
+  }
+
   private findHover() {
     const P = this.pointer;
+    this.door = P.on ? this.doorHit(P.x, P.y) : -1;
     if (!P.on) {
       this.hover = null;
       return;
@@ -1269,7 +1388,7 @@ export class OrbitSim {
     this.drawPeople();
     if (v.free > 0.01) this.drawCores();
     if (v.apps > 0.01) this.drawSats();
-    if (v.net > 0.01) this.drawHubs();
+    if (v.net > 0.01 && this.L?.hubs.length) this.drawHubs();
     if (this.frags.length) this.drawFrags();
     this.drawCallouts(now);
     this.drawHover();
@@ -1704,22 +1823,53 @@ export class OrbitSim {
     const small = v.net > 0.5;
     const r = (L.mobile ? 11 : 15) * (small ? 0.85 : 1);
     const showLabel = !(L.mobile && (small || this.ch === 4));
+    // In the plain diagram, Your app is the way in for app makers: bigger,
+    // in their blue, with a slow pulse around it.
+    const row = this.ch === 5 && !L.hubs.length;
     for (const s of this.sats) {
       const a = s.arr * (s.def.late ? v.net : 1) * v.apps;
       if (a < 0.02) continue;
+      const own = row && s.def.late;
+      const rr = own ? this.yourAppR() : r;
+      const hot = own && this.door === 2;
+      if (own) {
+        for (let k = 0; k < 2; k++) {
+          const u = (t * 0.3 + k * 0.5) % 1;
+          c.globalAlpha = a * (1 - u) * (hot ? 0.7 : 0.4);
+          c.strokeStyle = ACCENT.sky;
+          c.lineWidth = 1;
+          c.beginPath();
+          c.arc(s.x, s.y, rr + 2 + u * rr * 0.9, 0, TAU);
+          c.stroke();
+        }
+      }
       c.globalAlpha = a;
-      c.fillStyle = PAPER;
-      c.strokeStyle = INK;
-      c.lineWidth = 1;
-      if (s.def.late) c.setLineDash([2, 2.5]);
+      c.fillStyle = hot ? "#e8efff" : PAPER;
+      c.strokeStyle = own ? ACCENT.sky : INK;
+      c.lineWidth = own ? 1.5 : 1;
+      if (s.def.late) c.setLineDash(own ? [3, 3] : [2, 2.5]);
       c.beginPath();
-      c.arc(s.x, s.y, r, 0, TAU);
+      c.arc(s.x, s.y, rr, 0, TAU);
       c.fill();
       c.stroke();
       c.setLineDash([]);
-      glyph(c, s.def.glyph, s.x, s.y, r);
-      if (!showLabel) continue;
+      glyph(c, s.def.glyph, s.x, s.y, rr);
+      if (!showLabel && !own) continue;
       this.font(L.mobile ? 9 : 10, true);
+      // In the row of apps, each name goes under its app, clear of the next.
+      if (row) {
+        c.textAlign = "center";
+        c.textBaseline = "top";
+        if (own) {
+          this.font(L.mobile ? 10 : 11.5, false, 600);
+          this.label(s.def.name, s.x, s.y + rr + 7, INK, halo);
+          this.font(L.mobile ? 9 : 10, true);
+          this.label("Build with it", s.x, s.y + rr + (L.mobile ? 20 : 22), ACCENT.sky, halo);
+        } else {
+          this.label(s.def.name, s.x, s.y + rr + 6, INK, halo);
+        }
+        continue;
+      }
       c.textBaseline = "middle";
       const right = s.x < this.W - 130;
       c.textAlign = right ? "left" : "right";
@@ -1813,8 +1963,10 @@ export class OrbitSim {
     const a = this.v.net;
     const t = this.t;
     c.lineWidth = 1;
+    // Each door's dotted lines to its groups, when there are doors.
     HUBS.forEach((h, hi) => {
       const hp = L.hubs[hi];
+      if (!hp) return;
       c.strokeStyle = ACCENT[h.accent];
       c.globalAlpha = a * (this.hubHover === hi ? 0.95 : L.mobile ? 0.3 : 0.45);
       c.setLineDash([2, 4]);
@@ -1834,16 +1986,23 @@ export class OrbitSim {
     });
     c.setLineDash([]);
     c.strokeStyle = INK;
-    c.globalAlpha = a * (L.mobile ? 0.12 : 0.24);
-    c.beginPath();
-    for (const s of this.sats) {
-      for (const gi of s.def.links) {
-        const g = this.groups[gi];
-        c.moveTo(s.x, s.y);
-        c.lineTo(g.x, g.y);
+    // With the pointer on a way in, the links of the groups it's for stay,
+    // and the rest fade back.
+    const door = this.ch === 5 ? this.door : -1;
+    for (const lit of door >= 0 ? [false, true] : [true]) {
+      c.globalAlpha = a * (L.mobile ? 0.12 : 0.24) * (lit ? 1 : 0.3);
+      c.beginPath();
+      for (const s of this.sats) {
+        for (const gi of s.def.links) {
+          const on = door < 0 || (door === 2 ? !!s.def.late : this.forDoor(gi, door));
+          if (on !== lit) continue;
+          const g = this.groups[gi];
+          c.moveTo(s.x, s.y);
+          c.lineTo(g.x, g.y);
+        }
       }
+      c.stroke();
     }
-    c.stroke();
     this.sats.forEach((s, si) => {
       s.def.links.forEach((gi, k) => {
         const g = this.groups[gi];
@@ -2000,6 +2159,16 @@ export class OrbitSim {
         title = p.name;
         sub = "no group yet";
       }
+    } else if (h.kind === "group" && this.plain()) {
+      const g = this.groups[h.i];
+      x = g.x;
+      y = g.y;
+      rr = 12;
+      title = g.name;
+      sub =
+        g.hub >= 0
+          ? `${HUBS[g.hub].label} · click to start here`
+          : `${g.fresh ? "new group" : `${g.members} members`}`;
     } else if (h.kind === "group") {
       const g = this.groups[h.i];
       x = g.x;
@@ -2019,7 +2188,12 @@ export class OrbitSim {
       y = s.y;
       rr = 18;
       title = s.def.name;
-      sub = s.def.late ? "build one" : "reads the group";
+      sub = s.def.late
+        ? this.plain()
+          ? "for app makers · click to start here"
+          : "build one"
+        : "reads the group";
+      if (s.def.late && this.plain()) rr = this.yourAppR() + 6;
     }
     c.globalAlpha = 1;
     c.strokeStyle = INK;
