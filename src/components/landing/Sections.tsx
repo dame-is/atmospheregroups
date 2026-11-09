@@ -17,7 +17,6 @@ export function Hero() {
   return (
     <Sky size="hero" ground="var(--indoor)" className={s.heroSky}>
       <div className={s.heroCopy}>
-        <p className={s.kicker}>An open standard for groups on the atmosphere</p>
         <h1 className={`display ${s.heroTitle}`}>
           Your group belongs <em>out in the open.</em>
         </h1>
@@ -49,7 +48,6 @@ export function Indoors() {
     <section className={s.indoors} id="today">
       <div className={`wrap ${s.split}`}>
         <div className={`${s.copy} reveal`}>
-          <p className="eyebrow">Groups today</p>
           <h2 className={`display ${s.h2}`}>You've seen how this goes.</h2>
           <p>
             You pick a name on an app, start a group there, and it grows. Then the app changes: ads
@@ -114,8 +112,7 @@ export function Outdoors() {
     <section className={s.outdoors}>
       <div className={`wrap ${s.split} ${s.splitFlip}`}>
         <div className={`${s.copy} reveal`}>
-          <p className="eyebrow">On the atmosphere</p>
-          <h2 className={`display ${s.h2}`}>Here, you can just leave.</h2>
+          <h2 className={`display ${s.h2}`}>On the atmosphere, you can just leave.</h2>
           <p>
             Your name, your people and everything you post are kept on your server, not inside an
             app. If an app goes downhill, open another one and it's all still there, groups
@@ -167,7 +164,6 @@ export function HowItWorks() {
     <section className={s.how}>
       <div className={`wrap ${s.howGrid}`}>
         <div className="reveal">
-          <p className="eyebrow">How it works</p>
           <h2 className={`display ${s.h2}`}>Make the group once. Bring it to every app.</h2>
           <ol className={s.steps}>
             <li>
@@ -235,7 +231,6 @@ export function Doors() {
     <section className={s.doors} id="doors">
       <div className="wrap">
         <div className={`${s.sectionHead} reveal`}>
-          <p className="eyebrow">Who it's for</p>
           <h2 className={`display ${s.h2}`}>Find your way in.</h2>
         </div>
         <div className={s.doorGrid}>
@@ -270,7 +265,6 @@ export function ProjectsPreview() {
       <div className="wrap">
         <div className={`${s.sectionHead} ${s.sectionHeadRow} reveal`}>
           <div>
-            <p className="eyebrow">Projects</p>
             <h2 className={`display ${s.h2}`}>Already using Open Social</h2>
           </div>
           <Link href="/projects/" className="button button-outline">
@@ -305,7 +299,6 @@ export function Standard() {
     <section className={s.standard}>
       <div className={`wrap ${s.standardGrid}`}>
         <div className="reveal">
-          <p className="eyebrow">The standard</p>
           <h2 className={`display ${s.h2}`}>A proposal anyone can build on.</h2>
           <p>
             Open Social is a proposed standard for groups on atproto, the protocol behind Bluesky.
@@ -341,7 +334,7 @@ export function Closing() {
   return (
     <Sky size="band" ground="#04110d" className={s.dusk}>
       <div className={s.closing}>
-        <h2 className={`display ${s.closingTitle}`}>Bring your group outside.</h2>
+        <h2 className={`display ${s.closingTitle}`}>Set your group free.</h2>
         <div className={s.heroActions}>
           {AUDIENCES.map((a) => (
             <Link

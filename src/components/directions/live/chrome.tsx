@@ -202,9 +202,7 @@ function Account({ onClose }: { onClose: () => void }) {
           <Icon name="close" size={16} />
         </button>
       </div>
-      <p className={c.sheetNote}>
-        Every app on this page reads this account. None of them holds the group.
-      </p>
+      <p className={c.sheetNote}>Every app on this page reads the group from this account.</p>
 
       <section className={c.part} aria-label="Picture">
         <div className={c.picture}>

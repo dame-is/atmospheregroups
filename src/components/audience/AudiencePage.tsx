@@ -14,7 +14,6 @@ export function AudiencePage({ audience: a }: { audience: Audience }) {
       <Sky size="band" className={s[a.tone]}>
         <div className={s.hero}>
           <div>
-            <p className={s.kicker}>{a.hero.eyebrow}</p>
             <h1 className={`display ${s.title}`}>{a.hero.title}</h1>
             <p className={s.lede}>{a.hero.lede}</p>
           </div>
@@ -27,7 +26,6 @@ export function AudiencePage({ audience: a }: { audience: Audience }) {
       <section className={s.story}>
         <div className="wrap">
           <div className={`${s.head} reveal`}>
-            <p className="eyebrow">An example</p>
             <h2 className={`display ${s.h2}`}>{a.story.title}</h2>
             <p className={s.intro}>{a.story.intro}</p>
           </div>
@@ -82,7 +80,7 @@ export function AudiencePage({ audience: a }: { audience: Audience }) {
 
       <section className={s.others}>
         <div className="wrap">
-          <p className="eyebrow">Also on Open Social</p>
+          <h2 className={s.othersTitle}>Who else it's for</h2>
           <div className={s.otherGrid}>
             {others.map((other) => (
               <Link key={other.slug} href={`/for/${other.slug}/`} className={s.other}>

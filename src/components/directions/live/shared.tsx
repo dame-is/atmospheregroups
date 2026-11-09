@@ -84,12 +84,12 @@ export function Gone({
   const others = APPS.filter((a) => a !== app && !state.left[a]).map((a) => WORLD[a].name);
   return (
     <div className={`${w.gone} ${className ?? ""}`}>
-      <h2 className={w.goneTitle}>{name} says goodbye. The group doesn't.</h2>
+      <h2 className={w.goneTitle}>You left {name}. Nothing happened to the group.</h2>
       <p className={w.goneText}>
         {GROUP.name} is still {memberTotal(state)} members with the same roles, in its own account.{" "}
         {others.length
           ? `It carries on in ${list(others)}.`
-          : "Every app is gone and the group is still all there."}
+          : "You've left every app, and the group is still all there."}
       </p>
       <button
         type="button"

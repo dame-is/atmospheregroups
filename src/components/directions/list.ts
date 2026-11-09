@@ -27,6 +27,6 @@ export const DIRECTIONS = [
   {
     slug: "live",
     num: "5",
-    name: "Live group",
+    name: "Flight",
   },
 ] as const;

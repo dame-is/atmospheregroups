@@ -52,8 +52,8 @@ export function Ending() {
   return (
     <section ref={ref} className={s.end} aria-labelledby="bo-end">
       <p className={s.lede}>
-        Open Social is a proposed open standard for groups on atproto. Read it, build on it, tell us
-        what's missing.
+        Open Social is a proposed open standard for groups on atproto. Read it and tell us what's
+        missing.
       </p>
 
       <h2 id="bo-end" className={s.type} aria-label="The open social web">

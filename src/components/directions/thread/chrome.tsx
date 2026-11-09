@@ -234,7 +234,7 @@ export function FriendCorpBanner({ decay }: { decay: number }) {
 // The open sky behind everything: the 3D hillside, at dawn while FriendCorp
 // still has the group, and climbing into a bright day once it's out. It only
 // moves once the walls are down and it can be seen. The whole chat sits on it,
-// so its blue stays a little paler than the Live group's.
+// so its blue stays a little paler than Flight's.
 export function Sky({ open }: { open: boolean }) {
   return (
     <div className={s.sky}>

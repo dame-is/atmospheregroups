@@ -26,11 +26,12 @@ export function Outside({ onInside }: { onInside: () => void }) {
         <div className={o.body}>
           <header className={o.top}>
             <h2 className={`${o.title} ${w.rise}`} style={delay(0.25)}>
-              Five apps, one group. <em>None of them owned it.</em>
+              The group is free to go <em>wherever its people are.</em>
             </h2>
             <p className={`${o.lede} ${w.rise}`} style={delay(0.35)}>
               Open Social is a proposed standard for groups on atproto. The group gets its own
-              account. Its members and roles live there, and any app can read them.
+              account. Its members and roles live there, and any app that supports the standard can
+              read them.
             </p>
             <p className={`${o.draft} ${w.rise}`} style={delay(0.4)}>
               Draft copy. The group, the apps and the hosts are made up.

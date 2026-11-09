@@ -199,7 +199,7 @@ export const CHAPTERS: {
   },
   {
     kicker: "Apps come to the group",
-    title: "Any app that speaks the standard can show the group.",
+    title: "Any app that supports the standard can show the group.",
     body: "A reading app, a calendar, a chat, the group's own site. Members and roles come along to each one.",
     scene: 3,
     readout: [
@@ -211,7 +211,7 @@ export const CHAPTERS: {
   {
     kicker: "Moving",
     title: "The group can change hosts and keep everything.",
-    body: "Same account, same members, same roles. It packs up, moves, and nothing gets left behind.",
+    body: "The account, the members and their roles all move with it. Nothing gets left behind.",
     scene: 4,
     readout: [
       ["Moved", "214 of 214"],
@@ -221,7 +221,7 @@ export const CHAPTERS: {
   },
   {
     kicker: "One network",
-    title: "Many groups. One open network.",
+    title: "Groups and apps, all on one open network.",
     body: "Open Social is a proposed standard, open to anyone who wants to build on it.",
     scene: 5,
     readout: [

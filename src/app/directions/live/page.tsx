@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { LiveGroup } from "@/components/directions/live/LiveGroup";
 
 export const metadata: Metadata = {
-  title: "Live group · Directions",
+  title: "Flight · Directions",
 };
 
 export default function Page() {
