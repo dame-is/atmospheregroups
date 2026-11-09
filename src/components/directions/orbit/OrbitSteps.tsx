@@ -39,6 +39,11 @@ const PLAY_MS = [0, 0, 7000, 5000, 0];
 // A press shorter than this is a tap; longer is a hold, which pauses.
 const HOLD_MS = 220;
 
+// The last chapter here has no doors in the picture: the ways in are under
+// the story, and behind Start here.
+const LAST_FIGURE =
+  "Twelve groups and six apps form one network, with a spot to start from and one for your own app.";
+
 // The chapter the address points at, or -1.
 function chapterFromHash(): number {
   return SLUGS.indexOf(window.location.hash.replace(/^#/, ""));
@@ -57,7 +62,6 @@ export function OrbitSteps() {
   const [paused, setPaused] = useState(false);
   const [held, setHeld] = useState(false);
   const [reduced, setReduced] = useState(false);
-  const [people, setPeople] = useState(0);
 
   // What the animation loop reads every frame.
   const chapterRef = useRef(0);
@@ -134,9 +138,7 @@ export function OrbitSteps() {
       insetTop: 28,
       // The ways in are under the story, not in the picture.
       doors: false,
-      onInfo: (info) => {
-        setPeople(info.people);
-      },
+      onInfo: () => {},
     });
     simRef.current = sim;
 
@@ -256,7 +258,9 @@ export function OrbitSteps() {
       if (e.metaKey || e.ctrlKey || e.altKey) return;
       const el = e.target as HTMLElement | null;
       if (el?.closest("input, textarea, select, [contenteditable]")) return;
-      if (e.key === "ArrowRight") {
+      if (e.key === "Escape") {
+        simRef.current?.unzoom();
+      } else if (e.key === "ArrowRight") {
         e.preventDefault();
         jump(chapterRef.current + 1);
       } else if (e.key === "ArrowLeft") {
@@ -292,11 +296,12 @@ export function OrbitSteps() {
     if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.4) {
       step(dx < 0 ? 1 : -1);
     } else if (performance.now() - p.at < HOLD_MS && Math.hypot(dx, dy) < 12) {
-      // In the last chapter a group, or Your app, is a way in.
+      // In the last chapter the picture is a way in: a group, Your app, and
+      // Your group, which opens onto the three ways in.
       const r = stageRef.current?.getBoundingClientRect();
-      const href = r && simRef.current?.doorAt(e.clientX - r.left, e.clientY - r.top);
-      if (href) router.push(href);
-      else step(p.dir);
+      const hit = r ? simRef.current?.tap(e.clientX - r.left, e.clientY - r.top) : null;
+      if (typeof hit === "string") router.push(hit);
+      else if (!hit) step(p.dir);
     }
   };
   const onCancel = () => {
@@ -331,9 +336,6 @@ export function OrbitSteps() {
     );
 
   const c = CHAPTERS[chapter];
-  const readout = c.readout.map(([k, v]) =>
-    k === "People" && people ? ([k, String(people)] as const) : ([k, v] as const),
-  );
 
   return (
     <div className={`${s.root} ${t.root}`} data-ch={chapter}>
@@ -342,7 +344,7 @@ export function OrbitSteps() {
           ref={canvasRef}
           className={s.canvas}
           role="img"
-          aria-label={`Diagram of people and groups. ${FIGURES[chapter]}`}
+          aria-label={`Diagram of people and groups. ${chapter === LAST ? LAST_FIGURE : FIGURES[chapter]}`}
         />
         <div className={s.fade} aria-hidden="true" />
 
@@ -394,20 +396,6 @@ export function OrbitSteps() {
           </ol>
         </div>
 
-        <aside className={s.readout} aria-label="Figure notes">
-          <p className={s.fig}>
-            Fig. {num(chapter)} <span>{c.kicker}</span>
-          </p>
-          <dl>
-            {readout.map(([k, v]) => (
-              <div key={k}>
-                <dt>{k}</dt>
-                <dd>{v}</dd>
-              </div>
-            ))}
-          </dl>
-        </aside>
-
         <div className={t.col}>
           {chapter === 0 ? (
             <div className={t.head} ref={headRef}>
@@ -423,7 +411,7 @@ export function OrbitSteps() {
               <p className={s.body}>{c.body}</p>
               {chapter === LAST ? (
                 <p className={t.hint}>
-                  Choose a group like yours, or Your app, to see where to start.
+                  Not sure where to begin? Choose Start here, or a group like yours.
                 </p>
               ) : null}
               {chapter === LAST ? (
