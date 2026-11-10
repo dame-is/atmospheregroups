@@ -88,7 +88,11 @@ The opening is one picture cut by a line you drag. Left of the line is indoors: 
 and the group as one grey entry in FriendCorp. Right of it is the hillside, and the same group
 in four apps. The title is set once in each light, in the same place, so the line passes
 through it; it rests in the gap before "free.", measured from the page. Under that are six
-groups in FriendCorp's one template against the same six outside, each with a look of its own;
+groups in FriendCorp's one template against the same six outside. Each one outside has a home
+of its own in the slot FriendCorp gives its grey card, so the line can pass through a card and
+show both: its own typeface and colors, and the one thing that kind of group would put first
+(a shelf and meeting dates, a shop sign, Saturday's route, a map of the garden beds, a line of
+music, a list of what's in). They're in `src/components/directions/daylight/homes.tsx`. Then
 the list of who runs the group, where you change a role or how people join and two apps
 follow; and a row of bad days (the app is bought, fills with ads or shuts down, the host lets
 the group down) that play out in both places. Indoors is dim and outside is in daylight all

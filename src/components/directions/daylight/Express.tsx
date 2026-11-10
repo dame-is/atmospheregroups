@@ -1,13 +1,14 @@
 "use client";
 
 import e from "./express.module.css";
+import { Homes } from "./homes";
 import { Chapter, Handle } from "./parts";
 import { useCompare } from "./useCompare";
 
 // The same six groups, twice. Left of the line they're in FriendCorp's one
-// template, names cut to fit. Right of it they're outside, each with a look
-// of its own: a library card, a matchbox, a race bib, a garden sign, a record
-// sleeve, a tool tag. Drag the line to compare. Copy is draft.
+// template, names cut to fit. Right of it they're outside, each in a home of
+// its own (homes.tsx), in the same six slots, so the line can pass through a
+// card and show both. Drag the line to compare. Copy is draft.
 
 const GROUPS = [
   { key: "book", name: "Overdue Book Club", count: "214 members" },
@@ -60,84 +61,8 @@ function FriendCorp() {
 function Outside() {
   return (
     <div className={e.open} aria-hidden="true">
-      <span className={e.clouds} />
       <div className={e.grid}>
-        <div className={e.cell}>
-          <div className={e.card}>
-            <span className={e.cardBand}>Overdue</span>
-            <b>
-              Book
-              <br />
-              Club
-            </b>
-            <span className={e.cardRules}>
-              <i />
-              <i />
-              <i />
-            </span>
-            <span className={e.cardStamp}>Thu 7 pm</span>
-          </div>
-        </div>
-        <div className={e.cell}>
-          <div className={e.matchbox}>
-            <span className={e.boxFace}>
-              <b>Matchbox</b>
-              <small>Coffee Shop</small>
-            </span>
-            <span className={e.striker} />
-            <span className={e.match} />
-          </div>
-        </div>
-        <div className={e.cell}>
-          <div className={e.bib}>
-            <span className={e.bibTop}>Austin Run Club</span>
-            <b>38</b>
-            <small>Saturdays, 7 am</small>
-            <i />
-            <i />
-            <i />
-            <i />
-          </div>
-        </div>
-        <div className={e.cell}>
-          <div className={e.garden}>
-            <svg viewBox="0 0 80 60" aria-hidden="true">
-              <path d="M40 58V30" />
-              <path d="M40 34C26 34 18 24 18 12c14 0 22 8 22 22Z" />
-              <path d="M40 30c12 0 22-8 22-22-14 0-22 8-22 22Z" />
-            </svg>
-            <b>
-              Maple Street
-              <br />
-              Garden
-            </b>
-          </div>
-        </div>
-        <div className={e.cell}>
-          <div className={e.choir}>
-            <span className={e.disc}>
-              <i />
-            </span>
-            <span className={e.sleeve}>
-              <b>
-                Low Tide
-                <br />
-                Choir
-              </b>
-            </span>
-          </div>
-        </div>
-        <div className={e.cell}>
-          <div className={e.tools}>
-            <span className={e.toolsHole} />
-            <b>
-              Northside
-              <br />
-              Tool Library
-            </b>
-            <span className={e.hazard} />
-          </div>
-        </div>
+        <Homes cell={e.cell} />
       </div>
     </div>
   );
@@ -159,8 +84,9 @@ export function Express() {
     >
       <p className={e.sr}>
         Six groups shown twice. Inside FriendCorp they are six identical grey cards with their names
-        cut short. Outside, under the sky, each has its own look: a library card, a matchbox, a race
-        bib, a garden sign, a record sleeve and a tool tag.
+        cut short. Outside, each has a home of its own in the same place: the book club a shelf and
+        its meeting dates, the coffee shop its sign, the run club Saturday&apos;s route, the garden
+        a map of its beds, the choir a line of music, the tool library a list of what&apos;s in.
       </p>
       <div ref={compare.frame} className={e.frame} onPointerDown={compare.onPointerDown}>
         <Outside />
