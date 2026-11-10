@@ -19,8 +19,8 @@
   grid-template-columns: minmax(0, 1fr);
 }
 
-/* Make it once: a wave of weight. Every letter starts as a hairline sketch
-   and fills to black as the wave passes. */
+/* No more starting over: a wave of weight. Every letter starts as a hairline
+   sketch and fills to black as the wave passes. */
 
 .once {
   --w: 0;
@@ -30,9 +30,10 @@
 }
 
 .onceType {
-  /* "Make it" is 4.02em wide at its heaviest. The second line is all
-     lowercase, so it is trimmed to the x-height: 0.72 + 0.12 + 0.53 em. */
-  --fs: min(calc((100cqw - 2 * var(--m)) / 4.1), calc((100svh - var(--head) - 300px) / 1.4));
+  /* "starting over." is the wide line, 7.19em at its heaviest; "No more" is
+     4.2em. Two lines of capital height and the gap come to 1.56em, and the g
+     hangs 0.2em under that. */
+  --fs: min(calc((100cqw - 2 * var(--m)) / 7.3), calc((100svh - var(--head) - 300px) / 1.8));
   align-self: center;
   margin: 0;
   display: grid;
@@ -48,8 +49,9 @@
   text-box: trim-both cap alphabetic;
 }
 
-.low {
-  text-box: trim-both ex alphabetic;
+/* The second line, "starting over.". On a phone it sets on two lines. */
+.second {
+  white-space: nowrap;
 }
 
 .wd {
@@ -57,7 +59,7 @@
 }
 
 .wl {
-  --t: clamp(0, calc((var(--w) - var(--i) / 12 * 0.62) / 0.38), 1);
+  --t: clamp(0, calc((var(--w) - var(--i) / 22 * 0.62) / 0.38), 1);
   display: inline-block;
   font-variation-settings:
     "wdth" 100,
@@ -124,7 +126,7 @@
   transform: scale(var(--on));
 }
 
-/* Take it anywhere: the line travels sideways while a band of app names
+/* Surf the web, together: the line travels sideways while a band of app names
    slides the other way. Both move only as you scroll. */
 
 .any {
@@ -308,20 +310,21 @@
 
 @media (max-width: 560px) {
   .onceType {
-    /* Three lines here; "Make" is the widest, 2.93em at its heaviest. */
-    --fs: calc((100cqw - 2 * var(--m)) / 3);
+    /* Three lines here; "starting" is the widest, 4.28em at its heaviest. */
+    --fs: calc((100cqw - 2 * var(--m)) / 4.36);
   }
 
-  /* "Make it" wraps here. The tighter leading keeps the gap from "Make" to
-     "it" the same as the gap from "it" to "once.". */
-  .line {
+  /* "starting over." takes two lines here. The leading is tight enough that
+     "over." sits as close under "starting" as "starting" does under "No
+     more"; the g hangs clear of it, to the right. */
+  .second {
     white-space: normal;
-    line-height: 0.84;
+    line-height: 0.66;
   }
 
-  /* It breaks after "Make" from the start. As hairlines "Make it" fits on
-     one line, and the statement would jump when the letters fill out. */
-  .line:not(.low) .wd:first-child::after {
+  /* It breaks after "starting" whatever the weight, so the statement can't
+     jump as the letters fill out. */
+  .second .wd:first-child::after {
     content: "\a";
     white-space: pre;
   }

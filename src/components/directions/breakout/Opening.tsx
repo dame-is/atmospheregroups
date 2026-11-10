@@ -55,7 +55,7 @@ export function Opening() {
           Today a group lives inside one company's app, on that company's terms.
         </p>
         <p className={`${s.caption} ${s.after}`}>
-          On Open Social, a group has its own account and its own home on the open network.
+          On Open Social, a group has its own account and its own home on an open network.
         </p>
 
         <p className={s.cue} aria-hidden="true">
