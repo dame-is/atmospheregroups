@@ -33,7 +33,7 @@ import t from "./steps.module.css";
 const LAST = CHAPTERS.length - 1;
 const slug = (text: string) => text.toLowerCase().replace(/[^a-z0-9]+/g, "-");
 const SLUGS = CHAPTERS.map((c) => slug(c.kicker));
-const LABELS = ["Walled gardens", "Breakout", "Apps", "Moving", "Network"];
+const LABELS = ["Walled gardens", "Escape", "Apps", "Moving", "Network"];
 
 // How long each chapter plays before the story moves on, in ms. The last one stays.
 const STORY_MS = [8500, 8000, 9500, 9000, 0];
