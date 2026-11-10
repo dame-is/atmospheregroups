@@ -40,7 +40,9 @@ its own like a set of stories; the first Orbit, where scrolling moves the story 
 kept at `/directions/orbit-scroll/`, off the switcher and the list. On a phone, where the
 text sits under the picture, each chapter's picture fits in the room above its own text, and
 opening Start here sets the text aside so the three ways in have the screen. Thread is a
-group chat that plays on its own; you scroll back through it like any chat. The reader only
+group chat that plays on its own; you scroll back through it like any chat. Its story is a
+club that can't take its member list or photos out of FriendCorp, so it starts over, for the
+last time, as a group with an account of its own. The reader only
 watches: the ways further into the site are links the members share with each other, the
 standard pinned to the chat and, last, a page for each audience (`src/content/audiences.ts`).
 Where a chat app has a box to write in, Thread has a guide, the page's own line to the
