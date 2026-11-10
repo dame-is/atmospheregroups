@@ -15,6 +15,9 @@ const ICONS = {
   close: <path d="m6.5 6.5 11 11M17.5 6.5l-11 11" />,
   caret: <path d="m7 10 5 5 5-5" />,
   send: <path d="M5 12h13M13 6.5 18.5 12 13 17.5" />,
+  pause: <path d="M9 6v12M15 6v12" />,
+  play: <path d="M8.5 5.5v13l10-6.5Z" />,
+  replay: <path d="M5 12a7 7 0 1 0 2.2-5.1M5 4.5V8h3.5" />,
   lock: (
     <>
       <rect x="5" y="10.5" width="14" height="9.5" rx="2.2" />

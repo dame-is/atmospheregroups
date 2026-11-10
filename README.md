@@ -55,6 +55,17 @@ for a kind of app people already use (books, chat, events, a film diary, photos)
 kind of app's usual top bar and layout, so the thing that stands out is the group carrying
 across.
 
+Once the group is set free, Flight plays on its own the way Orbit does: each app stays up for
+a few seconds while a line under it in the switcher fills, then the group flies on to the
+next, and it stops outside on the hill. Touching anything (the app, an arrow, the switcher, a
+key) stops it where it is, so an app is never pulled away from someone using it, and the
+button beside the guide line plays it again. With reduced motion it doesn't play by itself.
+An arrow on either side of the screen goes to the app before and the app after, named by the
+kind of app it is; on a phone the arrows sit either side of the switcher. While the tour plays
+the guide line says what's on screen; once you take over it says what to try. Because the
+apps look real, most of what's in them is only drawn, so a click on something that does
+nothing lights up the things that do.
+
 Flight's last world and Thread's sky open onto the hillside
 (`src/components/directions/hillside/`): a 3D green hill under a deep blue sky with
 fair-weather clouds, after the Windows XP wallpaper. The clouds drift, their shadows cross

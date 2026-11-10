@@ -4,29 +4,74 @@
 // the group locked inside FriendCorp; set it free and one app fills
 // the screen at a time, each its own world from its own maker, while the
 // group's badge (its own account) stays put at the top with the app switcher
-// under it and one guide line saying what to try next (on a phone those two
-// sit low, within thumb reach). The group's avatar travels with it: each app
-// shows it in its own place, and on a switch it flies from one to the next.
+// under it and one guide line (on a phone those two sit low, within thumb
+// reach). The group's avatar travels with it: each app shows it in its own
+// place, and on a switch it flies from one to the next.
+//
+// It plays on its own, the way Orbit does: each app stays up for a few
+// seconds, a line under it in the switcher fills, and the group flies on to
+// the next, stopping outside on the hill. Touching anything (the app, an
+// arrow, the switcher, a key) stops the tour where it is, so an app is never
+// pulled away from someone using it; the button by the guide line plays it
+// again. With reduced motion it doesn't play by itself. An arrow on either
+// side of the screen goes to the app before and the app after. The apps look
+// like real ones, so most of what's in them is only there for show: click
+// something that does nothing and the things that do light up for a moment.
 // Sketch copy, a draft for Dame to rewrite.
 // Every group, person, app and host here is made up.
 
-import { type TouchEvent, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import {
+  type MouseEvent,
+  type PointerEvent,
+  type TouchEvent,
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type WheelEvent,
+} from "react";
 import { Albedo } from "./Albedo";
 import { BookClubPicture } from "./avatar";
 import av from "./avatar.module.css";
-import { Badge, captureBadge, Guide, Switcher } from "./chrome";
+import { Badge, captureBadge, Guide, Pager } from "./chrome";
 import c from "./chrome.module.css";
 import { Daybreak } from "./Daybreak";
 import { Dogear } from "./Dogear";
 import { FriendCorp, type WallPhase } from "./FriendCorp";
 import { avatarIn, fly, liveSpot, midAirSpot, type Spot, settledSpot } from "./flight";
 import { fontVars } from "./fonts";
-import { CueProvider, type Seen, stepFor } from "./guide";
+import { CueProvider, captionFor, type Seen, stepFor } from "./guide";
 import s from "./live.module.css";
 import { Matinee } from "./Matinee";
 import { Murmur } from "./Murmur";
 import { Outside } from "./Outside";
-import { GROUP, LiveProvider, useLive, WORLD, WORLDS, type WorldId } from "./store";
+import { type AppId, GROUP, LiveProvider, useLive, WORLD, WORLDS, type WorldId } from "./store";
+
+// How long each app stays up while the tour plays, in ms. The first shares
+// its time with the news that the group has its own account.
+const DWELL: Record<AppId, number> = {
+  dogear: 9500,
+  murmur: 7500,
+  daybreak: 7500,
+  matinee: 7000,
+  albedo: 7000,
+};
+// Playing again leaves at least this long on the app that's up.
+const RESUME_MS = 3000;
+// How long the things that work stay lit after a click on something that
+// doesn't.
+const SPOT_MS = 1200;
+
+// What in an app does something: its buttons, links and fields, and the
+// arrows on to the next app.
+const LIVE =
+  "[data-layer][data-current] :is(button:not(:disabled), a[href], input), [data-arrow]:not(:disabled)";
+
+interface Spots {
+  key: number;
+  boxes: { left: number; top: number; width: number; height: number; radius: string }[];
+}
 
 export function LiveGroup() {
   return (
@@ -63,8 +108,15 @@ function Stage() {
   const [reveal, setReveal] = useState(0);
   const [said, setSaid] = useState("");
   const [seen, setSeen] = useState<Seen>({ list: false, open: false });
+  const [paused, setPaused] = useState(false);
+  const [reduced, setReduced] = useState(false);
+  const [spots, setSpots] = useState<Spots | null>(null);
   const touch = useRef<{ x: number; y: number; t: number } | null>(null);
   const root = useRef<HTMLDivElement>(null);
+  const unit = useRef<HTMLDivElement | null>(null);
+  const dock = useRef<HTMLDivElement | null>(null);
+  // How long the app on screen has played, in ms.
+  const clock = useRef(0);
 
   /* The avatar's flight between apps ---------------------------------------- */
 
@@ -109,17 +161,29 @@ function Stage() {
     [land],
   );
 
+  // The line under the current app in the switcher, from 0 to 1.
+  const setFill = useCallback((fill: number) => {
+    unit.current?.style.setProperty("--tour", fill.toFixed(4));
+  }, []);
+
+  // Switch apps. When the visitor does it, the tour stops where they land;
+  // when the tour does it, it carries on and says nothing aloud.
   const go = useCallback(
-    (to: WorldId) => {
-      if (!calm() && view.cur !== to) takeoff.current = whereNow();
+    (to: WorldId, by: "visitor" | "tour" = "visitor") => {
+      if (by === "visitor") setPaused(true);
+      if (view.cur !== to) {
+        if (!calm()) takeoff.current = whereNow();
+        clock.current = 0;
+        setFill(0);
+      }
       setView((v) => {
         if (v.cur === to) return v;
         const dir = WORLDS.indexOf(to) > WORLDS.indexOf(v.cur) ? 1 : -1;
         return { cur: to, prev: calm() ? null : v.cur, dir, n: v.n + 1 };
       });
-      setSaid(`Now showing ${WORLD[to].name}, ${WORLD[to].kind}.`);
+      if (by === "visitor") setSaid(`Now showing ${WORLD[to].name}, ${WORLD[to].kind}.`);
     },
-    [view.cur, whereNow],
+    [view.cur, whereNow, setFill],
   );
 
   // Once the next app is on the page (but before it's painted), send the
@@ -202,11 +266,132 @@ function Stage() {
       return now.list === was.list && now.open === was.open ? was : now;
     });
   }, [walled, view.cur, invited, moved]);
-  const step = stepFor(state, view.cur, seen);
+
+  /* The tour ------------------------------------------------------------------ */
+
+  // With reduced motion nothing moves by itself.
+  useEffect(() => {
+    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const set = () => setReduced(mq.matches);
+    set();
+    mq.addEventListener("change", set);
+    return () => mq.removeEventListener("change", set);
+  }, []);
+
+  // There are apps left to show, so the tour's clock and its button are up.
+  const touring = !reduced && view.cur !== "open";
+  // It's the tour's turn, so the guide says what's on screen.
+  const auto = touring && !paused;
+  // The clock runs once the walls are down.
+  const playing = auto && !walled && wall === null;
+
+  useEffect(() => {
+    const cur = view.cur;
+    if (!playing || cur === "open") return;
+    const ms = DWELL[cur];
+    let raf = 0;
+    let last = performance.now();
+    const tick = (now: number) => {
+      // A hidden tab stops the frames, and the gap isn't counted.
+      clock.current += Math.min(100, now - last);
+      last = now;
+      setFill(Math.min(1, clock.current / ms));
+      if (clock.current >= ms) {
+        go(WORLDS[WORLDS.indexOf(cur) + 1], "tour");
+        return;
+      }
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [playing, view.cur, go, setFill]);
+
+  // Pause and play; once the tour has ended outside, play it from the top.
+  const toggle = () => {
+    if (view.cur === "open") {
+      setPaused(false);
+      go(WORLDS[0], "tour");
+      return;
+    }
+    if (paused) clock.current = Math.min(clock.current, DWELL[view.cur] - RESUME_MS);
+    setPaused(!paused);
+  };
+
+  // Touch anything and the tour stops: the app is yours until you play it
+  // again. The button that plays and pauses is the one thing that doesn't.
+  const onTourToggle = (t: EventTarget | null) =>
+    t instanceof Element && t.closest("[data-tour-toggle]") !== null;
+  const onPointerDown = (e: PointerEvent) => {
+    if (!walled && !onTourToggle(e.target)) setPaused(true);
+  };
+  // The wheel counts when it scrolls the app, not when there's nothing to
+  // scroll.
+  const onWheel = (e: WheelEvent) => {
+    for (let n = e.target as HTMLElement | null; n && n !== e.currentTarget; n = n.parentElement) {
+      if (
+        n.scrollHeight > n.clientHeight + 1 &&
+        /auto|scroll/.test(getComputedStyle(n).overflowY)
+      ) {
+        setPaused(true);
+        return;
+      }
+    }
+  };
+  useEffect(() => {
+    if (walled) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.repeat || ["Shift", "Control", "Alt", "Meta"].includes(e.key)) return;
+      if (e.target instanceof Element && e.target.closest("[data-tour-toggle]")) return;
+      setPaused(true);
+    };
+    window.addEventListener("keydown", onKey, true);
+    return () => window.removeEventListener("keydown", onKey, true);
+  }, [walled]);
+
+  const step = auto ? captionFor(state, view.cur) : stepFor(state, view.cur, seen);
+
+  /* What works here ----------------------------------------------------------- */
+
+  // The apps look real, so a visitor can't tell what's live from what's
+  // drawn. A click on something that does nothing lights up what does.
+  const onStageClick = (e: MouseEvent) => {
+    const t = e.target as Element;
+    if (t.closest("button, a, input, textarea, select, label, [role='dialog']")) return;
+    // On a phone the app scrolls out of sight under the badge above and the
+    // dock below, and what's under them isn't lit.
+    const low = dock.current?.getBoundingClientRect();
+    const docked = low !== undefined && low.height > 0;
+    const from = docked ? (unit.current?.getBoundingClientRect().bottom ?? 0) : 0;
+    const to = docked ? low.top : window.innerHeight;
+    const boxes = Array.from(root.current?.querySelectorAll<HTMLElement>(LIVE) ?? [])
+      .map((el) => ({
+        r: el.getBoundingClientRect(),
+        radius: getComputedStyle(el).borderRadius,
+        app: !el.hasAttribute("data-arrow"),
+      }))
+      .filter(({ r, app }) => {
+        const mid = r.top + r.height / 2;
+        return r.width > 0 && (app ? mid > from && mid < to : true);
+      })
+      .map(({ r, radius }) => ({
+        left: r.left,
+        top: r.top,
+        width: r.width,
+        height: r.height,
+        radius,
+      }));
+    if (boxes.length) setSpots((was) => ({ key: (was?.key ?? 0) + 1, boxes }));
+  };
+  useEffect(() => {
+    if (!spots) return;
+    const t = window.setTimeout(() => setSpots(null), SPOT_MS);
+    return () => window.clearTimeout(t);
+  }, [spots]);
 
   // The worlds keep their content clear of the unit at the top, however many
   // lines the guide takes.
   const measure = useCallback((el: HTMLDivElement | null) => {
+    unit.current = el;
     if (!el) return;
     const set = () =>
       root.current?.style.setProperty("--chrome", `${el.offsetTop + el.offsetHeight}px`);
@@ -219,6 +404,7 @@ function Stage() {
   // On a phone the switcher and the guide sit low, and the worlds keep their
   // content clear of them too.
   const measureDock = useCallback((el: HTMLDivElement | null) => {
+    dock.current = el;
     if (!el) return;
     const set = () => root.current?.style.setProperty("--dock", `${el.offsetHeight}px`);
     set();
@@ -270,9 +456,18 @@ function Stage() {
 
   return (
     <CueProvider value={step?.cue ?? null}>
-      <div ref={root} className={`${s.root} ${fontVars}`}>
+      <div ref={root} className={`${s.root} ${fontVars}`} onPointerDownCapture={onPointerDown}>
         <h1 className={s.sr}>Open Social: one group, open in every app</h1>
-        <div className={s.stage} inert={walled} onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
+        {/* biome-ignore lint/a11y/noStaticElementInteractions: the click and the wheel are only listened for, to pause the tour and to show what works */}
+        {/* biome-ignore lint/a11y/useKeyWithClickEvents: every live control in the stage is already a button, a link or a field */}
+        <div
+          className={s.stage}
+          inert={walled}
+          onTouchStart={onTouchStart}
+          onTouchEnd={onTouchEnd}
+          onWheel={onWheel}
+          onClick={onStageClick}
+        >
           {shown.map((id) => {
             const phase = id === view.prev ? "out" : view.prev ? "in" : "still";
             return (
@@ -300,12 +495,40 @@ function Stage() {
         </div>
         {wall && <FriendCorp phase={wall} onOutside={outside} />}
         {!walled && (
-          <div ref={measure} className={c.unit}>
+          <div ref={measure} className={c.unit} data-paused={paused || undefined}>
             <Badge mode="open" />
             <div ref={measureDock} className={c.dock}>
-              <Switcher current={view.cur} onGo={go} />
-              <Guide step={step} />
+              <Pager current={view.cur} onGo={go} touring={touring} />
+              <Guide
+                step={step}
+                tour={
+                  reduced
+                    ? null
+                    : {
+                        state: touring ? (paused ? "paused" : "playing") : "ended",
+                        onToggle: toggle,
+                      }
+                }
+              />
             </div>
+          </div>
+        )}
+        {spots && (
+          <div key={spots.key} className={s.spots} aria-hidden="true">
+            {spots.boxes.map((b, i) => (
+              <span
+                // biome-ignore lint/suspicious/noArrayIndexKey: a fixed list, drawn once and thrown away
+                key={i}
+                className={s.spot}
+                style={{
+                  left: b.left,
+                  top: b.top,
+                  width: b.width,
+                  height: b.height,
+                  borderRadius: b.radius,
+                }}
+              />
+            ))}
           </div>
         )}
         <div ref={flight} className={av.flight} aria-hidden="true">
