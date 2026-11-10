@@ -73,10 +73,10 @@
   display: none;
 }
 
-/* Phones, and windows too narrow for six names: "All" instead of
+/* Phones, and windows too narrow for every name: "All" instead of
    "Directions", and only the current direction keeps its name, or its short
    one. */
-@media (max-width: 780px) {
+@media (max-width: 880px) {
   .long,
   .name {
     display: none;
@@ -88,7 +88,7 @@
   }
 
   .bar a {
-    padding: 8px 8px;
+    padding: 8px 6px;
   }
 }
 

@@ -1,0 +1,708 @@
+/*
+  The six groups' own homes. Each fills its cell, the same slot FriendCorp
+  gives the group's card. --u is a hundredth of the home's width while it's
+  wide (about 100 by 61 of them), so everything inside keeps its proportions.
+  Under 260px wide a home is at least 66 by 52 of them, drops its small print
+  and sets what's left larger.
+*/
+
+.home {
+  --u: min(1cqw, 1.64cqh);
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  isolation: isolate;
+  box-shadow:
+    0 1px 2px rgb(11 26 51 / 0.22),
+    0 22px 30px -22px rgb(11 26 51 / 0.7);
+}
+
+.home b {
+  font-weight: inherit;
+}
+
+.small {
+  font-size: max(10px, calc(var(--u) * 3.3));
+  line-height: 1.25;
+}
+
+/* Overdue Book Club: an editorial serif on cream, a shelf, and the
+   meetings stamped on a date-due slip. */
+.book {
+  border-radius: calc(var(--u) * 1.4);
+  background: #fbf3e3;
+  color: #2a1d14;
+  font-family: var(--font-instrument-serif), "Iowan Old Style", Georgia, serif;
+}
+
+.bookText {
+  position: absolute;
+  top: calc(var(--u) * 5);
+  left: calc(var(--u) * 6.5);
+}
+
+.bookText b {
+  display: block;
+  font-size: calc(var(--u) * 13.6);
+  line-height: 0.86;
+  letter-spacing: -0.02em;
+}
+
+.overdue {
+  color: #e9502f;
+}
+
+.bookText .small {
+  display: block;
+  margin-top: calc(var(--u) * 2.2);
+  font-family: var(--ui);
+  color: rgb(42 29 20 / 0.72);
+}
+
+.slip {
+  position: absolute;
+  top: calc(var(--u) * 5.5);
+  right: calc(var(--u) * 6.5);
+  display: grid;
+  width: calc(var(--u) * 21);
+  padding: calc(var(--u) * 1.7) calc(var(--u) * 2.2) 0;
+  border: 1px solid rgb(42 29 20 / 0.3);
+  background: #fffaf0;
+  text-align: center;
+}
+
+.slipHead {
+  padding-bottom: calc(var(--u) * 1.5);
+  border-bottom: 1px solid rgb(42 29 20 / 0.3);
+  font: 500 max(9px, calc(var(--u) * 2.7)) / 1 var(--ui);
+  color: rgb(42 29 20 / 0.62);
+}
+
+.slip i {
+  display: grid;
+  place-items: center;
+  height: calc(var(--u) * 5.9);
+  border-bottom: 1px solid rgb(42 29 20 / 0.16);
+  color: #e9502f;
+  font-size: calc(var(--u) * 4.5);
+  line-height: 1;
+}
+
+.slip i:last-child {
+  border-bottom: 0;
+}
+
+/* Stamped by hand: no two dates sit quite the same. */
+.slip i:nth-of-type(1) .stamp {
+  rotate: -2.5deg;
+  translate: -7% 0;
+}
+
+.slip i:nth-of-type(2) .stamp {
+  rotate: 1.5deg;
+  translate: 6% 0;
+}
+
+.slip i:nth-of-type(3) .stamp {
+  rotate: -1deg;
+  translate: -1% 0;
+  opacity: 0.86;
+}
+
+.shelf {
+  position: absolute;
+  left: calc(var(--u) * 6.5);
+  right: calc(var(--u) * 6.5);
+  bottom: calc(var(--u) * 5.5);
+  display: flex;
+  align-items: flex-end;
+  gap: calc(var(--u) * 0.45);
+  height: calc(var(--u) * 20);
+  border-bottom: calc(var(--u) * 0.7) solid #2a1d14;
+}
+
+/* The spines share the shelf by their own widths, so it's always full. */
+.shelf i {
+  flex: var(--w) 0 0;
+  height: calc(var(--u) * var(--h));
+  border-radius: calc(var(--u) * 0.35) calc(var(--u) * 0.35) 0 0;
+  background: var(--c);
+}
+
+.shelf i[data-band] {
+  background: linear-gradient(
+    180deg,
+    var(--c) 0 11%,
+    rgb(255 246 228 / 0.9) 11% 14.5%,
+    var(--c) 14.5% 18%,
+    rgb(255 246 228 / 0.9) 18% 19.6%,
+    var(--c) 19.6%
+  );
+}
+
+.shelf i[data-lean] {
+  margin-left: calc(var(--u) * 3.4);
+  transform-origin: 0 100%;
+  rotate: -11deg;
+}
+
+/* Matchbox Coffee Shop: the face of a matchbox, in an old-style serif, with
+   the striker down the side. */
+.coffee {
+  display: flex;
+  border-radius: calc(var(--u) * 1);
+  background: #c2301f;
+  color: #fbecd2;
+  font-family: var(--dl-coffee), Georgia, serif;
+}
+
+.label {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  margin: calc(var(--u) * 3.6);
+  border: calc(var(--u) * 0.45) solid currentColor;
+  outline: 1px solid rgb(251 236 210 / 0.65);
+  outline-offset: calc(var(--u) * -1.6);
+  text-align: center;
+}
+
+.matches {
+  width: calc(var(--u) * 15.5);
+  height: auto;
+  fill: none;
+  stroke: #fbecd2;
+  stroke-width: 2.7;
+  stroke-linecap: round;
+}
+
+.matches ellipse {
+  fill: #2a1612;
+  stroke: none;
+}
+
+.coffee b {
+  margin-top: calc(var(--u) * 1.4);
+  font-size: calc(var(--u) * 15);
+  line-height: 1;
+  letter-spacing: -0.012em;
+}
+
+.coffeeSub {
+  margin-top: calc(var(--u) * 0.8);
+  font-size: calc(var(--u) * 4.6);
+  letter-spacing: 0.08em;
+}
+
+.coffee .small {
+  margin-top: calc(var(--u) * 3);
+  font-family: var(--ui);
+  opacity: 0.88;
+}
+
+.striker {
+  flex: none;
+  width: calc(var(--u) * 9.5);
+  background:
+    radial-gradient(circle, rgb(251 236 210 / 0.22) 0 26%, transparent 28%) 0 0 /
+    calc(var(--u) * 1.25) calc(var(--u) * 1.25),
+    #2a1612;
+}
+
+/* Austin Run Club: a wide italic on black, and Saturday's loop. */
+.run {
+  border-radius: calc(var(--u) * 4.4);
+  background: #101216;
+  color: #ffffff;
+  font-family: var(--dl-run), system-ui, sans-serif;
+  font-style: italic;
+}
+
+/* A few streets, faint, under the route. */
+.run::before {
+  content: "";
+  position: absolute;
+  inset: -20%;
+  background:
+    repeating-linear-gradient(
+      90deg,
+      rgb(255 255 255 / 0.055) 0 1px,
+      transparent 1px calc(var(--u) * 8.5)
+    ),
+    repeating-linear-gradient(
+      0deg,
+      rgb(255 255 255 / 0.055) 0 1px,
+      transparent 1px calc(var(--u) * 8.5)
+    );
+  rotate: -14deg;
+}
+
+.route {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.routeLine {
+  fill: none;
+  stroke: url("#dl-route");
+  stroke-width: 3.4;
+  stroke-linejoin: round;
+}
+
+.routeMiles circle {
+  fill: #101216;
+  stroke: #ffffff;
+  stroke-width: 1.1;
+}
+
+.routeStart {
+  fill: #ffffff;
+  stroke: #101216;
+  stroke-width: 1.8;
+}
+
+.run b {
+  position: absolute;
+  top: calc(var(--u) * 6);
+  left: calc(var(--u) * 6.5);
+  font-size: calc(var(--u) * 9.2);
+  font-weight: 900;
+  font-stretch: 125%;
+  line-height: 0.94;
+  letter-spacing: -0.025em;
+}
+
+.run .small {
+  position: absolute;
+  left: calc(var(--u) * 6.5);
+  bottom: calc(var(--u) * 5.5);
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--u) * 0.5);
+  font-weight: 600;
+  font-stretch: 108%;
+}
+
+.runWhen {
+  font-style: inherit;
+  color: #ffa62e;
+}
+
+.runMore {
+  color: rgb(255 255 255 / 0.66);
+}
+
+/* Maple Street Garden: a soft serif in leaf green, and a map of the beds. */
+.garden {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: calc(var(--u) * 4);
+  padding: calc(var(--u) * 6) calc(var(--u) * 6.5);
+  border-radius: calc(var(--u) * 6.5);
+  background: #dcecc3;
+  color: #1c4a2a;
+  font-family: var(--dl-garden), Georgia, serif;
+  font-variation-settings: "SOFT" 100;
+}
+
+.gardenText b {
+  display: block;
+  font-size: calc(var(--u) * 10.6);
+  font-weight: 600;
+  line-height: 0.94;
+  letter-spacing: -0.025em;
+}
+
+.gardenText .small {
+  display: block;
+  margin-top: calc(var(--u) * 2.6);
+  font-weight: 500;
+}
+
+.beds {
+  display: grid;
+  grid-template-columns: repeat(4, calc(var(--u) * 8.8));
+  grid-auto-rows: calc(var(--u) * 14);
+  gap: calc(var(--u) * 2.1);
+}
+
+.beds i {
+  --dot: calc(var(--u) * 2.9);
+  display: grid;
+  place-items: center;
+  border-radius: calc(var(--u) * 1.9);
+  color: #9a5527;
+  font: normal 650 max(9px, calc(var(--u) * 3.3)) / 1 var(--ui);
+}
+
+.beds [data-bed="a"] {
+  background:
+    radial-gradient(circle, #3d8a4b 0 22%, transparent 24%) 50% 50% / var(--dot) var(--dot),
+    #8cc774;
+}
+
+.beds [data-bed="b"] {
+  background:
+    radial-gradient(circle, #5fa55a 0 30%, transparent 32%) 50% 50% / var(--dot) var(--dot),
+    #a9d68c;
+}
+
+.beds [data-bed="c"] {
+  background:
+    radial-gradient(circle, #2f7440 0 26%, transparent 28%) 50% 50% / var(--dot) var(--dot),
+    #5ea562;
+}
+
+.beds [data-bed="t"] {
+  background:
+    radial-gradient(circle, #e2512c 0 20%, transparent 22%) 50% 50% / var(--dot) var(--dot),
+    #6fb168;
+}
+
+.beds [data-bed="s"] {
+  background:
+    radial-gradient(circle, #f2bd1d 0 26%, transparent 28%) 50% 50% / var(--dot) var(--dot),
+    #7dbb6c;
+}
+
+.beds [data-bed="soil"] {
+  background: repeating-linear-gradient(
+    0deg,
+    #b98d62 0 calc(var(--u) * 1),
+    #c9a078 calc(var(--u) * 1) calc(var(--u) * 2)
+  );
+}
+
+.beds [data-bed="free"] {
+  border: calc(var(--u) * 0.45) dashed #b5713d;
+  background: #f1e3c4;
+}
+
+/* Low Tide Choir: a didone italic on navy, and a staff that turns into the
+   sea. */
+.choir {
+  border-radius: calc(var(--u) * 0.5);
+  background: #121938;
+  color: #f6eedd;
+  font-family: var(--dl-choir), Didot, "Bodoni 72", serif;
+  font-style: italic;
+}
+
+.staff {
+  position: absolute;
+  top: calc(var(--u) * 12);
+  left: 0;
+  width: 100%;
+  height: calc(var(--u) * 31);
+}
+
+.staff path {
+  fill: none;
+  stroke: rgb(246 238 221 / 0.78);
+  stroke-width: 1.1px;
+  vector-effect: non-scaling-stroke;
+}
+
+.staff ellipse {
+  fill: #f6eedd;
+}
+
+.staff line {
+  stroke: #f6eedd;
+  stroke-width: 1.3px;
+  vector-effect: non-scaling-stroke;
+}
+
+.staff [data-last] ellipse {
+  fill: #ff8f7a;
+}
+
+.staff [data-last] line {
+  stroke: #ff8f7a;
+}
+
+.choir b {
+  position: absolute;
+  left: calc(var(--u) * 6.5);
+  bottom: calc(var(--u) * 5.2);
+  font-size: calc(var(--u) * 12.6);
+  font-weight: 500;
+  line-height: 0.95;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+
+.choirWhen,
+.choirVoices {
+  position: absolute;
+  top: calc(var(--u) * 5.2);
+  font-family: var(--ui);
+  font-style: normal;
+  color: rgb(246 238 221 / 0.76);
+}
+
+.choirWhen {
+  left: calc(var(--u) * 6.5);
+}
+
+.choirVoices {
+  right: calc(var(--u) * 6.5);
+}
+
+/* Northside Tool Library: a condensed grotesk on safety yellow, and what's
+   in and out. */
+.tools {
+  border-radius: calc(var(--u) * 1.2);
+  background: #ffc61a;
+  color: #15161a;
+  font-family: var(--dl-tools), "Arial Narrow", sans-serif;
+}
+
+.tools b {
+  position: absolute;
+  top: calc(var(--u) * 4.6);
+  left: calc(var(--u) * 6.5);
+  font-size: calc(var(--u) * 12.4);
+  font-weight: 800;
+  line-height: 0.9;
+  white-space: nowrap;
+}
+
+.tools b br {
+  display: none;
+}
+
+.stock {
+  position: absolute;
+  top: calc(var(--u) * 19.5);
+  left: calc(var(--u) * 6.5);
+  right: calc(var(--u) * 6.5);
+  margin: 0;
+  padding: 0;
+  border-top: calc(var(--u) * 0.55) solid #15161a;
+  list-style: none;
+}
+
+.stock li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: calc(var(--u) * 1.75) 0 calc(var(--u) * 1.45);
+  border-bottom: 1px solid rgb(21 22 26 / 0.5);
+  font-size: calc(var(--u) * 5.3);
+  font-weight: 600;
+  line-height: 1;
+}
+
+.stock em {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--u) * 1.3);
+  font-style: normal;
+  font-weight: 750;
+}
+
+.stock em::before {
+  content: "";
+  width: calc(var(--u) * 2);
+  height: calc(var(--u) * 2);
+  box-sizing: border-box;
+  border: calc(var(--u) * 0.45) solid #15161a;
+  border-radius: 50%;
+}
+
+.stock em[data-in]::before {
+  background: #15161a;
+}
+
+.toolsFoot {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  justify-content: space-between;
+  padding: calc(var(--u) * 2.3) calc(var(--u) * 6.5) calc(var(--u) * 2.4);
+  background: #15161a;
+  color: #ffc61a;
+  font-size: max(11px, calc(var(--u) * 4.3));
+  font-weight: 600;
+  line-height: 1;
+}
+
+/* Small homes: tablets and phones. */
+@container (max-width: 259px) {
+  .home {
+    --u: min(1.5cqw, 1.9cqh);
+  }
+
+  .small {
+    font-size: max(9.5px, calc(var(--u) * 4.1));
+  }
+
+  .wideOnly {
+    display: none;
+  }
+
+  .bookText .small,
+  .shelf [data-extra],
+  .slip,
+  .coffee .small,
+  .gardenText .small,
+  .choirWhen,
+  .runMore,
+  .toolsFoot span:last-child,
+  .stock li:last-child {
+    display: none;
+  }
+
+  .bookText {
+    top: calc(var(--u) * 4.6);
+    left: calc(var(--u) * 5.5);
+  }
+
+  .bookText b {
+    font-size: calc(var(--u) * 12.6);
+  }
+
+  .shelf {
+    left: calc(var(--u) * 5.5);
+    right: calc(var(--u) * 5.5);
+    bottom: calc(var(--u) * 5);
+    height: calc(var(--u) * 19);
+  }
+
+  .striker {
+    width: calc(var(--u) * 7);
+  }
+
+  .label {
+    margin: calc(var(--u) * 3);
+  }
+
+  .coffee b {
+    font-size: calc(var(--u) * 10.4);
+  }
+
+  .coffeeSub {
+    font-size: calc(var(--u) * 4);
+  }
+
+  .matches {
+    width: calc(var(--u) * 11);
+  }
+
+  .run b {
+    top: calc(var(--u) * 5);
+    left: calc(var(--u) * 5.5);
+    font-size: calc(var(--u) * 7.6);
+  }
+
+  .run .small {
+    left: calc(var(--u) * 5.5);
+    bottom: calc(var(--u) * 4.6);
+  }
+
+  /* The route sits under the name, clear of it and of the day. */
+  .route {
+    top: 31%;
+    left: -4%;
+    height: 52%;
+  }
+
+  .garden {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: space-between;
+    gap: 0;
+    padding: calc(var(--u) * 4.6) calc(var(--u) * 5.5) calc(var(--u) * 5.5);
+  }
+
+  .gardenText b {
+    font-size: calc(var(--u) * 8.6);
+  }
+
+  .beds {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    grid-auto-rows: calc(var(--u) * 10);
+    gap: calc(var(--u) * 1.6);
+  }
+
+  .beds i {
+    --dot: calc(var(--u) * 2.4);
+  }
+
+  .staff {
+    top: calc(var(--u) * 12);
+    height: calc(100% - var(--u) * 40);
+  }
+
+  .choir b {
+    left: calc(var(--u) * 5.5);
+    bottom: calc(var(--u) * 4.4);
+    font-size: calc(var(--u) * 11);
+    line-height: 0.9;
+  }
+
+  .choirWord {
+    display: block;
+  }
+
+  .choirVoices {
+    top: calc(var(--u) * 4.6);
+    right: auto;
+    left: calc(var(--u) * 5.5);
+  }
+
+  .tools b {
+    top: calc(var(--u) * 4.4);
+    left: calc(var(--u) * 5.5);
+    font-size: calc(var(--u) * 10.6);
+    line-height: 0.86;
+  }
+
+  .tools b br {
+    display: inline;
+  }
+
+  .stock {
+    top: calc(var(--u) * 25);
+    left: calc(var(--u) * 5.5);
+    right: calc(var(--u) * 5.5);
+  }
+
+  .toolsFoot {
+    padding: calc(var(--u) * 2.2) calc(var(--u) * 5.5);
+    font-size: max(9.5px, calc(var(--u) * 4.1));
+  }
+}
+
+/* A small home that's wider than it is tall: the choir's name on one line,
+   so the staff keeps its room. */
+@container (max-width: 259px) and (min-aspect-ratio: 11 / 10) {
+  .staff {
+    height: calc(100% - var(--u) * 27);
+  }
+
+  .choir b {
+    font-size: calc(var(--u) * 8.2);
+  }
+
+  .choirWord {
+    display: inline;
+  }
+
+  .tools b {
+    font-size: calc(var(--u) * 9.4);
+  }
+
+  .stock {
+    top: calc(var(--u) * 22.5);
+  }
+}

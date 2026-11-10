@@ -1,9 +1,10 @@
 "use client";
 
 import { useState } from "react";
+import { AUDIENCES } from "@/content/audiences";
 import c from "./cards.module.css";
 import { Avatar, Dot, Icon, Photo, SkyArt } from "./parts";
-import { APPS, type AppId, type Card, type Door, PEOPLE } from "./script";
+import { APPS, type AppId, type Card, PEOPLE } from "./script";
 
 // What members share in the thread. After the move, each card says which app
 // it came from: the same group, seen through different apps.
@@ -136,6 +137,29 @@ function StandardCard() {
   );
 }
 
+// The three audience pages, as links Lena shares at the end: each one's name
+// and its headline, from the same data the pages read.
+function DoorsCard() {
+  return (
+    <div className={`${c.card} ${c.doors}`}>
+      <p className={c.domain}>opensocial.group</p>
+      <ul className={c.doorList}>
+        {AUDIENCES.map((a) => (
+          <li key={a.slug}>
+            <a className={c.door} href={`/for/${a.slug}/`}>
+              <span className={c.doorText}>
+                <span className={c.title}>{a.door.title}</span>
+                <span className={c.desc}>{a.hero.title}</span>
+              </span>
+              <Icon name="arrow" className={c.doorArrow} />
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
 export function CardFor({ card }: { card: Card }) {
   switch (card) {
     case "link":
@@ -146,18 +170,7 @@ export function CardFor({ card }: { card: Card }) {
       return <PhotosCard />;
     case "standard":
       return <StandardCard />;
+    case "doors":
+      return <DoorsCard />;
   }
-}
-
-export function DoorCard({ door, title, text }: { door: Door; title: string; text: string }) {
-  return (
-    <a className={`${c.card} ${c.door}`} href={`/for/${door.slug}/`}>
-      <span className={c.domain}>opensocial.group/for/{door.slug}</span>
-      <span className={c.bigTitle}>{title}</span>
-      <span className={c.desc}>{text}</span>
-      <span className={c.go}>
-        Open the page <Icon name="arrow" />
-      </span>
-    </a>
-  );
 }

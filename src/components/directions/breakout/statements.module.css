@@ -197,9 +197,10 @@
   background: var(--signal);
 }
 
+/* On the narrowest phones the note stops at the right margin, not the edge. */
 .anyNote {
   padding-left: calc(var(--m) + 6px);
-  max-width: 34ch;
+  max-width: min(34ch, 100cqw - var(--m));
 }
 
 /* Take it anywhere, playing on its own: the two halves of the line come in
@@ -389,6 +390,14 @@
   }
 }
 
+/* On a short phone the numbers set a size down to fit four rows on the screen.
+   Here they stop at 13cqw, and the rows take the room they need. */
+@media (max-width: 560px) {
+  .nums[data-plays] .num {
+    font-size: min(19cqw, max(calc((100svh - var(--head) - 376px) / 4 / 0.72), 13cqw));
+  }
+}
+
 @media (max-width: 960px) {
   .note {
     grid-column: 1 / span 3;
@@ -427,6 +436,13 @@
     line-height: 0.84;
   }
 
+  /* It breaks after "Make" from the start. As hairlines "Make it" fits on
+     one line, and the statement would jump when the letters fill out. */
+  .line:not(.low) .wd:first-child::after {
+    content: "\a";
+    white-space: pre;
+  }
+
   .note {
     grid-column: 1 / -1;
   }
@@ -436,9 +452,11 @@
     display: none;
   }
 
+  /* On short phones the numbers set a size down, so four rows fit above the
+     switcher even where a note wraps onto a second line. */
   .num {
     grid-column: 1 / -1;
-    font-size: 19cqw;
+    font-size: min(19cqw, calc((100svh - var(--head) - 376px) / 4 / 0.72));
   }
 
   .unit {

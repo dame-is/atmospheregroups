@@ -44,4 +44,9 @@ export const DIRECTIONS: readonly Direction[] = [
     num: "5",
     name: "Flight",
   },
+  {
+    slug: "daylight",
+    num: "6",
+    name: "Daylight",
+  },
 ];

@@ -240,6 +240,8 @@ p {
 /* Long-form pages: docs, the reference, anything written in MDX. */
 .prose {
   max-width: 46rem;
+  /* A long address or NSID breaks, rather than push a phone's page sideways. */
+  overflow-wrap: break-word;
 }
 
 .prose h1 {

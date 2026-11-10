@@ -455,11 +455,18 @@
     display: none;
   }
 
+  /* The chat is no wider than its window, so Invite and Send stay on screen.
+     If it's ever taller than the window, with the invite form open on a
+     short phone, it scrolls rather than lose the message field. */
   .room {
     flex: 1;
+    min-width: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
   }
 
   .roomHead {
+    gap: 10px;
     padding: 10px 12px;
   }
 
@@ -471,8 +478,10 @@
     font-size: 13px;
   }
 
+  /* On a short phone the messages give way, down to the last one or two, so
+     the field to write in is still there above the switcher. */
   .lines {
-    min-height: 200px;
+    min-height: 80px;
     padding: 12px;
   }
 
@@ -482,6 +491,15 @@
 
   .compose {
     padding: 10px 12px 12px;
+  }
+}
+
+/* The narrowest phones: the group's name takes two lines rather than be cut
+   short beside Invite. */
+@media (max-width: 359px) {
+  .roomText h2 {
+    white-space: normal;
+    line-height: 1.2;
   }
 }
 
