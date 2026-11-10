@@ -3,7 +3,7 @@
 
   The stage fills the screen and the page itself doesn't scroll: the chat
   does, like any chat. Layers, back to front: the sky, FriendCorp's walls,
-  the chat, the header, the composer. Indoors is the default; data-open on
+  the chat, the header, the guide. Indoors is the default; data-open on
   the root lets the walls fall and the color in.
   Only opacity and transform animate. One typeface, Instrument Sans, in
   sentence case; numbers that line up use tabular figures.
@@ -1238,6 +1238,8 @@
 }
 
 .bubble {
+  --r: 0.78em;
+  --r-tail: 0.22em;
   position: relative;
   isolation: isolate;
   display: block;
@@ -1245,7 +1247,7 @@
   margin: 0;
   padding: 0.42em 0.62em 0.44em;
   border: 0;
-  border-radius: 0.78em;
+  border-radius: var(--r);
   background: #fff;
   color: var(--ink);
   font: 450 var(--msg) / 1.2 var(--sans);
@@ -1260,7 +1262,22 @@
 }
 
 .first .bubble {
-  border-top-left-radius: 0.22em;
+  border-top-left-radius: var(--r-tail);
+}
+
+/* Lines that matter most are set big, in a bubble like any other. */
+.big .bubble {
+  --r: 0.56em;
+  --r-tail: 0.16em;
+  max-width: min(100%, 13.5em);
+  padding: 0.3em 0.48em 0.34em;
+  font: 540 var(--big) / 1.04 var(--sans);
+  font-stretch: 92%;
+  letter-spacing: -0.032em;
+  text-wrap: balance;
+  /* A line break in the script is kept, so a two-sentence line breaks
+     between its sentences and the bubble fits both. */
+  white-space: pre-line;
 }
 
 .bubble::before {
@@ -1282,11 +1299,11 @@
 .you .bubble {
   background: var(--you);
   color: #fff;
-  border-top-left-radius: 0.78em;
+  border-top-left-radius: var(--r);
 }
 
 .you.first .bubble {
-  border-top-right-radius: 0.22em;
+  border-top-right-radius: var(--r-tail);
 }
 
 .you .bubble::before {
@@ -1297,51 +1314,14 @@ button.bubble:hover {
   transform: translateY(-1px);
 }
 
-button.bubble:active,
-.quote:active {
+button.bubble:active {
   transform: scale(0.985);
 }
 
-.bubble:focus-visible,
-.quote:focus-visible {
+.bubble:focus-visible {
   outline: 2.5px solid var(--you);
   outline-offset: 4px;
-  border-radius: 0.78em;
-}
-
-/* Lines that matter most are set big, without a bubble. */
-.quote {
-  display: block;
-  max-width: 13.5em;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--ink);
-  font: 540 var(--big) / 1.02 var(--sans);
-  font-stretch: 92%;
-  letter-spacing: -0.032em;
-  text-align: left;
-  text-wrap: balance;
-  cursor: pointer;
-  transition: transform 0.25s var(--ease);
-}
-
-.you .quote {
-  text-align: right;
-  color: var(--you);
-}
-
-.root:not([data-open]) .quote {
-  color: #3e3b36;
-}
-
-.root:not([data-open]) .you .quote {
-  color: #5d636e;
-}
-
-.big .meta {
-  margin-bottom: 4px;
+  border-radius: var(--r);
 }
 
 @media (max-width: 720px) {
@@ -1361,11 +1341,6 @@ button.bubble:active,
 
   .bubble {
     max-width: min(90%, 19em);
-  }
-
-  /* Narrow enough that a two-sentence line breaks between its sentences. */
-  .quote {
-    max-width: 11.5em;
   }
 
   .you .content {
@@ -1396,7 +1371,6 @@ button.bubble:active,
   margin: -12px 14px 0 0;
 }
 
-.big .reactions,
 .cardWrap + .reactions {
   margin-top: 10px;
   margin-left: 0;
@@ -1705,10 +1679,22 @@ button.bubble:active,
   margin: 60px 0 10px;
 }
 
+/* On a panel of its own, so it reads against the sky behind it. */
 .move {
   display: grid;
   justify-items: center;
   gap: 10px;
+  width: fit-content;
+  max-width: 100%;
+  margin: 0 auto;
+  padding: 30px 44px 32px;
+  border-radius: 34px;
+  background: rgb(255 255 255 / 0.88);
+  box-shadow:
+    0 0 0 1px rgb(11 23 51 / 0.05),
+    0 26px 60px -30px rgb(30 60 120 / 0.6);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
   text-align: center;
 }
 
@@ -1742,7 +1728,7 @@ button.bubble:active,
 .moveMeta {
   font: 400 15px / 1.45 var(--sans);
   font-variant-numeric: tabular-nums;
-  color: var(--ink-2);
+  color: #3c4864;
   text-wrap: balance;
 }
 
@@ -1753,6 +1739,8 @@ button.bubble:active,
 
   .move {
     gap: 8px;
+    padding: 22px 20px 22px;
+    border-radius: 26px;
   }
 
   .moveRing {
@@ -1768,38 +1756,6 @@ button.bubble:active,
   .moveMeta {
     font-size: 13.5px;
   }
-}
-
-/* Skip, while it plays, and Replay once it's done. */
-
-.control {
-  flex: none;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 38px;
-  padding: 0 14px;
-  border: 0;
-  border-radius: 999px;
-  background: rgb(11 23 51 / 0.06);
-  color: var(--ink-2);
-  font: 500 14px / 1 var(--sans);
-  cursor: pointer;
-  transition: background-color 0.2s ease;
-}
-
-.control:hover {
-  background: rgb(11 23 51 / 0.11);
-}
-
-.control:focus-visible {
-  outline: 2.5px solid var(--ink);
-  outline-offset: 2px;
-}
-
-.root:not([data-open]) .control {
-  background: var(--fc-card);
-  color: var(--fc-ink);
 }
 
 /* Scrolled back up while the chat carries on: a way back down. */
@@ -1844,16 +1800,23 @@ button.bubble:active,
   outline-offset: 3px;
 }
 
-@media (max-width: 720px) {
-  .control {
-    min-height: 40px;
-    padding: 0 12px;
-  }
+/* The end: the conversation steps back, and the pages Lena shared are what's
+   left to look at. Scroll back up and it returns. */
+
+.seg > .item {
+  transition: opacity 0.4s ease;
 }
 
-/* The composer. */
+.root[data-focus] .seg[data-seg="in"] > .item,
+.root[data-focus] .seg[data-seg="out"] > .item:not(:last-child) {
+  opacity: 0.3;
+  transition: opacity 0.9s ease 0.8s;
+}
 
-.composer {
+/* The guide: where a chat app has a box to write in, the page says what's
+   going on and what there is to do. */
+
+.dock {
   position: absolute;
   z-index: 4;
   left: 50%;
@@ -1863,30 +1826,25 @@ button.bubble:active,
   margin-left: calc(var(--colw) / -2);
 }
 
-.pill {
+.guide {
   position: absolute;
   inset: 0 var(--pad);
   isolation: isolate;
-  display: grid;
-  grid-template-columns: 1fr auto;
+  display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 0 7px 0 22px;
+  gap: 14px;
+  padding: 0 7px;
   border-radius: 999px;
-  background: rgb(255 255 255 / 0.82);
+  background: rgb(255 255 255 / 0.86);
   box-shadow:
     inset 0 0 0 1px rgb(11 23 51 / 0.08),
     0 14px 34px -18px rgb(11 23 51 / 0.45);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
-  color: var(--ink-3);
-  font: 400 16px / 1 var(--sans);
-  transition:
-    opacity 0.35s ease,
-    transform 0.5s var(--ease);
+  color: var(--ink);
 }
 
-.pill::before {
+.guide::before {
   content: "";
   position: absolute;
   inset: 0;
@@ -1897,93 +1855,121 @@ button.bubble:active,
   transition: opacity 0.9s ease 0.4s;
 }
 
-.root:not([data-open]) .pill::before {
+.root:not([data-open]) .guide::before {
   opacity: 1;
   transition: opacity 0.4s ease;
 }
 
-.phIn,
-.phOut {
-  grid-area: 1 / 1;
+.playBtn,
+.control {
+  flex: none;
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  min-width: 0;
-  white-space: nowrap;
-  overflow: hidden;
-  transition:
-    opacity 0.35s ease,
-    transform 0.45s var(--ease);
-}
-
-.phIn,
-.phOut {
-  opacity: 0;
-  transform: translateY(6px);
-}
-
-.root:not([data-open]) .phIn,
-.root[data-open] .phOut {
-  opacity: 1;
-  transform: none;
-}
-
-.boost,
-.send {
-  grid-row: 1;
-  display: grid;
-  place-items: center;
+  justify-content: center;
+  gap: 6px;
   height: 40px;
+  border: 0;
   border-radius: 999px;
-  transition:
-    opacity 0.35s ease,
-    transform 0.45s var(--ease);
+  background: rgb(11 23 51 / 0.07);
+  color: #1d2b4d;
+  font: 600 14px / 1 var(--sans);
+  cursor: pointer;
+  transition: background-color 0.2s ease;
 }
 
-.boost {
-  grid-column: 2;
-  justify-self: end;
-  padding: 0 14px;
-  background: #b9b4ab;
-  color: #fff;
-  font: 600 13px / 1 var(--sans);
-}
-
-.send {
-  grid-column: 2;
-  justify-self: end;
+.playBtn {
   width: 40px;
-  background: var(--you);
-  color: #fff;
   font-size: 18px;
-  opacity: 0;
-  transform: scale(0.6);
 }
 
-.root[data-open] .boost {
-  opacity: 0;
-  transform: scale(0.8);
+.control {
+  padding: 0 15px;
 }
 
-.root[data-open] .send {
-  opacity: 1;
-  transform: none;
+.playBtn:hover,
+.control:hover {
+  background: rgb(11 23 51 / 0.13);
+}
+
+.playBtn:focus-visible,
+.control:focus-visible {
+  outline: 2.5px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.root:not([data-open]) .playBtn,
+.root:not([data-open]) .control {
+  background: #d2cec7;
+  color: #57534c;
+}
+
+/* How far along the chat is: it moves a step with each message. */
+.track {
+  flex: 1;
+  height: 4px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: rgb(11 23 51 / 0.13);
+}
+
+.fill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--you);
+  transform-origin: 0 50%;
+  transition: transform 0.6s var(--ease);
+}
+
+.root:not([data-open]) .fill {
+  background: var(--fc-you);
+}
+
+.root[data-paused] .dots i {
+  animation-play-state: paused;
+}
+
+.guideText {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  padding-left: 16px;
+  font: 600 16px / 1.15 var(--sans);
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+  animation: guide-in 0.5s var(--ease) both;
+}
+
+@keyframes guide-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
 }
 
 @media (max-width: 720px) {
-  .pill {
-    padding-left: 18px;
-    font-size: 15px;
+  .guide {
+    gap: 10px;
+    padding: 0 5px;
   }
 
-  /* FriendCorp's upsell would crowd the placeholder on a phone. */
-  .boost {
-    display: none;
-  }
-
-  .send {
-    width: 36px;
+  .playBtn,
+  .control {
     height: 36px;
+  }
+
+  .playBtn {
+    width: 36px;
+    font-size: 17px;
+  }
+
+  .control {
+    padding: 0 13px;
+  }
+
+  .guideText {
+    padding-left: 13px;
+    font-size: 15px;
   }
 }
 

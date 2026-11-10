@@ -53,6 +53,7 @@ export interface Msg extends Base {
   from: PersonId;
   time: string;
   text?: string;
+  // Set large. A line break in a big line's text is kept.
   big?: boolean;
   card?: Card;
   reactions?: Reaction[];
@@ -114,7 +115,7 @@ export const SCRIPT: Item[] = [
     card: "photos",
   }),
   msg("m11", "you", "09:05", "What if one of these apps goes bad?"),
-  msg("m12", "lena", "09:06", "We stop using it. The group stays.", {
+  msg("m12", "lena", "09:06", "We stop using it.\nThe group stays.", {
     big: true,
     reactions: [{ icon: "heart", count: 18 }],
   }),
