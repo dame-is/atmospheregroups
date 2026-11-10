@@ -19,19 +19,22 @@ export function Once() {
   return (
     <section ref={ref} className={s.once} aria-labelledby="bo-once">
       <div className={s.stage}>
-        <h2 id="bo-once" className={s.onceType} aria-label="Make it once.">
+        <h2 id="bo-once" className={s.onceType} aria-label="No more starting over.">
           <span className={s.line} aria-hidden="true">
             <span className={s.wd}>
-              <Letters text="Make" className={s.wl} />
+              <Letters text="No" className={s.wl} />
             </span>{" "}
             <span className={s.wd}>
-              <Letters text="it" className={s.wl} from={5} />
+              <Letters text="more" className={s.wl} from={3} />
             </span>
           </span>
-          <span className={`${s.line} ${s.low}`} aria-hidden="true">
+          <span className={`${s.line} ${s.second}`} aria-hidden="true">
             <span className={s.wd}>
-              <Letters text="once" className={s.wl} from={7} />
-              <span className={`${s.wl} ${s.stop}`} style={{ "--i": 11 } as CSSProperties}>
+              <Letters text="starting" className={s.wl} from={8} />
+            </span>{" "}
+            <span className={s.wd}>
+              <Letters text="over" className={s.wl} from={17} />
+              <span className={`${s.wl} ${s.stop}`} style={{ "--i": 21 } as CSSProperties}>
                 .
               </span>
             </span>
@@ -39,7 +42,8 @@ export function Once() {
         </h2>
         <div className={s.onceFoot}>
           <p className={s.note}>
-            Start a group one time. It gets an account of its own, the way a person does.
+            When you make a group with Open Social, it's built to last. The group gets an account of
+            its own that's controlled by its people, not by a platform.
           </p>
           <ul className={s.made} aria-label="What the group's account holds">
             {made.map((m, i) => (
@@ -86,7 +90,7 @@ export function Anywhere() {
         <div className={s.anyMid}>
           <Band items={APPS} />
           <h2 id="bo-any" className={s.anyType}>
-            <span className={s.anyLine}>Take it anywhere.</span>
+            <span className={s.anyLine}>Surf the web, together.</span>
           </h2>
         </div>
         <p className={s.anyNote}>
