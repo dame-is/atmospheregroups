@@ -6,9 +6,10 @@ import s from "./ending.module.css";
 import { easeInOut, setVars, span, useScene } from "./useScene";
 
 // The name of the thing, set in outline, filling in from the ground up as you
-// reach the bottom of the page, or by itself once it's in view with `plays`. Each line is sized to the full width: `em` is
-// its width at full stretch, in em. A line with a descender (the p in open)
-// keeps room under it so the next line doesn't run into it.
+// reach the bottom of the page, or by itself once it's in view with `plays`.
+// Each line is sized to the full width: `em` is its width at full stretch, in
+// em. A line with a descender (the p in open) keeps room under it so the next
+// line doesn't run into it.
 
 interface Line {
   text: string;

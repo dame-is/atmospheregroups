@@ -30,6 +30,15 @@ are built, with draft copy. The projects
 listed are placeholders until the team picks them. The docs are a stub that points at the
 proposal and the old docs, and no content from the old site has moved in yet.
 
+For now the site shows only the landing page directions and the first pass. The docs, the
+lexicon reference, the audience pages and the projects directory aren't ready, so their
+pages are parked in `src/app/(site)/_not-ready/`, which isn't a route, and their addresses
+send people to [docs.opensocial.fyi](https://docs.opensocial.fyi) instead
+(`src/app/[...notReady]/page.tsx`). The links in the directions keep their real addresses,
+so they need no change when the pages come back. To bring a section back, move its folder
+into `src/app/(site)/`, take its addresses out of the list in that page, and add it back to
+`src/app/sitemap.ts` if it belongs there.
+
 ## Design directions
 
 Six explorations for the landing page live at `/directions/` (Orbit, Thread, Breakout,
@@ -40,7 +49,9 @@ its own like a set of stories; the first Orbit, where scrolling moves the story 
 kept at `/directions/orbit-scroll/`, off the switcher and the list. On a phone, where the
 text sits under the picture, each chapter's picture fits in the room above its own text, and
 opening Start here sets the text aside so the three ways in have the screen. Thread is a
-group chat that plays on its own; you scroll back through it like any chat. The reader only
+group chat that plays on its own; you scroll back through it like any chat. Its story is a
+club that can't take its member list or photos out of FriendCorp, so it starts over, for the
+last time, as a group with an account of its own. The reader only
 watches: the ways further into the site are links the members share with each other, the
 standard pinned to the chat and, last, a page for each audience (`src/content/audiences.ts`).
 Where a chat app has a box to write in, Thread has a guide, the page's own line to the
@@ -52,8 +63,8 @@ They're sketches with placeholder copy, kept out of the sitemap and marked noind
 the home page, `/`, shows the same list as `/directions/`
 (`src/components/directions/DirectionsIndex.tsx`): the directions' numbers and names and
 nothing else, so it can be sent to someone to try them. It's marked noindex too, and links
-nowhere else on the site; the first pass, the audience pages and the docs are reached by
-their addresses for now. Once a direction is picked, it becomes the landing page at `/`, and
+nowhere else on the site; the first pass is reached by its address for now. Once a
+direction is picked, it becomes the landing page at `/`, and
 the list stays at `/directions/`.
 
 Breakout comes in two versions, both on the switcher and the list, as 3 and 3b. In the first,
@@ -71,7 +82,9 @@ every statement is shown finished; with reduced motion the button still switches
 without moving anything.
 Both versions are built from the same parts in
 `src/components/directions/breakout/`; `useScene.ts` moves a scene either by the scroll
-position or by the clock.
+position or by the clock. They share their wording too, so a line changed for one changes in
+the other. The second statement is the one each lays out its own way, and a change to its
+length means fitting both again (`Anywhere` and `AnywherePlays` in `Statements.tsx`).
 
 The directions follow one made-up group, Overdue Book Club (`src/content/groups.ts` says
 how to rename it). In Flight it has its own picture, a library book with a clock on it,
@@ -150,10 +163,13 @@ src/app/                    routes
   page.tsx                  the home page: for now, the list of directions
   first-pass/               the first pass at a landing page
   directions/               the landing page directions
-  for/[slug]/               the audience pages
-  projects/                 the directory
-  docs/                     the docs, in MDX
-  reference/lexicons/       the lexicon reference, generated from lexicons/
+  (site)/_not-ready/        parked until they're ready (see Status):
+    for/[slug]/             the audience pages
+    projects/               the directory
+    docs/                   the docs, in MDX
+    reference/lexicons/     the lexicon reference, generated from lexicons/
+  [...notReady]/            stands in at the parked pages' addresses, sending people on to
+                            docs.opensocial.fyi
   robots.ts, sitemap.ts
 src/components/
   sky/                      the day and night sky every page opens under

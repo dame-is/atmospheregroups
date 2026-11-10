@@ -28,6 +28,11 @@ export const PEOPLE: Record<PersonId, Person> = {
 
 export const MEMBER_COUNT = 214;
 
+// FriendCorp doesn't support the standard, so the club can't bring its member
+// list out: it starts again, and people join the new group one by one. This
+// is how many have by the morning after, half the club.
+export const JOINED_COUNT = 107;
+
 export type AppId = "almanac" | "shutterbox";
 
 export const APPS: Record<AppId, { name: string; kind: string; color: string; glyph: string }> = {
@@ -91,34 +96,61 @@ export const SCRIPT: Item[] = [
   { id: "terms", kind: "terms" },
   msg("m3", "june", "19:09", "Wait. Our photos?", { big: true }),
   msg("m4", "you", "19:10", "Can we just leave?", { big: true }),
-  msg("m5", "maya", "19:11", "And lose everyone? And nine years of photos?", {
+  msg("m5", "maya", "19:11", "And start over? We did that in 2016, when the forum shut down.", {
     reactions: [{ icon: "sad", count: 9 }],
   }),
-  msg("m6", "lena", "19:12", "Not if the club has its own account.", { card: "link" }),
-  msg("m7", "maya", "19:14", "Okay. Let's move.", {
+  msg(
+    "m6",
+    "lena",
+    "19:12",
+    "We'd have to. FriendCorp won't let the member list out. But give the club its own account and this is the last time.",
+    { card: "link" },
+  ),
+  msg("m7", "maya", "19:14", "Okay. One last move.", {
     big: true,
     reactions: [{ icon: "heart", count: 14 }],
   }),
 
-  // 2. The move.
+  // 2. The move. Nothing comes out of FriendCorp with them: the club starts
+  // again, as a group with an account of its own.
   { id: "move", kind: "move", after: 1.2 },
 
-  // 3. The same group, out in the open, in whatever apps it likes.
+  // 3. The new group, out in the open, the morning after. People are still
+  // joining and the photos are the ones somebody saved. What's different is
+  // that other apps can read this group, so it's the last time they start over.
   { id: "d-wed", kind: "date", text: "Wednesday", after: 2 },
-  msg("m8", "priya", "08:14", "Everyone's here. Even the photo of Nia's dog eating chapter four.", {
-    reactions: [{ icon: "smile", count: 11 }],
-  }),
+  msg(
+    "m8",
+    "priya",
+    "08:14",
+    `${JOINED_COUNT} of us joined overnight. I'm texting the other half.`,
+    {
+      reactions: [{ icon: "smile", count: 11 }],
+    },
+  ),
   msg("m9", "nia", "08:20", "Thursday's in Almanac now. It already knew who's in the club.", {
     card: "event",
   }),
-  msg("m10", "june", "09:02", "And the photos are in Shutterbox. Nobody had to invite anyone.", {
-    card: "photos",
-  }),
-  msg("m11", "you", "09:05", "What if one of these apps goes bad?"),
+  msg(
+    "m10",
+    "june",
+    "09:02",
+    "I saved what photos I could. They're in Shutterbox now, Nia's dog eating chapter four included.",
+    {
+      card: "photos",
+    },
+  ),
+  msg(
+    "m11",
+    "you",
+    "09:05",
+    "What if one of these gets bought by a billionaire, or fills up with ads?",
+  ),
   msg("m12", "lena", "09:06", "We stop using it.\nThe group stays.", {
     big: true,
     reactions: [{ icon: "heart", count: 18 }],
   }),
+  msg("m12b", "maya", "09:08", "Good. I'm not starting over a third time."),
 
   // 4. The ending. Maya's message is what the pin bar holds. Then the members
   // think of other groups they know, one for each audience page, and Lena

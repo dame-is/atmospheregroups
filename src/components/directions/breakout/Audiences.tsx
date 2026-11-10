@@ -26,7 +26,7 @@ const DOORS = [
     word: "App makers",
     em: 8.12,
     tone: "sky",
-    line: "Add groups to your app without building membership from scratch. People arrive with their groups.",
+    line: "Add groups to your app without building membership from scratch. Plus, people can arrive into your app with their groups already setup.",
   },
 ] as const;
 
@@ -35,7 +35,7 @@ export function Audiences() {
     <section className={s.who} aria-labelledby="bo-who">
       <div className={s.head}>
         <h2 id="bo-who" className={s.title}>
-          Three ways in.
+          Three ways to start.
         </h2>
       </div>
       <ul className={s.doors}>

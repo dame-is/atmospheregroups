@@ -31,19 +31,22 @@ export function Once({ plays = false }: { plays?: boolean }) {
       data-plays={plays || undefined}
     >
       <div className={s.stage}>
-        <h2 id="bo-once" className={s.onceType} aria-label="Make it once." data-cue>
+        <h2 id="bo-once" className={s.onceType} aria-label="No more starting over." data-cue>
           <span className={s.line} aria-hidden="true">
             <span className={s.wd}>
-              <Letters text="Make" className={s.wl} />
+              <Letters text="No" className={s.wl} />
             </span>{" "}
             <span className={s.wd}>
-              <Letters text="it" className={s.wl} from={5} />
+              <Letters text="more" className={s.wl} from={3} />
             </span>
           </span>
-          <span className={`${s.line} ${s.low}`} aria-hidden="true">
+          <span className={`${s.line} ${s.second}`} aria-hidden="true">
             <span className={s.wd}>
-              <Letters text="once" className={s.wl} from={7} />
-              <span className={`${s.wl} ${s.stop}`} style={{ "--i": 11 } as CSSProperties}>
+              <Letters text="starting" className={s.wl} from={8} />
+            </span>{" "}
+            <span className={s.wd}>
+              <Letters text="over" className={s.wl} from={17} />
+              <span className={`${s.wl} ${s.stop}`} style={{ "--i": 21 } as CSSProperties}>
                 .
               </span>
             </span>
@@ -51,7 +54,8 @@ export function Once({ plays = false }: { plays?: boolean }) {
         </h2>
         <div className={s.onceFoot}>
           <p className={s.note}>
-            Start a group one time. It gets an account of its own, the way a person does.
+            When you make a group with Open Social, it's built to last. The group gets an account of
+            its own that's controlled by its people, not by a platform.
           </p>
           <ul className={s.made} aria-label="What the group's account holds">
             {made.map((m, i) => (
@@ -88,6 +92,15 @@ function Band({ items }: { items: string[] }) {
   );
 }
 
+// The second statement's words, in the three pieces the playing version sets
+// them in, and the note under it. Both versions read these, so a change of
+// wording reaches both. A change of length still means fitting each again, in
+// statements.module.css.
+const SURF = { lead: "Surf", rest: "the web,", last: "together." };
+const SURF_LINE = `${SURF.lead} ${SURF.rest} ${SURF.last}`;
+const SURF_NOTE =
+  "The same group shows up in every app that supports the standard. Reading app, calendar, photos, chat, your own site.";
+
 export function Anywhere() {
   const ref = useScene<HTMLElement>("sticky", (p, el) => {
     setVars(el, { "--a": easeInOut(span(p, 0.04, 0.92)), "--b": p });
@@ -99,21 +112,20 @@ export function Anywhere() {
         <div className={s.anyMid}>
           <Band items={APPS} />
           <h2 id="bo-any" className={s.anyType}>
-            <span className={s.anyLine}>Take it anywhere.</span>
+            <span className={s.anyLine}>{SURF_LINE}</span>
           </h2>
         </div>
-        <p className={s.anyNote}>
-          The same group shows up in every app that supports the standard. Reading app, calendar,
-          photos, chat, your own site.
-        </p>
+        <p className={s.anyNote}>{SURF_NOTE}</p>
       </div>
     </section>
   );
 }
 
 // The same statement, playing on its own. Nothing travels sideways as you
-// scroll down: the line is set in two halves that come in from either side
-// and stop where they can be read, with the app names between them.
+// scroll down: the line is set in two halves, "Surf the web," and
+// "together.", that come in from either side and stop where they can be
+// read, with the app names between them. On a phone the first half takes two
+// rows.
 export function AnywherePlays() {
   const ref = useScene<HTMLElement>(
     "plays",
@@ -130,19 +142,17 @@ export function AnywherePlays() {
   return (
     <section ref={ref} className={s.go} aria-labelledby="bo-any">
       <div className={s.stage}>
-        <h2 id="bo-any" className={s.goType} aria-label="Take it anywhere." data-cue>
+        <h2 id="bo-any" className={s.goType} aria-label={SURF_LINE} data-cue>
           <span className={`${s.goLine} ${s.goFirst}`} aria-hidden="true">
-            Take it
+            <span className={s.goWord}>{SURF.lead}</span>{" "}
+            <span className={s.goWord}>{SURF.rest}</span>
           </span>
           <Band items={APPS} />
           <span className={`${s.goLine} ${s.goLast}`} aria-hidden="true">
-            anywhere.
+            {SURF.last}
           </span>
         </h2>
-        <p className={s.anyNote}>
-          The same group shows up in every app that supports the standard. Reading app, calendar,
-          photos, chat, your own site.
-        </p>
+        <p className={s.anyNote}>{SURF_NOTE}</p>
       </div>
     </section>
   );

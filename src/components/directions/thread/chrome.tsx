@@ -293,9 +293,9 @@ export function MoveItem() {
       </span>
       <p className={s.moveText}>Overdue Book Club has its own account now.</p>
       <p className={s.moveMeta}>
-        {MEMBER_COUNT}&nbsp;members came along
+        A&nbsp;fresh start
         <Dot />
-        9&nbsp;years of photos
+        {MEMBER_COUNT}&nbsp;invites sent
         <Dot />
         same&nbsp;admins
       </p>

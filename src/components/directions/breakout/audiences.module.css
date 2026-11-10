@@ -92,7 +92,9 @@
 }
 
 .line {
-  max-width: 34ch;
+  /* Wide enough that the longest of the three lines sets in three rows, so
+     the link under it stays clear of the word. */
+  max-width: 44ch;
   font-size: clamp(17px, 1.45vw, 22px);
   line-height: 1.22;
   font-variation-settings:

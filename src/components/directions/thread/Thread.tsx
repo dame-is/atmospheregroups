@@ -1,9 +1,11 @@
 "use client";
 
 // Direction "Thread": the landing page is a group chat, and it plays on its
-// own. Overdue Book Club starts inside FriendCorp, gets its own account,
-// and carries on under open sky, in whatever apps its members pick. Sketch
-// copy, for Dame to rewrite.
+// own. Overdue Book Club starts inside FriendCorp, which doesn't support the
+// standard, so nothing comes out with it: the club starts over as a group
+// with an account of its own, for what should be the last time, and carries
+// on under open sky in whatever apps its members pick. Sketch copy, for Dame
+// to rewrite.
 //
 // How it moves: messages arrive on a clock (see script.ts), with typing
 // bubbles first, like watching a real group chat. The chat is a plain
@@ -30,6 +32,7 @@ import { AdItem, FriendCorpBanner, FriendCorpChrome, MoveItem, Sky, TermsItem } 
 import { Avatar, Dot, GroupMark, Icon } from "./parts";
 import {
   DECAY_SHARES,
+  JOINED_COUNT,
   type Line,
   MEMBER_COUNT,
   type Msg,
@@ -48,6 +51,9 @@ const TIMED = timeline(SCRIPT);
 const atOf = (id: string) => TIMED.find((t) => t.item.id === id)?.at ?? 0;
 const MOVE_AT = atOf("move");
 const PIN_AT = atOf("m13");
+// When the header starts counting the new group's members: once Priya has
+// said how many have joined.
+const JOINED_AT = atOf("m8");
 const END = TIMED[TIMED.length - 1].at;
 const SPLIT = TIMED.findIndex((t) => t.item.id === "move");
 const DECAY_AT = DECAY_SHARES.map((f) => f * MOVE_AT);
@@ -258,6 +264,7 @@ export function Thread() {
   const ended = now >= END;
   const open = calm ? scrolledOpen : now >= MOVE_AT;
   const pinned = !calm && now >= PIN_AT;
+  const joined = calm ? scrolledOpen : now >= JOINED_AT;
   // The end: the conversation steps back behind the pages Lena shared.
   const focus = !calm && ended && atEnd;
   const decay = open ? 0 : DECAY_AT.filter((b) => now >= b).length;
@@ -421,8 +428,12 @@ export function Thread() {
                 <span className={s.title}>{GROUP_NAME}</span>
                 <span className={s.sub}>
                   <span className={s.own}>Its own account</span>
-                  <Dot />
-                  {MEMBER_COUNT} members
+                  {joined && (
+                    <>
+                      <Dot />
+                      {JOINED_COUNT} members
+                    </>
+                  )}
                 </span>
               </span>
             </p>
