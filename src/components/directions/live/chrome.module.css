@@ -693,6 +693,8 @@ button.face:hover {
 
 .roles {
   display: grid;
+  /* A row is never wider than the sheet: the name gives way, not the roles. */
+  grid-template-columns: minmax(0, 1fr);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -951,6 +953,17 @@ button.face:hover {
     pointer-events: auto;
   }
 
+  /* While FriendCorp's walls are still coming down, the dock waits, so the
+     guide isn't read across the headline that's leaving. */
+  .dock {
+    transition: opacity 0.3s ease;
+  }
+
+  .unit[data-arriving] .dock {
+    visibility: hidden;
+    opacity: 0;
+  }
+
   .pager {
     display: flex;
     align-items: center;
@@ -1083,6 +1096,23 @@ button.face:hover {
 
   .detail {
     grid-column: 1;
+  }
+}
+
+/* The narrowest phones: a name takes two lines beside its roles rather than
+   be cut short. */
+@media (max-width: 359px) {
+  .roleRow {
+    gap: 8px;
+  }
+
+  .roleName {
+    white-space: normal;
+    line-height: 1.2;
+  }
+
+  .seg button {
+    padding: 0 8px;
   }
 }
 

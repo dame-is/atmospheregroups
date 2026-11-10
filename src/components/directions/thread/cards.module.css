@@ -523,7 +523,11 @@
     padding: 14px 15px 15px;
   }
 
+  /* More to tap than the one line of text, without moving anything: the
+     card around it is a link too, to somewhere else. */
   .quiet {
+    margin: -10px 0;
+    padding: 10px 0;
     font-size: 13px;
   }
 
