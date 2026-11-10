@@ -139,10 +139,8 @@
   color: var(--ink-3);
 }
 
-/* Where the button doesn't fit beside who's going, it drops under them. */
 .eventFoot {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
@@ -188,7 +186,6 @@
 
 .rsvp {
   flex: none;
-  margin-left: auto;
   white-space: nowrap;
   display: inline-flex;
   align-items: center;
@@ -268,17 +265,20 @@
   color: var(--ink-3);
 }
 
-/* The pinned standard, and the doors Lena sends. */
+/* The pinned standard, and the audience pages Lena shares at the end. */
 
 .standard,
-.door {
-  display: grid;
-  gap: 8px;
-  padding: 20px 22px 20px;
+.doors {
   background: linear-gradient(165deg, #ffffff 0%, #f0f6ff 100%);
   box-shadow:
     0 0 0 1.5px rgb(29 94 224 / 0.22),
     0 22px 50px -26px rgb(29 94 224 / 0.6);
+}
+
+.standard {
+  display: grid;
+  gap: 8px;
+  padding: 20px 22px 20px;
 }
 
 .bigTitle {
@@ -329,8 +329,7 @@
   transition: transform 0.25s var(--ease);
 }
 
-.standard:hover .go svg,
-.door:hover .go svg {
+.standard:hover .go svg {
   transform: translateX(3px);
 }
 
@@ -346,53 +345,164 @@
   color: var(--ink);
 }
 
+/* Three links in one card, each a row that reaches the card's edges. */
+
+.doors {
+  --inset: 22px;
+  padding: 16px 0 4px;
+}
+
+.doors > .domain {
+  padding: 0 var(--inset) 12px;
+}
+
+.doorList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.doorList li {
+  border-top: 1px solid var(--line);
+}
+
 .door {
-  transition: transform 0.25s var(--ease);
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 14px var(--inset) 15px;
+  color: inherit;
+  text-decoration: none;
+  transition: background-color 0.2s ease;
 }
 
 .door:hover {
-  transform: translateY(-2px);
+  background: rgb(29 94 224 / 0.06);
 }
 
+.door:focus-visible {
+  outline: 2.5px solid var(--you);
+  outline-offset: -4px;
+  border-radius: 14px;
+}
+
+.doorText {
+  display: grid;
+  gap: 3px;
+  flex: 1;
+  min-width: 0;
+}
+
+.doorArrow {
+  color: var(--you);
+  font-size: 18px;
+  transition: transform 0.25s var(--ease);
+}
+
+.door:hover .doorArrow {
+  transform: translateX(3px);
+}
+
+/* On a phone the cards come down a size with the rest of the chat. */
 @media (max-width: 720px) {
   .card {
-    padding: 14px 14px 15px;
-    border-radius: 18px;
-    font-size: 14.5px;
+    padding: 12px 13px 13px;
+    border-radius: 16px;
+    font-size: 14px;
+  }
+
+  .from {
+    margin-bottom: 10px;
+    font-size: 13px;
+  }
+
+  .glyph {
+    width: 20px;
+    height: 20px;
+    border-radius: 6px;
+    font-size: 11px;
+  }
+
+  .title {
+    font-size: 1rem;
+  }
+
+  .domain {
+    font-size: 12.5px;
+  }
+
+  .desc {
+    font-size: 0.875rem;
+    line-height: 1.4;
+  }
+
+  .bigTitle {
+    font-size: 1.3125rem;
   }
 
   .link {
     padding: 0;
   }
 
+  .linkArt {
+    height: 88px;
+  }
+
   .linkBody {
-    padding: 12px 14px 15px;
+    gap: 4px;
+    padding: 10px 13px 13px;
   }
 
   .photos {
-    padding: 10px;
+    padding: 9px;
   }
 
-  .date {
-    width: 62px;
+  .grid {
+    border-radius: 10px;
+    aspect-ratio: 16 / 9;
   }
 
-  .date strong {
-    font-size: 27px;
+  .more {
+    font-size: 18px;
+  }
+
+  .caption {
+    margin-top: 8px;
+    font-size: 13px;
   }
 
   .event {
     gap: 12px;
   }
 
+  .date {
+    width: 54px;
+    padding: 7px 0 8px;
+    border-radius: 12px;
+    font-size: 12px;
+  }
+
+  .date strong {
+    font-size: 24px;
+  }
+
+  .detail {
+    margin-top: 4px;
+  }
+
+  .eventFoot {
+    margin-top: 12px;
+    padding-top: 11px;
+  }
+
   .rsvp {
-    height: 44px;
-    padding: 0 16px;
-    font-size: 14.5px;
+    height: 40px;
+    padding: 0 15px;
+    font-size: 14px;
   }
 
   .mini {
-    --av: 27px;
+    --av: 25px;
     margin-left: -6px;
   }
 
@@ -404,25 +514,38 @@
     gap: 8px;
   }
 
-  .standard,
-  .door {
-    padding: 16px 16px 17px;
+  .count {
+    font-size: 13px;
   }
 
-  /* More to tap than the one line of text, without moving anything. */
+  .standard {
+    gap: 6px;
+    padding: 14px 15px 15px;
+  }
+
   .quiet {
-    margin: -10px 0;
-    padding: 10px 0;
-  }
-}
-
-/* Narrower phones: the card's foot closes up, so Going stays on its row. */
-@media (max-width: 389px) {
-  .eventFoot {
-    gap: 8px;
+    font-size: 13px;
   }
 
-  .rsvp {
-    padding: 0 12px;
+  .doors {
+    --inset: 15px;
+    padding: 13px 0 2px;
+  }
+
+  .doors > .domain {
+    padding-bottom: 10px;
+  }
+
+  .door {
+    gap: 12px;
+    padding: 11px var(--inset) 12px;
+  }
+
+  .doorText {
+    gap: 2px;
+  }
+
+  .doorArrow {
+    font-size: 16px;
   }
 }

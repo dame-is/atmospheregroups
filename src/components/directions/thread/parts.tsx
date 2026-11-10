@@ -45,6 +45,8 @@ const ICONS = {
   down: <path d="M12 5v13M6.5 12.5 12 18l5.5-5.5" />,
   skip: <path d="M5.5 6.5 12 12l-6.5 5.5ZM12.5 6.5 19 12l-6.5 5.5Z" />,
   replay: <path d="M5 12a7 7 0 1 0 2.1-5M5 4.5V9h4.5" />,
+  pause: <path d="M8.5 6.5v11M15.5 6.5v11" strokeWidth="2.8" />,
+  resume: <path d="M8.5 6v12l9.5-6-9.5-6Z" fill="currentColor" />,
   send: <path d="M12 19V6M6.5 11 12 5.5l5.5 5.5" />,
   book: (
     <>

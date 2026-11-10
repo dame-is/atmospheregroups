@@ -12,24 +12,24 @@
 // shows the rest at once; Replay starts over. The clock waits while the tab
 // is hidden. With reduced motion, the whole conversation is there from the
 // start, to scroll through.
+//
+// The reader watches from start to finish, and nobody in the chat turns to
+// them. The ways further into the site are links the members share with each
+// other: the standard, pinned, and at the end a page for each audience.
+//
+// Where a chat app has a box to write in, this has the guide: the page's own
+// line to the reader, saying what's going on and what there is to do. While
+// the chat plays that's Pause, how far along it is, and Skip. When it's over,
+// the conversation dims behind the pages Lena shared, so those are what's
+// left to look at, and the guide says to pick one. Scrolling back up brings
+// the conversation back to full strength.
 
-import {
-  type CSSProperties,
-  type ReactNode,
-  useCallback,
-  useEffect,
-  useLayoutEffect,
-  useRef,
-  useState,
-} from "react";
-import { AUDIENCES } from "@/content/audiences";
-import { CardFor, DoorCard } from "./cards";
+import { type ReactNode, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { CardFor } from "./cards";
 import { AdItem, FriendCorpBanner, FriendCorpChrome, MoveItem, Sky, TermsItem } from "./chrome";
 import { Avatar, Dot, GroupMark, Icon } from "./parts";
 import {
   DECAY_SHARES,
-  DOORS,
-  type Door,
   type Line,
   MEMBER_COUNT,
   type Msg,
@@ -59,6 +59,8 @@ const EVENTS = [...new Set([...TIMED.flatMap((t) => [t.start, t.at]), ...DECAY_A
 const LEAD = 0.8;
 // Closer than this to the bottom, in px, counts as at the bottom.
 const NEAR = 48;
+// What the guide says once the chat is over. Draft, for Dame to rewrite.
+const PICK = "Pick the page that fits you.";
 
 const REACTION_NAMES: Record<ReactionIcon, string> = {
   heart: "heart",
@@ -122,7 +124,7 @@ function Message({ m, live, first }: { m: Msg; live: Live; first: boolean }) {
           {m.text ? (
             <button
               type="button"
-              className={m.big ? s.quote : s.bubble}
+              className={s.bubble}
               aria-pressed={mine}
               aria-describedby="th-react-hint"
               onClick={() => setMine((v) => !v)}
@@ -231,68 +233,9 @@ function Script({ now }: { now: number }) {
   );
 }
 
-interface Extra {
-  id: number;
-  door: Door;
-  who: "you" | "lena";
-  state: Live;
-}
-
-function ExtraRow({ e, first }: { e: Extra; first: boolean }) {
-  const audience = AUDIENCES.find((a) => a.slug === e.door.slug);
-  if (e.who === "you") {
-    return (
-      <div className={`${s.item} ${s.msg} ${s.you} ${s.first}`} data-live="shown">
-        <div className={s.body}>
-          <div className={s.content}>
-            <p className={s.meta}>
-              <span className={s.name}>You</span>
-              <time className={s.time}>now</time>
-            </p>
-            <p className={s.bubble}>{e.door.said}</p>
-          </div>
-        </div>
-      </div>
-    );
-  }
-  const cls = `${s.item} ${s.msg} ${s.them} ${first ? s.first : s.cont}`;
-  if (e.state === "typing") {
-    return (
-      <div className={cls} data-live="typing">
-        <Typing person={PEOPLE.lena} />
-      </div>
-    );
-  }
-  return (
-    <div className={cls} data-live="shown">
-      <div className={s.body}>
-        <div className={s.gutter}>
-          <Avatar person={PEOPLE.lena} />
-        </div>
-        <div className={s.content}>
-          <p className={s.meta}>
-            <span className={s.name}>Lena</span>
-            <time className={s.time}>now</time>
-          </p>
-          <p className={s.bubble}>{e.door.reply}</p>
-          {audience && (
-            <div className={s.cardWrap}>
-              <DoorCard door={e.door} title={audience.door.title} text={audience.door.text} />
-            </div>
-          )}
-        </div>
-      </div>
-    </div>
-  );
-}
-
 export function Thread() {
-  const rootRef = useRef<HTMLDivElement>(null);
   const vpRef = useRef<HTMLDivElement>(null);
   const colRef = useRef<HTMLDivElement>(null);
-  const chipsRef = useRef<HTMLFieldSetElement>(null);
-  const timers = useRef<number[]>([]);
-  const nextId = useRef(1);
   // Whether the chat keeps the newest message in view, and where it was
   // scrolled last, to tell the reader scrolling up from the chat scrolling
   // itself down.
@@ -302,9 +245,12 @@ export function Thread() {
   // Seconds into the conversation.
   const [now, setNow] = useState(0);
   const [calm, setCalm] = useState(false);
-  const [extras, setExtras] = useState<Extra[]>([]);
-  const [sent, setSent] = useState<Door["slug"][]>([]);
+  const [paused, setPaused] = useState(false);
   const [unread, setUnread] = useState(false);
+  // Whether the reader is at the newest message, or has scrolled back up.
+  const [atEnd, setAtEnd] = useState(true);
+  // How long is left of the wait the clock is in, kept across a pause.
+  const rest = useRef<{ now: number; left: number } | null>(null);
   // With reduced motion the conversation is all there from the start, and
   // where you've scrolled to says whether the group has moved out yet.
   const [scrolledOpen, setScrolledOpen] = useState(false);
@@ -312,6 +258,8 @@ export function Thread() {
   const ended = now >= END;
   const open = calm ? scrolledOpen : now >= MOVE_AT;
   const pinned = !calm && now >= PIN_AT;
+  // The end: the conversation steps back behind the pages Lena shared.
+  const focus = !calm && ended && atEnd;
   const decay = open ? 0 : DECAY_AT.filter((b) => now >= b).length;
 
   useEffect(() => {
@@ -320,6 +268,7 @@ export function Thread() {
       setCalm(mq.matches);
       if (mq.matches) {
         follow.current = false;
+        setAtEnd(false);
         setNow(END);
       }
     };
@@ -329,30 +278,39 @@ export function Thread() {
   }, []);
 
   // The clock: sleep until the next thing happens, and wait while the tab is
-  // hidden.
+  // hidden or the reader has paused.
   useEffect(() => {
-    if (calm) return;
+    if (calm || paused) return;
     const next = EVENTS.find((x) => x > now);
     if (next === undefined) return;
-    let left = (next - now + (now === 0 ? LEAD : 0)) * 1000;
+    let left =
+      rest.current?.now === now ? rest.current.left : (next - now + (now === 0 ? LEAD : 0)) * 1000;
     let from = 0;
     let timer = 0;
+    let running = false;
     const run = () => {
       from = performance.now();
+      running = true;
       timer = window.setTimeout(() => setNow(next), Math.max(0, left));
     };
-    const onVisibility = () => {
+    const stop = () => {
+      if (!running) return;
       window.clearTimeout(timer);
-      if (document.hidden) left -= performance.now() - from;
+      left -= performance.now() - from;
+      running = false;
+    };
+    const onVisibility = () => {
+      if (document.hidden) stop();
       else run();
     };
     if (!document.hidden) run();
     document.addEventListener("visibilitychange", onVisibility);
     return () => {
-      window.clearTimeout(timer);
+      stop();
+      rest.current = { now, left };
       document.removeEventListener("visibilitychange", onVisibility);
     };
-  }, [now, calm]);
+  }, [now, calm, paused]);
 
   // Something new arrived: keep it in view, unless the reader has scrolled
   // back up, in which case say so instead.
@@ -362,7 +320,7 @@ export function Thread() {
     if (!vp || calm) return;
     if (follow.current) vp.scrollTo({ top: vp.scrollHeight, behavior: "smooth" });
     else if (vp.scrollHeight - vp.scrollTop - vp.clientHeight > NEAR) setUnread(true);
-  }, [now, extras, calm]);
+  }, [now, calm]);
 
   // The chat's height also changes as fonts load and cards settle: stay at
   // the bottom through that.
@@ -374,20 +332,6 @@ export function Thread() {
       if (follow.current) vp.scrollTo({ top: vp.scrollHeight, behavior: "smooth" });
     });
     ro.observe(col);
-    return () => ro.disconnect();
-  }, []);
-
-  // Where the quick replies wrap onto a second row, keep the newest message
-  // above them.
-  useEffect(() => {
-    const chips = chipsRef.current;
-    const root = rootRef.current;
-    if (!chips || !root) return;
-    const ro = new ResizeObserver(() => {
-      const extra = Math.max(0, chips.offsetHeight - (chips.parentElement?.offsetHeight ?? 0));
-      root.style.setProperty("--chips-extra", `${extra}px`);
-    });
-    ro.observe(chips);
     return () => ro.disconnect();
   }, []);
 
@@ -403,6 +347,7 @@ export function Thread() {
       follow.current = false;
     }
     lastTop.current = vp.scrollTop;
+    setAtEnd(calm ? gap < NEAR : follow.current);
     if (calm) {
       const move = vp.querySelector("[data-move]");
       const mid = vp.getBoundingClientRect().top + vp.clientHeight * 0.55;
@@ -413,66 +358,41 @@ export function Thread() {
   const toBottom = () => {
     follow.current = true;
     setUnread(false);
-    vpRef.current?.scrollTo({ top: vpRef.current.scrollHeight, behavior: "smooth" });
+    setAtEnd(true);
+    vpRef.current?.scrollTo({
+      top: vpRef.current.scrollHeight,
+      behavior: calm ? "instant" : "smooth",
+    });
   };
 
   const skip = () => {
     follow.current = true;
+    setPaused(false);
+    setAtEnd(true);
     setNow(END);
   };
 
   const replay = () => {
-    for (const t of timers.current) window.clearTimeout(t);
-    timers.current = [];
     follow.current = true;
     lastTop.current = 0;
-    setExtras([]);
-    setSent([]);
+    setPaused(false);
     setUnread(false);
+    setAtEnd(true);
     setNow(0);
     vpRef.current?.scrollTo({ top: 0, behavior: "instant" });
   };
-
-  useEffect(() => {
-    const list = timers.current;
-    return () => {
-      for (const t of list) window.clearTimeout(t);
-    };
-  }, []);
-
-  const send = useCallback(
-    (door: Door) => {
-      setSent((x) => (x.includes(door.slug) ? x : [...x, door.slug]));
-      const id = nextId.current;
-      nextId.current += 2;
-      follow.current = true;
-      setExtras((x) => [...x, { id, door, who: "you", state: "shown" }]);
-      timers.current.push(
-        window.setTimeout(
-          () => setExtras((x) => [...x, { id: id + 1, door, who: "lena", state: "typing" }]),
-          calm ? 0 : 450,
-        ),
-        window.setTimeout(
-          () => setExtras((x) => x.map((e) => (e.id === id + 1 ? { ...e, state: "shown" } : e))),
-          calm ? 0 : 1700,
-        ),
-      );
-    },
-    [calm],
-  );
 
   const flag = (on: boolean) => (on ? "" : undefined);
 
   return (
     <div
-      ref={rootRef}
       className={s.root}
       data-mode={calm ? "static" : "live"}
       data-open={flag(open)}
       data-pinned={flag(pinned)}
-      data-ended={flag(ended)}
+      data-focus={flag(focus)}
+      data-paused={flag(paused)}
       data-ad={flag(!calm && decay >= 2)}
-      style={{ "--chips-extra": "0px" } as CSSProperties}
     >
       {/* The page's heading, for screen readers: the header and the chat
           already show the group, so there's no title card in the chat. */}
@@ -506,18 +426,6 @@ export function Thread() {
                 </span>
               </span>
             </p>
-            {!calm &&
-              (ended ? (
-                <button type="button" className={s.control} onClick={replay}>
-                  <Icon name="replay" />
-                  Replay
-                </button>
-              ) : (
-                <button type="button" className={s.control} onClick={skip}>
-                  Skip
-                  <Icon name="skip" />
-                </button>
-              ))}
           </div>
         </header>
 
@@ -533,11 +441,6 @@ export function Thread() {
         <div ref={vpRef} className={s.viewport} onScroll={onScroll}>
           <div ref={colRef} className={s.column} role="log" aria-label={`${GROUP_NAME} group chat`}>
             <Script now={now} />
-            <div className={s.extras}>
-              {extras.map((e, i) => (
-                <ExtraRow key={e.id} e={e} first={extras[i - 1]?.who !== e.who} />
-              ))}
-            </div>
           </div>
         </div>
 
@@ -552,33 +455,56 @@ export function Thread() {
           <Icon name="down" />
         </button>
 
-        <div className={s.composer}>
-          <div className={s.pill} aria-hidden="true">
-            <span className={s.phIn}>Write something to the group</span>
-            <span className={s.phOut}>Message {GROUP_NAME}</span>
-            <span className={s.boost}>Boost $4.99</span>
-            <span className={s.send}>
-              <Icon name="send" />
-            </span>
-          </div>
-          <fieldset ref={chipsRef} className={s.chips} inert={!ended}>
-            <legend className={s.vh}>Quick replies</legend>
-            {DOORS.map((d) => {
-              const picked = sent.includes(d.slug);
-              return (
+        {/* The guide. The button on its right is one button throughout, so
+            it keeps the keyboard's place when Skip turns into Replay. */}
+        <div className={s.dock}>
+          <div className={s.guide}>
+            {calm ? (
+              <p className={s.guideText} role="status">
+                {atEnd ? PICK : "Scroll to read the chat."}
+              </p>
+            ) : ended ? (
+              <p className={s.guideText} role="status">
+                {PICK}
+              </p>
+            ) : (
+              <>
                 <button
-                  key={d.slug}
                   type="button"
-                  className={s.chip}
-                  aria-pressed={picked}
-                  disabled={picked}
-                  onClick={() => send(d)}
+                  className={s.playBtn}
+                  aria-label={paused ? "Play" : "Pause"}
+                  onClick={() => setPaused((v) => !v)}
                 >
-                  {d.chip}
+                  <Icon name={paused ? "resume" : "pause"} />
                 </button>
-              );
-            })}
-          </fieldset>
+                <span className={s.track} aria-hidden="true">
+                  <span className={s.fill} style={{ transform: `scaleX(${now / END})` }} />
+                </span>
+              </>
+            )}
+            {calm ? (
+              !atEnd && (
+                <button type="button" className={s.control} onClick={toBottom}>
+                  Go to the end
+                  <Icon name="down" />
+                </button>
+              )
+            ) : (
+              <button type="button" className={s.control} onClick={ended ? replay : skip}>
+                {ended ? (
+                  <>
+                    <Icon name="replay" />
+                    Replay
+                  </>
+                ) : (
+                  <>
+                    Skip
+                    <Icon name="skip" />
+                  </>
+                )}
+              </button>
+            )}
+          </div>
         </div>
       </div>
     </div>
