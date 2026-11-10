@@ -38,7 +38,7 @@ export const APPS: Record<AppId, { name: string; kind: string; color: string; gl
 export type Reaction = { icon: ReactionIcon; count: number };
 export type ReactionIcon = "heart" | "smile" | "sad" | "sun";
 
-export type Card = "link" | "event" | "photos" | "standard";
+export type Card = "link" | "event" | "photos" | "standard" | "doors";
 
 interface Base {
   id: string;
@@ -53,6 +53,7 @@ export interface Msg extends Base {
   from: PersonId;
   time: string;
   text?: string;
+  // Set large. A line break in a big line's text is kept.
   big?: boolean;
   card?: Card;
   reactions?: Reaction[];
@@ -114,19 +115,20 @@ export const SCRIPT: Item[] = [
     card: "photos",
   }),
   msg("m11", "you", "09:05", "What if one of these apps goes bad?"),
-  msg("m12", "lena", "09:06", "We stop using it. The group stays.", {
+  msg("m12", "lena", "09:06", "We stop using it.\nThe group stays.", {
     big: true,
     reactions: [{ icon: "heart", count: 18 }],
   }),
 
-  // 4. The ending. Maya's message is what the pin bar holds.
+  // 4. The ending. Maya's message is what the pin bar holds. Then the members
+  // think of other groups they know, one for each audience page, and Lena
+  // shares those pages. Nobody in the chat speaks to the reader: the ways in
+  // are links members send each other, there to follow like any other.
   msg("m13", "maya", "09:10", "For anyone who asks how we did it.", { card: "standard" }),
-  msg(
-    "m14",
-    "lena",
-    "09:11",
-    "Want this for your own group? Tell me who you are and I'll send you the right page.",
-  ),
+  msg("m14", "june", "09:12", "My sister wants this for the family chat."),
+  msg("m15", "nia", "09:13", "Matchbox Coffee asked me too, for their regulars."),
+  msg("m16", "priya", "09:15", "And my brother wants run clubs in his running app."),
+  msg("m17", "lena", "09:16", "There's a page for each of them.", { card: "doors" }),
 ];
 
 // How long a reader needs with an item before the next one starts, in seconds.
@@ -176,32 +178,3 @@ export function timeline(items: Item[]): Timed[] {
 // time before the move, one more ad, upsell or nag turns up around the chat
 // (see FriendCorpChrome). The move clears them all away.
 export const DECAY_SHARES = [0.06, 0.18, 0.32, 0.46, 0.6, 0.74, 0.86];
-
-// The quick replies at the end: the three doors.
-export interface Door {
-  slug: "friends-and-family" | "organizers" | "builders";
-  chip: string;
-  said: string;
-  reply: string;
-}
-
-export const DOORS: Door[] = [
-  {
-    slug: "friends-and-family",
-    chip: "Friends & family",
-    said: "Mine's friends and family.",
-    reply: "Then start here. It walks through a group a lot like ours.",
-  },
-  {
-    slug: "organizers",
-    chip: "Organizers",
-    said: "I organize a community group.",
-    reply: "You'll want this one. It's written for people who run groups.",
-  },
-  {
-    slug: "builders",
-    chip: "App makers",
-    said: "I make apps.",
-    reply: "This is the page for app makers. The standard is pinned up top, too.",
-  },
-];
