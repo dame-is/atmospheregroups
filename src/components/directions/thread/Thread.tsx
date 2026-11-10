@@ -12,24 +12,17 @@
 // shows the rest at once; Replay starts over. The clock waits while the tab
 // is hidden. With reduced motion, the whole conversation is there from the
 // start, to scroll through.
+//
+// The reader watches from start to finish, and nobody in the chat turns to
+// them. The ways further into the site are links the members share with each
+// other: the standard, pinned, and at the end a page for each audience.
 
-import {
-  type CSSProperties,
-  type ReactNode,
-  useCallback,
-  useEffect,
-  useLayoutEffect,
-  useRef,
-  useState,
-} from "react";
-import { AUDIENCES } from "@/content/audiences";
-import { CardFor, DoorCard } from "./cards";
+import { type ReactNode, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { CardFor } from "./cards";
 import { AdItem, FriendCorpBanner, FriendCorpChrome, MoveItem, Sky, TermsItem } from "./chrome";
 import { Avatar, Dot, GroupMark, Icon } from "./parts";
 import {
   DECAY_SHARES,
-  DOORS,
-  type Door,
   type Line,
   MEMBER_COUNT,
   type Msg,
@@ -231,68 +224,9 @@ function Script({ now }: { now: number }) {
   );
 }
 
-interface Extra {
-  id: number;
-  door: Door;
-  who: "you" | "lena";
-  state: Live;
-}
-
-function ExtraRow({ e, first }: { e: Extra; first: boolean }) {
-  const audience = AUDIENCES.find((a) => a.slug === e.door.slug);
-  if (e.who === "you") {
-    return (
-      <div className={`${s.item} ${s.msg} ${s.you} ${s.first}`} data-live="shown">
-        <div className={s.body}>
-          <div className={s.content}>
-            <p className={s.meta}>
-              <span className={s.name}>You</span>
-              <time className={s.time}>now</time>
-            </p>
-            <p className={s.bubble}>{e.door.said}</p>
-          </div>
-        </div>
-      </div>
-    );
-  }
-  const cls = `${s.item} ${s.msg} ${s.them} ${first ? s.first : s.cont}`;
-  if (e.state === "typing") {
-    return (
-      <div className={cls} data-live="typing">
-        <Typing person={PEOPLE.lena} />
-      </div>
-    );
-  }
-  return (
-    <div className={cls} data-live="shown">
-      <div className={s.body}>
-        <div className={s.gutter}>
-          <Avatar person={PEOPLE.lena} />
-        </div>
-        <div className={s.content}>
-          <p className={s.meta}>
-            <span className={s.name}>Lena</span>
-            <time className={s.time}>now</time>
-          </p>
-          <p className={s.bubble}>{e.door.reply}</p>
-          {audience && (
-            <div className={s.cardWrap}>
-              <DoorCard door={e.door} title={audience.door.title} text={audience.door.text} />
-            </div>
-          )}
-        </div>
-      </div>
-    </div>
-  );
-}
-
 export function Thread() {
-  const rootRef = useRef<HTMLDivElement>(null);
   const vpRef = useRef<HTMLDivElement>(null);
   const colRef = useRef<HTMLDivElement>(null);
-  const chipsRef = useRef<HTMLFieldSetElement>(null);
-  const timers = useRef<number[]>([]);
-  const nextId = useRef(1);
   // Whether the chat keeps the newest message in view, and where it was
   // scrolled last, to tell the reader scrolling up from the chat scrolling
   // itself down.
@@ -302,8 +236,6 @@ export function Thread() {
   // Seconds into the conversation.
   const [now, setNow] = useState(0);
   const [calm, setCalm] = useState(false);
-  const [extras, setExtras] = useState<Extra[]>([]);
-  const [sent, setSent] = useState<Door["slug"][]>([]);
   const [unread, setUnread] = useState(false);
   // With reduced motion the conversation is all there from the start, and
   // where you've scrolled to says whether the group has moved out yet.
@@ -362,7 +294,7 @@ export function Thread() {
     if (!vp || calm) return;
     if (follow.current) vp.scrollTo({ top: vp.scrollHeight, behavior: "smooth" });
     else if (vp.scrollHeight - vp.scrollTop - vp.clientHeight > NEAR) setUnread(true);
-  }, [now, extras, calm]);
+  }, [now, calm]);
 
   // The chat's height also changes as fonts load and cards settle: stay at
   // the bottom through that.
@@ -374,20 +306,6 @@ export function Thread() {
       if (follow.current) vp.scrollTo({ top: vp.scrollHeight, behavior: "smooth" });
     });
     ro.observe(col);
-    return () => ro.disconnect();
-  }, []);
-
-  // Where the quick replies wrap onto a second row, keep the newest message
-  // above them.
-  useEffect(() => {
-    const chips = chipsRef.current;
-    const root = rootRef.current;
-    if (!chips || !root) return;
-    const ro = new ResizeObserver(() => {
-      const extra = Math.max(0, chips.offsetHeight - (chips.parentElement?.offsetHeight ?? 0));
-      root.style.setProperty("--chips-extra", `${extra}px`);
-    });
-    ro.observe(chips);
     return () => ro.disconnect();
   }, []);
 
@@ -422,57 +340,22 @@ export function Thread() {
   };
 
   const replay = () => {
-    for (const t of timers.current) window.clearTimeout(t);
-    timers.current = [];
     follow.current = true;
     lastTop.current = 0;
-    setExtras([]);
-    setSent([]);
     setUnread(false);
     setNow(0);
     vpRef.current?.scrollTo({ top: 0, behavior: "instant" });
   };
 
-  useEffect(() => {
-    const list = timers.current;
-    return () => {
-      for (const t of list) window.clearTimeout(t);
-    };
-  }, []);
-
-  const send = useCallback(
-    (door: Door) => {
-      setSent((x) => (x.includes(door.slug) ? x : [...x, door.slug]));
-      const id = nextId.current;
-      nextId.current += 2;
-      follow.current = true;
-      setExtras((x) => [...x, { id, door, who: "you", state: "shown" }]);
-      timers.current.push(
-        window.setTimeout(
-          () => setExtras((x) => [...x, { id: id + 1, door, who: "lena", state: "typing" }]),
-          calm ? 0 : 450,
-        ),
-        window.setTimeout(
-          () => setExtras((x) => x.map((e) => (e.id === id + 1 ? { ...e, state: "shown" } : e))),
-          calm ? 0 : 1700,
-        ),
-      );
-    },
-    [calm],
-  );
-
   const flag = (on: boolean) => (on ? "" : undefined);
 
   return (
     <div
-      ref={rootRef}
       className={s.root}
       data-mode={calm ? "static" : "live"}
       data-open={flag(open)}
       data-pinned={flag(pinned)}
-      data-ended={flag(ended)}
       data-ad={flag(!calm && decay >= 2)}
-      style={{ "--chips-extra": "0px" } as CSSProperties}
     >
       {/* The page's heading, for screen readers: the header and the chat
           already show the group, so there's no title card in the chat. */}
@@ -533,11 +416,6 @@ export function Thread() {
         <div ref={vpRef} className={s.viewport} onScroll={onScroll}>
           <div ref={colRef} className={s.column} role="log" aria-label={`${GROUP_NAME} group chat`}>
             <Script now={now} />
-            <div className={s.extras}>
-              {extras.map((e, i) => (
-                <ExtraRow key={e.id} e={e} first={extras[i - 1]?.who !== e.who} />
-              ))}
-            </div>
           </div>
         </div>
 
@@ -552,8 +430,10 @@ export function Thread() {
           <Icon name="down" />
         </button>
 
-        <div className={s.composer}>
-          <div className={s.pill} aria-hidden="true">
+        {/* The composer is part of the picture: the reader watches, and the
+            chat never asks them to write. */}
+        <div className={s.composer} aria-hidden="true">
+          <div className={s.pill}>
             <span className={s.phIn}>Write something to the group</span>
             <span className={s.phOut}>Message {GROUP_NAME}</span>
             <span className={s.boost}>Boost $4.99</span>
@@ -561,24 +441,6 @@ export function Thread() {
               <Icon name="send" />
             </span>
           </div>
-          <fieldset ref={chipsRef} className={s.chips} inert={!ended}>
-            <legend className={s.vh}>Quick replies</legend>
-            {DOORS.map((d) => {
-              const picked = sent.includes(d.slug);
-              return (
-                <button
-                  key={d.slug}
-                  type="button"
-                  className={s.chip}
-                  aria-pressed={picked}
-                  disabled={picked}
-                  onClick={() => send(d)}
-                >
-                  {d.chip}
-                </button>
-              );
-            })}
-          </fieldset>
         </div>
       </div>
     </div>
