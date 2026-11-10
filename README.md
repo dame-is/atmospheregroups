@@ -37,10 +37,12 @@ Commons, Flight), each in its own folder under `src/app/directions/` and
 `src/components/directions/`, with a switcher pinned to the bottom of each. Flight's folder
 and address are still `live`, from its first name, until its name is settled. Orbit plays on
 its own like a set of stories; the first Orbit, where scrolling moves the story along, is
-kept at `/directions/orbit-scroll/`, off the switcher and the list. Thread is a group chat
-that plays on its own, with Skip and Replay; you scroll back through it like any chat.
-They're sketches with placeholder copy, kept out of the sitemap and marked noindex. For now
-the home page, `/`, shows the same list as `/directions/`
+kept at `/directions/orbit-scroll/`, off the switcher and the list. On a phone, where the
+text sits under the picture, each chapter's picture fits in the room above its own text, and
+opening Start here sets the text aside so the three ways in have the screen. Thread is a
+group chat that plays on its own, with Skip and Replay; you scroll back through it like any
+chat. They're sketches with placeholder copy, kept out of the sitemap and marked noindex.
+For now the home page, `/`, shows the same list as `/directions/`
 (`src/components/directions/DirectionsIndex.tsx`): the five directions' numbers and names and
 nothing else, so it can be sent to someone to try them. It's marked noindex too, and links
 nowhere else on the site; the first pass, the audience pages and the docs are reached by

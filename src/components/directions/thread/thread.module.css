@@ -923,6 +923,18 @@
   }
 }
 
+/* Narrower phones: the header closes up and its name sets a little narrower,
+   so the group's name and the line under it aren't cut short beside Skip. */
+@media (max-width: 389px) {
+  .headerInner {
+    gap: 8px;
+  }
+
+  .title {
+    font-stretch: 90%;
+  }
+}
+
 /* Pinned at the end: the standard. */
 
 .pinbar {
@@ -1731,6 +1743,13 @@ button.bubble:active,
   }
 }
 
+@media (max-width: 389px) {
+  .control {
+    gap: 4px;
+    padding: 0 10px;
+  }
+}
+
 /* The composer. */
 
 .composer {
@@ -1887,6 +1906,20 @@ button.bubble:active,
   transition:
     opacity 0.5s ease 0.15s,
     transform 0.6s var(--ease) 0.15s;
+}
+
+/* Once they're up, the chat ends above them however many rows they take, so
+   nothing scrolls behind the top row. */
+.root[data-ended] .viewport {
+  bottom: calc(var(--bottom) + var(--chips-extra));
+}
+
+.root[data-ended] .column {
+  padding-bottom: 22px;
+}
+
+.root[data-ended] .unread {
+  bottom: calc(var(--bottom) + var(--chips-extra) + 10px);
 }
 
 .chip {

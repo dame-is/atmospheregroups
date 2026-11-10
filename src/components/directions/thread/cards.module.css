@@ -139,8 +139,10 @@
   color: var(--ink-3);
 }
 
+/* Where the button doesn't fit beside who's going, it drops under them. */
 .eventFoot {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
@@ -186,6 +188,7 @@
 
 .rsvp {
   flex: none;
+  margin-left: auto;
   white-space: nowrap;
   display: inline-flex;
   align-items: center;
@@ -404,5 +407,22 @@
   .standard,
   .door {
     padding: 16px 16px 17px;
+  }
+
+  /* More to tap than the one line of text, without moving anything. */
+  .quiet {
+    margin: -10px 0;
+    padding: 10px 0;
+  }
+}
+
+/* Narrower phones: the card's foot closes up, so Going stays on its row. */
+@media (max-width: 389px) {
+  .eventFoot {
+    gap: 8px;
+  }
+
+  .rsvp {
+    padding: 0 12px;
   }
 }
