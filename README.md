@@ -30,6 +30,15 @@ are built, with draft copy. The projects
 listed are placeholders until the team picks them. The docs are a stub that points at the
 proposal and the old docs, and no content from the old site has moved in yet.
 
+For now the site shows only the landing page directions and the first pass. The docs, the
+lexicon reference, the audience pages and the projects directory aren't ready, so their
+pages are parked in `src/app/(site)/_not-ready/`, which isn't a route, and their addresses
+send people to [docs.opensocial.fyi](https://docs.opensocial.fyi) instead
+(`src/app/[...notReady]/page.tsx`). The links in the directions keep their real addresses,
+so they need no change when the pages come back. To bring a section back, move its folder
+into `src/app/(site)/`, take its addresses out of the list in that page, and add it back to
+`src/app/sitemap.ts` if it belongs there.
+
 ## Design directions
 
 Six explorations for the landing page live at `/directions/` (Orbit, Thread, Breakout,
@@ -52,8 +61,8 @@ They're sketches with placeholder copy, kept out of the sitemap and marked noind
 the home page, `/`, shows the same list as `/directions/`
 (`src/components/directions/DirectionsIndex.tsx`): the directions' numbers and names and
 nothing else, so it can be sent to someone to try them. It's marked noindex too, and links
-nowhere else on the site; the first pass, the audience pages and the docs are reached by
-their addresses for now. Once a direction is picked, it becomes the landing page at `/`, and
+nowhere else on the site; the first pass is reached by its address for now. Once a
+direction is picked, it becomes the landing page at `/`, and
 the list stays at `/directions/`.
 
 The directions follow one made-up group, Overdue Book Club (`src/content/groups.ts` says
@@ -133,10 +142,13 @@ src/app/                    routes
   page.tsx                  the home page: for now, the list of directions
   first-pass/               the first pass at a landing page
   directions/               the landing page directions
-  for/[slug]/               the audience pages
-  projects/                 the directory
-  docs/                     the docs, in MDX
-  reference/lexicons/       the lexicon reference, generated from lexicons/
+  (site)/_not-ready/        parked until they're ready (see Status):
+    for/[slug]/             the audience pages
+    projects/               the directory
+    docs/                   the docs, in MDX
+    reference/lexicons/     the lexicon reference, generated from lexicons/
+  [...notReady]/            stands in at the parked pages' addresses, sending people on to
+                            docs.opensocial.fyi
   robots.ts, sitemap.ts
 src/components/
   sky/                      the day and night sky every page opens under

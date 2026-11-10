@@ -4,6 +4,11 @@ The reference pages under `/reference/lexicons/` are generated from lexicon sche
 fetched from the network and committed to this repo. Builds read the committed files and
 never touch the network.
 
+For now the reference is parked with the docs in `src/app/(site)/_not-ready/`, and its
+addresses send people to docs.opensocial.fyi (see the README's Status). Everything below
+still holds for when it comes back. Until then, a schema added with `pnpm lexicons add`
+gets an address that redirects, since the list of addresses reads the same files.
+
 ## Names
 
 The proposal names its lexicons `group.opensocial.*`. The opensocial.group domain can't

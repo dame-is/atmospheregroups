@@ -88,7 +88,16 @@ Most of what a docs and promo site needs works without these: search can run in 
 browser, data from the network can be fetched at build time, and a scheduled rebuild can
 keep it fresh.
 
-If redirects or headers are needed, they go in the host's own config (`vercel.json`
+A redirect can also be a page. `src/components/Redirect.tsx` puts a meta refresh in the
+page's HTML, which sends the browser on as soon as it loads, with or without JS, and
+replaces the location when a link inside the site leads there. That moves with the site and
+needs no host config, but it's a page that sends the browser on rather than an HTTP
+redirect, so crawlers and link previews see a page first. This is how the parked docs,
+reference, audience and projects addresses send people to docs.opensocial.fyi for now
+(`src/app/[...notReady]/page.tsx`). Next's own `redirect()` doesn't do this in a static
+export: it writes an empty page that only moves once its JS has loaded.
+
+If real HTTP redirects or headers are needed, they go in the host's own config (`vercel.json`
 on Vercel, `_redirects` and `_headers` on Cloudflare). Keep that list short, since it has
 to be rewritten when the site moves.
 
