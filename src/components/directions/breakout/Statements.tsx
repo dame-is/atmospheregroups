@@ -9,7 +9,8 @@ import { easeInOut, easeOut, setVars, span, useScene } from "./useScene";
 // Three statements, each with its own type behavior: a wave of weight, a
 // line that travels sideways past a band of app names, and a table of
 // numbers that widen into place. With `plays`, a statement runs on a clock
-// when it comes into view; without, scrolling moves it along.
+// when its type, marked data-cue, is on screen; without, scrolling moves it
+// along.
 
 export function Once({ plays = false }: { plays?: boolean }) {
   const ref = useScene<HTMLElement>(
@@ -30,7 +31,7 @@ export function Once({ plays = false }: { plays?: boolean }) {
       data-plays={plays || undefined}
     >
       <div className={s.stage}>
-        <h2 id="bo-once" className={s.onceType} aria-label="Make it once.">
+        <h2 id="bo-once" className={s.onceType} aria-label="Make it once." data-cue>
           <span className={s.line} aria-hidden="true">
             <span className={s.wd}>
               <Letters text="Make" className={s.wl} />
@@ -129,7 +130,7 @@ export function AnywherePlays() {
   return (
     <section ref={ref} className={s.go} aria-labelledby="bo-any">
       <div className={s.stage}>
-        <h2 id="bo-any" className={s.goType} aria-label="Take it anywhere.">
+        <h2 id="bo-any" className={s.goType} aria-label="Take it anywhere." data-cue>
           <span className={`${s.goLine} ${s.goFirst}`} aria-hidden="true">
             Take it
           </span>
@@ -169,7 +170,7 @@ export function Numbers({ plays = false }: { plays?: boolean }) {
         <h2 id="bo-nums" className={shared.srOnly}>
           One group. Three roles. 214 members. Every app.
         </h2>
-        <ol className={s.table} aria-hidden="true">
+        <ol className={s.table} aria-hidden="true" data-cue>
           {ROWS.map((row, k) => (
             <li key={row.unit} style={{ "--k": k } as CSSProperties}>
               <span className={s.num}>{row.n}</span>

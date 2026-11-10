@@ -160,10 +160,24 @@
   }
 }
 
+/* On a touch screen the line is always showing, so a door has to be tall
+   enough to hold it above the word. On a short screen (a phone on its side)
+   that makes the three of them taller than the screen instead of squeezing the
+   line onto the word. */
 @media (hover: none) {
   .reveal {
     opacity: 1;
     transform: none;
+  }
+
+  .who {
+    height: auto;
+    min-height: max(100svh, 660px);
+  }
+
+  .doors,
+  .doors li {
+    min-height: auto;
   }
 }
 

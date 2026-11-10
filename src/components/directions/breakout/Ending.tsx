@@ -48,9 +48,11 @@ export function Ending({ plays = false }: { plays?: boolean }) {
   const ref = useScene<HTMLElement>(
     plays ? "plays" : "end",
     (p, el) => {
-      setVars(el, { "--f": easeInOut(span(p, 0.25, 0.97)) });
+      // Scrolled, it waits until the type is well up the screen. Playing, it
+      // only starts once the type is on screen, so it fills straight away.
+      setVars(el, { "--f": easeInOut(plays ? p : span(p, 0.25, 0.97)) });
     },
-    2200,
+    1800,
   );
 
   return (
@@ -60,7 +62,7 @@ export function Ending({ plays = false }: { plays?: boolean }) {
         missing.
       </p>
 
-      <h2 id="bo-end" className={s.type} aria-label="The open social web">
+      <h2 id="bo-end" className={s.type} aria-label="The open social web" data-cue>
         <Lines lines={WIDE} className={s.wide} />
         <Lines lines={NARROW} className={s.narrow} />
       </h2>

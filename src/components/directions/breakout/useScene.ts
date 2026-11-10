@@ -103,12 +103,18 @@ export function prefersReducedMotion(): boolean {
   return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 
-// Plays a scene through once, over `ms`, the first time its top is well into
-// the viewport. Until the script gets here the CSS shows the scene finished,
-// so a scene that is already on screen or above it when the page loads (a
-// reload half way down) is left that way instead of being wound back in view.
+// Plays a scene through once, over `ms`, when most of its type is on screen.
+// The type is whatever the scene marks `data-cue`, or the whole scene. Waiting
+// for the type, not for the section's top edge, matters on a phone: a short
+// swipe brings a statement in a piece at a time, and it shouldn't have
+// finished playing before it has arrived.
+//
+// Until the script gets here the CSS shows the scene finished, so a scene
+// that is already on screen or above it when the page loads (a reload half
+// way down) is left that way instead of being wound back in view.
 function playOnce(el: HTMLElement, ms: number, update: (p: number) => void): () => void {
-  if (el.getBoundingClientRect().top < window.innerHeight * 0.75) return () => {};
+  const cue = el.querySelector<HTMLElement>("[data-cue]") ?? el;
+  if (cue.getBoundingClientRect().top < window.innerHeight * 0.75) return () => {};
   update(0);
   let raf = 0;
   let began = 0;
@@ -118,16 +124,17 @@ function playOnce(el: HTMLElement, ms: number, update: (p: number) => void): () 
     update(p);
     if (p < 1) raf = requestAnimationFrame(step);
   };
-  // The line it has to cross sits 35% up from the bottom of the viewport.
+  // Four fifths of it showing, or four fifths of the screen if it's taller than that.
+  const share = Math.min(0.8, (0.8 * window.innerHeight) / Math.max(1, cue.offsetHeight));
   const io = new IntersectionObserver(
     ([entry]) => {
-      if (!entry.isIntersecting) return;
+      if (!entry.isIntersecting || entry.intersectionRatio < share - 0.01) return;
       io.disconnect();
       raf = requestAnimationFrame(step);
     },
-    { rootMargin: "0px 0px -35% 0px" },
+    { threshold: share },
   );
-  io.observe(el);
+  io.observe(cue);
   return () => {
     io.disconnect();
     cancelAnimationFrame(raf);

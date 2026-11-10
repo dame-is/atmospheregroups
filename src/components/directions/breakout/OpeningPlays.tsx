@@ -20,8 +20,13 @@ const REST_MS = 350;
 const WAIT_MS = 1700;
 const OUT_MS = 3200;
 const BACK_MS = 1500;
-// How far a push gets, as a share of the full stretch: the first, then the rest.
-const PUSH = [0.07, 0.11];
+// How far a push gets, as a share of the full stretch: the first, then the
+// rest. That's for a wide screen, where the word ends at the widest the
+// typeface goes (151). On a phone it ends narrower, so the same share moves
+// it less, and a push is scaled up to make up for it.
+const PUSH = [0.09, 0.15];
+const WIDEST = 151;
+const NARROWEST = 25;
 // The slice of the scrolled timeline that has something moving in it.
 const FROM = 0.06;
 const TO = 0.88;
@@ -35,13 +40,15 @@ export function OpeningPlays() {
 
   useEffect(() => {
     const el = ref.current;
-    if (!el) return;
+    const stage = el?.firstElementChild;
+    if (!el || !stage) return;
     const reduced = prefersReducedMotion();
 
     let at = 0; // how far out the group is, 0 to 1
     let push = 0; // how hard the word is pushing right now
     let idle = -HOLD_MS; // ms into the current push; below 0 is the pause before it
     let pushes = 0;
+    let reach = 0; // how far the current push gets
     let auto = !reduced; // playing by itself, until the button is used
     let ready = false; // the typeface is in
     let gone = false;
@@ -65,6 +72,7 @@ export function OpeningPlays() {
         const d = dt / (goal ? OUT_MS : BACK_MS);
         at = goal ? Math.min(1, at + d) : Math.max(0, at - d);
         push = Math.max(0, push - dt / 1500);
+        reach = 0;
         if (at === 0) idle = -WAIT_MS / 2;
       } else if (at === 0) {
         // Shut in: push, pause, push.
@@ -72,6 +80,7 @@ export function OpeningPlays() {
         if (idle >= PUSH_MS) {
           pushes += 1;
           push = 0;
+          reach = 0;
           idle = -(auto ? REST_MS : WAIT_MS);
           if (auto && pushes >= PUSH.length) {
             auto = false;
@@ -79,7 +88,13 @@ export function OpeningPlays() {
             setOut(true);
           }
         } else if (idle > 0) {
-          const reach = PUSH[Math.min(pushes, PUSH.length - 1)];
+          if (!reach) {
+            const end = Number.parseFloat(getComputedStyle(stage).getPropertyValue("--wEnd"));
+            const span = Math.max(40, (end || WIDEST) - NARROWEST);
+            // Most of the way to the same ground: all of it bulges a small box too far.
+            const gain = 1 + 0.55 * ((WIDEST - NARROWEST) / span - 1);
+            reach = PUSH[Math.min(pushes, PUSH.length - 1)] * gain;
+          }
           push = reach * Math.sin((Math.PI * idle) / PUSH_MS) ** 2;
         }
       }

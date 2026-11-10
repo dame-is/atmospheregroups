@@ -219,14 +219,23 @@
 
 .go .stage {
   position: relative;
+  height: auto;
+  min-height: 100svh;
   padding-inline: 0;
 }
 
 .goType {
-  /* "anywhere." is 6.98em wide at full stretch, and sets the size. */
-  --fs: min(calc((100cqw - 2 * var(--m)) / 7.05), calc((100svh - var(--head) - 390px) / 1.45));
+  /* "anywhere." is 6.98em wide at full stretch, and sets the size. On a short
+     screen it stops shrinking at 9.5cqw and the statement gets taller. */
+  --fs: min(
+    calc((100cqw - 2 * var(--m)) / 7.05),
+    max(calc((100svh - var(--head) - 390px) / 1.45), 9.5cqw)
+  );
   align-self: center;
   margin: 0;
+  /* Room for the y of anywhere, which hangs below the line, so it never
+     lands on the note under it. */
+  padding-bottom: 0.24em;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: clamp(16px, 3.4svh, 36px);
@@ -349,8 +358,35 @@
   height: auto;
 }
 
+/* In the ordinary flow a statement can be taller than the screen. So on a
+   short screen, such as a phone on its side, the type keeps a size worth
+   reading and the page gets longer, where a pinned stage would have to shrink
+   the type to nothing to fit. */
 [data-plays] > .stage {
   position: relative;
+  height: auto;
+  min-height: 100svh;
+}
+
+@media (min-width: 561px) {
+  .once[data-plays] .onceType {
+    --fs: min(
+      calc((100cqw - 2 * var(--m)) / 4.1),
+      max(calc((100svh - var(--head) - 300px) / 1.4), 13cqw)
+    );
+  }
+}
+
+@media (min-width: 961px) {
+  .nums[data-plays] .num {
+    font-size: min(max(calc((100svh - var(--head) - 240px) / 4 / 0.8), 6cqw), 11.5cqw);
+  }
+}
+
+@media (min-width: 561px) and (max-width: 960px) {
+  .nums[data-plays] .num {
+    font-size: min(max(calc((100svh - var(--head) - 260px) / 4 / 0.8), 7.5cqw), 15cqw);
+  }
 }
 
 @media (max-width: 960px) {

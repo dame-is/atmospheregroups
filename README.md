@@ -53,9 +53,13 @@ of them travels sideways as you go down. The second, Breakout, on its own
 (`/directions/breakout-plays/`), is the same poster without that. The page scrolls like any
 other page and is six screens long, where the first is fourteen. The box opens by itself a few
 seconds after the page loads, and a button beside it puts the group back in and lets it out
-again. Each statement after that plays once, on a clock, when you reach it, and then holds
-still. With reduced motion, or without scripts, nothing plays and every statement is shown
-finished; with reduced motion the button still switches the box, without moving anything.
+again. Each statement after that plays once, on a clock, and then holds still. It waits until
+four fifths of its type is on screen, so a short swipe on a phone doesn't play it before it
+has arrived. On a short screen, such as a phone on its side, the statements keep a size worth
+reading and the page gets longer, and the opening's caption and buttons follow the box
+instead of sitting in the corners. With reduced motion, or without scripts, nothing plays and
+every statement is shown finished; with reduced motion the button still switches the box,
+without moving anything.
 Both versions are built from the same parts in
 `src/components/directions/breakout/`; `useScene.ts` moves a scene either by the scroll
 position or by the clock.
