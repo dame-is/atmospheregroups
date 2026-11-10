@@ -139,8 +139,12 @@
     scale 0.15s ease;
 }
 
-.btn:hover {
-  background: var(--yellow);
+/* Only where there's a pointer to hover with: on a touch screen the last
+   button tapped would stay yellow. */
+@media (hover: hover) {
+  .btn:hover {
+    background: var(--yellow);
+  }
 }
 
 .btn:active {
@@ -677,7 +681,10 @@
     display: flex;
     gap: 22px;
     margin: 0 -16px;
-    padding: 36px 28px 28px;
+    /* Room below for the cards that hang low and tilted. Without it the row
+       scrolls a few pixels up and down, and takes the swipe that should
+       scroll the page. */
+    padding: 36px 28px 36px;
     overflow-x: auto;
     overscroll-behavior-x: contain;
     scroll-snap-type: x mandatory;

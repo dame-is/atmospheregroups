@@ -25,6 +25,10 @@ import t from "./steps.module.css";
 // choosing a chapter from the bar, and opening a link to one (#breakout)
 // all stop the story where they land, until Play. With reduced motion it
 // doesn't play by itself; the same controls step through.
+//
+// On a phone the text sits under the picture, and each chapter's picture
+// fits in the room above its own text. Opening Start here there sets the
+// text aside, so the three ways in have the screen down to the controls.
 
 const LAST = CHAPTERS.length - 1;
 const slug = (text: string) => text.toLowerCase().replace(/[^a-z0-9]+/g, "-");
@@ -49,11 +53,23 @@ function chapterFromHash(): number {
   return SLUGS.indexOf(window.location.hash.replace(/^#/, ""));
 }
 
+// Where an element starts within the stage. Unlike its box on screen, this
+// doesn't move while the element slides in.
+function topIn(el: HTMLElement, stage: HTMLElement): number {
+  let y = 0;
+  for (let n: HTMLElement | null = el; n && n !== stage; n = n.offsetParent as HTMLElement | null) {
+    y += n.offsetTop;
+  }
+  return y;
+}
+
 export function OrbitSteps() {
   const router = useRouter();
   const stageRef = useRef<HTMLElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const headRef = useRef<HTMLDivElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
+  const deckRef = useRef<HTMLDivElement>(null);
   const barRef = useRef<HTMLDivElement>(null);
   const waysRef = useRef<HTMLElement>(null);
   const simRef = useRef<OrbitSim | null>(null);
@@ -62,6 +78,8 @@ export function OrbitSteps() {
   const [paused, setPaused] = useState(false);
   const [held, setHeld] = useState(false);
   const [reduced, setReduced] = useState(false);
+  // Start here is open, asking what brings you here.
+  const [asking, setAsking] = useState(false);
 
   // What the animation loop reads every frame.
   const chapterRef = useRef(0);
@@ -102,25 +120,28 @@ export function OrbitSteps() {
     [open],
   );
 
-  // Keep dots out from under the first screen's headline.
-  const measureQuiet = useCallback(() => {
+  // Tell the diagram where the words are: the first screen's headline, to
+  // keep dots out from under it, and on phones where the chapter's text and
+  // the controls start, so each chapter's picture fits in the room above.
+  const measure = useCallback(() => {
     const sim = simRef.current;
     const stage = stageRef.current;
     const head = headRef.current;
     if (!sim || !stage) return;
-    if (!head) {
+    if (head) {
+      const st = stage.getBoundingClientRect();
+      const r = head.getBoundingClientRect();
+      sim.setQuiet({ x: r.left - st.left, y: r.top - st.top, w: r.width, h: r.height });
+    } else {
       sim.setQuiet(null);
-      return;
     }
-    const st = stage.getBoundingClientRect();
-    const r = head.getBoundingClientRect();
-    sim.setQuiet({ x: r.left - st.left, y: r.top - st.top, w: r.width, h: r.height });
-    // On phones the walled gardens centre in the room above the opening's text.
-    sim.setFloor(r.top - st.top);
+    const text = head ?? panelRef.current;
+    if (text) sim.setFloor(CHAPTERS[chapterRef.current].scene, topIn(text, stage));
+    if (deckRef.current) sim.setGround(topIn(deckRef.current, stage));
   }, []);
 
   // The diagram and the story clock, set up once.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: set up once; open, jump and measureQuiet are stable
+  // biome-ignore lint/correctness/useExhaustiveDependencies: set up once; open, jump and measure are stable
   useEffect(() => {
     const stage = stageRef.current;
     const canvas = canvasRef.current;
@@ -139,6 +160,7 @@ export function OrbitSteps() {
       // The ways in are under the story, not in the picture.
       doors: false,
       onInfo: () => {},
+      onOpen: setAsking,
     });
     simRef.current = sim;
 
@@ -151,7 +173,7 @@ export function OrbitSteps() {
     const ro = new ResizeObserver(() => {
       const r = stage.getBoundingClientRect();
       sim.resize(r.width, r.height);
-      measureQuiet();
+      measure();
     });
     ro.observe(stage);
     // The story only plays while most of it is on screen.
@@ -204,7 +226,10 @@ export function OrbitSteps() {
       last = now;
       const ch = chapterRef.current;
       if (!heldRef.current) animRef.current += dt;
-      const advancing = playingRef.current && !heldRef.current && visibleRef.current;
+      // reducedRef, not only playingRef: the first frames can come before the
+      // render that knows about reduced motion, and would skip the opening.
+      const advancing =
+        playingRef.current && !reducedRef.current && !heldRef.current && visibleRef.current;
       if (advancing) storyRef.current += dt;
 
       const pm = PLAY_MS[ch];
@@ -237,11 +262,17 @@ export function OrbitSteps() {
     };
   }, []);
 
-  // Each chapter: the quiet area under the headline, which only the first one has.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: rerun when the chapter, and so the headline, changes
+  // Each chapter's text is its own height, and can change again as it wraps
+  // or its font arrives, so measure whenever it does.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: rerun when the chapter, and so its text, changes
   useEffect(() => {
-    measureQuiet();
-  }, [chapter, measureQuiet]);
+    measure();
+    const text = headRef.current ?? panelRef.current;
+    if (!text) return;
+    const ro = new ResizeObserver(measure);
+    ro.observe(text);
+    return () => ro.disconnect();
+  }, [chapter, measure]);
 
   // The address names the chapter only while the story is stopped on it, so a
   // link copied mid-story starts from the top and plays.
@@ -338,7 +369,7 @@ export function OrbitSteps() {
   const c = CHAPTERS[chapter];
 
   return (
-    <div className={`${s.root} ${t.root}`} data-ch={chapter}>
+    <div className={`${s.root} ${t.root}`} data-ch={chapter} data-asking={asking || undefined}>
       <section ref={stageRef} className={`${s.stage} ${t.stage}`} aria-label="The story">
         <canvas
           ref={canvasRef}
@@ -346,7 +377,7 @@ export function OrbitSteps() {
           role="img"
           aria-label={`Diagram of people and groups. ${chapter === LAST ? LAST_FIGURE : FIGURES[chapter]}`}
         />
-        <div className={s.fade} aria-hidden="true" />
+        <div className={`${s.fade} ${t.fade}`} aria-hidden="true" />
 
         <div className={t.tap} aria-hidden="true">
           {[-1, 1].map((dir) => (
@@ -403,7 +434,12 @@ export function OrbitSteps() {
               <p className={s.body}>{c.body}</p>
             </div>
           ) : (
-            <div className={t.panel} key={chapter} aria-live={playing ? "off" : "polite"}>
+            <div
+              className={chapter === LAST ? `${t.panel} ${t.last}` : t.panel}
+              key={chapter}
+              ref={panelRef}
+              aria-live={playing ? "off" : "polite"}
+            >
               <p className={`${s.num} ${t.num}`} aria-hidden="true">
                 {num(chapter)}
               </p>
@@ -415,7 +451,7 @@ export function OrbitSteps() {
                 </p>
               ) : null}
               {chapter === LAST ? (
-                <p className={s.more}>
+                <p className={`${s.more} ${t.links}`}>
                   <Link href="/docs/">Read the docs</Link>
                   <Link href="/reference/lexicons/">Browse the lexicons</Link>
                 </p>
@@ -424,7 +460,7 @@ export function OrbitSteps() {
           )}
 
           {/* The controls sit under the text, in the same place every chapter. */}
-          <div className={t.deck} data-controls>
+          <div className={t.deck} ref={deckRef} data-controls>
             <button
               type="button"
               className={t.back}

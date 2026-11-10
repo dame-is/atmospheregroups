@@ -495,7 +495,12 @@ function Stage() {
         </div>
         {wall && <FriendCorp phase={wall} onOutside={outside} />}
         {!walled && (
-          <div ref={measure} className={c.unit} data-paused={paused || undefined}>
+          <div
+            ref={measure}
+            className={c.unit}
+            data-paused={paused || undefined}
+            data-arriving={wall === "breaking" || undefined}
+          >
             <Badge mode="open" />
             <div ref={measureDock} className={c.dock}>
               <Pager current={view.cur} onGo={go} touring={touring} />

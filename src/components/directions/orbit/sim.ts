@@ -118,7 +118,6 @@ interface Garden {
 
 interface Layout {
   mobile: boolean;
-  region: Rect;
   colRight: number;
   sp: number;
   dot: number;
@@ -127,6 +126,9 @@ interface Layout {
   g2: V[];
   g3: V[];
   g5: V[];
+  // Where the featured group sits in the apps chapter, and the two hosts it
+  // moves between in the next.
+  A3: V;
   A: V;
   B: V;
   zoneR: number;
@@ -134,11 +136,19 @@ interface Layout {
   s3: number;
   s4: number;
   s5: number;
+  // How far the apps' orbits shrink to fit a short picture.
+  fit3: number;
   hubs: V[];
   hubSide: ("left" | "right")[];
   apps5: V[];
   // In the plain diagram, the empty spot for your own group.
   mine: V | null;
+  // Start here once it's open: where it sits, and where each of the three
+  // ways in sits from it.
+  ask: V;
+  ways: V[];
+  // Half the width of each way's name, so a tap on the name counts.
+  wayHalf: number[];
 }
 
 export interface HubPoint {
@@ -164,6 +174,8 @@ interface Options {
    */
   doors?: boolean;
   onInfo: (info: SimInfo) => void;
+  /** Start here opened or closed. */
+  onOpen?: (open: boolean) => void;
 }
 
 interface Hover {
@@ -281,7 +293,10 @@ export class OrbitSim {
   private built = "";
   private first = true;
   private quiet: Rect | null = null;
-  private floor: number | null = null;
+  // On phones: where each scene's text starts, and where the controls under
+  // the text start.
+  private floors: (number | null)[] = TARGETS.map(() => null);
+  private ground: number | null = null;
   private laidAt = 0;
   private v = { box: 0, walls: 0, free: 0, apps: 0, zones: 0, net: 0, friends: 0, travel: 0 };
   private pointer = { x: -1e4, y: -1e4, on: false };
@@ -332,7 +347,7 @@ export class OrbitSim {
       this.ch = ch;
       this.chAt = performance.now();
       this.focus = -1;
-      this.zoomTo = 0;
+      this.open(false);
     }
     this.kick();
   }
@@ -342,19 +357,28 @@ export class OrbitSim {
     this.quiet = r;
   }
 
-  // On phones, where the chapter's text starts, so the walled gardens can sit
-  // centred in the room between the header and the text.
-  setFloor(y: number | null) {
+  // On phones, where a scene's text starts, so its picture fits in the room
+  // between the header and the text. Each scene keeps its own, since some
+  // chapters say more than others.
+  setFloor(scene: number, y: number | null) {
     const next = y === null ? null : Math.round(y);
-    if (
-      next === this.floor ||
-      (next !== null && this.floor !== null && Math.abs(next - this.floor) < 2)
-    )
-      return;
-    this.floor = next;
+    const was = this.floors[scene] ?? null;
+    if (next === was || (next !== null && was !== null && Math.abs(next - was) < 2)) return;
+    this.floors[scene] = next;
     if (!this.L?.mobile) return;
     // Moments after the first layout, place everyone again rather than glide.
     if (performance.now() - this.laidAt < 800) this.first = true;
+    this.layout();
+    this.kick();
+  }
+
+  // On phones, where the controls under the text start. With Start here open
+  // the text steps back, and the ways in get the room down to here.
+  setGround(y: number | null) {
+    const next = y === null ? null : Math.round(y);
+    if (next === this.ground) return;
+    this.ground = next;
+    if (!this.L?.mobile) return;
     this.layout();
     this.kick();
   }
@@ -412,12 +436,12 @@ export class OrbitSim {
     if (this.zoomTo) {
       const p = this.pathHit(x, y);
       if (p >= 0) return HUBS[p].href;
-      if (!this.mineHit(x, y)) this.zoomTo = 0;
+      if (!this.mineHit(x, y)) this.open(false);
       this.kick();
       return true;
     }
     if (this.mineHit(x, y)) {
-      this.zoomTo = 1;
+      this.open(true);
       this.hover = null;
       this.kick();
       return true;
@@ -429,9 +453,16 @@ export class OrbitSim {
   /** Close Start here, if it's open. True if it was. */
   unzoom() {
     if (!this.zoomTo) return false;
-    this.zoomTo = 0;
+    this.open(false);
     this.kick();
     return true;
+  }
+
+  private open(on: boolean) {
+    const to = on ? 1 : 0;
+    if (to === this.zoomTo) return;
+    this.zoomTo = to;
+    this.opts.onOpen?.(on);
   }
 
   destroy() {
@@ -621,15 +652,22 @@ export class OrbitSim {
     const { W, H } = this;
     // Phones, and tablets held upright, stack the story under the picture.
     const mobile = W < 760 || (W < 1100 && H > W);
-    let region: Rect;
     let colRight = 0;
     const inset = this.opts.insetTop ?? 0;
+    // The picture's room in each scene. On phones the text sits under it: the
+    // picture takes the top half of the screen, or less in a scene whose text
+    // starts higher than that, once the page has said where it starts. Phones
+    // keep their controls low and the header clear, so it needs no extra room
+    // at the top.
+    const top = 78;
+    const half = Math.max(240, H * 0.53 - top);
+    let regionOf: (scene: number) => Rect;
     if (mobile) {
-      // Phones keep their controls low and the header clear, so the picture
-      // needs no extra room at the top.
-      const top = 78;
-      // The picture takes the top half; the chapter text gets the rest.
-      region = { x: 18, y: top, w: W - 36, h: Math.max(240, H * 0.53 - top) };
+      regionOf = (scene) => {
+        const floor = this.floors[scene];
+        const h = floor === null ? half : clamp(floor - 12 - top, 150, half);
+        return { x: 18, y: top, w: W - 36, h };
+      };
     } else {
       const colLeft = clamp(W * 0.05, 20, 72);
       const colW = clamp(W * 0.26, 280, 380);
@@ -638,12 +676,14 @@ export class OrbitSim {
       // Below 1180px the notes sit higher, clear of the switcher bar.
       const bottom = W < 1180 ? 200 : 150;
       const y0 = 104 + inset;
-      region = { x: x0, y: y0, w: W - 100 - x0, h: H - y0 - bottom };
+      const wide = { x: x0, y: y0, w: W - 100 - x0, h: H - y0 - bottom };
+      regionOf = () => wide;
     }
-    const rel = (x: number, y: number): V => ({
-      x: region.x + x * region.w,
-      y: region.y + y * region.h,
-    });
+    const relIn =
+      (r: Rect) =>
+      (x: number, y: number): V => ({ x: r.x + x * r.w, y: r.y + y * r.h });
+    const region = regionOf(1);
+    const rel = relIn(region);
     const sp = mobile ? clamp(region.w / 56, 6.4, 9) : clamp(region.w / 84, 8, 11.5);
     const dot = mobile ? (W > 600 ? 2 : 1.7) : 2.05;
     for (const g of this.groups) {
@@ -680,7 +720,8 @@ export class OrbitSim {
     const stackRows = gardenRows[0] + Math.max(gardenRows[1], gardenRows[2]) + 5.2;
     // The boxes fill the room above the chapter's text when the page has said
     // where that starts, and otherwise the top half of the screen.
-    const stackH = Math.max(160, (this.floor !== null ? this.floor - 24 : H * 0.53) - region.y);
+    const floor1 = this.floors[1];
+    const stackH = Math.max(160, (floor1 !== null ? floor1 - 24 : H * 0.53) - region.y);
     const sb = mobile
       ? clamp(
           Math.min((region.w - LABEL_ROOM - 10) / fcUnits, (stackH - 84) / stackRows),
@@ -759,7 +800,9 @@ export class OrbitSim {
           [0.68, 0.94],
           [0.4, 0.76],
         ];
-    const g2 = seeds2.map(([x, y]) => rel(x, y));
+    const region2 = regionOf(2);
+    const rel2 = relIn(region2);
+    const g2 = seeds2.map(([x, y]) => rel2(x, y));
     const real = this.groups.filter((g) => !g.fresh);
     relax(
       g2,
@@ -767,39 +810,70 @@ export class OrbitSim {
         Math.max(g.R + (mobile ? 12 : 22), mobile ? g.short.length * 3.3 : g.name.length * 3.6),
       ),
       [],
-      { ...region, h: region.h - (mobile ? 16 : 30) },
+      { ...region2, h: region2.h - (mobile ? 16 : 30) },
       mobile ? 4 : 12,
     );
     // Room on the left for the figure notes on the first free group.
-    if (!mobile) g2[0].x = Math.max(g2[0].x, region.x + this.groups[0].R + 120);
+    if (!mobile) g2[0].x = Math.max(g2[0].x, region2.x + this.groups[0].R + 120);
 
     // Chapters 3 and 4: one group up close, the rest pushed back.
     const R0 = this.groups[0].R;
     const s3 = mobile ? 1.22 : 1.4;
     const s4 = mobile ? 0.9 : 1.05;
     const orbit = R0 * s3 + (mobile ? 12 : 20);
-    const A = mobile ? rel(0.5, 0.37) : rel(0.3, 0.5);
-    const B = mobile ? rel(0.5, 0.8) : rel(0.74, 0.58);
-    const zoneR = R0 * s4 + (mobile ? 20 : 34);
+    const region3 = regionOf(3);
+    const region4 = regionOf(4);
+    let A3 = relIn(region3)(0.3, 0.5);
+    let A = relIn(region4)(0.3, 0.5);
+    let B = relIn(region4)(0.74, 0.58);
+    let zoneR = R0 * s4 + (mobile ? 20 : 34);
+    let fit3 = 1;
+    if (mobile) {
+      // The apps' orbits sit high in the picture. If the text starts too high
+      // for the widest of them, the group moves up, and then the orbits
+      // shrink, so they stay between the header and the text.
+      const reach = Math.max(
+        ...this.sats.map((s, i) => {
+          if (s.def.late) return 0;
+          const ra = orbit * (1.3 + i * 0.3);
+          return Math.hypot(ra * Math.sin(s.tilt), ra * (0.5 + i * 0.07) * Math.cos(s.tilt));
+        }),
+      );
+      const bottom3 = region3.y + region3.h;
+      fit3 = clamp((bottom3 - 68) / (2 * reach), 0.6, 1);
+      A3 = { x: W / 2, y: Math.min(top + half * 0.37, bottom3 - reach * fit3) };
+      // The two hosts stack, small enough that the group's name fits above
+      // the first and the second's tag ends above the text.
+      zoneR = clamp((region4.h - 52) / 3.71, R0 * s4 + 8, zoneR);
+      const bottom4 = region4.y + region4.h;
+      const by = Math.min(top + half * 0.8, bottom4 - (zoneR * 0.71 + 30));
+      const ay = clamp(top + half * 0.37, top + 22 + zoneR, by - zoneR * 2);
+      A = { x: W / 2, y: ay };
+      B = { x: W / 2, y: by };
+    }
     const g3 = g2.map((p, i) => {
-      if (i === 0) return { ...A };
-      const dx = p.x - A.x;
-      const dy = p.y - A.y;
+      if (i === 0) return { ...A3 };
+      const dx = p.x - A3.x;
+      const dy = p.y - A3.y;
       const d = Math.hypot(dx, dy) || 1;
       const want = Math.max(d * 1.3, orbit * 2.9);
-      return { x: A.x + (dx / d) * want, y: A.y + (dy / d) * want };
+      return { x: A3.x + (dx / d) * want, y: A3.y + (dy / d) * want };
     });
 
     // Chapter 5: the constellation, hung off three doors, or without them, the
     // plain diagram (see network()).
     const doors = this.opts.doors ?? true;
-    const net = doors ? this.doorLayout(rel, region, mobile) : this.rowLayout(rel, region, mobile);
+    const region5 = regionOf(5);
+    const rel5 = relIn(region5);
+    const net = doors
+      ? this.doorLayout(rel5, region5, mobile)
+      : this.rowLayout(rel5, region5, mobile);
     const { hubs, hubSide, g5, apps5, mine } = net;
     const s5 = mobile ? 0.72 : 0.82;
+    const { ask, ways, wayHalf } = this.fanLayout(region5, mobile);
 
     this.L = {
       mobile,
-      region,
       colRight,
       sp,
       dot,
@@ -808,6 +882,7 @@ export class OrbitSim {
       g2,
       g3,
       g5,
+      A3,
       A,
       B,
       zoneR,
@@ -815,10 +890,14 @@ export class OrbitSim {
       s3,
       s4,
       s5,
+      fit3,
       hubs,
       hubSide,
       apps5,
       mine,
+      ask,
+      ways,
+      wayHalf,
     };
 
     if (!this.laidAt) this.laidAt = performance.now();
@@ -940,7 +1019,6 @@ export class OrbitSim {
     const slots = [0, 1, 2, 4, 3, 5];
     const n = APPS.length;
     const slotX = (i: number) => 0.06 + ((slots[i] ?? i) + 0.5) * (0.88 / n);
-    const apps5 = APPS.map((_, i) => rel(slotX(i), 0.5));
     const over = (gi: number) => {
       const xs = APPS.flatMap((a, i) => (a.links.includes(gi) ? [slotX(i)] : []));
       return xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : 0.5;
@@ -949,17 +1027,21 @@ export class OrbitSim {
       .map((_, i) => i)
       .filter((i) => i > 0)
       .sort((a, b) => over(a) - over(b));
-    const top = mobile ? 0.12 : 0.13;
-    // On phones the chapter's text starts right under the picture, so the
-    // bottom row, with Start here's name under it, sits a little higher.
-    // Elsewhere, high enough that Start here's name stays inside the picture.
-    const bottom = mobile ? 0.8 : Math.min(0.87, 1 - (this.mineR(false) + 48) / region.h);
+    // The bottom row sits high enough that Start here's name stays inside
+    // the picture. On phones the chapter's text starts right under it.
+    const below = this.mineR(mobile) + (mobile ? 24 : 48);
+    const top = mobile ? Math.max(0.12, 26 / region.h) : 0.13;
+    const bottom = Math.min(mobile ? 0.84 : 0.87, 1 - below / region.h);
+    // The apps go halfway between the rows. On a short phone they sit a
+    // little higher, so Your app's two lines clear Start here under it.
+    const mid = mobile ? Math.min((top + bottom) / 2, bottom - 76 / region.h) : 0.5;
     const rad = this.rad5(mobile);
     const pad = mobile ? 3 : 8;
     const rows: number[][] = [[0], []];
     rest.forEach((gi, k) => {
       rows[k % 2 === 0 ? 1 : 0].push(gi);
     });
+    const apps5 = APPS.map((_, i) => rel(slotX(i), mid));
     const g5: V[] = this.groups.map(() => ({ x: 0, y: 0 }));
     // Start here ends the bottom row (-1 below), under Your app.
     const MINE = -1;
@@ -996,6 +1078,49 @@ export class OrbitSim {
     return { hubs: [] as V[], hubSide: [] as ("left" | "right")[], g5, apps5, mine };
   }
 
+  // Start here once it's open: it moves to the middle of the picture, with
+  // the three ways in around it, two above and one below. On phones the
+  // chapter's text steps back while it's open, so they get the room down to
+  // the controls, and sit as far apart as the screen and their names allow.
+  private fanLayout(region: Rect, mobile: boolean) {
+    const c = this.ctx;
+    c.letterSpacing = "0px";
+    // Each name and address as drawPaths sets them.
+    const wayHalf = HUBS.map((h) => {
+      c.font = `600 ${mobile ? 13 : 15}px ${this.opts.sans}`;
+      const name = c.measureText(h.intent).width;
+      c.font = `400 ${mobile ? 11 : 11.5}px ${this.opts.sans}`;
+      return Math.max(name, c.measureText(h.path).width) / 2;
+    });
+    const r = this.mineR(mobile) * this.askScale(mobile);
+    if (!mobile) {
+      const ways = [-150, -30, 90].map((deg) => {
+        const a = (deg * Math.PI) / 180;
+        return { x: Math.cos(a) * (r + 108), y: Math.sin(a) * (r + 108) };
+      });
+      const ask = { x: region.x + region.w / 2, y: region.y + region.h / 2 };
+      return { ask, ways, wayHalf };
+    }
+    // The two above are as far apart as the screen allows with their names
+    // centred on them. The one below hangs under Start here's name and its
+    // question, with a stretch of line between.
+    const side = Math.min(this.W / 2 - Math.max(wayHalf[0], wayHalf[1]) - 10, 112);
+    const up = side * 0.58;
+    const down = r + 78;
+    // From the top of the names above to the bottom of the address below.
+    const above = up + 50;
+    const under = down + 50;
+    const top = region.y + 4;
+    const room = (this.ground ?? region.y + region.h) - 10 - top;
+    const ask = { x: this.W / 2, y: top + Math.max(0, (room - above - under) * 0.45) + above };
+    const ways = [
+      { x: -side, y: -up },
+      { x: side, y: -up },
+      { x: 0, y: down },
+    ];
+    return { ask, ways, wayHalf };
+  }
+
   // ----------------------------------------------------------------- update
 
   private travelPoint(u: number, out: V) {
@@ -1015,8 +1140,10 @@ export class OrbitSim {
   }
 
   private orbitScale() {
-    if (this.ch !== 4) return 1;
-    return this.L?.mobile ? 0.62 : 0.8;
+    const L = this.L;
+    if (!L) return 1;
+    if (this.ch === 4) return L.mobile ? 0.62 : 0.8;
+    return this.ch === 3 ? L.fit3 : 1;
   }
 
   private update(dt: number, now: number, snap: boolean) {
@@ -1062,8 +1189,8 @@ export class OrbitSim {
             ty = this.tmp.y;
             s = L.s4;
           } else {
-            tx = L.A.x;
-            ty = L.A.y;
+            tx = L.A3.x;
+            ty = L.A3.y;
             s = L.s3;
           }
           lab = 1;
@@ -1333,19 +1460,18 @@ export class OrbitSim {
   private cam() {
     const L = this.L;
     if (!L?.mine) return null;
-    const k = L.mobile ? 1.45 : 1.6;
     const z = this.zoom;
-    // Opened, it moves to the middle of the picture; on phones a little
-    // higher, so the way in under it stays clear of the text below.
-    const q = {
-      x: L.region.x + L.region.w / 2,
-      y: L.region.y + L.region.h * (L.mobile ? 0.36 : 0.5),
-    };
+    // Opened, it moves to where fanLayout() put it.
     return {
-      S: 1 + z * (k - 1),
+      S: 1 + z * (this.askScale(L.mobile) - 1),
       F: L.mine,
-      P: { x: lerp(L.mine.x, q.x, z), y: lerp(L.mine.y, q.y, z) },
+      P: { x: lerp(L.mine.x, L.ask.x, z), y: lerp(L.mine.y, L.ask.y, z) },
     };
+  }
+
+  // How much bigger Start here is once it's open.
+  private askScale(mobile: boolean) {
+    return mobile ? 1.45 : 1.6;
   }
 
   private mineHit(x: number, y: number) {
@@ -1356,16 +1482,16 @@ export class OrbitSim {
   }
 
   // Where the three ways in sit around Start here once it's open, on screen:
-  // two above it, one below, sliding out as it opens.
+  // two above it, one below, sliding out from its edge as it opens.
   private paths() {
     const cam = this.cam();
     const L = this.L;
     if (!cam || !L) return [];
-    const gap = (L.mobile ? 66 : 108) * this.zoom;
-    const R = this.mineR(L.mobile) * cam.S + gap;
-    return [-150, -30, 90].map((deg) => {
-      const a = (deg * Math.PI) / 180;
-      return { x: cam.P.x + Math.cos(a) * R, y: cam.P.y + Math.sin(a) * R };
+    const r = this.mineR(L.mobile);
+    return L.ways.map((w) => {
+      const d = Math.hypot(w.x, w.y) || 1;
+      const R = r * cam.S + (d - r * this.askScale(L.mobile)) * this.zoom;
+      return { x: cam.P.x + (w.x / d) * R, y: cam.P.y + (w.y / d) * R };
     });
   }
 
@@ -1373,10 +1499,18 @@ export class OrbitSim {
     return this.L?.mobile ? 16 : 24;
   }
 
+  // Which way in a point is on: its node, or its name and address.
   private pathHit(x: number, y: number) {
-    if (this.zoom < 0.5) return -1;
+    const cam = this.cam();
+    const L = this.L;
+    if (!cam || !L || this.zoom < 0.5) return -1;
     const r = this.pathR() + 14;
-    return this.paths().findIndex((p) => (p.x - x) ** 2 + (p.y - y) ** 2 < r * r);
+    const tall = this.pathR() + (L.mobile ? 40 : 48);
+    return this.paths().findIndex((p, i) => {
+      if ((p.x - x) ** 2 + (p.y - y) ** 2 < r * r) return true;
+      const dy = p.y < cam.P.y ? p.y - y : y - p.y;
+      return Math.abs(p.x - x) < L.wayHalf[i] + 8 && dy > 0 && dy < tall;
+    });
   }
 
   // Which way in a point is on, as an index into HUBS, or -1.
@@ -1595,19 +1729,25 @@ export class OrbitSim {
       const col = ACCENT[h.accent];
       const hot = this.pathHover === i;
       const R = this.pathR() * (hot ? 1.15 : 1);
-      // A dotted line out from Start here.
+      // A dotted line out from Start here. The one that goes straight down
+      // starts under Start here's name, not through it.
       const dx = p.x - cam.P.x;
       const dy = p.y - cam.P.y;
       const d = Math.hypot(dx, dy) || 1;
-      c.globalAlpha = z * (hot ? 0.9 : 0.55);
+      const under = dy > 0 && Math.abs(dx) < rMine;
+      const from = rMine + (under ? (L.mobile ? 38 : 44) : 4);
+      const to = d - R - 4;
       c.strokeStyle = col;
       c.lineWidth = 1;
-      c.setLineDash([2, 4]);
-      c.beginPath();
-      c.moveTo(cam.P.x + (dx / d) * (rMine + 4), cam.P.y + (dy / d) * (rMine + 4));
-      c.lineTo(p.x - (dx / d) * (R + 4), p.y - (dy / d) * (R + 4));
-      c.stroke();
-      c.setLineDash([]);
+      if (to > from) {
+        c.globalAlpha = z * (hot ? 0.9 : 0.55);
+        c.setLineDash([2, 4]);
+        c.beginPath();
+        c.moveTo(cam.P.x + (dx / d) * from, cam.P.y + (dy / d) * from);
+        c.lineTo(cam.P.x + (dx / d) * to, cam.P.y + (dy / d) * to);
+        c.stroke();
+        c.setLineDash([]);
+      }
       // The node: a glow, a ring that keeps rippling out, and a dot.
       const gr = c.createRadialGradient(p.x, p.y, 0, p.x, p.y, R * 2.2);
       gr.addColorStop(0, `${col}55`);

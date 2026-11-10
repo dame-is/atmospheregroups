@@ -99,6 +99,14 @@
     translate 0.25s ease;
 }
 
+.reset[data-show] {
+  opacity: 1;
+  translate: 0 0;
+  pointer-events: auto;
+}
+
+/* On a phone it sits in the middle. This comes after the rule above so the
+   shown button keeps its place there. */
 @media (max-width: 999px) {
   .reset {
     right: 50%;
@@ -108,12 +116,6 @@
   .reset[data-show] {
     translate: 50% 0;
   }
-}
-
-.reset[data-show] {
-  opacity: 1;
-  translate: 0 0;
-  pointer-events: auto;
 }
 
 .reset svg {

@@ -380,10 +380,16 @@
     display: none;
   }
 
+  /* More tabs than a phone has room for. The row is one line high and the
+     tabs that don't fit wrap out of sight, so none is cut through a word. */
   .tabs {
+    flex-wrap: wrap;
+    align-content: flex-start;
     gap: 20px;
+    height: calc(1.6em + 12px);
     margin: 18px 0 16px;
     font-size: 14.5px;
+    line-height: 1.6;
   }
 
   .cols {
