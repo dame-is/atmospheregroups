@@ -1,0 +1,192 @@
+/*
+  Daylight: the landing page as a before and after. Indoors is a dim room and
+  one grey app; outside is the site's own sky and field, in daylight. The page
+  runs from the sky at the top to the field at the bottom.
+*/
+
+.page {
+  --ink: #0b1a33;
+  --ink-2: #42506a;
+  --ink-3: #6c7890;
+  --paper: #f6f9fe;
+  --card: #ffffff;
+  --line: rgb(11 26 51 / 0.12);
+
+  --sky-1: #1c54cc;
+  --sky-2: #3a7fe2;
+  --sky-3: #8bbaf0;
+  --sky-4: #d4e7f8;
+  --field-1: #94d43c;
+  --field-2: #4fa624;
+  --field-3: #236617;
+  --sun: #ffd24a;
+
+  /* Indoors. */
+  --room: #1f2126;
+  --room-2: #292c32;
+  --room-3: #34373e;
+  --room-4: #454950;
+  --room-ink: #a3a7af;
+  --room-ink-2: #747880;
+
+  --pad: clamp(20px, 6vw, 96px);
+  --wide: 1240px;
+  --ui: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+
+  position: relative;
+  min-height: 100svh;
+  overflow-x: clip;
+  color-scheme: light;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--dl-sans), system-ui, sans-serif;
+  font-size: 17px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+.page ::selection {
+  background: rgb(255 210 74 / 0.6);
+  color: var(--ink);
+}
+
+/* The end of the page: down off the sky and onto the field. */
+.next {
+  position: relative;
+  padding: clamp(150px, 17vw, 250px) var(--pad) 120px;
+  overflow: hidden;
+  background: linear-gradient(
+    180deg,
+    var(--paper) 0,
+    #cfe4f9 clamp(150px, 17vw, 250px),
+    #cfe4f9 100%
+  );
+}
+
+/* The hill, rising into the last of the sky. */
+.crest {
+  position: absolute;
+  top: clamp(70px, 8vw, 120px);
+  left: -25%;
+  right: -25%;
+  bottom: 0;
+  border-radius: 50% 50% 0 0 / clamp(120px, 14vw, 220px) clamp(120px, 14vw, 220px) 0 0;
+  background: linear-gradient(180deg, #a2da48 0, #6cba2d 26%, #40941f 62%, #24691a 100%);
+}
+
+.nextIn {
+  position: relative;
+  max-width: var(--wide);
+  margin: 0 auto;
+}
+
+.nextHead h2 {
+  margin: 0;
+  font-size: clamp(44px, 6.6vw, 104px);
+  font-weight: 760;
+  font-stretch: 90%;
+  line-height: 0.92;
+  letter-spacing: -0.04em;
+}
+
+.nextHead p {
+  margin: clamp(12px, 1.4vw, 20px) 0 0;
+  font-size: clamp(17px, 1.35vw, 20px);
+  font-weight: 500;
+  color: #17351a;
+}
+
+.doors {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(14px, 1.6vw, 22px);
+  margin-top: clamp(28px, 3.4vw, 48px);
+}
+
+.door {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: clamp(20px, 2vw, 28px);
+  border-radius: 24px;
+  background: #ffffff;
+  color: var(--ink);
+  text-decoration: none;
+  box-shadow: 0 30px 50px -34px rgb(8 40 12 / 0.8);
+  transition: translate 0.2s ease;
+}
+
+.door:hover {
+  translate: 0 -4px;
+}
+
+.door:focus-visible,
+.standard a:focus-visible {
+  outline: 3px solid var(--sun);
+  outline-offset: 3px;
+}
+
+.door b {
+  font-size: clamp(21px, 1.8vw, 26px);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+
+.door > span:not(.doorGo) {
+  color: var(--ink-2);
+  line-height: 1.45;
+}
+
+.doorGo {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: auto;
+  padding-top: 10px;
+  font-weight: 650;
+  color: var(--sky-1);
+}
+
+.standard {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 12px;
+  margin-top: clamp(22px, 2.6vw, 36px);
+}
+
+.standard a {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 13px 20px 13px 22px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: #ffffff;
+  font-weight: 650;
+  text-decoration: none;
+}
+
+.standard a:hover {
+  background: #14294d;
+}
+
+.colophon {
+  max-width: 36em;
+  margin: clamp(36px, 4vw, 60px) 0 0;
+  font-size: 15px;
+  line-height: 1.5;
+  color: rgb(255 255 255 / 0.88);
+}
+
+@media (max-width: 859px) {
+  .doors {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .door {
+    transition: none;
+  }
+}

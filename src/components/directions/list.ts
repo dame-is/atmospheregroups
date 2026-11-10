@@ -29,4 +29,9 @@ export const DIRECTIONS = [
     num: "5",
     name: "Flight",
   },
+  {
+    slug: "daylight",
+    num: "6",
+    name: "Daylight",
+  },
 ] as const;
