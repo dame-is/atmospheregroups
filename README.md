@@ -32,8 +32,8 @@ proposal and the old docs, and no content from the old site has moved in yet.
 
 ## Design directions
 
-Five explorations for the landing page live at `/directions/` (Orbit, Thread, Breakout,
-Commons, Flight), each in its own folder under `src/app/directions/` and
+Six explorations for the landing page live at `/directions/` (Orbit, Thread, Breakout,
+Commons, Flight, Daylight), each in its own folder under `src/app/directions/` and
 `src/components/directions/`, with a switcher pinned to the bottom of each. Flight's folder
 and address are still `live`, from its first name, until its name is settled. Orbit plays on
 its own like a set of stories; the first Orbit, where scrolling moves the story along, is
@@ -50,7 +50,7 @@ what's left to look at; scrolling back up brings it back. On a phone the chat is
 smaller than on a desktop.
 They're sketches with placeholder copy, kept out of the sitemap and marked noindex. For now
 the home page, `/`, shows the same list as `/directions/`
-(`src/components/directions/DirectionsIndex.tsx`): the five directions' numbers and names and
+(`src/components/directions/DirectionsIndex.tsx`): the directions' numbers and names and
 nothing else, so it can be sent to someone to try them. It's marked noindex too, and links
 nowhere else on the site; the first pass, the audience pages and the docs are reached by
 their addresses for now. Once a direction is picked, it becomes the landing page at `/`, and
@@ -85,6 +85,29 @@ sets. Its clouds are drawn the way atmosphere.online draws its sky. It uses thre
 same scene underneath for the moment before it's ready or where WebGL isn't available. A page
 sets `--crest` to say where the hill meets the sky. In Thread the sky starts at dawn and
 climbs into day when the group moves out.
+
+Daylight is the landing page as a before and after. It is built on the four things the page
+is there to say (groups set free, groups that can express themselves, groups owned and managed
+by their people, groups that outlast their apps), and it shows each one next to the same group
+on FriendCorp, as something to work by hand. It takes two things from Commons and makes them
+the page: the line you drag between the same groups in a platform's template and out on their
+own, and the same group seen in several apps at once.
+
+The opening is one picture cut by a line you drag. Left of the line is indoors: a dim room,
+and the group as one grey entry in FriendCorp. Right of it is the hillside, and the same group
+in four apps. The title is set once in each light, in the same place, so the line passes
+through it; it rests in the gap before "free.", measured from the page. Under that are six
+groups in FriendCorp's one template against the same six outside. Each one outside has a home
+of its own in the slot FriendCorp gives its grey card, so the line can pass through a card and
+show both: its own typeface and colors, and the one thing that kind of group would put first
+(a shelf and meeting dates, a shop sign, Saturday's route, a map of the garden beds, a line of
+music, a list of what's in). They're in `src/components/directions/daylight/homes.tsx`. Then
+the list of who runs the group, where you change a role or how people join and two apps
+follow; and a row of bad days (the app is bought, fills with ads or shuts down, the host lets
+the group down) that play out in both places. Indoors is dim and outside is in daylight all
+the way down, and the page runs from the sky at the top to the field at the bottom. The line's
+logic is in `src/components/directions/daylight/useCompare.ts`. Only the line itself drags
+under a finger, so the page still scrolls.
 
 ## Run it
 

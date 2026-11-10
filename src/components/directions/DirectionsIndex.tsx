@@ -3,7 +3,7 @@ import s from "./DirectionsIndex.module.css";
 import { DIRECTIONS } from "./list";
 
 // The list of landing page directions: just their numbers and names, so the
-// page can be sent to someone to try the five of them. It's the site's home
+// page can be sent to someone to try them. It's the site's home
 // for now, at /, until one is picked, and stays at /directions/ after that.
 export function DirectionsIndex() {
   return (
