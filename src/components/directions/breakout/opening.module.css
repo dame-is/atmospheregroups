@@ -232,6 +232,69 @@
   }
 }
 
+/* The version that plays on its own: one screen in the ordinary flow of the
+   page, with a button where the scroll cue was. */
+
+.opening[data-plays] {
+  height: auto;
+}
+
+.opening[data-plays] .stage {
+  position: relative;
+}
+
+.controls {
+  /* Ink on the paper, then paper once the field has come up behind them. */
+  --on: clamp(0, calc((var(--open) - 0.6) / 0.15), 1);
+  position: absolute;
+  z-index: 5;
+  right: var(--m);
+  bottom: 104px;
+  display: flex;
+  gap: 8px;
+  color: color-mix(in oklab, var(--ink), var(--paper) calc(var(--on) * 100%));
+  font-size: 13.5px;
+  line-height: 1;
+  font-variation-settings:
+    "wdth" 100,
+    "wght" 520;
+}
+
+.toggle,
+.down {
+  appearance: none;
+  box-sizing: border-box;
+  height: 44px;
+  margin: 0;
+  border: 1px solid currentColor;
+  border-radius: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-variation-settings: inherit;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 14px;
+  white-space: nowrap;
+}
+
+.down {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+}
+
+.toggle:hover,
+.down:hover {
+  background: color-mix(in oklab, currentColor 14%, transparent);
+}
+
 @media (max-width: 1180px) {
   /* The small print needs more room than the box has here. */
   .bottom {
@@ -270,6 +333,41 @@
   }
 }
 
+@media (max-width: 560px) {
+  /* The button and the arrow take the bottom row, the caption sits above
+     them, and the box moves up to leave them room. */
+  .opening[data-plays] .stage {
+    padding-bottom: 132px;
+  }
+
+  .opening[data-plays] .caption {
+    bottom: 158px;
+    max-width: calc(100cqw - 2 * var(--m) - 12px);
+  }
+
+  .controls {
+    left: var(--m);
+    bottom: 96px;
+    justify-content: space-between;
+  }
+}
+
+/* Without scripts nothing can play: show the group outside, and no button. */
+@media (scripting: none) {
+  .opening[data-plays] {
+    --lift: 1;
+    --stretch: 1;
+    --fly: 1;
+    --open: 1;
+    --light: 1;
+    --cap: 1;
+  }
+
+  .toggle {
+    display: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .opening {
     --lift: 1;
@@ -287,5 +385,10 @@
 
   .arrow {
     animation: none;
+  }
+
+  .toggle,
+  .down {
+    transition: none;
   }
 }

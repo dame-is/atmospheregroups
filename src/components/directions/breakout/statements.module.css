@@ -164,6 +164,7 @@
 }
 
 .band {
+  display: block;
   overflow: clip;
   white-space: nowrap;
   padding: 0.55em 0;
@@ -199,6 +200,62 @@
 .anyNote {
   padding-left: calc(var(--m) + 6px);
   max-width: 34ch;
+}
+
+/* Take it anywhere, playing on its own: the two halves of the line come in
+   from either side of the page and stop, and the band of app names coasts to
+   a halt between them. It's set finished here; the script winds it back, then
+   plays it once when it comes into view. */
+
+.go {
+  --a: 1;
+  --a2: 1;
+  --b: 1;
+  position: relative;
+  container-type: inline-size;
+  background: var(--sky);
+  color: var(--paper);
+}
+
+.go .stage {
+  position: relative;
+  padding-inline: 0;
+}
+
+.goType {
+  /* "anywhere." is 6.98em wide at full stretch, and sets the size. */
+  --fs: min(calc((100cqw - 2 * var(--m)) / 7.05), calc((100svh - var(--head) - 390px) / 1.45));
+  align-self: center;
+  margin: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(16px, 3.4svh, 36px);
+  font-size: var(--fs);
+  font-weight: 400;
+  line-height: 1;
+}
+
+.goLine {
+  display: block;
+  padding: 0 var(--m);
+  white-space: nowrap;
+  text-box: trim-both cap alphabetic;
+  font-variation-settings:
+    "wdth" 151,
+    "wght" 1000;
+}
+
+.goFirst {
+  transform: translateX(calc((var(--a) - 1) * 100cqw));
+}
+
+.goLast {
+  text-align: right;
+  transform: translateX(calc((1 - var(--a2)) * 100cqw));
+}
+
+.go .drift {
+  transform: translateX(calc(-4cqw - var(--b) * 22cqw));
 }
 
 /* The numbers: each widens into its row as it lands. */
@@ -280,6 +337,22 @@
   opacity: var(--r);
 }
 
+/* Playing on their own: each statement is one screen in the ordinary flow of
+   the page. They're set finished here; the script winds each one back, then
+   plays it once when it comes into view. */
+
+.once[data-plays],
+.nums[data-plays] {
+  --w: 1;
+  --note: 1;
+  --n: 1;
+  height: auto;
+}
+
+[data-plays] > .stage {
+  position: relative;
+}
+
 @media (max-width: 960px) {
   .note {
     grid-column: 1 / span 3;
@@ -347,6 +420,17 @@
 
   .anyType {
     font-size: min(30svh, 34cqw);
+  }
+
+  /* Not as wide here, so the line can be bigger: "anywhere." is 5.65em. */
+  .goType {
+    --fs: calc((100cqw - 2 * var(--m)) / 5.75);
+  }
+
+  .goLine {
+    font-variation-settings:
+      "wdth" 100,
+      "wght" 1000;
   }
 }
 

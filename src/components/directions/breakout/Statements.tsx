@@ -8,16 +8,27 @@ import { easeInOut, easeOut, setVars, span, useScene } from "./useScene";
 
 // Three statements, each with its own type behavior: a wave of weight, a
 // line that travels sideways past a band of app names, and a table of
-// numbers that widen into place.
+// numbers that widen into place. With `plays`, a statement runs on a clock
+// when it comes into view; without, scrolling moves it along.
 
-export function Once() {
-  const ref = useScene<HTMLElement>("sticky", (p, el) => {
-    setVars(el, { "--w": span(p, 0.08, 0.78), "--note": easeOut(span(p, 0.7, 0.9)) });
-  });
+export function Once({ plays = false }: { plays?: boolean }) {
+  const ref = useScene<HTMLElement>(
+    plays ? "plays" : "sticky",
+    (p, el) => {
+      setVars(el, { "--w": span(p, 0.08, 0.78), "--note": easeOut(span(p, 0.7, 0.9)) });
+    },
+    2400,
+  );
   const made = ["Account", "Members", "Roles", "Rules"];
 
   return (
-    <section ref={ref} className={s.once} aria-labelledby="bo-once">
+    <section
+      ref={ref}
+      id="bo-more"
+      className={s.once}
+      aria-labelledby="bo-once"
+      data-plays={plays || undefined}
+    >
       <div className={s.stage}>
         <h2 id="bo-once" className={s.onceType} aria-label="Make it once.">
           <span className={s.line} aria-hidden="true">
@@ -57,11 +68,12 @@ export function Once() {
 
 const APPS = ["Reading app", "Calendar", "Photos", "Chat", "Your own site", "Event signups"];
 
-// One band of app names. It moves only as you scroll, against the line.
+// One band of app names. It never runs by itself: it moves as you scroll,
+// against the line, or coasts to a stop when the statement plays.
 function Band({ items }: { items: string[] }) {
   return (
-    <div className={s.band} aria-hidden="true">
-      <div className={s.drift}>
+    <span className={s.band} aria-hidden="true">
+      <span className={s.drift}>
         {["a", "b", "c"].flatMap((copy) =>
           items.map((item) => (
             <span key={copy + item} className={s.item}>
@@ -70,8 +82,8 @@ function Band({ items }: { items: string[] }) {
             </span>
           )),
         )}
-      </div>
-    </div>
+      </span>
+    </span>
   );
 }
 
@@ -98,6 +110,43 @@ export function Anywhere() {
   );
 }
 
+// The same statement, playing on its own. Nothing travels sideways as you
+// scroll down: the line is set in two halves that come in from either side
+// and stop where they can be read, with the app names between them.
+export function AnywherePlays() {
+  const ref = useScene<HTMLElement>(
+    "plays",
+    (p, el) => {
+      setVars(el, {
+        "--a": easeOut(span(p, 0, 0.55)),
+        "--a2": easeOut(span(p, 0.2, 0.8)),
+        "--b": easeOut(p),
+      });
+    },
+    2600,
+  );
+
+  return (
+    <section ref={ref} className={s.go} aria-labelledby="bo-any">
+      <div className={s.stage}>
+        <h2 id="bo-any" className={s.goType} aria-label="Take it anywhere.">
+          <span className={`${s.goLine} ${s.goFirst}`} aria-hidden="true">
+            Take it
+          </span>
+          <Band items={APPS} />
+          <span className={`${s.goLine} ${s.goLast}`} aria-hidden="true">
+            anywhere.
+          </span>
+        </h2>
+        <p className={s.anyNote}>
+          The same group shows up in every app that supports the standard. Reading app, calendar,
+          photos, chat, your own site.
+        </p>
+      </div>
+    </section>
+  );
+}
+
 const ROWS = [
   { n: "1", unit: "group", note: "Overdue Book Club" },
   { n: "3", unit: "roles", note: "Owner, moderator, member" },
@@ -105,13 +154,17 @@ const ROWS = [
   { n: "Every", unit: "app", note: "That supports the standard" },
 ];
 
-export function Numbers() {
-  const ref = useScene<HTMLElement>("sticky", (p, el) => {
-    setVars(el, { "--n": span(p, 0.04, 0.9) });
-  });
+export function Numbers({ plays = false }: { plays?: boolean }) {
+  const ref = useScene<HTMLElement>(
+    plays ? "plays" : "sticky",
+    (p, el) => {
+      setVars(el, { "--n": span(p, 0.04, 0.9) });
+    },
+    2800,
+  );
 
   return (
-    <section ref={ref} className={s.nums} aria-labelledby="bo-nums">
+    <section ref={ref} className={s.nums} aria-labelledby="bo-nums" data-plays={plays || undefined}>
       <div className={s.stage}>
         <h2 id="bo-nums" className={shared.srOnly}>
           One group. Three roles. 214 members. Every app.

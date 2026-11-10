@@ -6,7 +6,7 @@ import s from "./ending.module.css";
 import { easeInOut, setVars, span, useScene } from "./useScene";
 
 // The name of the thing, set in outline, filling in from the ground up as you
-// reach the bottom of the page. Each line is sized to the full width: `em` is
+// reach the bottom of the page, or by itself once it's in view with `plays`. Each line is sized to the full width: `em` is
 // its width at full stretch, in em. A line with a descender (the p in open)
 // keeps room under it so the next line doesn't run into it.
 
@@ -44,13 +44,17 @@ function Lines({ lines, className }: { lines: Line[]; className: string }) {
   );
 }
 
-export function Ending() {
-  const ref = useScene<HTMLElement>("end", (p, el) => {
-    setVars(el, { "--f": easeInOut(span(p, 0.25, 0.97)) });
-  });
+export function Ending({ plays = false }: { plays?: boolean }) {
+  const ref = useScene<HTMLElement>(
+    plays ? "plays" : "end",
+    (p, el) => {
+      setVars(el, { "--f": easeInOut(span(p, 0.25, 0.97)) });
+    },
+    2200,
+  );
 
   return (
-    <section ref={ref} className={s.end} aria-labelledby="bo-end">
+    <section ref={ref} className={s.end} aria-labelledby="bo-end" data-plays={plays || undefined}>
       <p className={s.lede}>
         Open Social is a proposed open standard for groups on atproto. Read it and tell us what's
         missing.

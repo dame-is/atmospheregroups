@@ -41,11 +41,24 @@ kept at `/directions/orbit-scroll/`, off the switcher and the list. Thread is a 
 that plays on its own, with Skip and Replay; you scroll back through it like any chat.
 They're sketches with placeholder copy, kept out of the sitemap and marked noindex. For now
 the home page, `/`, shows the same list as `/directions/`
-(`src/components/directions/DirectionsIndex.tsx`): the five directions' numbers and names and
+(`src/components/directions/DirectionsIndex.tsx`): the directions' numbers and names and
 nothing else, so it can be sent to someone to try them. It's marked noindex too, and links
 nowhere else on the site; the first pass, the audience pages and the docs are reached by
 their addresses for now. Once a direction is picked, it becomes the landing page at `/`, and
 the list stays at `/directions/`.
+
+Breakout comes in two versions, both on the switcher and the list, as 3 and 3b. In the first,
+scrolling does the work: each statement is held in place while you scroll through it, and one
+of them travels sideways as you go down. The second, Breakout, on its own
+(`/directions/breakout-plays/`), is the same poster without that. The page scrolls like any
+other page and is six screens long, where the first is fourteen. The box opens by itself a few
+seconds after the page loads, and a button beside it puts the group back in and lets it out
+again. Each statement after that plays once, on a clock, when you reach it, and then holds
+still. With reduced motion, or without scripts, nothing plays and every statement is shown
+finished; with reduced motion the button still switches the box, without moving anything.
+Both versions are built from the same parts in
+`src/components/directions/breakout/`; `useScene.ts` moves a scene either by the scroll
+position or by the clock.
 
 The directions follow one made-up group, Overdue Book Club (`src/content/groups.ts` says
 how to rename it). In Flight it has its own picture, a library book with a clock on it,

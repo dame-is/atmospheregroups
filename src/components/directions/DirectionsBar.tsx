@@ -27,7 +27,16 @@ export function DirectionsBar() {
           title={d.name}
         >
           <span className={s.num}>{d.num}</span>
-          <span className={s.name}>{d.name}</span>
+          <span className={s.name}>
+            {d.short ? (
+              <>
+                <span className={s.long}>{d.name}</span>
+                <span className={s.short}>{d.short}</span>
+              </>
+            ) : (
+              d.name
+            )}
+          </span>
         </Link>
       ))}
     </nav>
