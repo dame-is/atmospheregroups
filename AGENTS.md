@@ -64,6 +64,11 @@ The build brief, the site plan and the content inventory (what to keep, rewrite 
 from the old site) are in Dame's private lab repo, `dame-is/atmospheric-groups-lab`,
 under `project/`. They cite private material, which is why they aren't here.
 
+Notes on names and domains are kept in the lab repo too: what has been explored, what was
+taken, and what Dame thought of each round. Don't brainstorm names or check domains from
+this repo without them. Ask Dame to attach the lab repo to the session first, and write
+any new round there, not here.
+
 <!-- BEGIN:nextjs-agent-rules -->
 
 ## This is NOT the Next.js you know
