@@ -37,7 +37,7 @@
   border-top: 1px solid var(--line);
 }
 
-.list a {
+.row {
   display: flex;
   align-items: baseline;
   gap: 20px;
@@ -67,14 +67,93 @@
   transition: transform 0.2s ease;
 }
 
-.list a:hover .arrow,
-.list a:focus-visible .arrow {
+/* Breakout's two versions, side by side where the arrow would be. */
+.versions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.version {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 7px 14px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: inherit;
+  font-size: 17px;
+  text-decoration: none;
+}
+
+.version .arrow {
+  font-size: 15px;
+}
+
+.version:hover,
+.version:focus-visible {
+  border-color: var(--ink-3);
+}
+
+.row:focus-visible,
+.version:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.version:focus-visible {
+  border-radius: 999px;
+}
+
+/* The directions after the top picks: a smaller, quieter list under them. */
+.others {
+  margin-top: clamp(24px, 5vh, 40px);
+}
+
+.others .row {
+  padding-block: 12px;
+  color: var(--ink-2);
+}
+
+.others .num {
+  font-size: 15px;
+}
+
+.others .name {
+  font-size: clamp(18px, 2.4vw, 22px);
+  font-weight: 400;
+}
+
+.others .arrow {
+  font-size: 17px;
+}
+
+/* Arrows nudge toward where they go. */
+.version:hover .arrow,
+.version:focus-visible .arrow {
+  color: var(--ink);
+  transform: translateX(3px);
+}
+
+a.row:hover .arrow,
+a.row:focus-visible .arrow {
   color: var(--ink);
   transform: translateX(4px);
 }
 
-.list a:focus-visible {
-  outline: 2px solid var(--blue);
-  outline-offset: 2px;
-  border-radius: 4px;
+/* Phones: Breakout's versions go under its name. */
+@media (max-width: 520px) {
+  .row:has(.versions) {
+    flex-wrap: wrap;
+    row-gap: 12px;
+  }
+
+  .versions {
+    flex-basis: 100%;
+    justify-content: flex-start;
+    /* Under the name: the number's width (1.5em of 17px) and the gap. */
+    padding-left: calc(25.5px + 20px);
+  }
 }

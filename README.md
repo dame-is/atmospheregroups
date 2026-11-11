@@ -41,9 +41,12 @@ into `src/app/(site)/`, take its addresses out of the list in that page, and add
 
 ## Design directions
 
-Six explorations for the landing page live at `/directions/` (Orbit, Thread, Breakout,
-Commons, Flight, Daylight), each in its own folder under `src/app/directions/` and
-`src/components/directions/`, with a switcher pinned to the bottom of each. Flight's folder
+Six explorations for the landing page live at `/directions/`, each in its own folder under
+`src/app/directions/` and `src/components/directions/`, with a switcher pinned to the bottom
+of each. The top picks come first: Breakout, Orbit and Flight. Thread, Commons and Daylight
+follow, set back a step: on the switcher a rule comes before them and they're dimmer, with
+outlined numbers, until you're on one; on the list they're a smaller list under the picks.
+Both read `src/components/directions/list.ts`, where `pick` says which is which. Flight's folder
 and address are still `live`, from its first name, until its name is settled. Orbit plays on
 its own like a set of stories; the first Orbit, where scrolling moves the story along, is
 kept at `/directions/orbit-scroll/`, off the switcher and the list. On a phone, where the
@@ -61,17 +64,19 @@ what's left to look at; scrolling back up brings it back. On a phone the chat is
 smaller than on a desktop.
 They're sketches with placeholder copy, kept out of the sitemap and marked noindex. For now
 the home page, `/`, shows the same list as `/directions/`
-(`src/components/directions/DirectionsIndex.tsx`): the directions' numbers and names and
-nothing else, so it can be sent to someone to try them. It's marked noindex too, and links
+(`src/components/directions/DirectionsIndex.tsx`): the directions' numbers and names, and
+Breakout's two versions, and nothing else, so it can be sent to someone to try them. It's marked noindex too, and links
 nowhere else on the site; the first pass is reached by its address for now. Once a
 direction is picked, it becomes the landing page at `/`, and
 the list stays at `/directions/`.
 
-Breakout comes in two versions, both on the switcher and the list, as 3 and 3b. In the first,
-scrolling does the work: each statement is held in place while you scroll through it, and one
-of them travels sideways as you go down. The second, Breakout, on its own
-(`/directions/breakout-plays/`), is the same poster without that. The page scrolls like any
-other page and is six screens long, where the first is fourteen. The box opens by itself a few
+Breakout comes in two versions, Scroll and Autoplay, and both are on the switcher and the
+list. On the switcher Breakout is one pill with a button for each version, and the one you're
+on is the bright one; on a phone the two buttons stand in for its name while you're on it.
+In Scroll (`/directions/breakout/`), scrolling does the work: each statement is held in place
+while you scroll through it, and one of them travels sideways as you go down. Autoplay
+(`/directions/breakout-plays/`) is the same poster without that. The page scrolls like any
+other page and is six screens long, where Scroll is fourteen. The box opens by itself a few
 seconds after the page loads, and a button beside it puts the group back in and lets it out
 again. Each statement after that plays once, on a clock, and then holds still. It waits until
 four fifths of its type is on screen, so a short swipe on a phone doesn't play it before it

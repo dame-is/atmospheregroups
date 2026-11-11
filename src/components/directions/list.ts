@@ -1,52 +1,72 @@
 // The design directions being explored for the landing page. Each one lives
 // at /directions/<slug>/ and is a sketch of a layout idea, not finished copy.
-// `num` is the label in the switcher and the list; a second version of a
-// direction shares its number. `short` is what the switcher calls it on a
-// phone, where a long name pushes the others off the end. The first Orbit,
-// which you scroll, is kept at /directions/orbit-scroll/ and on neither.
+// `num` is the label in the switcher and the list. The top picks come first;
+// the rest follow, set back a step in both. A direction with more than one
+// version lists them in `versions`, the first of which is at its own `slug`.
+// The first Orbit, which you scroll, is kept at /directions/orbit-scroll/ and
+// on neither.
+
+interface Version {
+  slug: string;
+  name: string;
+}
 
 interface Direction {
   slug: string;
   num: string;
   name: string;
-  short?: string;
+  pick: boolean;
+  versions?: readonly Version[];
 }
 
 export const DIRECTIONS: readonly Direction[] = [
   {
-    slug: "orbit",
-    num: "1",
-    name: "Orbit",
-  },
-  {
-    slug: "thread",
-    num: "2",
-    name: "Thread",
-  },
-  {
     slug: "breakout",
-    num: "3",
+    num: "1",
     name: "Breakout",
+    pick: true,
+    versions: [
+      { slug: "breakout", name: "Scroll" },
+      { slug: "breakout-plays", name: "Autoplay" },
+    ],
   },
   {
-    slug: "breakout-plays",
-    num: "3b",
-    name: "Breakout, on its own",
-    short: "On its own",
-  },
-  {
-    slug: "commons",
-    num: "4",
-    name: "Commons",
+    slug: "orbit",
+    num: "2",
+    name: "Orbit",
+    pick: true,
   },
   {
     slug: "live",
-    num: "5",
+    num: "3",
     name: "Flight",
+    pick: true,
+  },
+  {
+    slug: "thread",
+    num: "4",
+    name: "Thread",
+    pick: false,
+  },
+  {
+    slug: "commons",
+    num: "5",
+    name: "Commons",
+    pick: false,
   },
   {
     slug: "daylight",
     num: "6",
     name: "Daylight",
+    pick: false,
   },
 ];
+
+// The address of a direction's page, or of one of its versions.
+export const href = (slug: string) => `/directions/${slug}/`;
+
+// Whether `pathname` is a direction's page, or any of its versions.
+export function isAt(d: Direction, pathname: string): boolean {
+  const slugs = d.versions ? d.versions.map((v) => v.slug) : [d.slug];
+  return slugs.some((slug) => pathname.startsWith(href(slug)));
+}
