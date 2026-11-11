@@ -2,9 +2,14 @@
 
 import { type RefObject, useEffect, useRef } from "react";
 
-// One requestAnimationFrame loop for every scroll scene on the page. Section
-// geometry is measured on resize only, so each frame reads window.scrollY and
-// writes CSS custom properties, never the other way round.
+// Two ways to move a scene from 0 to 1. Breakout's first version ties it to the
+// scroll position; the version that plays on its own runs it on a clock, once,
+// when the scene comes into view. Either way a scene only writes CSS custom
+// properties, so the same scene works under both.
+//
+// The scrolled scenes share one requestAnimationFrame loop. Section geometry
+// is measured on resize only, so each frame reads window.scrollY and writes
+// CSS custom properties, never the other way round.
 
 export type SceneMode =
   // A tall section with a sticky stage: 0 when it reaches the top, 1 when it lets go.
@@ -14,11 +19,13 @@ export type SceneMode =
   // 0 when the section's top enters the viewport, 1 at the bottom of the page.
   | "end"
   // The whole page.
-  | "page";
+  | "page"
+  // Not tied to scrolling: 0 to 1 on a clock, once, when it comes into view.
+  | "plays";
 
 interface Scene {
   el: HTMLElement;
-  mode: SceneMode;
+  mode: Exclude<SceneMode, "plays">;
   update: (p: number) => void;
   top: number;
   height: number;
@@ -96,11 +103,51 @@ export function prefersReducedMotion(): boolean {
   return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 
+// Plays a scene through once, over `ms`, when most of its type is on screen.
+// The type is whatever the scene marks `data-cue`, or the whole scene. Waiting
+// for the type, not for the section's top edge, matters on a phone: a short
+// swipe brings a statement in a piece at a time, and it shouldn't have
+// finished playing before it has arrived.
+//
+// Until the script gets here the CSS shows the scene finished, so a scene
+// that is already on screen or above it when the page loads (a reload half
+// way down) is left that way instead of being wound back in view.
+function playOnce(el: HTMLElement, ms: number, update: (p: number) => void): () => void {
+  const cue = el.querySelector<HTMLElement>("[data-cue]") ?? el;
+  if (cue.getBoundingClientRect().top < window.innerHeight * 0.75) return () => {};
+  update(0);
+  let raf = 0;
+  let began = 0;
+  const step = (now: number) => {
+    if (!began) began = now;
+    const p = Math.min(1, (now - began) / ms);
+    update(p);
+    if (p < 1) raf = requestAnimationFrame(step);
+  };
+  // Four fifths of it showing, or four fifths of the screen if it's taller than that.
+  const share = Math.min(0.8, (0.8 * window.innerHeight) / Math.max(1, cue.offsetHeight));
+  const io = new IntersectionObserver(
+    ([entry]) => {
+      if (!entry.isIntersecting || entry.intersectionRatio < share - 0.01) return;
+      io.disconnect();
+      raf = requestAnimationFrame(step);
+    },
+    { threshold: share },
+  );
+  io.observe(cue);
+  return () => {
+    io.disconnect();
+    cancelAnimationFrame(raf);
+  };
+}
+
 // Calls `update` with the scene's progress (0 to 1) whenever it changes. With
 // reduced motion it never runs, and the CSS shows each scene's final state.
+// `ms` is how long a scene takes when it plays on its own.
 export function useScene<T extends HTMLElement>(
   mode: SceneMode,
   update: (p: number, el: T) => void,
+  ms = 2400,
 ): RefObject<T | null> {
   const ref = useRef<T>(null);
   const latest = useRef(update);
@@ -110,6 +157,7 @@ export function useScene<T extends HTMLElement>(
   useEffect(() => {
     const el = ref.current;
     if (!el || prefersReducedMotion()) return;
+    if (mode === "plays") return playOnce(el, ms, (p) => latest.current(p, el));
     const scene: Scene = {
       el,
       mode,
@@ -126,7 +174,7 @@ export function useScene<T extends HTMLElement>(
       scenes.delete(scene);
       if (scenes.size === 0) stop();
     };
-  }, [mode]);
+  }, [mode, ms]);
   return ref;
 }
 

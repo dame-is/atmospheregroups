@@ -67,6 +67,25 @@ nowhere else on the site; the first pass is reached by its address for now. Once
 direction is picked, it becomes the landing page at `/`, and
 the list stays at `/directions/`.
 
+Breakout comes in two versions, both on the switcher and the list, as 3 and 3b. In the first,
+scrolling does the work: each statement is held in place while you scroll through it, and one
+of them travels sideways as you go down. The second, Breakout, on its own
+(`/directions/breakout-plays/`), is the same poster without that. The page scrolls like any
+other page and is six screens long, where the first is fourteen. The box opens by itself a few
+seconds after the page loads, and a button beside it puts the group back in and lets it out
+again. Each statement after that plays once, on a clock, and then holds still. It waits until
+four fifths of its type is on screen, so a short swipe on a phone doesn't play it before it
+has arrived. On a short screen, such as a phone on its side, the statements keep a size worth
+reading and the page gets longer, and the opening's caption and buttons follow the box
+instead of sitting in the corners. With reduced motion, or without scripts, nothing plays and
+every statement is shown finished; with reduced motion the button still switches the box,
+without moving anything.
+Both versions are built from the same parts in
+`src/components/directions/breakout/`; `useScene.ts` moves a scene either by the scroll
+position or by the clock. They share their wording too, so a line changed for one changes in
+the other. The second statement is the one each lays out its own way, and a change to its
+length means fitting both again (`Anywhere` and `AnywherePlays` in `Statements.tsx`).
+
 The directions follow one made-up group, Overdue Book Club (`src/content/groups.ts` says
 how to rename it). In Flight it has its own picture, a library book with a clock on it,
 and when you switch apps it flies from where one app shows it to where the next one does

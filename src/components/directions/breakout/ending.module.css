@@ -13,6 +13,12 @@
   background: var(--paper);
 }
 
+/* Playing on its own: set filled in here; the script empties it, then fills it
+   once when it comes into view. */
+.end[data-plays] {
+  --f: 1;
+}
+
 .lede {
   margin: 0;
   padding-left: 6px;

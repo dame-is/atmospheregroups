@@ -166,6 +166,7 @@
 }
 
 .band {
+  display: block;
   overflow: clip;
   white-space: nowrap;
   padding: 0.55em 0;
@@ -202,6 +203,75 @@
 .anyNote {
   padding-left: calc(var(--m) + 6px);
   max-width: min(34ch, 100cqw - var(--m));
+}
+
+/* Surf the web, together, playing on its own: the two halves of the line come
+   in from either side of the page and stop, and the band of app names coasts
+   to a halt between them. It's set finished here; the script winds it back, then
+   plays it once when it comes into view. */
+
+.go {
+  --a: 1;
+  --a2: 1;
+  --b: 1;
+  position: relative;
+  container-type: inline-size;
+  background: var(--sky);
+  color: var(--paper);
+}
+
+.go .stage {
+  position: relative;
+  height: auto;
+  min-height: 100svh;
+  padding-inline: 0;
+}
+
+.goType {
+  /* "Surf the web," is 8.91em wide at full stretch, and sets the size. On a
+     short screen it stops shrinking at 7.5cqw and the statement gets taller. */
+  --fs: min(
+    calc((100cqw - 2 * var(--m)) / 9),
+    max(calc((100svh - var(--head) - 390px) / 1.45), 7.5cqw)
+  );
+  align-self: center;
+  margin: 0;
+  /* Room for the g of together, which hangs below the line, so it never
+     lands on the note under it. */
+  padding-bottom: 0.24em;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(16px, 3.4svh, 36px);
+  font-size: var(--fs);
+  font-weight: 400;
+  line-height: 1;
+}
+
+.goLine {
+  display: block;
+  padding: 0 var(--m);
+  white-space: nowrap;
+  text-box: trim-both cap alphabetic;
+  font-variation-settings:
+    "wdth" 151,
+    "wght" 1000;
+}
+
+.goWord {
+  white-space: nowrap;
+}
+
+.goFirst {
+  transform: translateX(calc((var(--a) - 1) * 100cqw));
+}
+
+.goLast {
+  text-align: right;
+  transform: translateX(calc((1 - var(--a2)) * 100cqw));
+}
+
+.go .drift {
+  transform: translateX(calc(-4cqw - var(--b) * 22cqw));
 }
 
 /* The numbers: each widens into its row as it lands. */
@@ -283,6 +353,60 @@
   opacity: var(--r);
 }
 
+/* Playing on their own: each statement is one screen in the ordinary flow of
+   the page. They're set finished here; the script winds each one back, then
+   plays it once when it comes into view. */
+
+.once[data-plays],
+.nums[data-plays] {
+  --w: 1;
+  --note: 1;
+  --n: 1;
+  height: auto;
+}
+
+/* In the ordinary flow a statement can be taller than the screen. So on a
+   short screen, such as a phone on its side, the type keeps a size worth
+   reading and the page gets longer, where a pinned stage would have to shrink
+   the type to nothing to fit. */
+[data-plays] > .stage {
+  position: relative;
+  height: auto;
+  min-height: 100svh;
+  /* Where the screen is too short for any room to spare, the note and the
+     list still sit clear of the statement and the g that hangs under it. */
+  row-gap: 28px;
+}
+
+@media (min-width: 561px) {
+  .once[data-plays] .onceType {
+    --fs: min(
+      calc((100cqw - 2 * var(--m)) / 7.3),
+      max(calc((100svh - var(--head) - 300px) / 1.8), 8.5cqw)
+    );
+  }
+}
+
+@media (min-width: 961px) {
+  .nums[data-plays] .num {
+    font-size: min(max(calc((100svh - var(--head) - 240px) / 4 / 0.8), 6cqw), 11.5cqw);
+  }
+}
+
+@media (min-width: 561px) and (max-width: 960px) {
+  .nums[data-plays] .num {
+    font-size: min(max(calc((100svh - var(--head) - 260px) / 4 / 0.8), 7.5cqw), 15cqw);
+  }
+}
+
+/* On a short phone the numbers set a size down to fit four rows on the screen.
+   Here they stop at 13cqw, and the rows take the room they need. */
+@media (max-width: 560px) {
+  .nums[data-plays] .num {
+    font-size: min(19cqw, max(calc((100svh - var(--head) - 376px) / 4 / 0.72), 13cqw));
+  }
+}
+
 @media (max-width: 960px) {
   .note {
     grid-column: 1 / span 3;
@@ -360,6 +484,29 @@
 
   .anyType {
     font-size: min(30svh, 34cqw);
+  }
+
+  /* Not as wide here, and "Surf the web," takes two rows, so the type can be
+     bigger: "together." is the widest, 4.87em. It breaks after "Surf"
+     whatever the screen, so the rows are the same on every phone. */
+  .goType {
+    --fs: calc((100cqw - 2 * var(--m)) / 4.95);
+  }
+
+  .goLine {
+    font-variation-settings:
+      "wdth" 100,
+      "wght" 1000;
+  }
+
+  .goFirst {
+    white-space: normal;
+    line-height: 0.92;
+  }
+
+  .goWord:first-child::after {
+    content: "\a";
+    white-space: pre;
   }
 }
 

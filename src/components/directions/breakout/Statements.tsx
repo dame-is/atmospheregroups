@@ -8,18 +8,30 @@ import { easeInOut, easeOut, setVars, span, useScene } from "./useScene";
 
 // Three statements, each with its own type behavior: a wave of weight, a
 // line that travels sideways past a band of app names, and a table of
-// numbers that widen into place.
+// numbers that widen into place. With `plays`, a statement runs on a clock
+// when its type, marked data-cue, is on screen; without, scrolling moves it
+// along.
 
-export function Once() {
-  const ref = useScene<HTMLElement>("sticky", (p, el) => {
-    setVars(el, { "--w": span(p, 0.08, 0.78), "--note": easeOut(span(p, 0.7, 0.9)) });
-  });
+export function Once({ plays = false }: { plays?: boolean }) {
+  const ref = useScene<HTMLElement>(
+    plays ? "plays" : "sticky",
+    (p, el) => {
+      setVars(el, { "--w": span(p, 0.08, 0.78), "--note": easeOut(span(p, 0.7, 0.9)) });
+    },
+    2400,
+  );
   const made = ["Account", "Members", "Roles", "Rules"];
 
   return (
-    <section ref={ref} className={s.once} aria-labelledby="bo-once">
+    <section
+      ref={ref}
+      id="bo-more"
+      className={s.once}
+      aria-labelledby="bo-once"
+      data-plays={plays || undefined}
+    >
       <div className={s.stage}>
-        <h2 id="bo-once" className={s.onceType} aria-label="No more starting over.">
+        <h2 id="bo-once" className={s.onceType} aria-label="No more starting over." data-cue>
           <span className={s.line} aria-hidden="true">
             <span className={s.wd}>
               <Letters text="No" className={s.wl} />
@@ -61,11 +73,12 @@ export function Once() {
 
 const APPS = ["Reading app", "Calendar", "Photos", "Chat", "Your own site", "Event signups"];
 
-// One band of app names. It moves only as you scroll, against the line.
+// One band of app names. It never runs by itself: it moves as you scroll,
+// against the line, or coasts to a stop when the statement plays.
 function Band({ items }: { items: string[] }) {
   return (
-    <div className={s.band} aria-hidden="true">
-      <div className={s.drift}>
+    <span className={s.band} aria-hidden="true">
+      <span className={s.drift}>
         {["a", "b", "c"].flatMap((copy) =>
           items.map((item) => (
             <span key={copy + item} className={s.item}>
@@ -74,10 +87,19 @@ function Band({ items }: { items: string[] }) {
             </span>
           )),
         )}
-      </div>
-    </div>
+      </span>
+    </span>
   );
 }
+
+// The second statement's words, in the three pieces the playing version sets
+// them in, and the note under it. Both versions read these, so a change of
+// wording reaches both. A change of length still means fitting each again, in
+// statements.module.css.
+const SURF = { lead: "Surf", rest: "the web,", last: "together." };
+const SURF_LINE = `${SURF.lead} ${SURF.rest} ${SURF.last}`;
+const SURF_NOTE =
+  "The same group shows up in every app that supports the standard. Reading app, calendar, photos, chat, your own site.";
 
 export function Anywhere() {
   const ref = useScene<HTMLElement>("sticky", (p, el) => {
@@ -90,13 +112,47 @@ export function Anywhere() {
         <div className={s.anyMid}>
           <Band items={APPS} />
           <h2 id="bo-any" className={s.anyType}>
-            <span className={s.anyLine}>Surf the web, together.</span>
+            <span className={s.anyLine}>{SURF_LINE}</span>
           </h2>
         </div>
-        <p className={s.anyNote}>
-          The same group shows up in every app that supports the standard. Reading app, calendar,
-          photos, chat, your own site.
-        </p>
+        <p className={s.anyNote}>{SURF_NOTE}</p>
+      </div>
+    </section>
+  );
+}
+
+// The same statement, playing on its own. Nothing travels sideways as you
+// scroll down: the line is set in two halves, "Surf the web," and
+// "together.", that come in from either side and stop where they can be
+// read, with the app names between them. On a phone the first half takes two
+// rows.
+export function AnywherePlays() {
+  const ref = useScene<HTMLElement>(
+    "plays",
+    (p, el) => {
+      setVars(el, {
+        "--a": easeOut(span(p, 0, 0.55)),
+        "--a2": easeOut(span(p, 0.2, 0.8)),
+        "--b": easeOut(p),
+      });
+    },
+    2600,
+  );
+
+  return (
+    <section ref={ref} className={s.go} aria-labelledby="bo-any">
+      <div className={s.stage}>
+        <h2 id="bo-any" className={s.goType} aria-label={SURF_LINE} data-cue>
+          <span className={`${s.goLine} ${s.goFirst}`} aria-hidden="true">
+            <span className={s.goWord}>{SURF.lead}</span>{" "}
+            <span className={s.goWord}>{SURF.rest}</span>
+          </span>
+          <Band items={APPS} />
+          <span className={`${s.goLine} ${s.goLast}`} aria-hidden="true">
+            {SURF.last}
+          </span>
+        </h2>
+        <p className={s.anyNote}>{SURF_NOTE}</p>
       </div>
     </section>
   );
@@ -109,18 +165,22 @@ const ROWS = [
   { n: "Every", unit: "app", note: "That supports the standard" },
 ];
 
-export function Numbers() {
-  const ref = useScene<HTMLElement>("sticky", (p, el) => {
-    setVars(el, { "--n": span(p, 0.04, 0.9) });
-  });
+export function Numbers({ plays = false }: { plays?: boolean }) {
+  const ref = useScene<HTMLElement>(
+    plays ? "plays" : "sticky",
+    (p, el) => {
+      setVars(el, { "--n": span(p, 0.04, 0.9) });
+    },
+    2800,
+  );
 
   return (
-    <section ref={ref} className={s.nums} aria-labelledby="bo-nums">
+    <section ref={ref} className={s.nums} aria-labelledby="bo-nums" data-plays={plays || undefined}>
       <div className={s.stage}>
         <h2 id="bo-nums" className={shared.srOnly}>
           One group. Three roles. 214 members. Every app.
         </h2>
-        <ol className={s.table} aria-hidden="true">
+        <ol className={s.table} aria-hidden="true" data-cue>
           {ROWS.map((row, k) => (
             <li key={row.unit} style={{ "--k": k } as CSSProperties}>
               <span className={s.num}>{row.n}</span>
