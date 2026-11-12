@@ -1,7 +1,7 @@
 /* Liftoff: Breakout's poster, playing like Orbit's stories. The tokens, the
    grid and the running head are Breakout's (breakout.module.css). This file
    lays out the one screen the story plays on: six parts on five layers, each
-   layer coming up over the one before, the people on a canvas over them all,
+   layer coming up over the one before, the clouds on a canvas over them all,
    and the controls in the bottom corner. */
 
 .root {
@@ -127,7 +127,7 @@
   transform: translateY(calc((1 - var(--in, 1)) * 100%));
 }
 
-.crowd {
+.clouds {
   position: absolute;
   z-index: 3;
   inset: 0;
@@ -1096,7 +1096,7 @@
   .segs,
   .deck,
   .tap,
-  .crowd {
+  .clouds {
     display: none;
   }
 }

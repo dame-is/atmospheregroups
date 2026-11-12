@@ -116,18 +116,23 @@ stop the story where they land, until Play. Each part after the second comes up 
 bottom over the one before, the way the next screen of Breakout would if the page scrolled
 itself.
 
-The people are in it, as dots on one canvas over all six parts (`crowd.ts`), so they carry
-on from one statement to the next. First they're shut in the box with the word, out of
-sight, while the word pushes at the walls a little harder each time. When the box opens they
-come out of it in ink, and as the sky and the field close in behind them they take their
-groups' own colors and gather as groups in the sky, each round its account (seven of them
-on a wide screen, five on a phone). That is where the page goes from black and white to
-color. Then the other groups step back and
-Overdue Book Club carries on alone: held still under "No more starting over.", with notes on
-what its account holds; riding along the band of app names in "Surf the web, together.";
-and beside the numbers, with the apps going round it as they do in Orbit. A dot is drawn by
-what's behind it, ink on paper and paper on a color, so as one part comes up over another
-the people change as its edge passes them, and so do the controls and the parts' names. The
+The groups are in it, as clouds on one canvas over all six parts (`clouds.ts`), so they
+carry on from one statement to the next. Nobody is drawn one by one. Each cloud is three
+sheets of cut paper standing on one base: the back sheet is the group's members, the middle
+one its roles, and the front one, with a ringed dot on it, its account. A bigger group is a
+bigger cloud. First they're shut in the box with the word, out of sight, while the word
+pushes at the walls a little harder each time. When the box opens they rise out of it in
+ink, and as the sky and the field close in behind them they take their groups' own colors
+and float in the sky, each with its name under it (seven of them on a wide screen, five on
+a phone). That is where the page goes from black and white to color. Then the other groups
+step back and Overdue Book Club carries on alone: held still under "No more starting
+over.", with a note on each thing its account holds pointing at the sheet that stands for
+it, and a dashed line round the cloud for its rules; riding along the band of app names in
+"Surf the web, together."; and beside the numbers, with the apps going round it as they do
+in Orbit. A sheet swells a little as its note comes on, and again as its number lands. A
+cloud is drawn by what's behind it: ink on paper, its group's color on the opening's sky,
+and paper on the sky and the field of the later parts. So as one part comes up over another
+a cloud changes where the edge crosses it, and so do the controls and the parts' names. The
 story stops on the two doors, with the standard's links and the controls on the paper under
 them, and the page goes on to Breakout's ending.
 

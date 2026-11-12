@@ -29,7 +29,7 @@ import { Letters } from "../breakout/Letters";
 import { Crate, openingVars } from "../breakout/Opening";
 import { easeInOut, easeOut, prefersReducedMotion, span } from "../breakout/useScene";
 import { CHAPTERS } from "../orbit/data";
-import { Crowd, type Ground, type Places, type Rect } from "./crowd";
+import { Clouds, type Ground, type Places, type Rect } from "./clouds";
 import s from "./liftoff.module.css";
 
 // Liftoff: Breakout and Orbit as one page. From Breakout it takes the poster:
@@ -37,8 +37,8 @@ import s from "./liftoff.module.css";
 // grid, the type that moves along its width and weight, and the two doors.
 // From Orbit it takes the way the page is read and who is in the picture: it
 // plays on its own like a set of stories, with a bar that fills as each part
-// plays, and the people are there as dots, in groups, acting out each
-// statement (crowd.ts).
+// plays, and Orbit's groups are there, acting out each statement. Each is a
+// cloud (clouds.ts).
 //
 // It has no wording of its own. The two parts of the opening say what
 // Orbit's first two chapters say, the statements and the doors are
@@ -77,18 +77,19 @@ const SAYS = [
   WAYS_TITLE,
 ] as const;
 
-// What the people are doing in each part, for screen readers.
+// What the groups are doing in each part, for screen readers. A draft, like
+// the rest.
 const FIGURES = [
-  "The group's people are shut in the box with the word, out of sight.",
-  "The box is open. The people have come out of it and gathered as groups in the sky, each around its own account.",
-  "Overdue Book Club up close: its account in the middle, its members around it, the few with a role marked, and a line round it for its rules.",
-  "Overdue Book Club rides along a band of app names, linked to the app under it.",
-  "Five apps go round Overdue Book Club, each linked to its account.",
-  "The people have stepped back from the two doors.",
+  "The groups are shut in the box with the word, out of sight.",
+  "The box is open. The groups have risen out of it as clouds and float in the sky, each in its own color with its name under it.",
+  "Overdue Book Club up close, a cloud made of three sheets: the back one is its members, the middle one its roles, and the front one, with a dot on it, its account. A dashed line round the cloud is its rules.",
+  "Overdue Book Club's cloud rides along a band of app names, linked to the app under it.",
+  "Five apps go round Overdue Book Club's cloud, each linked to its account.",
+  "The clouds have gone from the two doors.",
 ] as const;
 
-// What is behind the people on each layer after the first (see crowd.ts).
-const GROUNDS: readonly Ground[] = ["paper", "paper", "dark", "dark", "none"];
+// What is behind the clouds on each layer after the first (see clouds.ts).
+const GROUNDS: readonly Ground[] = ["paper", "paper", "sky", "field", "none"];
 
 // The box, in ms: how long it takes to open and to shut, and how the word
 // pushes at the walls while it's shut in. Each push gets further than the
@@ -216,7 +217,7 @@ export function Liftoff() {
     setReduced(isReduced);
     setLive(true);
     const family = getComputedStyle(root).getPropertyValue("--bo-flex").trim();
-    const crowd = new Crowd(canvas, {
+    const clouds = new Clouds(canvas, {
       font: `${family ? `${family}, ` : ""}Arial, sans-serif`,
       reduced: isReduced,
       notes: ONCE.made,
@@ -250,13 +251,13 @@ export function Liftoff() {
       return y < horizon - edge || y > horizon + edge ? "open" : "paper";
     };
 
-    // Tell the people where things are on the page.
+    // Tell the clouds where things are on the page.
     const measure = () => {
       const st = stage.getBoundingClientRect();
       if (st.width < 1 || st.height < 1) return;
       W = st.width;
       H = st.height;
-      crowd.resize(W, H);
+      clouds.resize(W, H);
       const m = Math.min(36, Math.max(16, W * 0.024));
       const box = crate.getBoundingClientRect();
       const top = box.top - st.top;
@@ -278,7 +279,7 @@ export function Liftoff() {
         ride: rectIn(ride, stage),
         orbit: rectIn(orbit, stage),
       };
-      crowd.place(places);
+      clouds.place(places);
       const d = rectIn(deck, stage);
       deckY = d.y + d.h / 2;
     };
@@ -371,7 +372,7 @@ export function Liftoff() {
       write(root, "--fill", fill);
       const dark = (y: number) => {
         const g = groundAt(y);
-        return g === "open" || g === "dark" ? 1 : 0;
+        return g === "open" || g === "sky" || g === "field" ? 1 : 0;
       };
       const k = isReduced ? 1 : 1 - Math.exp(-dt / 90);
       onDeck += (dark(deckY) - onDeck) * k;
@@ -379,7 +380,7 @@ export function Liftoff() {
       write(root, "--on", onDeck);
       write(root, "--on-top", onTop);
 
-      crowd.step(dt / 1000, {
+      clouds.step(dt / 1000, {
         scene: now,
         out,
         play: now >= 2 && now <= 4 ? played(now) : 0,
@@ -430,7 +431,7 @@ export function Liftoff() {
     document.addEventListener("visibilitychange", onVisibility);
 
     // Wait for the typeface, but not for long, so the letters don't jump
-    // mid-push and the people know where the word ends up.
+    // mid-push and the clouds know where the word ends up.
     const begin = () => {
       if (ready || gone) return;
       ready = true;
@@ -688,9 +689,9 @@ export function Liftoff() {
 
         <canvas
           ref={canvasRef}
-          className={s.crowd}
+          className={s.clouds}
           role="img"
-          aria-label={`The people in the picture. ${FIGURES[part]}`}
+          aria-label={`The groups in the picture. ${FIGURES[part]}`}
         />
 
         {part < LAST ? (
