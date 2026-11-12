@@ -9,7 +9,7 @@ import {
   useRef,
   useState,
 } from "react";
-import { AUDIENCES } from "@/content/audiences";
+import { WAYS_IN } from "@/content/audiences";
 import { CHAPTERS, HUBS } from "./data";
 import { FIGURES, Mark, num } from "./Orbit";
 import s from "./orbit.module.css";
@@ -28,7 +28,7 @@ import t from "./steps.module.css";
 //
 // On a phone the text sits under the picture, and each chapter's picture
 // fits in the room above its own text. Opening Start here there sets the
-// text aside, so the three ways in have the screen down to the controls.
+// text aside, so the two ways in have the screen down to the controls.
 
 const LAST = CHAPTERS.length - 1;
 const slug = (text: string) => text.toLowerCase().replace(/[^a-z0-9]+/g, "-");
@@ -328,7 +328,7 @@ export function OrbitSteps() {
       step(dx < 0 ? 1 : -1);
     } else if (performance.now() - p.at < HOLD_MS && Math.hypot(dx, dy) < 12) {
       // In the last chapter the picture is a way in: a group, Your app, and
-      // Your group, which opens onto the three ways in.
+      // Start here, which opens onto the two ways in.
       const r = stageRef.current?.getBoundingClientRect();
       const hit = r ? simRef.current?.tap(e.clientX - r.left, e.clientY - r.top) : null;
       if (typeof hit === "string") router.push(hit);
@@ -490,7 +490,7 @@ export function OrbitSteps() {
           Ways to get started
         </h2>
         <ul className={t.doors}>
-          {AUDIENCES.map((a) => (
+          {WAYS_IN.map((a) => (
             <li key={a.slug}>
               <Link href={`/for/${a.slug}/`}>
                 <b>{a.door.title}</b>

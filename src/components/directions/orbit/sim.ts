@@ -9,8 +9,9 @@ import {
   type AppDef,
   BOOK_CLUB_FIRST,
   FIRST,
+  FOR_APPS,
+  FOR_GROUPS,
   GARDENS,
-  type Glyph,
   GREY,
   GROUPS,
   HUBS,
@@ -22,6 +23,7 @@ import {
   PAPER,
   START,
 } from "./data";
+import { glyph } from "./glyph";
 
 interface V {
   x: number;
@@ -72,7 +74,6 @@ interface Group {
   accent: Accent;
   color: string;
   fresh: boolean;
-  hub: number;
   n: number;
   n5: number;
   R: number;
@@ -143,7 +144,7 @@ interface Layout {
   apps5: V[];
   // In the plain diagram, the empty spot for your own group.
   mine: V | null;
-  // Start here once it's open: where it sits, and where each of the three
+  // Start here once it's open: where it sits, and where each of the two
   // ways in sits from it.
   ask: V;
   ways: V[];
@@ -168,9 +169,9 @@ interface Options {
   /** Room to keep clear along the top of the picture, for controls over it. */
   insetTop?: number;
   /**
-   * Whether the last chapter hangs the network off three doors (one per
-   * audience page). Without them it's a plain diagram: apps in a row, groups
-   * above and below. Defaults to true, as in the first Orbit.
+   * Whether the last chapter hangs the network off two doors (one per way
+   * in). Without them it's a plain diagram: apps in a row, groups above and
+   * below. Defaults to true, as in the first Orbit.
    */
   doors?: boolean;
   onInfo: (info: SimInfo) => void;
@@ -307,7 +308,7 @@ export class OrbitSim {
   // HUBS), so the groups it's for stand out.
   private door = -1;
   // Start here: how far the picture has zoomed in on it (0 to 1), where it's
-  // heading, and which of the three ways in around it the pointer is on.
+  // heading, and which of the two ways in beside it the pointer is on.
   private zoom = 0;
   private zoomTo = 0;
   private pathHover = -1;
@@ -426,10 +427,10 @@ export class OrbitSim {
 
   /**
    * A tap on the last chapter's plain diagram. Returns the page to open (a
-   * group opens the page for groups like it, Your app the one for app
-   * makers, and once Start here is open, each of the three ways in around
-   * it), true when the tap opened or closed Start here, or null when the
-   * picture has nothing there and the tap should move the story.
+   * group opens the page for community organizers, Your app the one for app
+   * makers, and once Start here is open, each of the two ways in beside it),
+   * true when the tap opened or closed Start here, or null when the picture
+   * has nothing there and the tap should move the story.
    */
   tap(x: number, y: number): string | true | null {
     if (!this.plain()) return null;
@@ -535,7 +536,6 @@ export class OrbitSim {
       short: string,
       members: number,
       accent: Accent,
-      hub: number,
       n: number,
       n5: number,
       fresh: boolean,
@@ -546,7 +546,6 @@ export class OrbitSim {
       accent,
       color: ACCENT[accent],
       fresh,
-      hub,
       n,
       n5,
       R: 0,
@@ -562,7 +561,7 @@ export class OrbitSim {
     });
     GROUPS.forEach((d, gIndex) => {
       const n = Math.max(10, Math.round(d.dots * scale));
-      groups.push(group(d.name, d.short, d.members, d.accent, d.hub, n, n, false));
+      groups.push(group(d.name, d.short, d.members, d.accent, n, n, false));
       for (let i = 0; i < n; i++) {
         const p = make();
         p.g = gIndex;
@@ -580,7 +579,7 @@ export class OrbitSim {
     });
     const perNew = tier === "s" ? 9 : tier === "m" ? 11 : 14;
     for (const d of NEW_GROUPS) {
-      groups.push(group(d.name, d.short, 0, d.accent, d.hub, 0, perNew, true));
+      groups.push(group(d.name, d.short, 0, d.accent, 0, perNew, true));
     }
     const loners = tier === "s" ? 40 : tier === "m" ? 56 : 72;
     for (let i = 0; i < loners; i++) {
@@ -860,8 +859,8 @@ export class OrbitSim {
       return { x: A3.x + (dx / d) * want, y: A3.y + (dy / d) * want };
     });
 
-    // Chapter 5: the constellation, hung off three doors, or without them, the
-    // plain diagram (see network()).
+    // Chapter 5: the constellation, hung off two doors, or without them, the
+    // plain diagram (see rowLayout()).
     const doors = this.opts.doors ?? true;
     const region5 = regionOf(5);
     const rel5 = relIn(region5);
@@ -933,14 +932,19 @@ export class OrbitSim {
     );
   }
 
-  // The first Orbit's last chapter: the constellation, hung off three doors.
-  // The doors' labels are HTML; circles along each label keep groups off it.
+  // The first Orbit's last chapter: the constellation, hung off two doors.
+  // App makers' is low on the left, by the apps; community organizers' is in
+  // the top right corner, and its name runs back toward the picture. The
+  // doors' labels are HTML; circles along each label keep groups off it.
   private doorLayout(rel: (x: number, y: number) => V, region: Rect, mobile: boolean) {
-    const hubs = mobile
-      ? [rel(0.04, 0.03), rel(0.96, 0.5), rel(0.04, 0.97)]
-      : [rel(0.02, 0.04), rel(0.98, 0.06), rel(0.36, 1)];
-    const hubSide: ("left" | "right")[] = ["right", "left", "right"];
-    const labelW = mobile ? 120 : 190;
+    const hubs: V[] = [];
+    const hubSide: ("left" | "right")[] = [];
+    hubs[FOR_APPS] = mobile ? rel(0.04, 0.97) : rel(0.36, 1);
+    hubSide[FOR_APPS] = "right";
+    hubs[FOR_GROUPS] = mobile ? rel(0.96, 0.03) : rel(0.98, 0.06);
+    hubSide[FOR_GROUPS] = "left";
+    // Room for the longer of the two names.
+    const labelW = mobile ? 170 : 210;
     const fixed: { p: V; r: number }[] = [];
     hubs.forEach((p, i) => {
       const dir = hubSide[i] === "right" ? 1 : -1;
@@ -1079,9 +1083,9 @@ export class OrbitSim {
   }
 
   // Start here once it's open: it moves to the middle of the picture, with
-  // the three ways in around it, two above and one below. On phones the
-  // chapter's text steps back while it's open, so they get the room down to
-  // the controls, and sit as far apart as the screen and their names allow.
+  // the two ways in above it, one to either side. On phones the chapter's
+  // text steps back while it's open, so they get the room down to the
+  // controls, and sit as far apart as the screen and their names allow.
   private fanLayout(region: Rect, mobile: boolean) {
     const c = this.ctx;
     c.letterSpacing = "0px";
@@ -1094,29 +1098,27 @@ export class OrbitSim {
     });
     const r = this.mineR(mobile) * this.askScale(mobile);
     if (!mobile) {
-      const ways = [-150, -30, 90].map((deg) => {
+      const ways = [-150, -30].map((deg) => {
         const a = (deg * Math.PI) / 180;
         return { x: Math.cos(a) * (r + 108), y: Math.sin(a) * (r + 108) };
       });
-      const ask = { x: region.x + region.w / 2, y: region.y + region.h / 2 };
+      // A little under the middle: the ways in and their names are above it.
+      const ask = { x: region.x + region.w / 2, y: region.y + region.h * 0.56 };
       return { ask, ways, wayHalf };
     }
-    // The two above are as far apart as the screen allows with their names
-    // centred on them. The one below hangs under Start here's name and its
-    // question, with a stretch of line between.
-    const side = Math.min(this.W / 2 - Math.max(wayHalf[0], wayHalf[1]) - 10, 112);
+    // They are as far apart as the screen allows with their names centred on
+    // them.
+    const side = Math.min(this.W / 2 - Math.max(...wayHalf) - 10, 112);
     const up = side * 0.58;
-    const down = r + 78;
-    // From the top of the names above to the bottom of the address below.
+    // From the top of the names above to the bottom of Start here's question.
     const above = up + 50;
-    const under = down + 50;
+    const under = r + 44;
     const top = region.y + 4;
     const room = (this.ground ?? region.y + region.h) - 10 - top;
     const ask = { x: this.W / 2, y: top + Math.max(0, (room - above - under) * 0.45) + above };
     const ways = [
       { x: -side, y: -up },
       { x: side, y: -up },
-      { x: 0, y: down },
     ];
     return { ask, ways, wayHalf };
   }
@@ -1481,8 +1483,8 @@ export class OrbitSim {
     return (cam.P.x - x) ** 2 + (cam.P.y - y) ** 2 < r * r;
   }
 
-  // Where the three ways in sit around Start here once it's open, on screen:
-  // two above it, one below, sliding out from its edge as it opens.
+  // Where the two ways in sit by Start here once it's open, on screen: above
+  // it, one to either side, sliding out from its edge as it opens.
   private paths() {
     const cam = this.cam();
     const L = this.L;
@@ -1519,16 +1521,15 @@ export class OrbitSim {
     const ai = this.yourApp();
     const s = this.sats[ai];
     const r = this.yourAppR() + 8;
-    if (s && (s.x - x) ** 2 + (s.y - y) ** 2 < r * r) return 2;
-    const gi = this.hitGroup(x, y);
-    return gi >= 0 ? this.groups[gi].hub : -1;
+    if (s && (s.x - x) ** 2 + (s.y - y) ** 2 < r * r) return FOR_APPS;
+    return this.hitGroup(x, y) >= 0 ? FOR_GROUPS : -1;
   }
 
-  // Whether a group is one the given way in is for: its own door, or for app
-  // makers, the groups Your app reads.
+  // Whether a group is one the given way in is for. Community organizers'
+  // is for every group; app makers' is for the groups Your app reads.
   private forDoor(gi: number, door: number) {
-    if (door === 2) return this.sats[this.yourApp()]?.def.links.includes(gi) ?? false;
-    return this.groups[gi].hub === door;
+    if (door === FOR_APPS) return this.sats[this.yourApp()]?.def.links.includes(gi) ?? false;
+    return true;
   }
 
   private findHover() {
@@ -1713,7 +1714,7 @@ export class OrbitSim {
     this.label(sub, x, y + r + (L.mobile ? 22 : 26), INK_2, halo);
   }
 
-  // Once Start here is open: the three ways in around it, each its page.
+  // Once Start here is open: the two ways in beside it, each its page.
   private drawPaths() {
     const c = this.ctx;
     const cam = this.cam();
@@ -2231,7 +2232,7 @@ export class OrbitSim {
       if (a < 0.02) continue;
       const own = row && s.def.late;
       const rr = own ? this.yourAppR() : r;
-      const hot = own && this.door === 2;
+      const hot = own && this.door === FOR_APPS;
       if (own) {
         for (let k = 0; k < 2; k++) {
           const u = (t * 0.3 + k * 0.5) % 1;
@@ -2363,7 +2364,8 @@ export class OrbitSim {
     const a = this.v.net;
     const t = this.t;
     c.lineWidth = 1;
-    // Each door's dotted lines to its groups, when there are doors.
+    // Each door's dotted lines, when there are doors: app makers' to the
+    // apps, community organizers' to the groups.
     HUBS.forEach((h, hi) => {
       const hp = L.hubs[hi];
       if (!hp) return;
@@ -2371,16 +2373,9 @@ export class OrbitSim {
       c.globalAlpha = a * (this.hubHover === hi ? 0.95 : L.mobile ? 0.3 : 0.45);
       c.setLineDash([2, 4]);
       c.beginPath();
-      for (const g of this.groups) {
-        if (g.hub !== hi) continue;
+      for (const to of hi === FOR_APPS ? this.sats : this.groups) {
         c.moveTo(hp.x, hp.y);
-        c.lineTo(g.x, g.y);
-      }
-      if (hi === 2) {
-        for (const s of this.sats) {
-          c.moveTo(hp.x, hp.y);
-          c.lineTo(s.x, s.y);
-        }
+        c.lineTo(to.x, to.y);
       }
       c.stroke();
     });
@@ -2394,7 +2389,7 @@ export class OrbitSim {
       c.beginPath();
       for (const s of this.sats) {
         for (const gi of s.def.links) {
-          const on = door < 0 || (door === 2 ? !!s.def.late : this.forDoor(gi, door));
+          const on = door < 0 || (door === FOR_APPS ? !!s.def.late : this.forDoor(gi, door));
           if (on !== lit) continue;
           const g = this.groups[gi];
           c.moveTo(s.x, s.y);
@@ -2565,10 +2560,7 @@ export class OrbitSim {
       y = g.y;
       rr = 12;
       title = g.name;
-      sub =
-        g.hub >= 0
-          ? `${HUBS[g.hub].label} · click to start here`
-          : `${g.fresh ? "new group" : `${g.members} members`}`;
+      sub = `${HUBS[FOR_GROUPS].label} · click to start here`;
     } else if (h.kind === "group") {
       const g = this.groups[h.i];
       x = g.x;
@@ -2617,88 +2609,4 @@ export class OrbitSim {
     this.font(10, true);
     this.label(sentence(sub), tx, ey + 15, INK_2, halo);
   }
-}
-
-function glyph(c: CanvasRenderingContext2D, kind: Glyph, x: number, y: number, r: number) {
-  const u = r * 0.52;
-  c.save();
-  c.translate(x, y);
-  c.scale(u, u);
-  c.lineWidth = 1.1 / u;
-  c.strokeStyle = INK;
-  c.fillStyle = INK;
-  c.beginPath();
-  switch (kind) {
-    case "book":
-      c.moveTo(0, -0.5);
-      c.lineTo(0, 0.72);
-      c.moveTo(0, -0.5);
-      c.quadraticCurveTo(-0.45, -0.78, -0.95, -0.62);
-      c.lineTo(-0.95, 0.56);
-      c.quadraticCurveTo(-0.45, 0.42, 0, 0.72);
-      c.moveTo(0, -0.5);
-      c.quadraticCurveTo(0.45, -0.78, 0.95, -0.62);
-      c.lineTo(0.95, 0.56);
-      c.quadraticCurveTo(0.45, 0.42, 0, 0.72);
-      c.stroke();
-      break;
-    case "calendar":
-      c.rect(-0.8, -0.62, 1.6, 1.4);
-      c.moveTo(-0.8, -0.24);
-      c.lineTo(0.8, -0.24);
-      c.moveTo(-0.38, -0.85);
-      c.lineTo(-0.38, -0.45);
-      c.moveTo(0.38, -0.85);
-      c.lineTo(0.38, -0.45);
-      c.stroke();
-      c.beginPath();
-      for (let i = 0; i < 3; i++) {
-        for (let j = 0; j < 2; j++) {
-          c.rect(-0.5 + i * 0.4 - 0.08, 0.08 + j * 0.34 - 0.08, 0.16, 0.16);
-        }
-      }
-      c.fill();
-      break;
-    case "photo":
-      c.rect(-0.85, -0.62, 1.7, 1.3);
-      c.moveTo(-0.85, 0.5);
-      c.lineTo(-0.25, -0.05);
-      c.lineTo(0.15, 0.32);
-      c.lineTo(0.4, 0.1);
-      c.lineTo(0.85, 0.5);
-      c.stroke();
-      c.beginPath();
-      c.arc(0.42, -0.26, 0.15, 0, TAU);
-      c.fill();
-      break;
-    case "chat":
-      c.moveTo(-0.85, -0.6);
-      c.lineTo(0.85, -0.6);
-      c.lineTo(0.85, 0.36);
-      c.lineTo(-0.1, 0.36);
-      c.lineTo(-0.5, 0.78);
-      c.lineTo(-0.5, 0.36);
-      c.lineTo(-0.85, 0.36);
-      c.closePath();
-      c.stroke();
-      break;
-    case "site":
-      c.rect(-0.88, -0.66, 1.76, 1.34);
-      c.moveTo(-0.88, -0.3);
-      c.lineTo(0.88, -0.3);
-      c.moveTo(-0.6, 0.02);
-      c.lineTo(0.3, 0.02);
-      c.moveTo(-0.6, 0.3);
-      c.lineTo(0.55, 0.3);
-      c.stroke();
-      break;
-    case "plus":
-      c.moveTo(-0.6, 0);
-      c.lineTo(0.6, 0);
-      c.moveTo(0, -0.6);
-      c.lineTo(0, 0.6);
-      c.stroke();
-      break;
-  }
-  c.restore();
 }

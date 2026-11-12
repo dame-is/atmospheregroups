@@ -1,5 +1,9 @@
-// The three audiences: the doors on the landing page and the pages behind
-// them. Draft copy, for Dame to rewrite. The groups in each story are made up.
+// The audiences: the doors on the landing page and the pages behind them.
+// Draft copy, for Dame to rewrite. The groups in each story are made up.
+//
+// The landing page directions offer two ways in, app makers first and then
+// community organizers (WAYS_IN, at the bottom). Friends and family keeps its
+// page, and the first pass at a landing page still has a door to it.
 
 import type { IconName } from "@/components/Icon";
 import { BOOK_CLUB, COFFEE_SHOP, type ExampleGroup, RUN_CLUB } from "./groups";
@@ -285,3 +289,9 @@ export const AUDIENCES: Audience[] = [
 export function getAudience(slug: string): Audience | undefined {
   return AUDIENCES.find((a) => a.slug === slug);
 }
+
+// The two ways in the landing page directions offer, in the order they offer
+// them.
+export const WAYS_IN: Audience[] = ["builders", "organizers"].flatMap((slug) =>
+  AUDIENCES.filter((a) => a.slug === slug),
+);

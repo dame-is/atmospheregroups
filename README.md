@@ -41,9 +41,11 @@ into `src/app/(site)/`, take its addresses out of the list in that page, and add
 
 ## Design directions
 
-Six explorations for the landing page live at `/directions/`, each in its own folder under
+Seven explorations for the landing page live at `/directions/`, each in its own folder under
 `src/app/directions/` and `src/components/directions/`, with a switcher pinned to the bottom
-of each. The top picks come first: Breakout, Orbit and Flight. Thread, Commons and Daylight
+of each. The top picks come first: Breakout, Orbit, Liftoff and Flight. Liftoff is Breakout
+and Orbit as one page, so it sits after the two it's made from, and its label is 1+2 where
+the others have a number. Thread, Commons and Daylight
 follow, set back a step: on the switcher a rule comes before them and they're dimmer, with
 outlined numbers, until you're on one; on the list they're a smaller list under the picks.
 Both read `src/components/directions/list.ts`, where `pick` says which is which. Flight's folder
@@ -51,7 +53,7 @@ and address are still `live`, from its first name, until its name is settled. Or
 its own like a set of stories; the first Orbit, where scrolling moves the story along, is
 kept at `/directions/orbit-scroll/`, off the switcher and the list. On a phone, where the
 text sits under the picture, each chapter's picture fits in the room above its own text, and
-opening Start here sets the text aside so the three ways in have the screen. Thread is a
+opening Start here sets the text aside so the two ways in have the screen. Thread is a
 group chat that plays on its own; you scroll back through it like any chat. Its story is a
 club that can't take its member list or photos out of FriendCorp, so it starts over, for the
 last time, as a group with an account of its own. The reader only
@@ -64,7 +66,7 @@ what's left to look at; scrolling back up brings it back. On a phone the chat is
 smaller than on a desktop.
 They're sketches with placeholder copy, kept out of the sitemap and marked noindex. For now
 the home page, `/`, shows the same list as `/directions/`
-(`src/components/directions/DirectionsIndex.tsx`): the directions' numbers and names, and
+(`src/components/directions/DirectionsIndex.tsx`): the directions' labels and names, and
 Breakout's two versions, and nothing else, so it can be sent to someone to try them. It's marked noindex too, and links
 nowhere else on the site; the first pass is reached by its address for now. Once a
 direction is picked, it becomes the landing page at `/`, and
@@ -87,9 +89,57 @@ every statement is shown finished; with reduced motion the button still switches
 without moving anything.
 Both versions are built from the same parts in
 `src/components/directions/breakout/`; `useScene.ts` moves a scene either by the scroll
-position or by the clock. They share their wording too, so a line changed for one changes in
-the other. The second statement is the one each lays out its own way, and a change to its
-length means fitting both again (`Anywhere` and `AnywherePlays` in `Statements.tsx`).
+position or by the clock. They share their wording too (`copy.ts`), so a line changed for one
+changes in the other. The second statement is the one each lays out its own way, and a change
+to its length means fitting both again (`Anywhere` and `AnywherePlays` in `Statements.tsx`).
+
+Breakout, Orbit and Liftoff offer two ways in, app makers first and then community
+organizers (`WAYS_IN` in `src/content/audiences.ts`). In Breakout and Liftoff they are two
+doors, one over the other: app makers on the sky and community organizers on the field, so
+the pair makes the same horizon the group stands on once it's out of the box. Both words are
+set at one size. "App makers" opens out to fill its field when you point at it; "Community
+organizers" is nearly the width of its field already. In Orbit, Start here opens onto the
+two, Your app leads to app makers' page and every group to community organizers'; in the
+first Orbit, app makers' door is hung with the apps and community organizers' with the
+groups. The friends and family page is still in `AUDIENCES`, and the first pass, Flight,
+Thread, Commons and Daylight still offer all three.
+
+Liftoff (`/directions/liftoff/`, `src/components/directions/liftoff/`) is Breakout and Orbit
+as one page. From Breakout it takes the poster: the box that opens onto sky and field, one
+big statement to a screen, the grid, the type that moves along its width and weight, and the
+two doors. From Orbit it takes the way the page is read and who is in the picture. It plays
+on its own like a set of stories, in six parts. The head's bottom rule is cut into six
+pieces that fill as each part plays, with each part's name under its piece on wide screens.
+Tap or click the right of the picture to skip ahead and the left to go back, or hold to
+pause; Back, Pause and Next sit in the bottom corner, and they, the arrow keys and the bar
+stop the story where they land, until Play. Each part after the second comes up from the
+bottom over the one before, the way the next screen of Breakout would if the page scrolled
+itself.
+
+The people are in it, as dots on one canvas over all six parts (`crowd.ts`), so they carry
+on from one statement to the next. First they're shut in the box with the word, out of
+sight, while the word pushes at the walls a little harder each time. When the box opens they
+come out of it in ink, and as the sky and the field close in behind them they take their
+groups' own colors and gather as groups in the sky, each round its account (seven of them
+on a wide screen, five on a phone). That is where the page goes from black and white to
+color. Then the other groups step back and
+Overdue Book Club carries on alone: held still under "No more starting over.", with notes on
+what its account holds; riding along the band of app names in "Surf the web, together.";
+and beside the numbers, with the apps going round it as they do in Orbit. A dot is drawn by
+what's behind it, ink on paper and paper on a color, so as one part comes up over another
+the people change as its edge passes them, and so do the controls and the parts' names. The
+story stops on the two doors, with the standard's links and the controls on the paper under
+them, and the page goes on to Breakout's ending.
+
+Liftoff has no wording of its own. Its first two parts say what Orbit's first two chapters
+say, its statements and doors are Breakout's, and the note under the numbers is the title of
+Orbit's third chapter, so a line changed in `breakout/copy.ts` or `orbit/data.ts` changes
+here too. It also uses Breakout's box (`Crate` in its `Opening.tsx`), frame and typeface, and
+Orbit's groups and app icons (`orbit/glyph.ts`). On a short phone the sentence under each
+statement gives way so the picture keeps its room, and the doors are down to their names.
+With reduced motion it doesn't play by itself and nothing moves: the same controls step
+through six still pictures. Without scripts the six parts stand in the page one after
+another, with the group already out.
 
 The directions follow one made-up group, Overdue Book Club (`src/content/groups.ts` says
 how to rename it). In Flight it has its own picture, a library book with a clock on it,

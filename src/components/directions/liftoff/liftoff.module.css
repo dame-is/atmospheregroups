@@ -1,0 +1,1114 @@
+/* Liftoff: Breakout's poster, playing like Orbit's stories. The tokens, the
+   grid and the running head are Breakout's (breakout.module.css). This file
+   lays out the one screen the story plays on: six parts on five layers, each
+   layer coming up over the one before, the people on a canvas over them all,
+   and the controls in the bottom corner. */
+
+.root {
+  --fill: 0;
+  --on: 0;
+  --on-top: 0;
+}
+
+/* ----------------------------------------------------- the bar in the head */
+
+/* The head's bottom rule, cut into six. Each piece fills as its part plays. */
+.segs {
+  position: absolute;
+  left: var(--m);
+  right: var(--m);
+  bottom: -2px;
+  display: flex;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  transition: opacity 0.25s ease;
+}
+
+.segs li {
+  flex: 1;
+  min-width: 0;
+}
+
+/* Taller than it looks, so it's an easy tap. */
+.seg {
+  all: unset;
+  position: relative;
+  display: block;
+  width: 100%;
+  padding-top: 14px;
+  cursor: pointer;
+}
+
+.track {
+  display: block;
+  height: 3px;
+  overflow: hidden;
+  background: var(--ink);
+}
+
+.fill {
+  display: block;
+  height: 100%;
+  background: var(--signal);
+  transform-origin: left;
+  transform: scaleX(0);
+}
+
+.seg[data-state="done"] .fill {
+  transform: scaleX(1);
+}
+
+.seg[data-state="now"] .fill {
+  transform: scaleX(var(--fill));
+}
+
+/* Each part's name hangs under its piece of the bar, over the picture: ink
+   on paper, paper on a color. */
+.segLabel {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  padding: 9px 0 10px 1px;
+  overflow: hidden;
+  font-size: 12.5px;
+  line-height: 1;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: color-mix(in oklab, var(--ink), var(--paper) calc(var(--on-top) * 100%));
+  opacity: 0.55;
+  transition: opacity 0.2s ease;
+}
+
+.seg[data-state="now"] .segLabel {
+  opacity: 1;
+}
+
+@media (hover: hover) {
+  .seg:hover .segLabel {
+    opacity: 1;
+  }
+}
+
+.root .seg:focus-visible {
+  outline-offset: 4px;
+}
+
+/* While a hold pauses the story, the bar steps back. */
+.root[data-held] .segs {
+  opacity: 0.45;
+}
+
+/* ---------------------------------------------------------------- the stage */
+
+/* One screen. Its own height is what the type and the short-screen rules
+   below go by (cqh): a phone browser's bars come and go, and a very short
+   window gets a stage taller than itself. */
+.stage {
+  /* Where the controls sit, up from the bottom, clear of the switcher. */
+  --deck: 104px;
+  position: relative;
+  height: max(100svh, 560px);
+  overflow: clip;
+  container-type: size;
+  background: var(--paper);
+  touch-action: pan-y;
+}
+
+/* A layer. --in is how far up it has come: the first is always there, and
+   each of the rest starts below the stage. */
+.slide {
+  position: absolute;
+  inset: 0;
+  box-sizing: border-box;
+  overflow: clip;
+  transform: translateY(calc((1 - var(--in, 1)) * 100%));
+}
+
+.crowd {
+  position: absolute;
+  z-index: 3;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* Tapping the picture moves the story: the left third back, the rest on. */
+.tap {
+  position: absolute;
+  z-index: 4;
+  inset: var(--head) 0 0;
+  display: grid;
+  grid-template-columns: 35% 65%;
+}
+
+.zone {
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* ------------------------------------------------------------ the controls */
+
+.deck {
+  position: absolute;
+  z-index: 6;
+  right: var(--m);
+  bottom: var(--deck);
+  display: flex;
+  gap: 8px;
+  color: color-mix(in oklab, var(--ink), var(--paper) calc(var(--on) * 100%));
+  font-size: 13.5px;
+  line-height: 1;
+  font-variation-settings:
+    "wdth" 100,
+    "wght" 520;
+}
+
+.btn {
+  appearance: none;
+  box-sizing: border-box;
+  display: inline-grid;
+  place-items: center;
+  min-width: 44px;
+  height: 44px;
+  margin: 0;
+  padding: 0;
+  border: 1px solid currentColor;
+  border-radius: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-variation-settings: inherit;
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    opacity 0.2s ease;
+}
+
+.wide {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 14px 0 16px;
+  white-space: nowrap;
+}
+
+.btn:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+
+/* Only where a pointer can hover: on a touch screen the hover would stay lit
+   after a tap. A press shows either way. */
+@media (hover: hover) {
+  .btn:not(:disabled):hover {
+    background: color-mix(in oklab, currentColor 14%, transparent);
+  }
+}
+
+.btn:not(:disabled):active {
+  background: color-mix(in oklab, currentColor 24%, transparent);
+}
+
+/* ------------------------------------------- parts one and two: the box */
+
+/* The box is Breakout's (Crate, in its Opening.tsx). These are the sizes it
+   reads: wall thickness, lid height, inner padding, how wide the word ends
+   up, and the word's width at full stretch, in em. The script sets how far
+   open it is. */
+.open {
+  --lift: 0;
+  --stretch: 0;
+  --fly: 0;
+  --open: 0;
+  --light: 0;
+  --cap: 0;
+  --T: clamp(10px, 1.3vw, 19px);
+  --L: 24px;
+  --P: clamp(3px, 0.35vw, 6px);
+  --wEnd: 151;
+  --em: 4.9;
+  --fs: min(calc((100cqw - 2 * var(--m)) / var(--em)), 34cqh);
+  --dsc: calc(var(--fs) * 0.23);
+
+  /* The sky takes what room is left over the box. The words go under it, in
+     the ordinary flow, so the box always stands clear of them. */
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto auto;
+  justify-items: center;
+  padding: calc(var(--head) + 30px) 0 var(--deck);
+  background: var(--paper);
+}
+
+.crate {
+  grid-row: 2;
+  display: flex;
+}
+
+.says {
+  grid-row: 3;
+  justify-self: stretch;
+  display: grid;
+  /* The p of Groups and the floor of the box hang below the word. */
+  margin-top: calc(var(--dsc) + var(--T) + 62px);
+  padding: 0 var(--m);
+  /* Over the sky and the field, which are inside the crate. */
+  position: relative;
+  z-index: 2;
+}
+
+/* The two parts' words share one place: the first leaves as the lid lifts,
+   the second arrives once the group is out. */
+.say {
+  grid-area: 1 / 1;
+  align-self: end;
+  display: grid;
+  grid-template-columns: repeat(var(--cols), 1fr);
+  align-items: end;
+}
+
+.before {
+  color: var(--ink);
+  opacity: calc(1 - var(--lift) * 1.4);
+  transform: translateY(calc(var(--lift) * -16px));
+}
+
+.after {
+  color: var(--paper);
+  opacity: var(--cap);
+  transform: translateY(calc((1 - var(--cap)) * 24px));
+}
+
+.title {
+  grid-column: 1 / span 5;
+  margin: 0;
+  padding: 0 24px 0 6px;
+  font-size: clamp(26px, min(3.1cqw, 5.6cqh), 46px);
+  font-weight: 400;
+  line-height: 1.02;
+  letter-spacing: -0.015em;
+  font-variation-settings:
+    "wdth" 100,
+    "wght" 640;
+  text-wrap: balance;
+}
+
+.sub {
+  grid-column: 6 / span 4;
+  margin: 0;
+  padding-left: 6px;
+  max-width: 36ch;
+  font-size: clamp(16px, 1.35cqw, 20px);
+  line-height: 1.24;
+  font-variation-settings:
+    "wdth" 100,
+    "wght" 460;
+  text-wrap: pretty;
+}
+
+/* ---------------------------------------- the notes under the statements */
+
+.note {
+  margin: 0;
+  padding-left: 6px;
+  max-width: 28ch;
+  font-size: clamp(17px, 1.45cqw, 22px);
+  line-height: 1.22;
+  font-variation-settings:
+    "wdth" 100,
+    "wght" 460;
+  text-wrap: pretty;
+}
+
+/* --------------------------------- part three: no more starting over */
+
+/* A wave of weight, as in Breakout: every letter starts as a hairline sketch
+   and fills to black as the wave passes. Under it, the group that lasts. */
+.lasting {
+  --w: 1;
+  --note: 1;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  row-gap: clamp(14px, 3cqh, 30px);
+  padding: calc(var(--head) + 52px) var(--m) var(--deck);
+  background: var(--paper);
+}
+
+.lastingType {
+  /* "starting over." is the wide line, 7.19em at its heaviest. */
+  --fs: min(calc((100cqw - 2 * var(--m)) / 7.3), 20cqh);
+  margin: 0;
+  display: grid;
+  gap: calc(var(--fs) * 0.12);
+  font-size: var(--fs);
+  font-weight: 400;
+  line-height: 1;
+}
+
+.line {
+  display: block;
+  white-space: nowrap;
+  text-box: trim-both cap alphabetic;
+}
+
+.wd {
+  white-space: nowrap;
+}
+
+.wl {
+  --t: clamp(0, calc((var(--w) - var(--i) / 22 * 0.62) / 0.38), 1);
+  display: inline-block;
+  font-variation-settings:
+    "wdth" 100,
+    "wght" calc(100 + 900 * var(--t));
+  color: color-mix(in oklab, var(--ink) calc(32% + 68% * var(--t)), transparent);
+  transform: translateY(calc(sin(var(--t) * 3.1416) * -0.05em));
+}
+
+.wl.stop {
+  color: color-mix(in oklab, var(--signal) calc(32% + 68% * var(--t)), transparent);
+}
+
+/* The note on the left, the group and what its account holds beside it. */
+.under {
+  display: grid;
+  grid-template-columns: repeat(var(--cols), 1fr);
+  min-height: 0;
+}
+
+.lasting .note {
+  grid-column: 1 / span 4;
+  align-self: end;
+  opacity: calc(0.25 + 0.75 * var(--note));
+}
+
+.hold {
+  grid-column: 5 / span 5;
+  /* Clear of the g of starting, which hangs under the line. */
+  margin-top: calc(var(--fs, 0px) * 0.1 + 8px);
+}
+
+/* ------------------------------ part four: surf the web, together */
+
+/* The two halves of the line come in from either side, as in Breakout's
+   playing version. Between them the group rides along a band of app names. */
+.surf {
+  --a: 1;
+  --a2: 1;
+  --b: 1;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+  /* Room under "together." for the controls, and the note beside them. */
+  padding: calc(var(--head) + 52px) 0 calc(var(--deck) + 64px);
+  background: var(--sky);
+  color: var(--paper);
+}
+
+.surfType {
+  /* "Surf the web," is 8.91em wide at full stretch, and sets the size. */
+  --fs: min(calc((100cqw - 2 * var(--m)) / 9), 16cqh);
+  margin: 0;
+  /* Room for the g of together, which hangs below the line. */
+  padding-bottom: 0.2em;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr) auto auto;
+  font-size: var(--fs);
+  font-weight: 400;
+  line-height: 1;
+}
+
+.surfLine {
+  display: block;
+  padding: 0 var(--m);
+  white-space: nowrap;
+  text-box: trim-both cap alphabetic;
+  font-variation-settings:
+    "wdth" 151,
+    "wght" 1000;
+}
+
+.surfWord {
+  white-space: nowrap;
+}
+
+.surfFirst {
+  transform: translateX(calc((var(--a) - 1) * 100cqw));
+}
+
+.surfLast {
+  margin-top: clamp(14px, 3cqh, 30px);
+  text-align: right;
+  transform: translateX(calc((1 - var(--a2)) * 100cqw));
+}
+
+/* Where the group rides: all the room between the first line and the band. */
+.ride {
+  display: block;
+  margin: 0 var(--m);
+  min-height: 64px;
+}
+
+.band {
+  display: block;
+  overflow: clip;
+  white-space: nowrap;
+  padding: 0.55em 0;
+  background: var(--ink);
+  color: var(--paper);
+  font-size: clamp(18px, 2.1cqw, 30px);
+  line-height: 1;
+  font-variation-settings:
+    "wdth" 125,
+    "wght" 620;
+}
+
+.drift {
+  display: flex;
+  width: max-content;
+  transform: translateX(calc(-4cqw - var(--b) * 22cqw));
+}
+
+.item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.7em;
+  padding-right: 0.7em;
+}
+
+.sep {
+  display: inline-block;
+  width: 0.34em;
+  height: 0.34em;
+  background: var(--signal);
+}
+
+.surf .note {
+  position: absolute;
+  left: var(--m);
+  bottom: var(--deck);
+  max-width: min(30ch, 100cqw - 2 * var(--m));
+}
+
+/* ----------------------------------------------- part five: the numbers */
+
+/* Breakout's numbers, each widening into its row as it lands, beside the
+   group with the apps going round it, as in Orbit. */
+.one {
+  --n: 1;
+  display: grid;
+  grid-template-columns: repeat(var(--cols), 1fr);
+  grid-template-rows: minmax(0, 1fr) auto;
+  padding: calc(var(--head) + 44px) var(--m) var(--deck);
+  background: var(--field);
+  color: var(--paper);
+}
+
+.figure {
+  grid-column: 1 / span 6;
+  grid-row: 1;
+}
+
+.table {
+  grid-column: 7 / span 6;
+  grid-row: 1;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-rows: repeat(4, 1fr);
+}
+
+.table li {
+  --r: clamp(0, calc((var(--n) - var(--k) * 0.22) / 0.3), 1);
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(150px, 15cqw, 230px);
+  align-items: end;
+  padding-bottom: clamp(8px, 1.6cqh, 16px);
+}
+
+.table li::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: var(--paper);
+  transform-origin: left;
+  transform: scaleX(var(--r));
+}
+
+.num {
+  padding-left: 4px;
+  font-size: min(calc((100cqh - var(--head) - 300px) / 4 / 0.8), 7.6cqw);
+  line-height: 1;
+  white-space: nowrap;
+  text-box: trim-both cap alphabetic;
+  font-variant-numeric: tabular-nums;
+  font-variation-settings:
+    "wdth" calc(25 + 126 * var(--r)),
+    "wght" calc(200 + 800 * var(--r));
+  color: color-mix(in oklab, var(--paper) calc(22% + 78% * var(--r)), transparent);
+}
+
+.what {
+  display: grid;
+  gap: 6px;
+  padding-left: 10px;
+  opacity: var(--r);
+  transform: translateY(calc((1 - var(--r)) * 0.4em));
+}
+
+.unit {
+  font-size: clamp(20px, 2.1cqw, 32px);
+  line-height: 1;
+  font-variation-settings:
+    "wdth" 100,
+    "wght" 440;
+}
+
+.rowNote {
+  font-size: 14px;
+  line-height: 1.25;
+  font-variation-settings:
+    "wdth" 100,
+    "wght" 440;
+  color: rgb(241 238 230 / 0.78);
+}
+
+.one .note {
+  grid-column: 1 / span 5;
+  grid-row: 2;
+  align-self: end;
+  /* As tall as the controls beside it, so the numbers end above them. */
+  min-height: 60px;
+  display: grid;
+  align-content: end;
+  max-width: 30ch;
+}
+
+/* ------------------------------------------------ part six: the doors */
+
+/* Breakout's two doors, the sky over the field. Under them, on paper, the
+   standard itself and the controls. */
+.ways {
+  display: flex;
+  flex-direction: column;
+  padding: var(--head) 0 calc(var(--deck) + 60px);
+  background: var(--paper);
+}
+
+.waysTitle {
+  margin: 0;
+  /* Under the parts' names, where they show. */
+  padding: clamp(34px, 5cqh, 46px) var(--m) clamp(12px, 2cqh, 18px);
+  padding-left: calc(var(--m) + 6px);
+  font-size: clamp(24px, 2.6cqw, 40px);
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: -0.01em;
+  font-variation-settings:
+    "wdth" 100,
+    "wght" 520;
+}
+
+.doors {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.doors li {
+  flex: 1 1 0;
+  min-height: 0;
+  display: flex;
+  transition: flex-grow 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.sky {
+  background: var(--sky);
+  color: var(--paper);
+}
+
+.field {
+  background: var(--field);
+  color: var(--paper);
+}
+
+.door {
+  /* Wide enough to fill the field at full stretch, but never taller than a
+     closed door can hold. The bottom padding leaves room for descenders. */
+  --fs: min(calc((100cqw - 2 * var(--m) - 8px) / var(--em)), 19cqh);
+  flex: 1;
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--cols), 1fr);
+  grid-template-rows: minmax(0, 1fr) auto;
+  padding: 14px var(--m) calc(var(--fs) * 0.23 + 10px);
+  overflow: clip;
+}
+
+.doors .door:focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: -9px;
+}
+
+.reveal {
+  grid-column: 7 / span 6;
+  grid-row: 1;
+  align-self: start;
+  display: grid;
+  gap: 14px;
+  padding: 10px 6px 0;
+  opacity: 0;
+  transform: translateY(12px);
+  transition:
+    opacity 0.3s ease,
+    transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.doorLine {
+  max-width: 44ch;
+  font-size: clamp(16px, 1.45cqw, 22px);
+  line-height: 1.22;
+  font-variation-settings:
+    "wdth" 100,
+    "wght" 460;
+  text-wrap: pretty;
+}
+
+.go {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  line-height: 1;
+  font-variation-settings:
+    "wdth" 100,
+    "wght" 540;
+}
+
+.arrow {
+  display: inline-grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border: 1px solid currentColor;
+  font-size: 13px;
+  transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.word {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  font-size: var(--fs);
+  line-height: 1;
+  white-space: nowrap;
+  text-box: trim-both cap alphabetic;
+  font-variation-settings:
+    "wdth" 52,
+    "wght" 760;
+  transition: font-variation-settings 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@media (hover: hover) {
+  .doors li:hover,
+  .doors li:focus-within {
+    flex-grow: 1.6;
+  }
+
+  .doors li:hover .word,
+  .doors li:focus-within .word {
+    font-variation-settings:
+      "wdth" var(--wdth),
+      "wght" var(--wght);
+  }
+
+  .doors li:hover .reveal,
+  .doors li:focus-within .reveal {
+    opacity: 1;
+    transform: none;
+    transition-delay: 0.12s;
+  }
+
+  .doors li:hover .arrow {
+    transform: translateX(6px);
+  }
+}
+
+/* On a touch screen the line is always showing. */
+@media (hover: none) {
+  .reveal {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* The standard itself, on the paper under the doors, beside the controls. */
+.std {
+  position: absolute;
+  left: calc(var(--m) + 6px);
+  bottom: var(--deck);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 28px;
+  min-height: 44px;
+  margin: 0;
+  font-size: 15px;
+  line-height: 1;
+  font-variation-settings:
+    "wdth" 100,
+    "wght" 520;
+}
+
+.root .std a {
+  padding: 6px 0;
+  background: linear-gradient(var(--ink), var(--ink)) left bottom / 100% 1px no-repeat;
+}
+
+/* ----------------------------------------------------- narrower screens */
+
+/* The parts' names need the room. Below this the bar says where you are. */
+@media (max-width: 960px) {
+  .segLabel {
+    display: none;
+  }
+
+  .title {
+    grid-column: 1 / -1;
+    font-size: clamp(26px, min(4.6cqw, 5.6cqh), 46px);
+  }
+
+  .waysTitle {
+    padding-top: clamp(16px, 3cqh, 30px);
+  }
+
+  .sub {
+    grid-column: 1 / span 4;
+    margin-top: 12px;
+  }
+
+  .lasting .note {
+    grid-column: 1 / span 3;
+  }
+
+  .hold {
+    grid-column: 4 / span 3;
+  }
+
+  .one {
+    grid-template-rows: minmax(0, 1fr) auto auto;
+    row-gap: 18px;
+  }
+
+  .figure {
+    grid-column: 1 / -1;
+  }
+
+  .table {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    grid-template-rows: none;
+    grid-auto-rows: auto;
+  }
+
+  .table li {
+    padding-top: 12px;
+  }
+
+  .num {
+    font-size: min(11cqw, 6.4cqh);
+  }
+
+  .one .note {
+    grid-column: 1 / span 4;
+    grid-row: 3;
+  }
+
+  .reveal {
+    grid-column: 3 / span 4;
+  }
+}
+
+/* Phones. The controls take the bottom row, from edge to edge, and each
+   part's words sit above them. */
+@media (max-width: 560px) {
+  .stage {
+    --deck: 96px;
+    /* The row of controls and the gap over it. */
+    --row: 62px;
+  }
+
+  .deck {
+    left: var(--m);
+  }
+
+  /* Back and Pause on the left, Next on the right. */
+  .deck > :last-child {
+    margin-left: auto;
+  }
+
+  .open {
+    --T: 10px;
+    --L: 22px;
+    --wEnd: 92;
+    --em: 3.64;
+    --fs: min(calc((100cqw - 2 * var(--m)) / var(--em)), 19cqh);
+    padding-top: calc(var(--head) + 16px);
+    padding-bottom: calc(var(--deck) + var(--row));
+  }
+
+  .says {
+    margin-top: calc(var(--dsc) + var(--T) + 34px);
+  }
+
+  .title {
+    padding-right: 6px;
+    font-size: clamp(24px, 4.2cqh, 30px);
+  }
+
+  .sub {
+    grid-column: 1 / -1;
+    margin-top: 10px;
+    font-size: 16px;
+  }
+
+  .lasting {
+    grid-template-rows: auto minmax(0, 1fr);
+    padding-top: calc(var(--head) + 30px);
+    padding-bottom: calc(var(--deck) + var(--row));
+  }
+
+  .lastingType {
+    /* Three lines here; "starting" is the widest, 4.28em at its heaviest. */
+    --fs: min(calc((100cqw - 2 * var(--m)) / 4.36), 11.5cqh);
+  }
+
+  /* "starting over." takes two lines here, set as close as "starting" is
+     under "No more". It breaks after "starting" whatever the weight, so the
+     statement can't jump as the letters fill out. */
+  .second {
+    white-space: normal;
+    line-height: 0.66;
+  }
+
+  .second .wd:first-child::after {
+    content: "\a";
+    white-space: pre;
+  }
+
+  .under {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) auto;
+    row-gap: 12px;
+  }
+
+  .lasting .note {
+    grid-column: 1;
+    grid-row: 2;
+  }
+
+  .hold {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .surf {
+    padding-top: calc(var(--head) + 30px);
+    padding-bottom: calc(var(--deck) + var(--row));
+    grid-template-rows: minmax(0, 1fr) auto;
+    row-gap: 18px;
+  }
+
+  /* Not as wide here, and "Surf the web," takes two rows, so the type can
+     be bigger: "together." is the widest, 4.87em. */
+  .surfType {
+    --fs: min(calc((100cqw - 2 * var(--m)) / 4.95), 10.5cqh);
+  }
+
+  .surfLine {
+    font-variation-settings:
+      "wdth" 100,
+      "wght" 1000;
+  }
+
+  .surfFirst {
+    white-space: normal;
+    line-height: 0.92;
+  }
+
+  .surfWord:first-child::after {
+    content: "\a";
+    white-space: pre;
+  }
+
+  .surf .note {
+    position: static;
+    padding-left: calc(var(--m) + 6px);
+    max-width: min(34ch, 100cqw - var(--m));
+  }
+
+  .one {
+    padding-top: calc(var(--head) + 24px);
+    padding-bottom: calc(var(--deck) + var(--row));
+    row-gap: 12px;
+  }
+
+  .table li {
+    grid-template-columns: minmax(0, 1fr) 46%;
+    padding-top: 9px;
+    padding-bottom: 9px;
+  }
+
+  .num {
+    font-size: min(13cqw, 5.6cqh);
+  }
+
+  .what {
+    gap: 3px;
+  }
+
+  .unit {
+    font-size: 18px;
+  }
+
+  .rowNote {
+    font-size: 12.5px;
+  }
+
+  .one .note {
+    grid-column: 1 / -1;
+    min-height: 0;
+    font-size: 16px;
+  }
+
+  .ways {
+    padding-bottom: calc(var(--deck) + var(--row) + 44px);
+  }
+
+  .waysTitle {
+    font-size: 24px;
+  }
+
+  .doors li {
+    flex: 1 1 auto;
+  }
+
+  /* The words wrap here: the longer one takes two rows. 4.4em is room for
+     "App makers" on one. */
+  .door {
+    --fs: min(calc((100cqw - 2 * var(--m) - 8px) / 4.4), 9.4cqh);
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    padding-top: 14px;
+  }
+
+  .reveal {
+    grid-column: 1;
+    gap: 10px;
+    padding-top: 0;
+  }
+
+  .doorLine {
+    font-size: clamp(15px, 2.2cqh, 17px);
+  }
+
+  .word {
+    white-space: normal;
+    line-height: 0.86;
+  }
+
+  /* The standard's links go over the controls. */
+  .std {
+    bottom: calc(var(--deck) + var(--row) - 6px);
+  }
+
+  /* Short phones, where a browser's bars leave little height: the sentence
+     under each statement gives way, so the picture keeps its room, and the
+     doors are down to their names. */
+  @container (max-height: 640px) {
+    .sub,
+    .note,
+    .one .note,
+    .rowNote,
+    .reveal {
+      display: none;
+    }
+
+    .table li {
+      align-items: center;
+    }
+  }
+}
+
+/* A phone on its side, where a line always shows and there isn't the height
+   for it over the word: the doors are down to their names there too. */
+@media (hover: none) {
+  @container (max-height: 640px) {
+    .reveal {
+      display: none;
+    }
+  }
+}
+
+/* --------------------------------------------- without scripts or motion */
+
+/* Without scripts nothing can play or be stepped through. So the layers
+   stand in the ordinary flow, a screen each, with the group already out. The
+   stage is as tall as they come to, so the type goes by the screen's height
+   in place of the stage's. */
+@media (scripting: none) {
+  .stage {
+    height: auto;
+    overflow: visible;
+    container-type: inline-size;
+  }
+
+  .stage .slide {
+    position: relative;
+    inset: auto;
+    min-height: max(100svh, 560px);
+    transform: none;
+  }
+
+  .open {
+    --lift: 1;
+    --stretch: 1;
+    --fly: 1;
+    --open: 1;
+    --light: 1;
+    --cap: 1;
+  }
+
+  .segs,
+  .deck,
+  .tap,
+  .crowd {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .segs,
+  .segLabel,
+  .btn,
+  .doors li,
+  .word,
+  .reveal,
+  .arrow {
+    transition: none;
+  }
+}

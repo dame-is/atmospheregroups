@@ -1,0 +1,803 @@
+"use client";
+
+import Link from "next/link";
+import {
+  type CSSProperties,
+  type PointerEvent as ReactPointerEvent,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
+import bo from "../breakout/breakout.module.css";
+import {
+  BAND,
+  DOORS,
+  EM,
+  ONCE,
+  ROWS,
+  ROWS_LINE,
+  SURF,
+  SURF_LINE,
+  SURF_NOTE,
+  WAYS_TITLE,
+} from "../breakout/copy";
+import { Ending } from "../breakout/Ending";
+import { Grid, Head } from "../breakout/Frame";
+import { flex } from "../breakout/fonts";
+import { Letters } from "../breakout/Letters";
+import { Crate, openingVars } from "../breakout/Opening";
+import { easeInOut, easeOut, prefersReducedMotion, span } from "../breakout/useScene";
+import { CHAPTERS } from "../orbit/data";
+import { Crowd, type Ground, type Places, type Rect } from "./crowd";
+import s from "./liftoff.module.css";
+
+// Liftoff: Breakout and Orbit as one page. From Breakout it takes the poster:
+// the box that opens onto sky and field, one big statement to a screen, the
+// grid, the type that moves along its width and weight, and the two doors.
+// From Orbit it takes the way the page is read and who is in the picture: it
+// plays on its own like a set of stories, with a bar that fills as each part
+// plays, and the people are there as dots, in groups, acting out each
+// statement (crowd.ts).
+//
+// It has no wording of its own. The two parts of the opening say what
+// Orbit's first two chapters say, the statements and the doors are
+// Breakout's (copy.ts), and the note under the numbers is the title of
+// Orbit's third chapter. All of it is a draft for Dame to rewrite.
+//
+// The controls are Orbit's. Tap or click the right side of the picture to
+// skip ahead and the left to go back while it keeps playing, or hold to
+// pause. Back, Pause and Next sit in the bottom corner. Back and Next (or
+// the arrow keys) and choosing a part from the bar stop the story where they
+// land, until Play. It stops on the doors. With reduced motion it doesn't
+// play by itself, and nothing moves: the same controls step through.
+
+// The six parts. `ms` is how long a part is on screen before the story moves
+// on (the last one stays), and `play` how long its own type takes to play.
+// The first two share a layer, the box and what it opens onto; each of the
+// rest is a layer that comes up over the one before.
+const PARTS = [
+  { label: "Boxed in", ms: 6500, play: 0, layer: 0 },
+  { label: "Set free", ms: 9000, play: 0, layer: 0 },
+  { label: "Built to last", ms: 8500, play: 2400, layer: 1 },
+  { label: "Every app", ms: 9500, play: 2600, layer: 2 },
+  { label: "One group", ms: 10500, play: 3800, layer: 3 },
+  { label: "Two ways in", ms: 0, play: 0, layer: 4 },
+] as const;
+const LAST = PARTS.length - 1;
+const LAYERS = 4;
+
+// What each part says, for anyone who can't see it play.
+const SAYS = [
+  CHAPTERS[0].title,
+  CHAPTERS[1].title,
+  ONCE.line,
+  SURF_LINE,
+  ROWS_LINE,
+  WAYS_TITLE,
+] as const;
+
+// What the people are doing in each part, for screen readers.
+const FIGURES = [
+  "The group's people are shut in the box with the word, out of sight.",
+  "The box is open. The people have come out of it and gathered as groups in the sky, each around its own account.",
+  "Overdue Book Club up close: its account in the middle, its members around it, the few with a role marked, and a line round it for its rules.",
+  "Overdue Book Club rides along a band of app names, linked to the app under it.",
+  "Five apps go round Overdue Book Club, each linked to its account.",
+  "The people have stepped back from the two doors.",
+] as const;
+
+// What is behind the people on each layer after the first (see crowd.ts).
+const GROUNDS: readonly Ground[] = ["paper", "paper", "dark", "dark", "none"];
+
+// The box, in ms: how long it takes to open and to shut, and how the word
+// pushes at the walls while it's shut in. Each push gets further than the
+// one before, as a share of the full stretch.
+const OUT_MS = 3200;
+const BACK_MS = 1400;
+const HOLD_MS = 500;
+const PUSH_MS = 900;
+const REST_MS = 350;
+const PUSH = [0.08, 0.12, 0.16, 0.2];
+// The slice of Breakout's opening that has something moving in it.
+const FROM = 0.06;
+const TO = 0.88;
+// How long a layer takes to come up, in ms.
+const WIPE_MS = 750;
+// A press shorter than this is a tap; longer is a hold, which pauses.
+const TAP_MS = 220;
+
+const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
+
+// Where an element is within the stage. Unlike its box on screen, this
+// doesn't move while the layer it's on comes up.
+function rectIn(el: HTMLElement, stage: HTMLElement): Rect {
+  let x = 0;
+  let y = 0;
+  for (let n: HTMLElement | null = el; n && n !== stage; n = n.offsetParent as HTMLElement | null) {
+    x += n.offsetLeft;
+    y += n.offsetTop;
+  }
+  return { x, y, w: el.offsetWidth, h: el.offsetHeight };
+}
+
+// Writes a custom property only when it has changed, so a still picture
+// costs nothing to restyle.
+function makeWriter() {
+  const seen = new Map<HTMLElement, Map<string, string>>();
+  return (el: HTMLElement, name: string, value: number) => {
+    const text = value.toFixed(4);
+    let mine = seen.get(el);
+    if (!mine) {
+      mine = new Map();
+      seen.set(el, mine);
+    }
+    if (mine.get(name) === text) return;
+    mine.set(name, text);
+    el.style.setProperty(name, text);
+  };
+}
+
+// A layer after the first starts below the stage.
+const BELOW = { "--in": 0 } as CSSProperties;
+
+export function Liftoff() {
+  const rootRef = useRef<HTMLElement>(null);
+  const stageRef = useRef<HTMLElement>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const openRef = useRef<HTMLDivElement>(null);
+  const crateRef = useRef<HTMLDivElement>(null);
+  const layerRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const holdRef = useRef<HTMLDivElement>(null);
+  const rideRef = useRef<HTMLSpanElement>(null);
+  const orbitRef = useRef<HTMLDivElement>(null);
+  const deckRef = useRef<HTMLDivElement>(null);
+
+  const [part, setPart] = useState(0);
+  const [paused, setPaused] = useState(false);
+  const [held, setHeld] = useState(false);
+  const [reduced, setReduced] = useState(false);
+  // Whether the script is running. Until it is, every layer can be reached:
+  // without scripts they all stand in the page, one after another.
+  const [live, setLive] = useState(false);
+
+  // What the loop reads every frame.
+  const partRef = useRef(0);
+  const storyRef = useRef(0); // ms the current part has been on screen
+  const animRef = useRef(0); // ms its own type has been playing
+  const heldRef = useRef(false);
+  const playingRef = useRef(false);
+  const kick = useRef(() => {});
+  const press = useRef<{ at: number; x: number; y: number; dir: number } | null>(null);
+
+  const playing = !reduced && !paused && part < LAST;
+  playingRef.current = playing;
+
+  // Open a part and start its clock from the beginning.
+  const open = useCallback((i: number) => {
+    const next = Math.max(0, Math.min(LAST, i));
+    partRef.current = next;
+    storyRef.current = 0;
+    animRef.current = 0;
+    setPart(next);
+    kick.current();
+  }, []);
+
+  const step = useCallback((dir: number) => open(partRef.current + dir), [open]);
+
+  // Taking the controls stops the story where it lands, until Play. Taps on
+  // the picture keep it playing, as in stories.
+  const jump = useCallback(
+    (i: number) => {
+      setPaused(true);
+      open(i);
+    },
+    [open],
+  );
+
+  // The picture and the clock, set up once.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: set up once; open is stable
+  useEffect(() => {
+    const root = rootRef.current;
+    const stage = stageRef.current;
+    const canvas = canvasRef.current;
+    const opening = openRef.current;
+    const crate = crateRef.current;
+    const hold = holdRef.current;
+    const ride = rideRef.current;
+    const orbit = orbitRef.current;
+    const deck = deckRef.current;
+    const layers = layerRefs.current;
+    if (!root || !stage || !canvas || !opening || !crate || !hold || !ride || !orbit || !deck) {
+      return;
+    }
+
+    const isReduced = prefersReducedMotion();
+    setReduced(isReduced);
+    setLive(true);
+    const family = getComputedStyle(root).getPropertyValue("--bo-flex").trim();
+    const crowd = new Crowd(canvas, {
+      font: `${family ? `${family}, ` : ""}Arial, sans-serif`,
+      reduced: isReduced,
+      notes: ONCE.made,
+    });
+    const write = makeWriter();
+
+    // The box: how far out the group is, and how hard the word is pushing.
+    let out = 0;
+    let push = 0;
+    let idle = -HOLD_MS;
+    let pushes = 0;
+    let sky = 0; // how far the sky and the field have closed in behind it
+    // How far up each layer is, 0 to 1. The first is always there.
+    const ins = [1, 0, 0, 0, 0];
+    let W = 1;
+    let H = 1;
+    let horizon = 0;
+    let deckY = 0;
+    let onDeck = 0;
+    let onTop = 0;
+    let ready = false;
+    let gone = false;
+
+    // What is behind a point at height y: the topmost layer that has come up
+    // that far, or the box's own paper until the sky and the field close in.
+    const groundAt = (y: number): Ground => {
+      for (let l = LAYERS; l >= 1; l--) {
+        if (ins[l] > 0 && y >= H * (1 - easeInOut(ins[l]))) return GROUNDS[l];
+      }
+      const edge = (1 - sky) * H;
+      return y < horizon - edge || y > horizon + edge ? "open" : "paper";
+    };
+
+    // Tell the people where things are on the page.
+    const measure = () => {
+      const st = stage.getBoundingClientRect();
+      if (st.width < 1 || st.height < 1) return;
+      W = st.width;
+      H = st.height;
+      crowd.resize(W, H);
+      const m = Math.min(36, Math.max(16, W * 0.024));
+      const box = crate.getBoundingClientRect();
+      const top = box.top - st.top;
+      // The crate is as tall as the word's capitals, 0.711 of its size, and
+      // shut in at its narrowest the word is 1.36 of its size wide.
+      const shut = (box.height / 0.711) * 1.36;
+      horizon = top + box.height;
+      // Under the head, and the parts' names where they show.
+      const skyTop = (W > 960 ? 78 : 60) + (W > 560 ? 4 : 0);
+      const places: Places = {
+        box: { x: W / 2 - shut / 2, y: top, w: shut, h: box.height },
+        sky: {
+          x: m + 6,
+          y: skyTop,
+          w: W - 2 * m - 12,
+          h: Math.max(48, top - skyTop - (W > 560 ? 36 : 22)),
+        },
+        hold: rectIn(hold, stage),
+        ride: rectIn(ride, stage),
+        orbit: rectIn(orbit, stage),
+      };
+      crowd.place(places);
+      const d = rectIn(deck, stage);
+      deckY = d.y + d.h / 2;
+    };
+
+    let inView = true;
+    let half = true;
+    let pageVisible = document.visibilityState === "visible";
+
+    const tick = (dt: number) => {
+      const now = partRef.current;
+      const isHeld = heldRef.current;
+      if (!isHeld) animRef.current += dt;
+      const advancing = ready && playingRef.current && !isReduced && !isHeld && half && pageVisible;
+      if (advancing) storyRef.current += dt;
+
+      // The box.
+      const goal = now >= 1 ? 1 : 0;
+      if (isReduced) {
+        out = goal;
+        push = 0;
+      } else if (ready && !isHeld) {
+        if (out !== goal) {
+          // On the way out or the way back. A push in progress eases off.
+          const d = dt / (goal ? OUT_MS : BACK_MS);
+          out = goal ? Math.min(1, out + d) : Math.max(0, out - d);
+          push = Math.max(0, push - dt / 1500);
+          if (out === 0) {
+            idle = -REST_MS;
+            pushes = 0;
+          }
+        } else if (out === 0) {
+          // Shut in: push, pause, push harder.
+          idle += dt;
+          if (idle >= PUSH_MS) {
+            pushes += 1;
+            push = 0;
+            idle = -REST_MS;
+          } else if (idle > 0) {
+            // On a phone the word ends narrower, so the same share moves it
+            // less, and a push is scaled up to make up for it.
+            const gain = W > 560 ? 1 : 1.48;
+            const reach = PUSH[Math.min(pushes, PUSH.length - 1)] * gain;
+            push = reach * Math.sin((Math.PI * idle) / PUSH_MS) ** 2;
+          }
+        }
+      }
+      const vars = openingVars(FROM + (TO - FROM) * out);
+      vars["--stretch"] = push + (1 - push) * vars["--stretch"];
+      sky = vars["--open"];
+      for (const name in vars) write(opening, name, vars[name]);
+
+      // The layers come up, or go back down.
+      const layer = PARTS[now].layer;
+      for (let l = 1; l <= LAYERS; l++) {
+        const to = layer >= l ? 1 : 0;
+        if (isReduced) ins[l] = to;
+        else if (ins[l] !== to) {
+          const d = dt / WIPE_MS;
+          ins[l] = to ? Math.min(1, ins[l] + d) : Math.max(0, ins[l] - d);
+        }
+        const el = layers[l];
+        if (el) write(el, "--in", easeInOut(ins[l]));
+      }
+
+      // Each statement's type: finished once it has been passed, at its
+      // start until it's reached, and playing while it's the one showing.
+      const played = (i: number) => {
+        if (isReduced || now > i) return 1;
+        return now === i ? clamp01(animRef.current / PARTS[i].play) : 0;
+      };
+      const ms = PARTS[now].ms;
+      const fill = isReduced || !ms ? 1 : Math.min(1, storyRef.current / ms);
+      const [, lasting, surf, one] = layers;
+      if (lasting) {
+        const p = played(2);
+        write(lasting, "--w", span(p, 0.08, 0.78));
+        write(lasting, "--note", easeOut(span(p, 0.7, 0.9)));
+      }
+      if (surf) {
+        const p = played(3);
+        write(surf, "--a", easeOut(span(p, 0, 0.55)));
+        write(surf, "--a2", easeOut(span(p, 0.2, 0.8)));
+        // The band coasts in, then keeps drifting under the group riding it.
+        write(surf, "--b", easeOut(p) + (now === 3 ? fill * 0.5 : now > 3 ? 0.5 : 0));
+      }
+      if (one) write(one, "--n", span(played(4), 0.04, 0.9));
+
+      // The bar, and whether the controls and the parts' names are on a
+      // color or on paper.
+      write(root, "--fill", fill);
+      const dark = (y: number) => {
+        const g = groundAt(y);
+        return g === "open" || g === "dark" ? 1 : 0;
+      };
+      const k = isReduced ? 1 : 1 - Math.exp(-dt / 90);
+      onDeck += (dark(deckY) - onDeck) * k;
+      onTop += (dark(64) - onTop) * k;
+      write(root, "--on", onDeck);
+      write(root, "--on-top", onTop);
+
+      crowd.step(dt / 1000, {
+        scene: now,
+        out,
+        play: now >= 2 && now <= 4 ? played(now) : 0,
+        story: fill,
+        held: isHeld,
+        groundAt,
+      });
+
+      if (advancing && ms && fill >= 1 && now < LAST) open(now + 1);
+    };
+
+    // One loop drives everything. With reduced motion it draws a frame when
+    // something changes, and otherwise rests.
+    let raf = 0;
+    let last = 0;
+    const frame = (t: number) => {
+      raf = 0;
+      const dt = last ? Math.min(64, t - last) : 16;
+      last = t;
+      tick(dt);
+      if (!isReduced && inView && pageVisible && !gone) raf = requestAnimationFrame(frame);
+      else last = 0;
+    };
+    const start = () => {
+      if (!raf && !gone && inView && pageVisible) raf = requestAnimationFrame(frame);
+    };
+    kick.current = start;
+
+    const ro = new ResizeObserver(() => {
+      measure();
+      start();
+    });
+    ro.observe(stage);
+    // The story only plays while most of it is on screen.
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        inView = entry.isIntersecting;
+        half = entry.intersectionRatio >= 0.5;
+        start();
+      },
+      { threshold: [0, 0.5] },
+    );
+    io.observe(stage);
+    const onVisibility = () => {
+      pageVisible = document.visibilityState === "visible";
+      start();
+    };
+    document.addEventListener("visibilitychange", onVisibility);
+
+    // Wait for the typeface, but not for long, so the letters don't jump
+    // mid-push and the people know where the word ends up.
+    const begin = () => {
+      if (ready || gone) return;
+      ready = true;
+      measure();
+      start();
+    };
+    const timer = window.setTimeout(begin, 1200);
+    document.fonts?.ready.then(begin);
+
+    measure();
+    open(0);
+
+    return () => {
+      gone = true;
+      window.clearTimeout(timer);
+      cancelAnimationFrame(raf);
+      ro.disconnect();
+      io.disconnect();
+      document.removeEventListener("visibilitychange", onVisibility);
+      kick.current = () => {};
+    };
+  }, []);
+
+  // Arrow keys step through, unless typing somewhere.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      const el = e.target as HTMLElement | null;
+      if (el?.closest("input, textarea, select, [contenteditable]")) return;
+      if (e.key === "ArrowRight") {
+        e.preventDefault();
+        jump(partRef.current + 1);
+      } else if (e.key === "ArrowLeft") {
+        e.preventDefault();
+        jump(partRef.current - 1);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [jump]);
+
+  // The picture: a tap moves (right side ahead, left side back), a hold
+  // pauses, and a sideways swipe moves. Vertical drags scroll the page.
+  const release = () => {
+    heldRef.current = false;
+    setHeld(false);
+  };
+  const onDown = (dir: number) => (e: ReactPointerEvent) => {
+    if (e.button !== 0) return;
+    // Keep getting this pointer's events even if a swipe crosses to the other side.
+    e.currentTarget.setPointerCapture(e.pointerId);
+    press.current = { at: performance.now(), x: e.clientX, y: e.clientY, dir };
+    heldRef.current = true;
+    setHeld(true);
+  };
+  const onUp = (e: ReactPointerEvent) => {
+    const p = press.current;
+    press.current = null;
+    release();
+    if (!p) return;
+    const dx = e.clientX - p.x;
+    const dy = e.clientY - p.y;
+    if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.4) step(dx < 0 ? 1 : -1);
+    else if (performance.now() - p.at < TAP_MS && Math.hypot(dx, dy) < 12) step(p.dir);
+  };
+  const onCancel = () => {
+    press.current = null;
+    release();
+  };
+
+  const replay = () => {
+    setPaused(false);
+    open(0);
+  };
+
+  const setLayer = (l: number) => (el: HTMLDivElement | null) => {
+    layerRefs.current[l] = el;
+  };
+
+  return (
+    <main
+      ref={rootRef}
+      className={`${flex.variable} ${bo.root} ${s.root}`}
+      data-part={part}
+      data-held={held || undefined}
+    >
+      <Grid />
+      <Head href="/directions/liftoff/">
+        <ol className={s.segs} aria-label="The story, in six parts">
+          {PARTS.map((p, i) => (
+            <li key={p.label}>
+              <button
+                type="button"
+                className={s.seg}
+                onClick={() => jump(i)}
+                data-state={i < part ? "done" : i === part ? "now" : "next"}
+                aria-current={part === i ? "step" : undefined}
+                aria-label={`${i + 1}. ${p.label}`}
+              >
+                <span className={s.track} aria-hidden="true">
+                  <span className={s.fill} />
+                </span>
+                <span className={s.segLabel} aria-hidden="true">
+                  {p.label}
+                </span>
+              </button>
+            </li>
+          ))}
+        </ol>
+      </Head>
+
+      <section ref={stageRef} id="bo-top" className={s.stage} aria-label="The story">
+        {/* Parts one and two: the box, and what it opens onto. */}
+        <div ref={openRef} className={`${s.slide} ${s.open}`} inert={live && part > 1}>
+          <h1 className={bo.srOnly}>
+            Open Social. Groups, out of someone else's app and onto the open network.
+          </h1>
+          <div ref={crateRef} className={s.crate}>
+            <Crate />
+          </div>
+          <div className={s.says}>
+            <div className={`${s.say} ${s.before}`} aria-hidden={live && part !== 0}>
+              <h2 className={s.title}>{CHAPTERS[0].title}</h2>
+              <p className={s.sub}>{CHAPTERS[0].body}</p>
+            </div>
+            <div className={`${s.say} ${s.after}`} aria-hidden={live && part === 0}>
+              <h2 className={s.title}>{CHAPTERS[1].title}</h2>
+              <p className={s.sub}>{CHAPTERS[1].body}</p>
+            </div>
+          </div>
+        </div>
+
+        {/* Part three: no more starting over. */}
+        <div
+          ref={setLayer(1)}
+          className={`${s.slide} ${s.lasting}`}
+          style={BELOW}
+          inert={live && part !== 2}
+        >
+          <h2 className={s.lastingType} aria-label={ONCE.line}>
+            <span className={s.line} aria-hidden="true">
+              <span className={s.wd}>
+                <Letters text="No" className={s.wl} />
+              </span>{" "}
+              <span className={s.wd}>
+                <Letters text="more" className={s.wl} from={3} />
+              </span>
+            </span>
+            <span className={`${s.line} ${s.second}`} aria-hidden="true">
+              <span className={s.wd}>
+                <Letters text="starting" className={s.wl} from={8} />
+              </span>{" "}
+              <span className={s.wd}>
+                <Letters text="over" className={s.wl} from={17} />
+                <span className={`${s.wl} ${s.stop}`} style={{ "--i": 21 } as CSSProperties}>
+                  .
+                </span>
+              </span>
+            </span>
+          </h2>
+          <div className={s.under}>
+            <p className={s.note}>{ONCE.note}</p>
+            <div ref={holdRef} className={s.hold} aria-hidden="true" />
+          </div>
+        </div>
+
+        {/* Part four: surf the web, together. */}
+        <div
+          ref={setLayer(2)}
+          className={`${s.slide} ${s.surf}`}
+          style={BELOW}
+          inert={live && part !== 3}
+        >
+          <h2 className={s.surfType} aria-label={SURF_LINE}>
+            <span className={`${s.surfLine} ${s.surfFirst}`} aria-hidden="true">
+              <span className={s.surfWord}>{SURF.lead}</span>{" "}
+              <span className={s.surfWord}>{SURF.rest}</span>
+            </span>
+            <span ref={rideRef} className={s.ride} aria-hidden="true" />
+            <span className={s.band} aria-hidden="true">
+              <span className={s.drift}>
+                {["a", "b", "c", "d"].flatMap((copy) =>
+                  BAND.map((item) => (
+                    <span key={copy + item} className={s.item}>
+                      {item}
+                      <i className={s.sep} />
+                    </span>
+                  )),
+                )}
+              </span>
+            </span>
+            <span className={`${s.surfLine} ${s.surfLast}`} aria-hidden="true">
+              {SURF.last}
+            </span>
+          </h2>
+          <p className={s.note}>{SURF_NOTE}</p>
+        </div>
+
+        {/* Part five: the numbers, and the apps going round the group. */}
+        <div
+          ref={setLayer(3)}
+          className={`${s.slide} ${s.one}`}
+          style={BELOW}
+          inert={live && part !== 4}
+        >
+          <h2 className={bo.srOnly}>{ROWS_LINE}</h2>
+          <div ref={orbitRef} className={s.figure} aria-hidden="true" />
+          <ol className={s.table} aria-hidden="true">
+            {ROWS.map((row, k) => (
+              <li key={row.unit} style={{ "--k": k } as CSSProperties}>
+                <span className={s.num}>{row.n}</span>
+                <span className={s.what}>
+                  <span className={s.unit}>{row.unit}.</span>
+                  <span className={s.rowNote}>{row.note}</span>
+                </span>
+              </li>
+            ))}
+          </ol>
+          <p className={s.note}>{CHAPTERS[2].title}</p>
+        </div>
+
+        {/* Part six: the two doors, the sky over the field. */}
+        <div
+          ref={setLayer(4)}
+          className={`${s.slide} ${s.ways}`}
+          style={BELOW}
+          inert={live && part !== LAST}
+        >
+          <h2 className={s.waysTitle}>{WAYS_TITLE}</h2>
+          <ul className={s.doors}>
+            {DOORS.map((d) => (
+              <li key={d.href} className={s[d.tone]}>
+                <Link
+                  href={d.href}
+                  className={s.door}
+                  style={{ "--em": EM, "--wdth": d.wdth, "--wght": d.wght } as CSSProperties}
+                  aria-label={`${d.word}. ${d.line}`}
+                >
+                  <span className={s.reveal}>
+                    <span className={s.doorLine}>{d.line}</span>
+                    <span className={s.go} aria-hidden="true">
+                      Read more <span className={s.arrow}>→</span>
+                    </span>
+                  </span>
+                  <span className={s.word}>{d.word}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+          <p className={s.std}>
+            <Link href="/docs/">Read the spec</Link>
+            <Link href="/reference/lexicons/">Browse the lexicons</Link>
+          </p>
+        </div>
+
+        <canvas
+          ref={canvasRef}
+          className={s.crowd}
+          role="img"
+          aria-label={`The people in the picture. ${FIGURES[part]}`}
+        />
+
+        {part < LAST ? (
+          <div className={s.tap} aria-hidden="true">
+            {[-1, 1].map((dir) => (
+              <div
+                key={dir}
+                className={s.zone}
+                onPointerDown={onDown(dir)}
+                onPointerUp={onUp}
+                onPointerCancel={onCancel}
+              />
+            ))}
+          </div>
+        ) : null}
+
+        <div ref={deckRef} className={s.deck}>
+          <button
+            type="button"
+            className={s.btn}
+            onClick={() => jump(partRef.current - 1)}
+            disabled={part === 0}
+            aria-label="Back"
+          >
+            <Arrow to="left" />
+          </button>
+          {part === LAST ? (
+            <button type="button" className={`${s.btn} ${s.wide}`} onClick={replay}>
+              <Sign kind="replay" />
+              Play it again
+            </button>
+          ) : reduced ? null : (
+            <button
+              type="button"
+              className={s.btn}
+              onClick={() => setPaused((p) => !p)}
+              aria-label={paused ? "Play" : "Pause"}
+            >
+              <Sign kind={paused ? "play" : "pause"} />
+            </button>
+          )}
+          {part === LAST ? (
+            <a className={s.btn} href="#lo-more" aria-label="Go to the next part of the page">
+              <Arrow to="down" />
+            </a>
+          ) : (
+            <button
+              type="button"
+              className={`${s.btn} ${s.wide}`}
+              onClick={() => jump(partRef.current + 1)}
+            >
+              Next
+              <Arrow to="right" />
+            </button>
+          )}
+        </div>
+
+        {/* Says each part aloud once the story is in the reader's hands. */}
+        <p className={bo.srOnly} aria-live="polite">
+          {playing ? "" : `${part + 1} of ${PARTS.length}. ${SAYS[part]}`}
+        </p>
+      </section>
+
+      <div id="lo-more">
+        <Ending plays />
+      </div>
+    </main>
+  );
+}
+
+const ARROWS = {
+  left: "M13 8H3M7.2 3.8 3 8l4.2 4.2",
+  right: "M3 8h10M8.8 3.8 13 8l-4.2 4.2",
+  down: "M8 2.5v10M3.8 8.5 8 12.7l4.2-4.2",
+};
+
+function Arrow({ to }: { to: keyof typeof ARROWS }) {
+  return (
+    <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+      <path d={ARROWS[to]} fill="none" stroke="currentColor" strokeWidth="1.4" />
+    </svg>
+  );
+}
+
+function Sign({ kind }: { kind: "play" | "pause" | "replay" }) {
+  if (kind === "pause") {
+    return (
+      <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+        <path d="M5 3v10M11 3v10" fill="none" stroke="currentColor" strokeWidth="2.2" />
+      </svg>
+    );
+  }
+  if (kind === "play") {
+    return (
+      <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+        <path d="M4.5 2.8v10.4L13 8Z" fill="currentColor" />
+      </svg>
+    );
+  }
+  return (
+    <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+      <path
+        d="M3 8a5 5 0 1 0 1.6-3.7M3 2.5v2.8h2.8"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.4"
+      />
+    </svg>
+  );
+}
