@@ -1,41 +1,19 @@
 import Link from "next/link";
 import type { CSSProperties } from "react";
 import s from "./audiences.module.css";
+import { DOORS, EM, WAYS_TITLE } from "./copy";
 
-// Three doors as three color fields. Each word sits condensed until you point
-// at it or tab to it, then it widens to fill the field and the line behind it
-// opens up. `em` is the word's width at full stretch, in em.
-
-const DOORS = [
-  {
-    href: "/for/friends-and-family/",
-    word: "Friends & family",
-    em: 10.75,
-    tone: "signal",
-    line: "The book club, the family chat, the yearly trip. Keep your people together when an app changes.",
-  },
-  {
-    href: "/for/organizers/",
-    word: "Organizers",
-    em: 7.48,
-    tone: "field",
-    line: "One list of members, roles and rules, whichever tools your volunteers use.",
-  },
-  {
-    href: "/for/builders/",
-    word: "App makers",
-    em: 8.12,
-    tone: "sky",
-    line: "Add groups to your app without building membership from scratch. Plus, people can arrive into your app with their groups already setup.",
-  },
-] as const;
+// Two doors as two color fields, the sky over the field: app makers above,
+// community organizers below. Each word sits condensed until you point at it
+// or tab to it, then it opens up to fill the field and the line behind it
+// shows. The doors and their wording are in copy.ts.
 
 export function Audiences() {
   return (
     <section className={s.who} aria-labelledby="bo-who">
       <div className={s.head}>
         <h2 id="bo-who" className={s.title}>
-          Three ways to start.
+          {WAYS_TITLE}
         </h2>
       </div>
       <ul className={s.doors}>
@@ -44,7 +22,7 @@ export function Audiences() {
             <Link
               href={d.href}
               className={s.door}
-              style={{ "--em": d.em } as CSSProperties}
+              style={{ "--em": EM, "--wdth": d.wdth, "--wght": d.wght } as CSSProperties}
               aria-label={`${d.word}. ${d.line}`}
             >
               <span className={s.reveal}>

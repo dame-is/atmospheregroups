@@ -1,5 +1,5 @@
 // Everything the Orbit sketch shows: made-up groups, made-up walled gardens,
-// the apps that orbit a group, the three doors, and the draft chapter copy.
+// the apps that orbit a group, the two doors, and the draft chapter copy.
 // All names here are fictional.
 
 export type Accent = "sky" | "field" | "coral" | "gold";
@@ -26,10 +26,6 @@ export interface GroupDef {
   accent: Accent;
   // Which walled garden holds it in chapter 1.
   garden: number;
-  // Which way in it's for, as an index into HUBS, or -1 for none. In the
-  // first Orbit's last chapter it hangs off that door; in the story version,
-  // choosing it opens that page.
-  hub: number;
 }
 
 export const GROUPS: GroupDef[] = [
@@ -40,7 +36,6 @@ export const GROUPS: GroupDef[] = [
     dots: 58,
     accent: "sky",
     garden: 0,
-    hub: 0,
   },
   {
     name: "Matchbox Coffee Shop",
@@ -49,7 +44,6 @@ export const GROUPS: GroupDef[] = [
     dots: 30,
     accent: "field",
     garden: 1,
-    hub: 1,
   },
   {
     name: "Austin Run Club",
@@ -58,7 +52,6 @@ export const GROUPS: GroupDef[] = [
     dots: 24,
     accent: "coral",
     garden: 2,
-    hub: 0,
   },
   {
     name: "Maple Ave Tenants",
@@ -67,7 +60,6 @@ export const GROUPS: GroupDef[] = [
     dots: 36,
     accent: "gold",
     garden: 0,
-    hub: 1,
   },
   {
     name: "Hillside Parents",
@@ -76,7 +68,6 @@ export const GROUPS: GroupDef[] = [
     dots: 28,
     accent: "coral",
     garden: 0,
-    hub: 0,
   },
   {
     name: "Tuesday Night Choir",
@@ -85,7 +76,6 @@ export const GROUPS: GroupDef[] = [
     dots: 26,
     accent: "sky",
     garden: 1,
-    hub: 1,
   },
   {
     name: "Sam's Game Night",
@@ -94,7 +84,6 @@ export const GROUPS: GroupDef[] = [
     dots: 18,
     accent: "gold",
     garden: 0,
-    hub: 0,
   },
   {
     name: "Garage Synth Club",
@@ -103,7 +92,6 @@ export const GROUPS: GroupDef[] = [
     dots: 22,
     accent: "field",
     garden: 2,
-    hub: -1,
   },
   {
     name: "Lake Swim Crew",
@@ -112,15 +100,14 @@ export const GROUPS: GroupDef[] = [
     dots: 16,
     accent: "coral",
     garden: 1,
-    hub: -1,
   },
 ];
 
 // Groups that only form in the last chapter, out of people who had none.
-export const NEW_GROUPS: { name: string; short: string; accent: Accent; hub: number }[] = [
-  { name: "Night Owls Stargazing", short: "Night Owls", accent: "gold", hub: 0 },
-  { name: "Corner Garden", short: "Garden", accent: "field", hub: 1 },
-  { name: "Knit Night", short: "Knit Night", accent: "sky", hub: -1 },
+export const NEW_GROUPS: { name: string; short: string; accent: Accent }[] = [
+  { name: "Night Owls Stargazing", short: "Night Owls", accent: "gold" },
+  { name: "Corner Garden", short: "Garden", accent: "field" },
+  { name: "Knit Night", short: "Knit Night", accent: "sky" },
 ];
 
 export const GARDENS = [
@@ -149,8 +136,8 @@ export const APPS: AppDef[] = [
   { name: "Your app", glyph: "plus", links: [11, 7], late: true },
 ];
 
-// The three ways in: the audience pages. `intent` is how a visitor would
-// say it, as an answer to START.prompt.
+// The two ways in: the audience pages, app makers first. `intent` is how a
+// visitor would say it, as an answer to START.prompt.
 export const HUBS: {
   label: string;
   intent: string;
@@ -159,30 +146,30 @@ export const HUBS: {
   accent: Accent;
 }[] = [
   {
-    label: "Friends & family",
-    intent: "My friends or family",
-    href: "/for/friends-and-family/",
-    path: "/for/friends-and-family",
-    accent: "coral",
-  },
-  {
-    label: "Organizers",
-    intent: "A community I run",
-    href: "/for/organizers/",
-    path: "/for/organizers",
-    accent: "field",
-  },
-  {
     label: "App makers",
     intent: "An app I'm building",
     href: "/for/builders/",
     path: "/for/builders",
     accent: "sky",
   },
+  {
+    label: "Community organizers",
+    intent: "A community I run",
+    href: "/for/organizers/",
+    path: "/for/organizers",
+    accent: "field",
+  },
 ];
 
+// Which way in is which, as an index into HUBS. The apps lead to the first:
+// in the first Orbit's last chapter they hang off its door, and in the story
+// version Your app opens its page. The groups lead to the second the same
+// way.
+export const FOR_APPS = 0;
+export const FOR_GROUPS = 1;
+
 // In the story version's last chapter, the spot a visitor starts from: it
-// opens onto the three ways in, asking what brought them.
+// opens onto the two ways in, asking what brought them.
 export const START = {
   label: "Start here",
   sub: "Find your way in",

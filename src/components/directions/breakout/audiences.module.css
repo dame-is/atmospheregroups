@@ -1,4 +1,5 @@
-/* Three doors as color fields. Hover or focus widens one. */
+/* Two doors as color fields, the sky over the field. Hover or focus opens
+   one up. */
 
 .who {
   position: relative;
@@ -44,11 +45,6 @@
   transition: flex-grow 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
-.signal {
-  background: var(--signal);
-  color: var(--ink);
-}
-
 .field {
   background: var(--field);
   color: var(--paper);
@@ -62,7 +58,7 @@
 .door {
   /* Wide enough to fill the field at full stretch, but never taller than a
      closed door can hold. The bottom padding leaves room for descenders. */
-  --fs: min(calc((100cqw - 2 * var(--m) - 8px) / var(--em)), 19svh);
+  --fs: min(calc((100cqw - 2 * var(--m) - 8px) / var(--em)), 24svh);
   flex: 1;
   position: relative;
   display: grid;
@@ -92,8 +88,8 @@
 }
 
 .line {
-  /* Wide enough that the longest of the three lines sets in three rows, so
-     the link under it stays clear of the word. */
+  /* Wide enough that the longer of the two lines sets in three rows, so the
+     link under it stays clear of the word. */
   max-width: 44ch;
   font-size: clamp(17px, 1.45vw, 22px);
   line-height: 1.22;
@@ -146,8 +142,8 @@
   .doors li:hover .word,
   .doors li:focus-within .word {
     font-variation-settings:
-      "wdth" 151,
-      "wght" 1000;
+      "wdth" var(--wdth),
+      "wght" var(--wght);
   }
 
   .doors li:hover .reveal,
@@ -164,7 +160,7 @@
 
 /* On a touch screen the line is always showing, so a door has to be tall
    enough to hold it above the word. On a short screen (a phone on its side)
-   that makes the three of them taller than the screen instead of squeezing the
+   that makes the two of them taller than the screen instead of squeezing the
    line onto the word. */
 @media (hover: none) {
   .reveal {
@@ -198,8 +194,10 @@
     flex: none;
   }
 
+  /* The words wrap here: the longer one takes two rows. 4.4em is room for
+     "App makers" on one. */
   .door {
-    --fs: calc((100cqw - 2 * var(--m) - 8px) / 4.7);
+    --fs: calc((100cqw - 2 * var(--m) - 8px) / 4.4);
     grid-template-columns: 1fr;
     gap: 18px;
     padding-top: 16px;

@@ -14,7 +14,7 @@ export const FIGURES = [
   "The boxes break. Each group keeps its shape around its own account.",
   "Five apps orbit Overdue Book Club and link to it.",
   "Overdue Book Club moves from host A to host B with all its members.",
-  "Twelve groups and six apps form one network, with doors for friends and family, organizers and builders.",
+  "Twelve groups and six apps form one network, with a door for app makers by the apps and one for community organizers by the groups.",
 ];
 const pad = (n: number) => String(n).padStart(2, "0");
 // Chapters are numbered from 01 on the page.

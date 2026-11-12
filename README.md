@@ -51,7 +51,7 @@ and address are still `live`, from its first name, until its name is settled. Or
 its own like a set of stories; the first Orbit, where scrolling moves the story along, is
 kept at `/directions/orbit-scroll/`, off the switcher and the list. On a phone, where the
 text sits under the picture, each chapter's picture fits in the room above its own text, and
-opening Start here sets the text aside so the three ways in have the screen. Thread is a
+opening Start here sets the text aside so the two ways in have the screen. Thread is a
 group chat that plays on its own; you scroll back through it like any chat. Its story is a
 club that can't take its member list or photos out of FriendCorp, so it starts over, for the
 last time, as a group with an account of its own. The reader only
@@ -87,9 +87,20 @@ every statement is shown finished; with reduced motion the button still switches
 without moving anything.
 Both versions are built from the same parts in
 `src/components/directions/breakout/`; `useScene.ts` moves a scene either by the scroll
-position or by the clock. They share their wording too, so a line changed for one changes in
-the other. The second statement is the one each lays out its own way, and a change to its
-length means fitting both again (`Anywhere` and `AnywherePlays` in `Statements.tsx`).
+position or by the clock. They share their wording too (`copy.ts`), so a line changed for one
+changes in the other. The second statement is the one each lays out its own way, and a change
+to its length means fitting both again (`Anywhere` and `AnywherePlays` in `Statements.tsx`).
+
+Breakout and Orbit offer two ways in, app makers first and then community organizers
+(`WAYS_IN` in `src/content/audiences.ts`). In Breakout they are two doors, one over the
+other: app makers on the sky and community organizers on the field, so the pair makes the
+same horizon the group stands on once it's out of the box. Both words are set at one size.
+"App makers" opens out to fill its field when you point at it; "Community organizers" is
+nearly the width of its field already. In Orbit, Start here opens onto the two, Your app
+leads to app makers' page and every group to community organizers'; in the first Orbit, app
+makers' door is hung with the apps and community organizers' with the groups. The friends
+and family page is still in `AUDIENCES`, and the first pass, Flight, Thread, Commons and
+Daylight still offer all three.
 
 The directions follow one made-up group, Overdue Book Club (`src/content/groups.ts` says
 how to rename it). In Flight it has its own picture, a library book with a clock on it,
