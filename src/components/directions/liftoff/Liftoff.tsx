@@ -26,24 +26,30 @@ import { Ending } from "../breakout/Ending";
 import { Grid, Head } from "../breakout/Frame";
 import { flex } from "../breakout/fonts";
 import { Letters } from "../breakout/Letters";
-import { Crate, openingVars } from "../breakout/Opening";
 import { easeInOut, easeOut, prefersReducedMotion, span } from "../breakout/useScene";
 import { CHAPTERS } from "../orbit/data";
+import { Box } from "./Box";
 import { Clouds, type Ground, type Places, type Rect } from "./clouds";
 import s from "./liftoff.module.css";
+import { Pressure } from "./pressure";
 
 // Liftoff: Breakout and Orbit as one page. From Breakout it takes the poster:
-// the box that opens onto sky and field, one big statement to a screen, the
+// the box that gives onto sky and field, one big statement to a screen, the
 // grid, the type that moves along its width and weight, and the two doors.
 // From Orbit it takes the way the page is read and who is in the picture: it
 // plays on its own like a set of stories, with a bar that fills as each part
 // plays, and Orbit's groups are there, acting out each statement. Each is a
 // cloud (clouds.ts).
 //
-// It has no wording of its own. The two parts of the opening say what
+// The box is its own (Box.tsx). Breakout's is opened. This one is made worse
+// while the group is in it, until the pressure bursts it (pressure.ts).
+//
+// Nearly all its wording is borrowed. The two parts of the opening say what
 // Orbit's first two chapters say, the statements and the doors are
-// Breakout's (copy.ts), and the note under the numbers is the title of
-// Orbit's third chapter. All of it is a draft for Dame to rewrite.
+// Breakout's (its copy.ts), and the note under the numbers is the title of
+// Orbit's third chapter. Its own are the small print and the notices
+// FriendCorp adds to the box (copy.ts). All of it is a draft for Dame to
+// rewrite.
 //
 // The controls are Orbit's. Tap or click the right side of the picture to
 // skip ahead and the left to go back while it keeps playing, or hold to
@@ -80,8 +86,8 @@ const SAYS = [
 // What the groups are doing in each part, for screen readers. A draft, like
 // the rest.
 const FIGURES = [
-  "The groups are shut in the box with the word, out of sight.",
-  "The box is open. The groups have risen out of it as clouds and float in the sky, each in its own color with its name under it.",
+  "The groups are shut in FriendCorp's box with the word, out of sight. FriendCorp keeps making the box worse: more small print comes up in its floor and notices are stuck over it, faster each time. The word has less and less room, and the box swells.",
+  "The box has burst. The groups have risen out of it as clouds and float in the sky, each in its own color with its name under it.",
   "Overdue Book Club up close, a cloud made of three sheets: the back one is its members, the middle one its roles, and the front one, with a dot on it, its account. A dashed line round the cloud is its rules.",
   "Overdue Book Club's cloud rides along a band of app names, linked to the app under it.",
   "Five apps go round Overdue Book Club's cloud, each linked to its account.",
@@ -91,18 +97,6 @@ const FIGURES = [
 // What is behind the clouds on each layer after the first (see clouds.ts).
 const GROUNDS: readonly Ground[] = ["paper", "paper", "sky", "field", "none"];
 
-// The box, in ms: how long it takes to open and to shut, and how the word
-// pushes at the walls while it's shut in. Each push gets further than the
-// one before, as a share of the full stretch.
-const OUT_MS = 3200;
-const BACK_MS = 1400;
-const HOLD_MS = 500;
-const PUSH_MS = 900;
-const REST_MS = 350;
-const PUSH = [0.08, 0.12, 0.16, 0.2];
-// The slice of Breakout's opening that has something moving in it.
-const FROM = 0.06;
-const TO = 0.88;
 // How long a layer takes to come up, in ms.
 const WIPE_MS = 750;
 // A press shorter than this is a tap; longer is a hold, which pauses.
@@ -223,13 +217,9 @@ export function Liftoff() {
       notes: ONCE.made,
     });
     const write = makeWriter();
-
-    // The box: how far out the group is, and how hard the word is pushing.
-    let out = 0;
-    let push = 0;
-    let idle = -HOLD_MS;
-    let pushes = 0;
-    let sky = 0; // how far the sky and the field have closed in behind it
+    // The box, squeezed for as long as the first part lasts, and then burst.
+    const pressure = new Pressure(opening, { reduced: isReduced, shut: PARTS[0].ms });
+    let sky = 0; // how far the sky and the field have opened out behind it
     // How far up each layer is, 0 to 1. The first is always there.
     const ins = [1, 0, 0, 0, 0];
     let W = 1;
@@ -242,13 +232,14 @@ export function Liftoff() {
     let gone = false;
 
     // What is behind a point at height y: the topmost layer that has come up
-    // that far, or the box's own paper until the sky and the field close in.
+    // that far, or the box's own paper until the sky and the field, which
+    // open out from the horizon, have got there.
     const groundAt = (y: number): Ground => {
       for (let l = LAYERS; l >= 1; l--) {
         if (ins[l] > 0 && y >= H * (1 - easeInOut(ins[l]))) return GROUNDS[l];
       }
-      const edge = (1 - sky) * H;
-      return y < horizon - edge || y > horizon + edge ? "open" : "paper";
+      const reach = sky * H;
+      return y >= horizon - reach && y <= horizon + reach ? "open" : "paper";
     };
 
     // Tell the clouds where things are on the page.
@@ -258,6 +249,7 @@ export function Liftoff() {
       W = st.width;
       H = st.height;
       clouds.resize(W, H);
+      pressure.measure(W, H);
       const m = Math.min(36, Math.max(16, W * 0.024));
       const box = crate.getBoundingClientRect();
       const top = box.top - st.top;
@@ -293,43 +285,13 @@ export function Liftoff() {
       const isHeld = heldRef.current;
       if (!isHeld) animRef.current += dt;
       const advancing = ready && playingRef.current && !isReduced && !isHeld && half && pageVisible;
-      if (advancing) storyRef.current += dt;
+      // Back at the start, the first part's time begins once the box is whole again.
+      if (advancing && !(now === 0 && pressure.rewinding)) storyRef.current += dt;
 
-      // The box.
-      const goal = now >= 1 ? 1 : 0;
-      if (isReduced) {
-        out = goal;
-        push = 0;
-      } else if (ready && !isHeld) {
-        if (out !== goal) {
-          // On the way out or the way back. A push in progress eases off.
-          const d = dt / (goal ? OUT_MS : BACK_MS);
-          out = goal ? Math.min(1, out + d) : Math.max(0, out - d);
-          push = Math.max(0, push - dt / 1500);
-          if (out === 0) {
-            idle = -REST_MS;
-            pushes = 0;
-          }
-        } else if (out === 0) {
-          // Shut in: push, pause, push harder.
-          idle += dt;
-          if (idle >= PUSH_MS) {
-            pushes += 1;
-            push = 0;
-            idle = -REST_MS;
-          } else if (idle > 0) {
-            // On a phone the word ends narrower, so the same share moves it
-            // less, and a push is scaled up to make up for it.
-            const gain = W > 560 ? 1 : 1.48;
-            const reach = PUSH[Math.min(pushes, PUSH.length - 1)] * gain;
-            push = reach * Math.sin((Math.PI * idle) / PUSH_MS) ** 2;
-          }
-        }
-      }
-      const vars = openingVars(FROM + (TO - FROM) * out);
-      vars["--stretch"] = push + (1 - push) * vars["--stretch"];
-      sky = vars["--open"];
-      for (const name in vars) write(opening, name, vars[name]);
+      // The box: squeezed while the story is on its first part, burst once
+      // it has moved on.
+      pressure.step(dt, now >= 1, isHeld || !ready);
+      sky = pressure.sky;
 
       // The layers come up, or go back down.
       const layer = PARTS[now].layer;
@@ -382,7 +344,7 @@ export function Liftoff() {
 
       clouds.step(dt / 1000, {
         scene: now,
-        out,
+        released: pressure.released,
         play: now >= 2 && now <= 4 ? played(now) : 0,
         story: fill,
         held: isHeld,
@@ -441,6 +403,19 @@ export function Liftoff() {
     const timer = window.setTimeout(begin, 1200);
     document.fonts?.ready.then(begin);
 
+    // Where a mouse is over the picture: the clouds' sheets lean a little
+    // toward it. A finger isn't over the picture until it taps, so not there.
+    const leans = !isReduced && window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+    const onMove = (e: PointerEvent) => {
+      const st = stage.getBoundingClientRect();
+      clouds.point((e.clientX - st.left) / st.width - 0.5);
+    };
+    const onLeave = () => clouds.point(0);
+    if (leans) {
+      stage.addEventListener("pointermove", onMove);
+      stage.addEventListener("pointerleave", onLeave);
+    }
+
     measure();
     open(0);
 
@@ -451,6 +426,8 @@ export function Liftoff() {
       ro.disconnect();
       io.disconnect();
       document.removeEventListener("visibilitychange", onVisibility);
+      stage.removeEventListener("pointermove", onMove);
+      stage.removeEventListener("pointerleave", onLeave);
       kick.current = () => {};
     };
   }, []);
@@ -550,7 +527,7 @@ export function Liftoff() {
             Open Social. Groups, out of someone else's app and onto the open network.
           </h1>
           <div ref={crateRef} className={s.crate}>
-            <Crate />
+            <Box />
           </div>
           <div className={s.says}>
             <div className={`${s.say} ${s.before}`} aria-hidden={live && part !== 0}>

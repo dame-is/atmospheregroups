@@ -218,16 +218,16 @@
 
 /* ------------------------------------------- parts one and two: the box */
 
-/* The box is Breakout's (Crate, in its Opening.tsx). These are the sizes it
+/* The box is Liftoff's own (Box.tsx, box.module.css). These are the sizes it
    reads: wall thickness, lid height, inner padding, how wide the word ends
-   up, and the word's width at full stretch, in em. The script sets how far
-   open it is. */
+   up, and the word's width at full stretch, in em. The script writes how
+   far along it is: the squeeze, and then the burst (pressure.ts). */
 .open {
-  --lift: 0;
   --stretch: 0;
-  --fly: 0;
+  --press: 0;
   --open: 0;
   --light: 0;
+  --before: 1;
   --cap: 0;
   --T: clamp(10px, 1.3vw, 19px);
   --L: 24px;
@@ -263,7 +263,7 @@
   z-index: 2;
 }
 
-/* The two parts' words share one place: the first leaves as the lid lifts,
+/* The two parts' words share one place: the first leaves as the box gives,
    the second arrives once the group is out. */
 .say {
   grid-area: 1 / 1;
@@ -275,8 +275,8 @@
 
 .before {
   color: var(--ink);
-  opacity: calc(1 - var(--lift) * 1.4);
-  transform: translateY(calc(var(--lift) * -16px));
+  opacity: var(--before);
+  transform: translateY(calc((1 - var(--before)) * -16px));
 }
 
 .after {
@@ -1085,11 +1085,10 @@
   }
 
   .open {
-    --lift: 1;
     --stretch: 1;
-    --fly: 1;
     --open: 1;
     --light: 1;
+    --before: 0;
     --cap: 1;
   }
 

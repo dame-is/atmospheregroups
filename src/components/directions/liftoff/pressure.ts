@@ -1,0 +1,608 @@
+// Liftoff's box: how the pressure builds in it, and how it bursts.
+//
+// While the group is shut in, FriendCorp makes the box worse: a line of small
+// print comes up in the floor, then a notice is stuck over it, and so on,
+// each sooner after the last. The word has less room every time, so it puts
+// on weight and pushes harder and faster. The box is one frame, not four
+// walls, and it swells as one, all four sides bowing out further with every
+// push. When the story moves on it cracks, holds dead still for an instant,
+// and bursts into pieces. Color opens out from the horizon in the same
+// moment, and the clouds rise out of it (clouds.ts).
+//
+// Everything here is worked out from one clock, so the page can run it
+// forward, hold it, or wind it back. Box.tsx is the box itself, and
+// box.module.css how it reads what this writes.
+
+import { NOTICES, SMALL_PRINT } from "./copy";
+
+// Where the frame breaks: places round it, starting from its top left
+// corner, a quarter of the way to each side. And the order its cracks show.
+export const CUTS = [0.06, 0.16, 0.235, 0.33, 0.45, 0.555, 0.64, 0.73, 0.85, 0.945];
+const CRACKED = [3, 7, 0, 5, 9, 2, 6, 1, 8, 4];
+
+// The squeeze is timed for a first part this long, in ms, and stretched to
+// fit whatever it's given. These are when the app does each thing to the box.
+const SPAN = 6500;
+const EVENTS = [700, 1650, 2500, 3260, 3940, 4540, 5060, 5510, 5900, 6240];
+// The burst, in ms after the story moves on: one last surge until STOP, held
+// still until BURST, and everything over by END. The clouds leave at RELEASE.
+const STOP = 300;
+const BURST = 370;
+const RELEASE = 620;
+const END = 2500;
+// How fast the clock runs when it isn't keeping time: through what's left of
+// the squeeze when the story is moved on early, and back through the burst
+// and the squeeze when the story goes back to the start.
+const RUSH = 10;
+const REWIND = 3;
+const UNSQUEEZE = 14;
+
+type Point = [number, number];
+
+// One edge of the frame: where it runs, and how far its sides bow out.
+interface Edge {
+  x0: number;
+  x1: number;
+  y0: number;
+  y1: number;
+  bow: number;
+}
+
+interface Shard {
+  cx: number;
+  cy: number;
+  ux: number;
+  uy: number;
+  spin: number;
+  reach: number;
+}
+
+interface Options {
+  reduced: boolean;
+  /** How long the first part is on screen, in ms. */
+  shut: number;
+}
+
+const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
+const span = (v: number, a: number, b: number) => clamp((v - a) / (b - a));
+const easeOut = (t: number) => 1 - (1 - t) ** 3;
+const outQuart = (t: number) => 1 - (1 - t) ** 4;
+const outExpo = (t: number) => (t >= 1 ? 1 : 1 - 2 ** (-10 * t));
+// Past its mark and back, like something slapped down.
+const outBack = (t: number, more: number) => 1 + (more + 1) * (t - 1) ** 3 + more * (t - 1) ** 2;
+const n1 = (v: number) => v.toFixed(1);
+
+// Each side of an edge is a curve from corner to corner, pulled out at its
+// middle. The top and the bottom are longer, and bow less.
+function sides(r: Edge): [Point, Point, Point][] {
+  const mx = (r.x0 + r.x1) / 2;
+  const my = (r.y0 + r.y1) / 2;
+  const flat = r.bow * 0.55;
+  return [
+    [
+      [r.x0, r.y0],
+      [mx, r.y0 - 2 * flat],
+      [r.x1, r.y0],
+    ],
+    [
+      [r.x1, r.y0],
+      [r.x1 + 2 * r.bow, my],
+      [r.x1, r.y1],
+    ],
+    [
+      [r.x1, r.y1],
+      [mx, r.y1 + 2 * flat],
+      [r.x0, r.y1],
+    ],
+    [
+      [r.x0, r.y1],
+      [r.x0 - 2 * r.bow, my],
+      [r.x0, r.y0],
+    ],
+  ];
+}
+
+// An edge as a closed path.
+function loop(r: Edge) {
+  const curves = sides(r).map(([, c, b]) => `Q${n1(c[0])} ${n1(c[1])} ${n1(b[0])} ${n1(b[1])}`);
+  return `M${n1(r.x0)} ${n1(r.y0)}${curves.join("")}Z`;
+}
+
+// A point on an edge: s runs once round it from the top left corner.
+function edgeAt(r: Edge, s: number): Point {
+  const at = (s % 1) * 4;
+  const [a, c, b] = sides(r)[Math.floor(at) % 4];
+  const t = at - Math.floor(at);
+  const u = 1 - t;
+  return [
+    u * u * a[0] + 2 * u * t * c[0] + t * t * b[0],
+    u * u * a[1] + 2 * u * t * c[1] + t * t * b[1],
+  ];
+}
+
+export class Pressure {
+  private host: HTMLElement;
+  private opts: Options;
+  private box: HTMLElement;
+  private word: HTMLElement;
+  private inside: HTMLElement;
+  private lid: HTMLElement;
+  private floor: HTMLElement;
+  private own: HTMLElement;
+  private side: HTMLElement;
+  private pane: SVGPathElement;
+  private rim: SVGPathElement;
+  private cracks: SVGPathElement[];
+  private shards: SVGPathElement[];
+  private tags: HTMLElement[];
+  private lines: HTMLElement[];
+  private notices: HTMLElement[];
+
+  // Where the opening has got to, in ms: the squeeze up to `shut`, then the
+  // burst. `over` is how long it has been held at its fullest, still shut.
+  private at = 0;
+  private over = 0;
+  private back = false;
+  // How hard the word was pushing when the story moved on.
+  private from = 0;
+  private drawn = "";
+  private written = new Map<string, string>();
+  private scale = 1;
+
+  // The stage and the box, measured from the page.
+  private W = 1;
+  private H = 1;
+  private small = false;
+  private cap = 1;
+  private T = 10;
+  private L = 24;
+  private P = 4;
+  private dsc = 0;
+  private line = 14;
+  // How wide the word is at the moment the box bursts, and how deep the
+  // floor is then, before any small print has come up in it.
+  private hold = 1;
+  private deep = 0;
+  // The frame as it is when it bursts, in pieces.
+  private broken: Shard[] = [];
+  private burstPane = "";
+
+  /** How far the sky and the field have opened out from the horizon, 0 to 1. */
+  sky = 0;
+  /** Whether the box has burst and the clouds are out. */
+  released = false;
+
+  /** Whether it is on its way back to the start, with the burst undone. */
+  get rewinding() {
+    return this.back;
+  }
+
+  constructor(host: HTMLElement, opts: Options) {
+    const one = <T extends Element>(name: string) => {
+      const el = host.querySelector<T>(`[data-box="${name}"]`);
+      if (!el) throw new Error(`no ${name} in the box`);
+      return el;
+    };
+    const all = <T extends Element>(name: string) =>
+      Array.from(host.querySelectorAll<T>(`[data-box="${name}"]`));
+    this.host = host;
+    this.opts = opts;
+    this.scale = opts.shut / SPAN;
+    this.box = one("box");
+    this.word = one("word");
+    this.inside = one("inside");
+    this.lid = one("lid");
+    this.floor = one("floor");
+    this.own = one("own");
+    this.side = one("side");
+    this.pane = one("pane");
+    this.rim = one("rim");
+    this.cracks = all("crack");
+    this.shards = all("shard");
+    this.tags = all("tag");
+    this.lines = all("line");
+    this.notices = all("notice");
+  }
+
+  // The box's own measures, read from the page, and the pieces it breaks
+  // into. Called whenever the stage changes size.
+  measure(w: number, h: number) {
+    this.W = w;
+    this.H = h;
+    this.small = w <= 560;
+    this.cap = this.word.offsetHeight;
+    this.T = this.side.offsetWidth;
+    this.L = this.lid.offsetHeight;
+    this.P = Math.max(0, -this.side.offsetLeft - this.T);
+    this.dsc = Math.max(0, this.inside.offsetHeight - this.cap - 2 * this.P);
+    this.line = this.lines[0]?.offsetHeight || 14;
+    // The box as it is at the burst: the word at its fullest, no small print
+    // counted in the floor. It's put that way only long enough to measure,
+    // and put back before anything is painted.
+    const style = this.host.style;
+    const burst: [string, string][] = [
+      ["--stretch", String(this.full())],
+      ["--press", "1"],
+      ["--rise", "0px"],
+      ["--hold", "100%"],
+    ];
+    const was = burst.map(([name]) => style.getPropertyValue(name));
+    for (const [name, value] of burst) style.setProperty(name, value);
+    this.hold = this.word.offsetWidth;
+    this.deep = this.floor.offsetHeight;
+    burst.forEach(([name], i) => {
+      if (was[i]) style.setProperty(name, was[i]);
+      else style.removeProperty(name);
+    });
+    this.breakUp();
+    this.drawn = "";
+  }
+
+  // ------------------------------------------------------------ the clock
+
+  // Moves the opening on and draws it. `opened` is whether the story is past
+  // its first part, and `held` whether the clocks are stopped.
+  step(dt: number, opened: boolean, held: boolean) {
+    const shut = this.opts.shut;
+    if (this.opts.reduced) {
+      // Nothing moves: the box at its worst, or the group out of it.
+      this.at = opened ? shut + END : shut;
+      this.over = 0;
+    } else if (!held) {
+      if (opened) {
+        this.back = false;
+        this.over = 0;
+        // Moved on early, the rest of the squeeze goes by in a rush.
+        if (this.at < shut) this.at = Math.min(shut, this.at + dt * RUSH);
+        else this.at = Math.min(shut + END, this.at + dt);
+      } else if (this.at > shut || this.back) {
+        // Back to the start: the burst and the squeeze run backwards, fast.
+        this.back = true;
+        this.at -= dt * (this.at > shut ? REWIND : UNSQUEEZE);
+        if (this.at <= 0) {
+          this.at = 0;
+          this.back = false;
+        }
+      } else if (this.at < shut) {
+        this.at = Math.min(shut, this.at + dt);
+      } else {
+        this.over += dt;
+      }
+    }
+    const key = `${this.at}|${this.over}`;
+    if (key === this.drawn) return;
+    this.drawn = key;
+    this.draw();
+  }
+
+  // ------------------------------------------------------------- pressure
+
+  // The timeline is written for a first part of SPAN ms. This is a time on
+  // it for a time on the clock.
+  private on(ms: number) {
+    return ms / this.scale;
+  }
+
+  // How much pressure the box is under, 0 to 1: a tenth more with each thing
+  // the app does to it.
+  private pressure(t: number) {
+    let p = 0;
+    for (const at of EVENTS) p += easeOut(span(t, at, at + 350));
+    return p / EVENTS.length;
+  }
+
+  // How many pushes the word has made by a time: slow at first, about two a
+  // second by the end, and that pace kept up for as long as it's held shut.
+  private pushes(t: number) {
+    const s = Math.min(t, SPAN) / 1000;
+    const late = Math.max(0, t - SPAN) / 1000;
+    return 0.6 * s + 0.11 * s * s + late * (0.6 + 0.22 * (SPAN / 1000));
+  }
+
+  // How hard the word is pushing: harder and faster as its room runs out.
+  private push(t: number, press: number) {
+    const gain = this.small ? 1.48 : 1;
+    return (0.07 + 0.13 * press) * gain * Math.sin(Math.PI * this.pushes(t)) ** 2;
+  }
+
+  // How far the word has pushed out in the last surge, at its fullest.
+  private full() {
+    return Math.max(0.3 * (this.small ? 1.48 : 1), this.push(SPAN, 1));
+  }
+
+  // How far the frame's sides bow out: more as the pressure builds, and more
+  // again with each push.
+  private bow(press: number, pushing: number) {
+    return (
+      (7 * press ** 2 + 70 * pushing * (0.25 + 0.75 * press)) * clamp(this.W / 1240, 0.5, 1.15)
+    );
+  }
+
+  // ----------------------------------------------------------------- draw
+
+  private put(name: string, value: number | string) {
+    const text = typeof value === "number" ? value.toFixed(4) : value;
+    if (this.written.get(name) === text) return;
+    this.written.set(name, text);
+    this.host.style.setProperty(name, text);
+  }
+
+  private draw() {
+    const still = this.opts.reduced;
+    // Times on the timeline: `t` in the squeeze, `tau` since the burst began.
+    const shut = Math.min(this.at, this.opts.shut);
+    const t = this.on(shut);
+    const tau = this.at - this.opts.shut;
+    const press = this.pressure(t);
+    const full = this.full();
+    const burst = tau >= BURST;
+
+    let pushing = 0;
+    let stretch = 0;
+    let shake = 0;
+    let jolt = 0;
+    let pop = 1;
+    let light = 0;
+    let open = 0;
+    let inside = 1;
+    let before = 1;
+    let caption = 0;
+    // How far what's thrown has got, and how much of the squeeze has let go.
+    let shed = 0;
+    let snap = 0;
+
+    if (tau <= 0) {
+      // Shut, and pushing. Held at its fullest it goes on pushing.
+      const clock = t + this.over;
+      pushing = still ? 0 : this.push(clock, press);
+      stretch = pushing;
+      this.from = pushing;
+      shake = still ? 0 : Math.sin((this.at + this.over) * 0.31) * (0.15 + 1.7 * press ** 2);
+      // Each notice lands with a knock, and each line with a smaller one.
+      if (!still && !this.over) {
+        EVENTS.forEach((at, k) => {
+          const since = t - at;
+          if (since <= 0 || since >= 200) return;
+          shake += Math.sin(since * 0.2) * (k % 2 ? 2.2 : 1.2) * (1 - since / 200);
+        });
+      }
+    } else {
+      // One last surge, an instant held dead still at its fullest, and then
+      // everything goes outward at once.
+      if (tau < STOP) stretch = lerp(this.from, full, easeOut(span(tau, 0, STOP)));
+      else if (tau < BURST) stretch = full;
+      else stretch = lerp(full, 1, outExpo(span(tau, BURST, 900)));
+      pushing = Math.min(stretch, full);
+      if (tau < STOP) {
+        shake = Math.sin(tau * 0.33) * 2.8 * span(tau, 0, 200) + Math.sin(this.at * 0.31) * 1.85;
+      }
+      // The picture takes the knock, and the word runs a little over and settles.
+      const since = tau - BURST;
+      if (since > 0) jolt = 8 * Math.exp(-since / 80) * Math.cos(since / 21);
+      if (since > 230)
+        pop = 1 + 0.05 * Math.exp(-(since - 230) / 170) * Math.sin((since - 230) / 60);
+      // What's thrown leaves fast and slows as it goes, so it can be seen in the air.
+      shed = easeOut(span(tau, BURST, BURST + 800));
+      snap = span(tau, BURST, BURST + 60);
+      inside = 1 - span(tau, BURST, BURST + 40);
+      // Color comes out from the horizon as the box goes, and the letters
+      // turn to paper as it gets behind them.
+      open = outQuart(span(tau, BURST + 10, BURST + 640));
+      light = span(tau, BURST + 20, BURST + 80);
+      before = 1 - span(tau, 0, 240);
+      caption = easeOut(span(tau, 1350, 2050));
+    }
+    this.sky = open;
+    this.released = tau >= RELEASE;
+
+    // The small print: each line that has come up lifts the floor, and the
+    // word has that much less room to stand in.
+    let risen = 0;
+    SMALL_PRINT.forEach((_, k) => {
+      risen += easeOut(span(t, EVENTS[2 * k], EVENTS[2 * k] + 320));
+    });
+    const rise = risen * this.line;
+    const squash = clamp(1 - rise / (this.cap + this.dsc + this.P), 0.3, 1);
+
+    this.put("--stretch", stretch);
+    this.put("--press", press);
+    this.put("--sqy", lerp(squash, 1, snap));
+    this.put("--rise", `${rise.toFixed(2)}px`);
+    this.put("--shake", shake);
+    this.put("--jolt", jolt);
+    this.put("--pop", pop);
+    this.put("--light", light);
+    this.put("--open", open);
+    this.put("--inside", inside);
+    this.put("--before", before);
+    this.put("--cap", caption);
+    // Once it has burst, the lid and the floor keep the width they had.
+    this.put("--hold", burst ? `${this.hold}px` : "100%");
+    if (burst) this.box.dataset.burst = "";
+    else delete this.box.dataset.burst;
+
+    this.drawNotices(t, tau, shed, burst);
+    this.drawPrint(tau, shed, burst);
+    this.drawFrame(tau, shed, burst, rise, this.bow(press, pushing));
+    // From here the frame is drawn as one piece, in place of the four
+    // planks that stand in for it until the script has drawn it once.
+    this.box.dataset.live = "";
+  }
+
+  // Where something thrown by the burst has got to: out fast, slowing, and
+  // then down, like anything thrown. It's gone inside three quarters of a
+  // second, before the clouds are far up.
+  private thrown(ux: number, uy: number, reach: number, tau: number, shed: number) {
+    const fall = span(tau, BURST, BURST + 720);
+    const far = Math.min(this.W, this.H) * reach * 1.25 * shed;
+    return {
+      dx: ux * far,
+      dy: uy * far + fall * fall * this.H * 0.62,
+      alpha: 1 - span(tau, BURST + 540, BURST + 720),
+    };
+  }
+
+  // The notices: slapped on one at a time, and thrown straight out from the
+  // middle of the box, spinning, when it bursts.
+  private drawNotices(t: number, tau: number, shed: number, burst: boolean) {
+    const wide = burst ? this.hold : this.word.offsetWidth;
+    const high = this.cap * 1.23;
+    this.notices.forEach((el, k) => {
+      const n = NOTICES[k];
+      const at = EVENTS[2 * k + 1];
+      const on = this.opts.reduced ? (t >= at ? 1 : 0) : span(t, at, at + 170);
+      if (!n || on <= 0) {
+        if (el.style.opacity !== "0") el.style.opacity = "0";
+        return;
+      }
+      // On a phone they keep nearer the box, to stay on the screen.
+      const x = wide / 2 + n.x * wide * (this.small ? 0.55 : 1);
+      const y = n.y * high;
+      let dx = 0;
+      let dy = 0;
+      let turn = n.turn;
+      let alpha = clamp(on * 3);
+      if (burst) {
+        const vx = x - wide / 2;
+        const vy = (y - high / 2) * 1.2;
+        const d = Math.hypot(vx, vy) || 1;
+        const went = this.thrown(vx / d, vy / d, 0.52, tau, shed);
+        dx = went.dx;
+        dy = went.dy;
+        turn += shed * (n.x >= 0 ? 1 : -1) * (110 + 40 * k);
+        alpha *= went.alpha;
+      }
+      const slap = lerp(1.45, 1, outBack(on, 2.2));
+      el.style.opacity = String(alpha);
+      el.style.left = `${n1(x)}px`;
+      el.style.top = `${n1(y)}px`;
+      el.style.transform = `translate(-50%, -50%) translate(${n1(dx)}px, ${n1(dy)}px) rotate(${n1(turn)}deg) scale(${slap.toFixed(3)})`;
+    });
+  }
+
+  // The small print and what's written on the lid. When the box bursts each
+  // line and each name is thrown as a strip of its own, and the floor's own
+  // lines go with the floor.
+  private drawPrint(tau: number, shed: number, burst: boolean) {
+    this.lines.forEach((el, k) => {
+      if (!burst) {
+        if (el.style.transform) {
+          el.style.transform = "";
+          el.style.opacity = "";
+        }
+        return;
+      }
+      const side = k - (this.lines.length - 1) / 2;
+      const went = this.thrown(side * 0.5, 0.55, 0.5, tau, shed);
+      el.style.transform = `translate(${n1(went.dx)}px, ${n1(went.dy)}px) rotate(${n1(side * 24 * shed)}deg)`;
+      el.style.opacity = String(went.alpha);
+    });
+    this.tags.forEach((el, k) => {
+      if (!burst) {
+        if (el.style.transform) {
+          el.style.transform = "";
+          el.style.opacity = "";
+        }
+        return;
+      }
+      const right = k % 2 === 1;
+      const went = this.thrown(right ? 0.75 : -0.75, -0.66, 0.5, tau, shed);
+      el.style.transform = `translate(${n1(went.dx)}px, ${n1(went.dy)}px) rotate(${n1((right ? 55 : -70) * shed)}deg)`;
+      el.style.opacity = String(went.alpha);
+    });
+    this.own.style.opacity = burst ? String(1 - span(tau, BURST, BURST + 80)) : "";
+  }
+
+  // The frame's outer and inner edges, for a word so wide, with so much small
+  // print come up in its floor.
+  private shape(wide: number, rise: number, deep: number, bow: number) {
+    const { T, L, P, dsc, cap } = this;
+    return {
+      out: { x0: -P - T, x1: wide + P + T, y0: -P - L, y1: cap + P + dsc + deep, bow },
+      inn: { x0: -P, x1: wide + P, y0: -P, y1: cap + P + dsc - rise, bow: bow * 0.8 },
+    };
+  }
+
+  // The frame as it is when it bursts, cut into its pieces. Each knows which
+  // way is out, how far it's thrown and how it spins.
+  private breakUp() {
+    const g = this.shape(
+      this.hold,
+      SMALL_PRINT.length * this.line,
+      this.deep,
+      this.opts.reduced ? 0 : this.bow(1, this.full()),
+    );
+    const mx = (g.out.x0 + g.out.x1) / 2;
+    const my = (g.out.y0 + g.out.y1) / 2;
+    this.burstPane = loop(g.inn);
+    this.broken = CUTS.map((from, i) => {
+      const to = i < CUTS.length - 1 ? CUTS[i + 1] : CUTS[0] + 1;
+      const stops = [to];
+      for (let s = from; s < to; s += 0.0125) stops.push(s);
+      // The corners themselves, so a piece that turns one keeps it sharp.
+      for (let k = 1; k <= 4; k++) if (k / 4 > from && k / 4 < to) stops.push(k / 4);
+      stops.sort((a, b) => a - b);
+      const outer = stops.map((s) => edgeAt(g.out, s));
+      const inner = stops.map((s) => edgeAt(g.inn, s)).reverse();
+      const points = outer.concat(inner);
+      let cx = 0;
+      let cy = 0;
+      for (const p of points) {
+        cx += p[0] / points.length;
+        cy += p[1] / points.length;
+      }
+      const d = Math.hypot(cx - mx, cy - my) || 1;
+      this.shards[i]?.setAttribute(
+        "d",
+        `M${points.map((p) => `${n1(p[0])} ${n1(p[1])}`).join("L")}Z`,
+      );
+      return {
+        cx,
+        cy,
+        ux: (cx - mx) / d,
+        uy: (cy - my) / d,
+        spin: (i % 2 ? 1 : -1) * (70 + ((i * 53) % 90)),
+        reach: 0.42 + ((i * 37) % 30) / 100,
+      };
+    });
+  }
+
+  // The frame: one piece while it holds, swelling with the pressure, cracked
+  // in its last surge, and in pieces once it has burst.
+  private drawFrame(tau: number, shed: number, burst: boolean, rise: number, bow: number) {
+    if (burst) {
+      this.pane.setAttribute("d", this.burstPane);
+      this.broken.forEach((sh, i) => {
+        const el = this.shards[i];
+        if (!el) return;
+        const went = this.thrown(sh.ux, sh.uy, sh.reach, tau, shed);
+        el.setAttribute(
+          "transform",
+          `translate(${n1(went.dx)} ${n1(went.dy)}) rotate(${n1(sh.spin * shed)} ${n1(sh.cx)} ${n1(sh.cy)})`,
+        );
+        el.style.opacity = String(went.alpha);
+      });
+      return;
+    }
+    const deep = Math.max(0, this.floor.offsetHeight - rise);
+    const g = this.shape(this.word.offsetWidth, rise, deep, this.opts.reduced ? 0 : bow);
+    this.rim.setAttribute("d", loop(g.out) + loop(g.inn));
+    this.pane.setAttribute("d", loop(g.inn));
+    // In the last surge it cracks, one place after another, from the inside out.
+    this.cracks.forEach((el, i) => {
+      const from = 30 + CRACKED[i] * 24;
+      const on = tau > 0 ? span(tau, from, from + 90) : 0;
+      if (on <= 0) {
+        if (el.getAttribute("d")) el.setAttribute("d", "");
+        return;
+      }
+      const a = edgeAt(g.inn, CUTS[i]);
+      const b = edgeAt(g.out, CUTS[i]);
+      el.setAttribute(
+        "d",
+        `M${n1(a[0])} ${n1(a[1])}L${n1(lerp(a[0], b[0], on))} ${n1(lerp(a[1], b[1], on))}`,
+      );
+    });
+  }
+}
