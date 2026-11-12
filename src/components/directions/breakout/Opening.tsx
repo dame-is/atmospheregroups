@@ -48,26 +48,7 @@ export function Box() {
         Open Social. Groups, out of someone else's app and onto the open network.
       </h1>
 
-      <div className={s.wrap}>
-        <div className={s.sky} aria-hidden="true" />
-        <div className={s.field} aria-hidden="true" />
-        <div className={s.inside} aria-hidden="true" />
-        <div className={s.word} aria-hidden="true">
-          <Letters text="Groups" className={s.l} />
-        </div>
-        <div className={s.top} aria-hidden="true">
-          <span>FriendCorp</span>
-          <span className={s.group}>Overdue Book Club</span>
-        </div>
-        <div className={s.bottom}>
-          <p>
-            © FriendCorp Inc. All rights reserved. Members may not leave. Posts, photos and member
-            lists belong to FriendCorp. Export is not available.
-          </p>
-        </div>
-        <div className={`${s.side} ${s.left}`} aria-hidden="true" />
-        <div className={`${s.side} ${s.right}`} aria-hidden="true" />
-      </div>
+      <Crate />
 
       <p className={`${s.caption} ${s.before}`}>
         Today a group lives inside one company's app, on that company's terms.
@@ -76,5 +57,34 @@ export function Box() {
         On Open Social, a group has its own account and its own home on an open network.
       </p>
     </>
+  );
+}
+
+// FriendCorp's box with the word shut in it, and the sky and the field that
+// come in behind it once it's open. It reads its sizes (--fs, --T and the
+// rest) and how far open it is (--lift, --stretch and the rest) from whatever
+// it stands in: here the stage in opening.module.css, and in Liftoff its own.
+export function Crate() {
+  return (
+    <div className={s.wrap}>
+      <div className={s.sky} aria-hidden="true" />
+      <div className={s.field} aria-hidden="true" />
+      <div className={s.inside} aria-hidden="true" />
+      <div className={s.word} aria-hidden="true">
+        <Letters text="Groups" className={s.l} />
+      </div>
+      <div className={s.top} aria-hidden="true">
+        <span>FriendCorp</span>
+        <span className={s.group}>Overdue Book Club</span>
+      </div>
+      <div className={s.bottom}>
+        <p>
+          © FriendCorp Inc. All rights reserved. Members may not leave. Posts, photos and member
+          lists belong to FriendCorp. Export is not available.
+        </p>
+      </div>
+      <div className={`${s.side} ${s.left}`} aria-hidden="true" />
+      <div className={`${s.side} ${s.right}`} aria-hidden="true" />
+    </div>
   );
 }

@@ -160,16 +160,26 @@
   }
 }
 
-/* The narrowest phones: numbers only, the current one highlighted. On
-   Breakout, its two versions are enough to say where you are, so its number
-   steps aside to make room. */
-@media (max-width: 374px) {
-  .link[aria-current="page"] .name,
+/* Phones: on Breakout, its two versions are enough to say where you are, so
+   its number steps aside, and everything sits a little closer, to keep all
+   seven on the bar. */
+@media (max-width: 430px) {
   .group[data-here] .link {
     display: none;
   }
 
+  .bar a {
+    padding: 8px 5px;
+  }
+
   .bar .version {
     padding: 6px 7px;
+  }
+}
+
+/* The narrowest phones: numbers only, the current one highlighted. */
+@media (max-width: 374px) {
+  .link[aria-current="page"] .name {
+    display: none;
   }
 }

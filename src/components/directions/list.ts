@@ -1,10 +1,12 @@
 // The design directions being explored for the landing page. Each one lives
 // at /directions/<slug>/ and is a sketch of a layout idea, not finished copy.
-// `num` is the label in the switcher and the list. The top picks come first;
+// `num` is the label in the switcher and the list: a number, or for Liftoff
+// the two it's made from. The top picks come first;
 // the rest follow, set back a step in both. A direction with more than one
 // version lists them in `versions`, the first of which is at its own `slug`.
 // The first Orbit, which you scroll, is kept at /directions/orbit-scroll/ and
-// on neither.
+// on neither. Liftoff, the newest, is Breakout and Orbit as one page, so it
+// sits with the picks, after the two it's made from.
 
 interface Version {
   slug: string;
@@ -34,6 +36,12 @@ export const DIRECTIONS: readonly Direction[] = [
     slug: "orbit",
     num: "2",
     name: "Orbit",
+    pick: true,
+  },
+  {
+    slug: "liftoff",
+    num: "1+2",
+    name: "Liftoff",
     pick: true,
   },
   {
