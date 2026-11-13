@@ -130,7 +130,7 @@ export const AUDIENCES: Audience[] = [
     },
   },
   {
-    slug: "organizers",
+    slug: "community-organizers",
     label: "Organizers",
     tone: "field",
     door: {
@@ -216,7 +216,7 @@ export const AUDIENCES: Audience[] = [
     },
   },
   {
-    slug: "builders",
+    slug: "app-makers",
     label: "Builders",
     tone: "sky",
     door: {
@@ -323,9 +323,15 @@ export function getAudience(slug: string): Audience | undefined {
   return AUDIENCES.find((a) => a.slug === slug);
 }
 
+// Each audience's page sits at the top of the site, at its slug:
+// /app-makers/, /community-organizers/, /friends-and-family/.
+export function audienceHref(a: Pick<Audience, "slug">): string {
+  return `/${a.slug}/`;
+}
+
 // The two ways in the landing page directions offer, in the order they offer
 // them.
-export const WAYS_IN: Audience[] = ["builders", "organizers"].flatMap((slug) =>
+export const WAYS_IN: Audience[] = ["app-makers", "community-organizers"].flatMap((slug) =>
   AUDIENCES.filter((a) => a.slug === slug),
 );
 

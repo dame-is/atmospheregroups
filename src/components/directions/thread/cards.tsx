@@ -146,7 +146,7 @@ function DoorsCard() {
       <ul className={c.doorList}>
         {AUDIENCES.map((a) => (
           <li key={a.slug}>
-            <a className={c.door} href={`/for/${a.slug}/`}>
+            <a className={c.door} href={`/${a.slug}/`}>
               <span className={c.doorText}>
                 <span className={c.title}>{a.door.title}</span>
                 <span className={c.desc}>{a.hero.title}</span>

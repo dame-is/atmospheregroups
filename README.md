@@ -26,10 +26,12 @@ It has three parts:
 A first pass at the whole site in Liftoff's look. Liftoff, the landing page direction that was
 picked (see below), is the home page at `/`. Behind it:
 
-- **Two ways in**, one page each: app makers (`/for/builders/`) and community organizers
-  (`/for/organizers/`), with friends and family (`/for/friends-and-family/`) kept but out of
-  the main nav. Each opens in its door's color, with the door's name across the top, and
-  follows one made-up group, drawn as a cloud the way Liftoff draws them.
+- **Two ways in**, one page each, at addresses that match the doors: app makers
+  (`/app-makers/`) and community organizers (`/community-organizers/`), with friends and
+  family (`/friends-and-family/`) kept but out of the main nav. They used to sit under
+  `/for/`, and those addresses send people on to the new ones (`src/app/for/`). Each opens
+  in its door's color, with the door's name across the top, and follows one made-up group,
+  drawn as a cloud the way Liftoff draws them.
 - **The docs** (`/docs/`), adapted from [docs.opensocial.fyi](https://docs.opensocial.fyi),
   which Chad Miller wrote. Each page says where it came from and credits him. They were
   checked against the proposal and the schemas published on 2026-11-13, and the stale lines
@@ -258,11 +260,13 @@ src/app/                    routes
   site.css                  the site's tokens and type (globals.css is the older pages')
   page.tsx                  the home page: the landing page, Liftoff
   (site)/                   the site's own pages, with the running head and the foot:
-    for/[slug]/             the audience pages
+    app-makers/, community-organizers/, friends-and-family/
+                            the audience pages, from src/content/audiences.ts
     projects/               the directory
     docs/                   the docs, in MDX
     reference/lexicons/     the lexicon reference, generated from lexicons/
   llms.txt/, llms-full.txt/ the docs as plain Markdown, for agents
+  for/[slug]/               the audience pages' old addresses, sending people on
   first-pass/               the first pass at a landing page, kept for reference
   directions/               the landing page directions, kept for reference
   not-found.tsx, robots.ts, sitemap.ts

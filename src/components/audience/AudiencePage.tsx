@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { CSSProperties } from "react";
 import { Cloud } from "@/components/cloud/Cloud";
-import { type Audience, TRAVELS, WAYS_IN } from "@/content/audiences";
+import { type Audience, audienceHref, TRAVELS, WAYS_IN } from "@/content/audiences";
 import s from "./audience.module.css";
 
 // One page per audience, from src/content/audiences.ts. It opens the way the
@@ -131,7 +131,7 @@ export function AudiencePage({ audience: a }: { audience: Audience }) {
         {others.map((o) => (
           <Link
             key={o.slug}
-            href={`/for/${o.slug}/`}
+            href={audienceHref(o)}
             className={`${s.door} ${s[o.tone]}`}
             style={
               { "--em": o.word.em, "--wdth": o.word.wdth, "--wght": o.word.wght } as CSSProperties

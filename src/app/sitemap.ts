@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { AUDIENCES } from "@/content/audiences";
+import { AUDIENCES, audienceHref } from "@/content/audiences";
 import { DOC_PAGES } from "@/content/docs";
 import { allLexicons } from "@/lib/lexicons";
 import { site } from "@/lib/site";
@@ -11,7 +11,7 @@ export const dynamic = "force-static";
 export default function sitemap(): MetadataRoute.Sitemap {
   const paths = [
     "/",
-    ...AUDIENCES.map((a) => `/for/${a.slug}/`),
+    ...AUDIENCES.map(audienceHref),
     "/projects/",
     ...DOC_PAGES.map((p) => p.href),
     ...allLexicons().map((l) => l.href),

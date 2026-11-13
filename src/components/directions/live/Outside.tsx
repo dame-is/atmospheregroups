@@ -43,7 +43,7 @@ export function Outside({ onInside }: { onInside: () => void }) {
             {AUDIENCES.map((a, i) => (
               <Link
                 key={a.slug}
-                href={`/for/${a.slug}/`}
+                href={`/${a.slug}/`}
                 className={`${o.door} ${w.rise}`}
                 style={delay(0.45 + i * 0.08)}
                 data-tone={a.tone}
@@ -51,7 +51,7 @@ export function Outside({ onInside }: { onInside: () => void }) {
                 <span className={o.doorTitle}>{a.door.title}</span>
                 <span className={o.doorText}>{a.door.text}</span>
                 <span className={o.doorGo}>
-                  {a.slug === "builders" ? "Build with it" : "See how it works"}
+                  {a.slug === "app-makers" ? "Build with it" : "See how it works"}
                   <Icon name="arrow" size={16} />
                 </span>
               </Link>

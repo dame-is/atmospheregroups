@@ -148,15 +148,15 @@ export const HUBS: {
   {
     label: "App makers",
     intent: "An app I'm building",
-    href: "/for/builders/",
-    path: "/for/builders",
+    href: "/app-makers/",
+    path: "/app-makers",
     accent: "sky",
   },
   {
     label: "Community organizers",
     intent: "A community I run",
-    href: "/for/organizers/",
-    path: "/for/organizers",
+    href: "/community-organizers/",
+    path: "/community-organizers",
     accent: "field",
   },
 ];
