@@ -107,8 +107,9 @@
    below go by (cqh): a phone browser's bars come and go, and a very short
    window gets a stage taller than itself. */
 .stage {
-  /* Where the controls sit, up from the bottom, clear of the switcher. */
-  --deck: 104px;
+  /* Where the controls sit, up from the bottom: as far as the margin at the
+     sides, and never closer than 24px. */
+  --deck: max(var(--m), 24px);
   position: relative;
   height: max(100svh, 560px);
   overflow: clip;
@@ -858,7 +859,6 @@
    part's words sit above them. */
 @media (max-width: 560px) {
   .stage {
-    --deck: 96px;
     /* The row of controls and the gap over it. */
     --row: 62px;
   }

@@ -516,7 +516,7 @@ export function Liftoff() {
       data-held={held || undefined}
     >
       <Grid />
-      <Head href="/directions/liftoff/">
+      <Head href="/">
         <ol className={s.segs} aria-label="The story, in six parts">
           {PARTS.map((p, i) => (
             <li key={p.label}>
