@@ -1,7 +1,7 @@
 import { AudienceRoute, audienceMetadata } from "@/components/audience/route";
 
-export const metadata = audienceMetadata("app-makers");
+export const metadata = audienceMetadata("makers");
 
 export default function Page() {
-  return <AudienceRoute slug="app-makers" />;
+  return <AudienceRoute slug="makers" />;
 }

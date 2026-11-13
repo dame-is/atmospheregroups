@@ -114,7 +114,7 @@ export function Commons() {
           i={0}
           label="the card for friends and family"
         >
-          <AudienceCard slug="friends-and-family" />
+          <AudienceCard slug="friends" />
         </Item>
         <Item
           at={[36, 31, 2.5]}
@@ -124,7 +124,7 @@ export function Commons() {
           i={1}
           label="the card for organizers"
         >
-          <AudienceCard slug="community-organizers" />
+          <AudienceCard slug="organizers" />
         </Item>
         <Item
           at={[65, 25, -2]}
@@ -134,7 +134,7 @@ export function Commons() {
           i={2}
           label="the card for app makers"
         >
-          <AudienceCard slug="app-makers" />
+          <AudienceCard slug="makers" />
         </Item>
         <Item at={[100, 8, 2.5]} phone={[2, 8, 1.5]} w={36} mw={52} i={3} label="the spec sheet">
           <SpecSheet />

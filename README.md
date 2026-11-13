@@ -26,10 +26,10 @@ It has three parts:
 A first pass at the whole site in Liftoff's look. Liftoff, the landing page direction that was
 picked (see below), is the home page at `/`. Behind it:
 
-- **Two ways in**, one page each, at addresses that match the doors: app makers
-  (`/app-makers/`) and community organizers (`/community-organizers/`), with friends and
-  family (`/friends-and-family/`) kept but out of the main nav. They used to sit under
-  `/for/`, and those addresses send people on to the new ones (`src/app/for/`). Each opens
+- **Two ways in**, one page each, at short addresses at the top of the site: app makers
+  (`/makers/`) and community organizers (`/organizers/`), with friends and family
+  (`/friends/`) kept but out of the main nav. They used to sit under `/for/`, and those
+  addresses send people on to the new ones (`src/app/for/`). Each opens
   in its door's color, with the door's name across the top, and follows one made-up group,
   drawn as a cloud the way Liftoff draws them.
 - **The docs** (`/docs/`), adapted from [docs.opensocial.fyi](https://docs.opensocial.fyi),
@@ -260,7 +260,7 @@ src/app/                    routes
   site.css                  the site's tokens and type (globals.css is the older pages')
   page.tsx                  the home page: the landing page, Liftoff
   (site)/                   the site's own pages, with the running head and the foot:
-    app-makers/, community-organizers/, friends-and-family/
+    makers/, organizers/, friends/
                             the audience pages, from src/content/audiences.ts
     projects/               the directory
     docs/                   the docs, in MDX

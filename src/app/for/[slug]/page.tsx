@@ -1,14 +1,14 @@
 import type { Metadata } from "next";
 import { Redirect } from "@/components/Redirect";
 
-// The audience pages used to sit under /for/, with the app makers' and the
-// organizers' pages at /for/builders/ and /for/organizers/. They're at the
-// top of the site now, at addresses that match the doors' names. These pages
-// send anyone with an old link on to the new one (src/components/Redirect.tsx).
+// The audience pages used to sit under /for/, at /for/builders/,
+// /for/organizers/ and /for/friends-and-family/. They're at the top of the
+// site now, at /makers/, /organizers/ and /friends/. These pages send anyone
+// with an old link on to the new one (src/components/Redirect.tsx).
 const MOVED: Record<string, string> = {
-  builders: "/app-makers/",
-  organizers: "/community-organizers/",
-  "friends-and-family": "/friends-and-family/",
+  builders: "/makers/",
+  organizers: "/organizers/",
+  "friends-and-family": "/friends/",
 };
 
 type Props = { params: Promise<{ slug: string }> };

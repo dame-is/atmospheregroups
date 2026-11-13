@@ -4,7 +4,7 @@ import { AudiencePage } from "./AudiencePage";
 
 // What each audience's page.tsx needs: its title and description, and the
 // page, from src/content/audiences.ts. The pages sit at the top of the site,
-// at each audience's slug (/app-makers/ and so on).
+// at each audience's slug (/makers/ and so on).
 
 function find(slug: string): Audience {
   const audience = getAudience(slug);

@@ -48,7 +48,7 @@ export const WAYS_TITLE = "Two ways to start.";
 export const EM = 8.2;
 export const DOORS = [
   {
-    href: "/app-makers/",
+    href: "/makers/",
     word: "App makers",
     wdth: 151,
     wght: 1000,
@@ -56,7 +56,7 @@ export const DOORS = [
     line: "Add groups to your app without building membership from scratch. Plus, people can arrive into your app with their groups already set up.",
   },
   {
-    href: "/community-organizers/",
+    href: "/organizers/",
     word: "Community organizers",
     wdth: 56,
     wght: 760,

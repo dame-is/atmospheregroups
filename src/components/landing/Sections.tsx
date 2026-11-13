@@ -340,7 +340,7 @@ export function Closing() {
             <Link
               key={a.slug}
               href={`/${a.slug}/`}
-              className={`button ${a.slug === "friends-and-family" ? "button-primary" : "button-ghost"}`}
+              className={`button ${a.slug === "friends" ? "button-primary" : "button-ghost"}`}
             >
               {a.door.title}
             </Link>

@@ -7,9 +7,9 @@ const COLUMNS = [
   {
     title: "Who it's for",
     links: [
-      { href: "/app-makers/", label: "App makers" },
-      { href: "/community-organizers/", label: "Community organizers" },
-      { href: "/friends-and-family/", label: "Friends and family" },
+      { href: "/makers/", label: "App makers" },
+      { href: "/organizers/", label: "Community organizers" },
+      { href: "/friends/", label: "Friends and family" },
     ],
   },
   {

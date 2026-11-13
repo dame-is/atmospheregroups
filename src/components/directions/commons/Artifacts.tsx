@@ -127,15 +127,15 @@ export function Note() {
 }
 
 const CARD_INK: Record<string, string> = {
-  "friends-and-family": "var(--pink)",
-  "community-organizers": "var(--yellow)",
-  "app-makers": "var(--blue)",
+  friends: "var(--pink)",
+  organizers: "var(--yellow)",
+  makers: "var(--blue)",
 };
 
 const CARD_PIN: Record<string, string> = {
-  "friends-and-family": "green",
-  "community-organizers": "blue",
-  "app-makers": "yellow",
+  friends: "green",
+  organizers: "blue",
+  makers: "yellow",
 };
 
 export function AudienceCard({ slug }: { slug: string }) {

@@ -36,7 +36,7 @@ export function Daylight() {
                 <b>{a.door.title}</b>
                 <span>{a.door.text}</span>
                 <span className={s.doorGo}>
-                  {a.slug === "app-makers" ? "Build with it" : "See how it works"}
+                  {a.slug === "makers" ? "Build with it" : "See how it works"}
                   <Icon name="arrow" size={17} />
                 </span>
               </Link>

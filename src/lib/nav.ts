@@ -2,8 +2,8 @@
 
 // The two ways in, app makers first, as on the landing page's doors.
 export const WAY_LINKS = [
-  { href: "/app-makers/", label: "App makers" },
-  { href: "/community-organizers/", label: "Organizers" },
+  { href: "/makers/", label: "App makers" },
+  { href: "/organizers/", label: "Organizers" },
 ];
 
 export const MAIN_LINKS = [
@@ -26,9 +26,9 @@ export const EXTERNAL = {
 // The first pass at a landing page keeps the header and footer it had, with
 // a door for each of its three audiences (src/app/first-pass/).
 export const FIRST_PASS_AUDIENCES = [
-  { href: "/friends-and-family/", label: "Friends & family" },
-  { href: "/community-organizers/", label: "Organizers" },
-  { href: "/app-makers/", label: "Builders" },
+  { href: "/friends/", label: "Friends & family" },
+  { href: "/organizers/", label: "Organizers" },
+  { href: "/makers/", label: "Builders" },
 ];
 
 export const FIRST_PASS_LINKS = [

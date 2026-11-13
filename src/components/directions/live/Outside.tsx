@@ -51,7 +51,7 @@ export function Outside({ onInside }: { onInside: () => void }) {
                 <span className={o.doorTitle}>{a.door.title}</span>
                 <span className={o.doorText}>{a.door.text}</span>
                 <span className={o.doorGo}>
-                  {a.slug === "app-makers" ? "Build with it" : "See how it works"}
+                  {a.slug === "makers" ? "Build with it" : "See how it works"}
                   <Icon name="arrow" size={16} />
                 </span>
               </Link>
