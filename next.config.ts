@@ -13,11 +13,20 @@ const nextConfig: NextConfig = {
   pageExtensions: ["ts", "tsx", "md", "mdx"],
 };
 
-// Plugins are named as strings so they work under Turbopack.
+// Plugins are named as strings, with plain JSON options, so they work under
+// Turbopack. Code is highlighted at build time in two themes, one for the day
+// and one for the night; the docs' styles pick between them
+// (src/components/docs/docs.module.css).
 const withMDX = createMDX({
   options: {
     remarkPlugins: ["remark-gfm"],
-    rehypePlugins: ["rehype-slug"],
+    rehypePlugins: [
+      "rehype-slug",
+      [
+        "@shikijs/rehype",
+        { themes: { light: "vitesse-light", dark: "vitesse-dark" }, defaultColor: false },
+      ],
+    ],
   },
 });
 

@@ -1,0 +1,44 @@
+export const metadata = {
+  title: "Host extensions",
+  description:
+    "What the reference host serves beyond the proposal that apps need today, under its published fyi.opensocial names.",
+}
+
+# Host extensions
+
+What the reference host serves beyond the proposal that apps need today, under its published `fyi.opensocial` names.
+
+The proposal specifies the interface between groups and apps, but building real apps turned up a few things it doesn't cover yet. The reference host serves them, and the [Build an app](/docs/build/) guides use every one.
+
+They aren't part of the standard, so they keep their published `fyi.opensocial.*` names instead of `group.opensocial.*`.
+
+| Name | Kind | Purpose |
+| --- | --- | --- |
+| [`fyi.opensocial.listGroups`](/reference/lexicons/fyi-opensocial-listGroups/) | method | The groups on a host, with public profiles. For signed-out pages. |
+| [`fyi.opensocial.getGroupAuth`](/reference/lexicons/fyi-opensocial-getGroupAuth/) | method | A short-lived token for writing as the group in one space. |
+| [`fyi.opensocial.getJoinRequest`](/reference/lexicons/fyi-opensocial-getJoinRequest/) | method | The caller's own pending join request, if any. |
+| [`fyi.opensocial.provisionGroup`](/reference/lexicons/fyi-opensocial-provisionGroup/) | method | Create a group for a person and get the app a session on it. |
+| [`fyi.opensocial.basePermissions`](/reference/lexicons/fyi-opensocial-basePermissions/) | permission set | The permission set every group app asks for. |
+
+## Why each one exists
+
+- [`listGroups`](/reference/lexicons/fyi-opensocial-listGroups/): reading a space through the spaces protocol needs a signed-in reader, so signed-out pages need another way to show a group's public profile. If public spaces become readable without signing in, an app can read the `meta` space directly instead.
+- [`getGroupAuth`](/reference/lexicons/fyi-opensocial-getGroupAuth/): the proposal describes [writing as the group](/docs/writing-as-the-group/) with an OAuth session for the group DID. This gets a token for a single space from a member's own session, without a separate sign-in.
+- [`getJoinRequest`](/reference/lexicons/fyi-opensocial-getJoinRequest/): the proposal has `requestJoin` and `cancelJoinRequest`, but no way for a person to read back whether their request is still pending.
+- [`provisionGroup`](/reference/lexicons/fyi-opensocial-provisionGroup/): lets an app start a group for a person and get its own session on it in one call, so the founder never leaves the app. The proposal's way to create a group is an OAuth flow at the group's host with `prompt=create`.
+- [`basePermissions`](/reference/lexicons/fyi-opensocial-basePermissions/): the permission set every group app asks for. It covers the standard's spaces and the host methods an app calls, which a set can only grant for names under its own.
+
+<Note title="Candidates for the standard">
+
+`getJoinRequest` fills a gap next to methods the proposal already has, and `getGroupAuth` is a concrete answer to the proposal's "Writing as the Group DID" section. Both could reasonably move into the standard.
+
+</Note>
+
+## Not listed here
+
+The reference host serves more, but ordinary apps don't need it:
+
+- **Running a group:** `createGroup` (without a session), `listGroupTokens` and `revokeGroupToken` (connected apps), `deactivateGroup`, `activateGroup`, `deleteGroup`, recovery keys and migration between hosts. These are for group consoles and hosts.
+- **What the reference host's group sites keep:** their calendar, forum and chat are spaces of kinds the sites' own templates define, not host features or part of the standard. [Example: a group's events page](/docs/build/example-events/) reads and writes such a calendar from an app of your own.
+
+The schemas in the table above are also in [llms-full.txt](/llms-full.txt).

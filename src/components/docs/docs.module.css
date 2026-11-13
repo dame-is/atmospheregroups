@@ -1,0 +1,350 @@
+/* The docs' frame: contents, page and sections on the twelve columns. */
+
+.docs {
+  display: grid;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  align-items: start;
+  padding: 0 var(--m);
+}
+
+.side {
+  grid-column: 1 / span 3;
+  position: sticky;
+  top: var(--head);
+  max-height: calc(100svh - var(--head));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 36px 20px 48px 6px;
+  scrollbar-width: thin;
+}
+
+.main {
+  grid-column: 4 / span 6;
+  min-width: 0;
+  padding: 44px 6px 0 18px;
+}
+
+.right {
+  grid-column: 10 / span 3;
+  position: sticky;
+  top: var(--head);
+  max-height: calc(100svh - var(--head));
+  overflow-y: auto;
+  padding: 44px 6px 48px 24px;
+  scrollbar-width: thin;
+}
+
+.article {
+  padding-bottom: 24px;
+}
+
+/* ------------------------------------------------------------ contents */
+
+.navList {
+  display: grid;
+  gap: 28px;
+}
+
+.navSection h2 {
+  margin: 0 0 8px;
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 1.2;
+  font-variation-settings:
+    "wdth" 112,
+    "wght" 720;
+}
+
+.navSection ul {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.navSection a {
+  position: relative;
+  display: block;
+  padding: 5px 0 5px 16px;
+  font-size: 15px;
+  line-height: 1.3;
+  color: var(--ink-soft);
+  text-decoration: none;
+  font-variation-settings:
+    "wdth" 100,
+    "wght" 440;
+  transition:
+    color 0.2s ease,
+    font-variation-settings 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* The page you're on: a square of signal beside it, as the mark has. */
+.navSection a::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 6px;
+  height: 6px;
+  margin-top: -3px;
+  background: var(--signal);
+  transform: scale(0);
+  transition: transform 0.25s ease;
+}
+
+@media (hover: hover) {
+  .navSection a:hover {
+    color: var(--ink);
+    font-variation-settings:
+      "wdth" 116,
+      "wght" 520;
+  }
+}
+
+.navSection a[aria-current="page"] {
+  color: var(--ink);
+  font-variation-settings:
+    "wdth" 100,
+    "wght" 680;
+}
+
+.navSection a[aria-current="page"]::before {
+  transform: scale(1);
+}
+
+/* The folded contents, for narrow screens. */
+.fold {
+  display: none;
+}
+
+/* ---------------------------------------------------- on this page */
+
+.toc h2 {
+  margin: 0 0 10px;
+  font-size: 13.5px;
+  font-weight: 400;
+  color: var(--ink-soft);
+  font-variation-settings:
+    "wdth" 100,
+    "wght" 480;
+}
+
+.toc ul {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-left: 1px solid var(--line);
+}
+
+.toc a {
+  display: block;
+  margin-left: -1px;
+  padding: 5px 0 5px 12px;
+  border-left: 2px solid transparent;
+  font-size: 13.5px;
+  line-height: 1.3;
+  color: var(--ink-soft);
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+@media (hover: hover) {
+  .toc a:hover {
+    color: var(--ink);
+  }
+}
+
+.toc a[aria-current="location"] {
+  color: var(--ink);
+  border-left-color: var(--signal);
+  font-variation-settings:
+    "wdth" 100,
+    "wght" 600;
+}
+
+/* ------------------------------------------------- under each page */
+
+.docFoot {
+  margin-top: 56px;
+  padding-bottom: 72px;
+}
+
+.credit {
+  margin: 0 0 28px;
+  max-width: 62ch;
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--ink-soft);
+}
+
+.credit a {
+  color: inherit;
+  text-underline-offset: 0.18em;
+}
+
+.pager {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--ink);
+  border-bottom: 1px solid var(--ink);
+}
+
+.pager li + li {
+  border-left: 1px solid var(--ink);
+}
+
+.prev,
+.next {
+  display: grid;
+  gap: 8px;
+  height: 100%;
+  padding: 18px 16px 20px;
+  text-decoration: none;
+  transition:
+    background-color 0.25s ease,
+    color 0.25s ease;
+}
+
+.next {
+  text-align: right;
+}
+
+.pagerHint {
+  font-size: 13.5px;
+  color: var(--ink-soft);
+}
+
+.pagerTitle {
+  font-size: clamp(19px, 1.7vw, 25px);
+  line-height: 1.1;
+  font-variation-settings:
+    "wdth" 108,
+    "wght" 680;
+  transition: font-variation-settings 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@media (hover: hover) {
+  .prev:hover,
+  .next:hover {
+    background: var(--ink);
+    color: var(--paper);
+  }
+
+  .prev:hover .pagerHint,
+  .next:hover .pagerHint {
+    color: inherit;
+    opacity: 0.7;
+  }
+
+  .prev:hover .pagerTitle,
+  .next:hover .pagerTitle {
+    font-variation-settings:
+      "wdth" 140,
+      "wght" 800;
+  }
+}
+
+/* --------------------------------------------------- narrower screens */
+
+/* No room for the sections: the page takes the rest of the width. */
+@media (max-width: 1180px) {
+  .right {
+    display: none;
+  }
+
+  .main {
+    grid-column: 4 / -1;
+    max-width: 48rem;
+  }
+}
+
+/* No room for the contents either: they fold into a bar over the page. */
+@media (max-width: 860px) {
+  .side {
+    grid-column: 1 / -1;
+    position: sticky;
+    z-index: 5;
+    top: var(--head);
+    max-height: none;
+    overflow: visible;
+    margin: 0 calc(-1 * var(--m));
+    padding: 0;
+  }
+
+  .nav {
+    display: none;
+  }
+
+  .fold {
+    display: block;
+    background: var(--paper);
+    border-bottom: 1px solid var(--ink);
+  }
+
+  .fold summary {
+    list-style: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    min-height: 48px;
+    padding: 0 var(--m);
+    padding-left: calc(var(--m) + 6px);
+    cursor: pointer;
+    font-size: 15px;
+    font-variation-settings:
+      "wdth" 100,
+      "wght" 600;
+  }
+
+  .fold summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .foldHint {
+    display: inline-flex;
+    align-items: center;
+    height: 30px;
+    padding: 0 10px;
+    border: 1px solid currentColor;
+    font-size: 13.5px;
+    font-variation-settings:
+      "wdth" 100,
+      "wght" 520;
+  }
+
+  .fold[open] .navList {
+    max-height: calc(100svh - var(--head) - 48px);
+    overflow-y: auto;
+    padding: 12px calc(var(--m) + 6px) 32px;
+    border-top: 1px solid var(--line);
+  }
+
+  .main {
+    grid-column: 1 / -1;
+    padding: 32px 6px 0;
+  }
+}
+
+@media (max-width: 560px) {
+  .pager {
+    grid-template-columns: 1fr;
+  }
+
+  .pager li + li {
+    border-left: 0;
+    border-top: 1px solid var(--ink);
+  }
+
+  .pager li:empty {
+    display: none;
+  }
+
+  .pager li:empty + li {
+    border-top: 0;
+  }
+}

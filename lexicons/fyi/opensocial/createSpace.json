@@ -1,0 +1,95 @@
+{
+  "id": "fyi.opensocial.createSpace",
+  "defs": {
+    "main": {
+      "type": "procedure",
+      "input": {
+        "schema": {
+          "type": "object",
+          "required": [
+            "group",
+            "type",
+            "access"
+          ],
+          "properties": {
+            "name": {
+              "type": "string",
+              "maxLength": 640,
+              "description": "What the group calls it, kept in its index entry.",
+              "maxGraphemes": 64
+            },
+            "skey": {
+              "type": "string",
+              "format": "record-key",
+              "description": "Omit to generate a TID."
+            },
+            "type": {
+              "type": "string",
+              "format": "nsid"
+            },
+            "group": {
+              "type": "string",
+              "format": "did",
+              "description": "The group DID. Every method is served by the group's host and authorized against that group's roles."
+            },
+            "index": {
+              "type": "boolean",
+              "default": true,
+              "description": "Add the space to the group's index."
+            },
+            "access": {
+              "ref": "fyi.opensocial.defs#accessConfig",
+              "type": "ref"
+            }
+          }
+        },
+        "encoding": "application/json"
+      },
+      "errors": [
+        {
+          "name": "SpaceAlreadyExists",
+          "description": "A space with this type and skey already exists."
+        },
+        {
+          "name": "ReservedSpace",
+          "description": "The meta and members spaces can't be created or deleted."
+        },
+        {
+          "name": "UnknownRole",
+          "description": "A grant names a role that doesn't exist."
+        },
+        {
+          "name": "InvalidScope",
+          "description": "A grant isn't a space scope."
+        }
+      ],
+      "output": {
+        "schema": {
+          "type": "object",
+          "required": [
+            "space",
+            "access"
+          ],
+          "properties": {
+            "index": {
+              "ref": "com.atproto.repo.strongRef",
+              "type": "ref",
+              "description": "Present when the space was indexed."
+            },
+            "space": {
+              "type": "string",
+              "format": "space-ref"
+            },
+            "access": {
+              "ref": "com.atproto.repo.strongRef",
+              "type": "ref"
+            }
+          }
+        },
+        "encoding": "application/json"
+      },
+      "description": "Create a space under the group with its access record and, unless index is false, an index entry. Requires space.create."
+    }
+  },
+  "lexicon": 1
+}

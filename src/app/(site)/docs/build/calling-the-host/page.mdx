@@ -1,0 +1,122 @@
+export const metadata = {
+  title: "Calling group methods",
+  description: "An app gets service auth from the user's own PDS and calls the group's host directly, and the host checks the caller's roles in that group.",
+}
+
+# Calling group methods
+
+An app gets service auth from the user's own PDS and calls the group's host directly, and the host checks the caller's roles in that group.
+
+Every `fyi.opensocial.*` method (join, invite, admit, assign roles, moderate) is served by the group's host and authorized against the caller's roles **in the group named by the `group` parameter**. The caller proves who they are with **service auth** minted by their own PDS. The host never holds their credentials.
+
+<Note title="Where the reference host differs from the proposal">
+
+In the proposal, the methods that act for the group (`createSpace`, `deleteSpace`, `listJoinRequests`, `denyJoinRequest` and the moderation queue) are called with a session for the group DID, and only personal actions such as joining and leaving use service auth. The reference host takes a member's service auth for all of them and checks that member's roles.
+
+</Note>
+
+## 1. Service auth, from the user's own PDS
+
+Through the user's OAuth session:
+
+```http
+GET <user's PDS>/xrpc/com.atproto.server.getServiceAuth
+    ?aud=did:web:opensocial.fyi%23opensocial
+    &lxm=fyi.opensocial.requestJoin
+```
+
+The response is `{ "token": "<jwt>" }`.
+
+- `aud` is the host's service DID with the `#opensocial` fragment.
+- `lxm` is the exact method you're about to call. A token for one method is refused for another.
+- The PDS only mints it if the session's scope includes `rpc:<lxm>?aud=<that audience>`.
+
+## 2. Call the host
+
+Send the token as a bearer token, straight to the host (no proxy header):
+
+```http
+POST https://opensocial.fyi/xrpc/fyi.opensocial.requestJoin
+Authorization: Bearer <service auth token>
+Content-Type: application/json
+
+{ "group": "did:plc:idmhyhx3335jt2vin45xauu5", "message": "Hi, I ride on weekends." }
+```
+
+```json
+{ "status": "pending", "request": { "member": "did:plc:…", "message": "Hi, I ride on weekends.", "createdAt": "…" } }
+```
+
+Queries are `GET` with the parameters in the query string:
+
+```http
+GET https://opensocial.fyi/xrpc/fyi.opensocial.listSubjects?group=did:plc:…&status=open
+Authorization: Bearer <service auth token for fyi.opensocial.listSubjects>
+```
+
+A helper the reference console uses, trimmed:
+
+```ts
+async function callHost(session: OAuthSession, lxm: string, body?: unknown, params?: Record<string, string>) {
+  const { token } = await new Client(session).call(com.atproto.server.getServiceAuth, {
+    aud: "did:web:opensocial.fyi#opensocial",
+    lxm,
+  });
+  const url = new URL(`https://opensocial.fyi/xrpc/${lxm}`);
+  for (const [k, v] of Object.entries(params ?? {})) url.searchParams.set(k, v);
+  const res = await fetch(url, {
+    method: body ? "POST" : "GET",
+    headers: { authorization: `Bearer ${token}`, ...(body ? { "content-type": "application/json" } : {}) },
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  const out = await res.json().catch(() => ({}));
+  if (!res.ok) throw Object.assign(new Error(out.message ?? out.error), { name: out.error });
+  return out;
+}
+```
+
+## Common calls
+
+| Call | Body or params | Returns |
+| --- | --- | --- |
+| `requestJoin` | `{ group, invite?, message? }` | `{ status: "admitted" \| "pending" }`, with `membership` when admitted and `request` when pending. A waiting invite for the caller is redeemed even if `invite` isn't named. |
+| [`getJoinRequest`](/reference/lexicons/fyi-opensocial-getJoinRequest/) | `?group=` | `{ request? }`: the caller's own pending request, absent once decided |
+| `cancelJoinRequest` | `{ group }` | `{}` |
+| `listJoinRequests` | `?group=` (needs `admit`) | `{ requests, cursor? }` |
+| `admitMember` | `{ group, did, roles? }` (needs `admit`) | Nothing. `roles` defaults to the group's default roles. |
+| `denyJoinRequest` | `{ group, member }` (needs `admit`) | `{}` |
+| `createInvite` | `{ group, invitee, message?, expiresAt? }` (needs `invite`) | `{ uri }` |
+| `leaveGroup` | `{ group }` | `{}` |
+| `listSubjects` | `?group=&status=` (needs `mod.read`) | `{ subjects, cursor? }` |
+
+Every method's full input and output is in the [reference](/docs/reference/methods/) and in [llms-full.txt](/llms-full.txt).
+
+## Errors
+
+Errors come back as `{ "error": "<Name>", "message": "…" }`. The host answers `400` for a refused call and `401` for bad service auth. Scope problems come earlier, from the user's own PDS when you ask for service auth.
+
+| Error | When |
+| --- | --- |
+| `AlreadyMember` | `requestJoin` by a member. |
+| `JoinClosed` | `requestJoin` on an invite-only group without an invite. |
+| `InvalidInvite` | `requestJoin` naming an invite that has expired, was revoked, or is for someone else. |
+| `GroupNotFound` | `requestJoin` for a group that isn't on this host. |
+| `NotHosted` | Another call names a `group` that isn't on this host. |
+| `NoInvitesSpace` | `createInvite` for someone with no inbox to put it in. |
+| `InviteNotFound` | Revoking an invite that doesn't exist. |
+| `JoinRequestNotFound` | Cancelling or denying a request that isn't pending. |
+| `NotAMember` | `leaveGroup` by a non-member. |
+| `NotAssignable` | Granting, revoking or ejecting a role outside the caller's `assignable`. |
+| `LastConfigurer` | The only member able to configure the group tries to leave or give that up. |
+| `Forbidden` | The caller's roles lack the action. |
+| `SpaceAlreadyExists` | `createSpace` for a type and skey the group already has. |
+| `ReservedSpace` | `createSpace` or `deleteSpace` on `meta` or `members`. |
+| `SpaceNotFound` | `updateSpace` or `deleteSpace` on a space the group doesn't have. |
+| `UnknownRole`, `InvalidScope` | A grant in `createSpace` or `updateSpace` names a role that doesn't exist, or a scope that isn't a space scope. |
+| `InvalidSubject`, `SubjectNotFound` | A moderation call names something that isn't an account or record in this group, or `resolveSubject` names a subject nobody has reported. |
+| `DpopRequired`, `InvalidDpop` | [`getGroupAuth`](/reference/lexicons/fyi-opensocial-getGroupAuth/) without a valid DPoP proof. |
+| `InvalidRequest` | Malformed input, including an unknown `group` (message: "unknown group"). |
+| `401` from the host | Missing, expired or wrong-audience service auth, or a token for a different `lxm`. |
+| `403 ScopeMissingError` from the user's PDS | The session's scope lacks `rpc:<method>?aud=…`. The message names the exact scope to add. See [Signing in](/docs/build/sign-in/). |
+
+Show people a plain-language message; keep `error` and `message` for your logs.

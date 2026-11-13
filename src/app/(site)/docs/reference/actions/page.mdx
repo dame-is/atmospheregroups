@@ -1,0 +1,33 @@
+export const metadata = {
+  title: "Actions",
+  description: "The twelve actions a role can be granted, and the methods each one guards.",
+}
+
+# Actions
+
+The twelve actions a role can be granted, and the methods each one guards.
+
+A member may do whatever any of their roles allows. There are no deny rules or precedence.
+
+An action is a name for what a role's scopes let its holders do, as the host's methods ask about it. Each is answered by a scope in the role's grant in the [`permissions`](/reference/lexicons/group-opensocial-permissions/) record; [Roles and access](/docs/roles-and-access/) lists which scope grants which action. The names are defined in the published schemas, as [`defs#action`](/reference/lexicons/group-opensocial-defs/#action). The proposal itself grants scopes and doesn't name actions.
+
+| Action | Governs | Methods |
+| --- | --- | --- |
+| `group.configure` | Edit the profile, rules, labeler, roles and permissions. | [`updateProfile`](/reference/lexicons/group-opensocial-updateProfile/), [`uploadImage`](/reference/lexicons/group-opensocial-uploadImage/), [`putRule`](/reference/lexicons/group-opensocial-putRule/), [`deleteRule`](/reference/lexicons/group-opensocial-deleteRule/), [`putRole`](/reference/lexicons/group-opensocial-putRole/), [`deleteRole`](/reference/lexicons/group-opensocial-deleteRole/) |
+| `space.create` | Create a space under the group DID. | [`createSpace`](/reference/lexicons/group-opensocial-createSpace/) |
+| `space.configure` | Change a space's config, including its `access` record. | [`updateSpace`](/reference/lexicons/group-opensocial-updateSpace/) |
+| `space.delete` | Delete a space. | [`deleteSpace`](/reference/lexicons/group-opensocial-deleteSpace/) |
+| `role.assign` | Grant and revoke roles, bounded by `assignable`. | [`assignRoles`](/reference/lexicons/group-opensocial-assignRoles/) |
+| `eject` | Remove a member, bounded by `assignable`. | [`ejectMember`](/reference/lexicons/group-opensocial-ejectMember/) |
+| `invite` | Issue invites. | [`createInvite`](/reference/lexicons/group-opensocial-createInvite/), [`listInvites`](/reference/lexicons/group-opensocial-listInvites/), [`revokeInvite`](/reference/lexicons/group-opensocial-revokeInvite/) |
+| `admit` | Approve or deny join requests. | [`listJoinRequests`](/reference/lexicons/group-opensocial-listJoinRequests/), [`admitMember`](/reference/lexicons/group-opensocial-admitMember/), [`denyJoinRequest`](/reference/lexicons/group-opensocial-denyJoinRequest/) |
+| `mod.read` | See the moderation queue and subject histories. | [`listSubjects`](/reference/lexicons/group-opensocial-listSubjects/), [`getSubjectHistory`](/reference/lexicons/group-opensocial-getSubjectHistory/) |
+| `mod.resolve` | Resolve or escalate a subject, add notes. | [`resolveSubject`](/reference/lexicons/group-opensocial-resolveSubject/) |
+| `label` | Apply and negate labels, except `!hide` and `!takedown`. | [`applyLabel`](/reference/lexicons/group-opensocial-applyLabel/), [`negateLabel`](/reference/lexicons/group-opensocial-negateLabel/) |
+| `takedown` | Apply and negate `!hide` and `!takedown`. | [`applyLabel`](/reference/lexicons/group-opensocial-applyLabel/), [`negateLabel`](/reference/lexicons/group-opensocial-negateLabel/) |
+
+Some methods need no action at all: [`requestJoin`](/reference/lexicons/group-opensocial-requestJoin/), [`cancelJoinRequest`](/reference/lexicons/group-opensocial-cancelJoinRequest/) and [`leaveGroup`](/reference/lexicons/group-opensocial-leaveGroup/) are called by a person about themselves.
+
+## `assignable`
+
+`role.assign` and `eject` are bounded. Each role's grant in `permissions` has an `assignable` list naming the roles its holders may grant, revoke or eject, and a member's limit is the union of those lists across all their roles. If that union is empty, they can do neither, even while holding the action. `admitMember`'s optional roles are bounded the same way.

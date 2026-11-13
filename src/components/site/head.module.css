@@ -1,0 +1,189 @@
+/* The running head: Liftoff's, carried onto every page. */
+
+.head {
+  position: sticky;
+  top: 0;
+  z-index: 60;
+  height: var(--head);
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  padding: 0 var(--m);
+  background: var(--paper);
+  border-bottom: 1px solid var(--ink);
+  font-size: 13.5px;
+  line-height: 1;
+  font-variation-settings:
+    "wdth" 100,
+    "wght" 480;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  height: var(--head);
+  font-size: 15px;
+  text-decoration: none;
+  white-space: nowrap;
+  font-variation-settings:
+    "wdth" 151,
+    "wght" 820;
+}
+
+.tag {
+  flex: 1;
+  min-width: 0;
+  color: var(--ink-soft);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.nav {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* Each link is as tall as the head, so it's an easy tap, and the one for
+   the section you're in has its piece of the rule filled in. */
+.nav a {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  height: var(--head);
+  padding: 0 10px;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.nav a::after {
+  content: "";
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: -2px;
+  height: 3px;
+  background: var(--ink);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@media (hover: hover) {
+  .nav a:hover::after {
+    transform: scaleX(1);
+  }
+}
+
+.nav a[aria-current="page"]::after {
+  background: var(--signal);
+  transform: scaleX(1);
+}
+
+.end {
+  display: flex;
+  align-items: center;
+  margin-right: -10px;
+}
+
+.end :global(.theme-toggle) {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: var(--head);
+  border: 0;
+  padding: 0;
+  color: inherit;
+  background: none;
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .end :global(.theme-toggle):hover {
+    color: var(--signal);
+  }
+}
+
+/* The phone menu. */
+.menu {
+  display: none;
+}
+
+.menu summary {
+  list-style: none;
+  display: inline-flex;
+  align-items: center;
+  height: 32px;
+  margin: 6px 10px 6px 4px;
+  padding: 0 12px;
+  border: 1px solid currentColor;
+  cursor: pointer;
+  font-variation-settings:
+    "wdth" 100,
+    "wght" 540;
+}
+
+.menu summary::-webkit-details-marker {
+  display: none;
+}
+
+.shut {
+  display: none;
+}
+
+.menu[open] .open {
+  display: none;
+}
+
+.menu[open] .shut {
+  display: inline;
+}
+
+.sheet {
+  position: fixed;
+  top: var(--head);
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 12px var(--m) 32px;
+  overflow-y: auto;
+  background: var(--paper);
+}
+
+.sheet a {
+  display: flex;
+  align-items: center;
+  min-height: 64px;
+  padding: 0 6px;
+  border-bottom: 1px solid var(--ink);
+  font-size: 32px;
+  line-height: 1;
+  text-decoration: none;
+  font-variation-settings:
+    "wdth" 112,
+    "wght" 700;
+}
+
+.sheet a[aria-current="page"] {
+  color: var(--signal);
+}
+
+@media (max-width: 1180px) {
+  .tag {
+    visibility: hidden;
+  }
+}
+
+@media (max-width: 860px) {
+  .nav {
+    display: none;
+  }
+
+  .menu {
+    display: block;
+  }
+}

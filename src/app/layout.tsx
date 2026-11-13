@@ -2,18 +2,24 @@ import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono, Instrument_Serif } from "next/font/google";
 import type { ReactNode } from "react";
 import { themeScript } from "@/components/site/ThemeToggle";
+import { code, flex } from "@/lib/fonts";
 import { site } from "@/lib/site";
 import "./globals.css";
+import "./site.css";
 
-// Fonts are downloaded at build time and served from the site itself.
+// Fonts are downloaded at build time and served from the site itself. Roboto
+// Flex is the site's typeface (src/lib/fonts.ts). Instrument Serif and Geist
+// are the first pass's and some of the older directions', kept for reference.
+// They aren't preloaded, so pages that don't use them never fetch them.
 const display = Instrument_Serif({
   subsets: ["latin"],
   weight: "400",
   style: ["normal", "italic"],
   variable: "--font-instrument-serif",
+  preload: false,
 });
-const body = Geist({ subsets: ["latin"], variable: "--font-geist" });
-const mono = Geist_Mono({ subsets: ["latin"], variable: "--font-geist-mono" });
+const body = Geist({ subsets: ["latin"], variable: "--font-geist", preload: false });
+const mono = Geist_Mono({ subsets: ["latin"], variable: "--font-geist-mono", preload: false });
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
@@ -24,8 +30,8 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#1a4cc2" },
-    { media: "(prefers-color-scheme: dark)", color: "#02050f" },
+    { media: "(prefers-color-scheme: light)", color: "#f1eee6" },
+    { media: "(prefers-color-scheme: dark)", color: "#0c1020" },
   ],
 };
 
@@ -33,7 +39,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html
       lang="en"
-      className={`${display.variable} ${body.variable} ${mono.variable}`}
+      className={`${flex.variable} ${code.variable} ${display.variable} ${body.variable} ${mono.variable}`}
       suppressHydrationWarning
     >
       <head>

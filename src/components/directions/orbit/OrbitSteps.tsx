@@ -492,10 +492,10 @@ export function OrbitSteps() {
         <ul className={t.doors}>
           {WAYS_IN.map((a) => (
             <li key={a.slug}>
-              <Link href={`/for/${a.slug}/`}>
+              <Link href={`/${a.slug}/`}>
                 <b>{a.door.title}</b>
                 <span>{a.door.text}</span>
-                <i>/for/{a.slug} →</i>
+                <i>/{a.slug} →</i>
               </Link>
             </li>
           ))}

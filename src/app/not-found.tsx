@@ -1,23 +1,29 @@
 import Link from "next/link";
-import { PageShell } from "@/components/PageShell";
-import { Footer } from "@/components/site/Footer";
-import { Header } from "@/components/site/Header";
+import { Foot } from "@/components/site/Foot";
+import { Head } from "@/components/site/Head";
+import { SiteFrame } from "@/components/site/SiteFrame";
+import s from "./not-found.module.css";
 
 export default function NotFound() {
   return (
-    <>
-      <Header />
-      <main id="content">
-        <PageShell label="Not found">
-          <div className="prose">
-            <p>There's nothing at this address.</p>
-            <p>
-              <Link href="/">Back to the start</Link>
-            </p>
-          </div>
-        </PageShell>
+    <SiteFrame>
+      <Head />
+      <main id="content" className={s.page}>
+        <h1 className={s.title}>Nothing here.</h1>
+        <p className={s.text}>
+          There's no page at this address. It may have moved when the docs came over from
+          docs.opensocial.fyi.
+        </p>
+        <p className={s.links}>
+          <Link href="/" className="btn">
+            Back to the start
+          </Link>
+          <Link href="/docs/" className="btn">
+            The docs
+          </Link>
+        </p>
       </main>
-      <Footer />
-    </>
+      <Foot />
+    </SiteFrame>
   );
 }

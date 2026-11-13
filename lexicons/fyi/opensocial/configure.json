@@ -4,7 +4,7 @@
     "main": {
       "type": "permission-set",
       "title": "Group settings",
-      "detail": "Edit the group's profile, rules and roles",
+      "detail": "Edit the group's profile, rules, and roles, and decide what each role can do.",
       "description": "For group-DID sessions.",
       "permissions": [
         {

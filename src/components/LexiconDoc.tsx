@@ -1,10 +1,22 @@
 // Renders one lexicon schema as a reference page: each def in turn, with
-// tables for fields and parameters. Plain markup; styling comes later.
+// tables for fields and parameters. It sits in the docs' frame and takes the
+// docs' prose styles; the bits only it has are in lexicon.module.css.
 
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { type LexDef, type Lexicon, refHref } from "@/lib/lexicons";
-import { breakable, Nsid } from "./Nsid";
+import { isExtension, type LexDef, type Lexicon, refHref } from "@/lib/lexicons";
+import s from "./lexicon.module.css";
+import { breakable } from "./Nsid";
+
+const KIND: Record<string, string> = {
+  record: "A record",
+  space: "A space type",
+  query: "A method (query)",
+  procedure: "A method (procedure)",
+  subscription: "A subscription",
+  "permission-set": "A permission set",
+  defs: "Shared definitions",
+};
 
 export function LexiconDoc({ lexicon }: { lexicon: Lexicon }) {
   const { doc } = lexicon;
@@ -13,46 +25,67 @@ export function LexiconDoc({ lexicon }: { lexicon: Lexicon }) {
   );
 
   return (
-    <article>
-      <p className="muted">
-        <Link href="/reference/lexicons/">Lexicons</Link> / {lexicon.kind}
-      </p>
-      <h1>
-        <Nsid id={lexicon.id} />
-      </h1>
-      {lexicon.description && <p>{lexicon.description}</p>}
-      <Published lexicon={lexicon} />
+    <>
+      <h1 className={s.title}>{breakable(lexicon.id)}</h1>
+      <p className={s.desc}>{lexicon.description ?? KIND[lexicon.kind] ?? lexicon.kind}</p>
+      <Facts lexicon={lexicon} />
 
       {names.map((name) => (
         <Def key={name} name={name} def={doc.defs[name]} lexicon={lexicon} />
       ))}
 
       <details>
-        <summary>Schema as published</summary>
+        <summary>The schema as published</summary>
         <pre>
           <code>{JSON.stringify(lexicon.published, null, 2)}</code>
         </pre>
       </details>
-    </article>
+
+      <p className={s.back}>
+        <Link href="/reference/lexicons/">All lexicons</Link>
+      </p>
+    </>
   );
 }
 
-function Published({ lexicon }: { lexicon: Lexicon }) {
+// What it is, where it's from, and whether it's the standard.
+function Facts({ lexicon }: { lexicon: Lexicon }) {
   const renamed = lexicon.publishedId !== lexicon.id;
-  if (!lexicon.resolution && !renamed) return null;
   return (
-    <p className="muted">
+    <dl className={s.facts}>
+      <div>
+        <dt>Kind</dt>
+        <dd>{KIND[lexicon.kind] ?? lexicon.kind}</dd>
+      </div>
+      {lexicon.id.startsWith("group.opensocial.") || isExtension(lexicon) ? (
+        <div>
+          <dt>Part of</dt>
+          <dd>
+            {isExtension(lexicon) ? (
+              <Link href="/docs/reference/extensions/">The reference host's extensions</Link>
+            ) : (
+              "The standard"
+            )}
+          </dd>
+        </div>
+      ) : null}
       {renamed && (
-        <>
-          Published as <code>{lexicon.publishedId}</code>.{" "}
-        </>
+        <div>
+          <dt>Published as</dt>
+          <dd>
+            <code>{breakable(lexicon.publishedId)}</code>
+          </dd>
+        </div>
       )}
       {lexicon.resolution && (
-        <>
-          Record: <code>{lexicon.resolution.uri}</code>
-        </>
+        <div>
+          <dt>Record</dt>
+          <dd>
+            <code>{lexicon.resolution.uri}</code>
+          </dd>
+        </div>
       )}
-    </p>
+    </dl>
   );
 }
 
@@ -61,8 +94,8 @@ function Def({ name, def, lexicon }: { name: string; def: LexDef; lexicon: Lexic
   const heading = name === "main" ? "main" : `#${name}`;
   return (
     <section id={name}>
-      <h2>
-        <code>{heading}</code> <span className="muted">{def.type}</span>
+      <h2 id={`def-${name}`}>
+        <code>{heading}</code> <span className={s.muted}>{def.type}</span>
       </h2>
       {name !== "main" && def.description && <p>{def.description}</p>}
 
@@ -154,9 +187,9 @@ function Fields({ schema, ctx }: { schema: LexDef; ctx: Ctx }) {
   const props: Record<string, LexDef> = schema?.properties ?? {};
   const required = new Set<string>(schema?.required ?? []);
   const entries = Object.entries(props);
-  if (entries.length === 0) return <p className="muted">No fields.</p>;
+  if (entries.length === 0) return <p className={s.muted}>No fields.</p>;
   return (
-    <div className="table-scroll">
+    <div className={s.scroll}>
       <table>
         <thead>
           <tr>
@@ -170,7 +203,7 @@ function Fields({ schema, ctx }: { schema: LexDef; ctx: Ctx }) {
             <tr key={field}>
               <td>
                 <code>{field}</code>
-                {required.has(field) && <span className="muted"> (required)</span>}
+                {required.has(field) && <span className={s.muted}> (required)</span>}
               </td>
               <td>
                 <TypeLabel schema={prop} ctx={ctx} />
@@ -231,7 +264,7 @@ function TypeLabel({
         <>
           array of <TypeLabel schema={schema.items} ctx={ctx} prefix="each item, " />
           {schema.items?.description && (
-            <p className="muted">Each item: {schema.items.description}</p>
+            <p className={s.muted}>Each item: {schema.items.description}</p>
           )}
           <Constraints schema={schema} keys={["minLength", "maxLength"]} prefix="array " />
         </>
@@ -280,7 +313,7 @@ function Constraints({
   const present = keys.filter((k) => schema[k] !== undefined);
   if (present.length === 0) return null;
   return (
-    <ul className="muted">
+    <ul className={s.muted}>
       {present.map((k) => (
         <li key={k}>
           {prefix}
@@ -306,7 +339,7 @@ function OtherKeys({ value, skip }: { value: LexDef; skip: string[] }) {
   const rest = Object.entries(value).filter(([k]) => !skip.includes(k));
   if (rest.length === 0) return null;
   return (
-    <ul className="muted">
+    <ul className={s.muted}>
       {rest.map(([k, v]) => (
         <li key={k}>
           {k}: <code>{typeof v === "string" ? v : JSON.stringify(v)}</code>
@@ -352,7 +385,7 @@ function PermissionSet({ def, ctx }: { def: LexDef; ctx: Ctx }) {
           {def.detail && <>: {def.detail}</>}.
         </p>
       )}
-      <div className="table-scroll">
+      <div className={s.scroll}>
         <table>
           <thead>
             <tr>

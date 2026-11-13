@@ -1,0 +1,65 @@
+export const metadata = {
+  title: "Spaces",
+  description: "A group has two well-known spaces about itself, plus one space for each app or modality it uses.",
+}
+
+# Spaces
+
+A group has two well-known spaces about itself, plus one space for each app or modality it uses.
+
+A group's data is divided into spaces, and the standard fixes only two of them. Both hold records about the group, never app data.
+
+## The `meta` space
+
+[`group.opensocial.meta`](/reference/lexicons/group-opensocial-meta/) is the group's public face: its profile, description, avatar and rules, and how to get in. It concerns the group's overall presence and discoverability.
+
+Many groups make `meta` public even when everything else is members-only. It's still a space, one whose `access` record sets `public`, so anyone can read it, member or not. Reading a space through the spaces protocol needs a signed-in reader, though, so a host may offer its own way to show public profiles to signed-out visitors. The reference host's is [`listGroups`](/reference/lexicons/fyi-opensocial-listGroups/), described in [Finding groups](/docs/build/finding-groups/#for-signed-out-visitors-listgroups). See [Presence and discovery](/docs/presence-and-discovery/).
+
+| Record | Purpose |
+| --- | --- |
+| [`profile`](/reference/lexicons/group-opensocial-profile/) | Name, description, avatar, banner, join policy. Record key `self`. |
+| [`rule`](/reference/lexicons/group-opensocial-rule/) | One rule each, with a stable URI a moderation action can cite. |
+| [`labeler`](/reference/lexicons/group-opensocial-labeler/) | The label values the group applies and the reports it accepts. Record key `self`. |
+| [`access`](/reference/lexicons/group-opensocial-access/) | Who can read this space, and what each role may do in it. |
+
+## The `members` space
+
+[`group.opensocial.members`](/reference/lexicons/group-opensocial-members/) holds members-only information: the member list and each member's acceptance, the roles and what they allow, and an index of the group's other spaces. It concerns roles and access, and is usually readable by members only.
+
+| Record | Purpose |
+| --- | --- |
+| [`role`](/reference/lexicons/group-opensocial-role/) | Declares a role. The record key is the role id. |
+| [`permissions`](/reference/lexicons/group-opensocial-permissions/) | Grants each role scopes across the group, and the roles it may assign. Record key `self`. |
+| [`membership`](/reference/lexicons/group-opensocial-membership/) | The group's side of membership. The record key is the member's DID. |
+| [`acceptance`](/reference/lexicons/group-opensocial-acceptance/) | The member's side, written by the member. Record key `self`. |
+| [`space`](/reference/lexicons/group-opensocial-space/) | One entry in the index of the group's spaces. |
+| [`access`](/reference/lexicons/group-opensocial-access/) | Who can read this space, and what each role may do in it. |
+
+## Modality spaces
+
+Everything members do together lives in a separate space per app or modality. A group that wants an events calendar gets a calendar space holding `community.lexicon.calendar.event` records, and a forum gets a forum space holding threads. The standard doesn't specify these space types. They belong to their apps. On the reference host at opensocial.fyi, a group's site brings its own calendar, forum and chat. [Example: a group's events page](/docs/build/example-events/) shows another app that reads and writes the same kind of calendar space.
+
+A space is created with [`createSpace`](/reference/lexicons/group-opensocial-createSpace/), which needs a `manage=create` grant for that space type (on the reference host, the `space.create` action). It gets its own `access` record and, unless the caller asks otherwise, an entry in the index in `members`. Apps discover what a group has by reading that index. The index is a discovery aid, not a full list: a group may leave a space out, for instance so that members can't learn an admin-only space exists.
+
+## Every space has an `access` record
+
+Whether it's `meta`, `members` or a modality space, each space holds an [`access`](/reference/lexicons/group-opensocial-access/) record (key `self`) that grants each role scopes in that space. A role granted `read` can read the space, and its members can write their own records there. A role granted collections can write those records as the group, which is how [writing as the group](/docs/writing-as-the-group/) is scoped. The record can also make the space public. The host enforces reads.
+
+What members' records mean (who may pin a thread, post in an announcements channel or create an event) is a modality-specific feature and belongs to that modality's own lexicon. See [Roles and access](/docs/roles-and-access/).
+
+<Note title="Members-only, not encrypted">
+
+A space's access rules decide who the host lets read it. They aren't encryption: spaces are access control, not confidentiality. Besides the members, a members-only space can be read by the group's host, by each member's own server for the records that member wrote, and by any app a member lets read it.
+
+</Note>
+
+## Space types at a glance
+
+| Space type | Key | Hosted by | Purpose |
+| --- | --- | --- | --- |
+| [`group.opensocial.meta`](/reference/lexicons/group-opensocial-meta/) | `self` | the group | Profile, rules, how to get in. |
+| [`group.opensocial.members`](/reference/lexicons/group-opensocial-members/) | `self` | the group | Roles, who holds them, authz config, space index. |
+| `group.opensocial.invites` | `self` | each user | Where invites arrive. See [Joining and invites](/docs/joining-and-invites/). |
+| _modality spaces_ | any | the group | Defined by apps, such as a calendar or forum. |
+
+The reference host publishes the invites space type as `fyi.opensocial.inbox` ([schema](/reference/lexicons/group-opensocial-inbox/)), which also holds pointers to conversations and the person's read state.

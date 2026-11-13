@@ -127,15 +127,15 @@ export function Note() {
 }
 
 const CARD_INK: Record<string, string> = {
-  "friends-and-family": "var(--pink)",
+  friends: "var(--pink)",
   organizers: "var(--yellow)",
-  builders: "var(--blue)",
+  makers: "var(--blue)",
 };
 
 const CARD_PIN: Record<string, string> = {
-  "friends-and-family": "green",
+  friends: "green",
   organizers: "blue",
-  builders: "yellow",
+  makers: "yellow",
 };
 
 export function AudienceCard({ slug }: { slug: string }) {
@@ -143,7 +143,7 @@ export function AudienceCard({ slug }: { slug: string }) {
   if (!audience) return null;
   return (
     <Link
-      href={`/for/${audience.slug}/`}
+      href={`/${audience.slug}/`}
       className={a.index}
       draggable={false}
       style={{ "--band": CARD_INK[slug] } as CSSProperties}

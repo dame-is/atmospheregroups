@@ -1,0 +1,44 @@
+export const metadata = {
+  title: "Presence and discovery",
+  description:
+    "A group's profile and rules live in its meta space, and an optional public declaration lets apps find it.",
+}
+
+# Presence and discovery
+
+A group's profile and rules live in its `meta` space, and an optional public declaration lets apps find it.
+
+## The profile
+
+Every group publishes a [`profile`](/reference/lexicons/group-opensocial-profile/) in its `meta` space: display name, description, avatar and banner, an optional link to the group's own site, and its [join policy](/docs/joining-and-invites/#join-policy).
+
+Any app that shows or interacts with groups uses this profile to display them. There is one profile, and every app reads the same one.
+
+The published schema adds optional fields of the reference host's own: other places the group is on the web, whether it meets online, where it meets, and its topics and languages. An app may ignore them.
+
+## Rules
+
+The group's rules are [`rule`](/reference/lexicons/group-opensocial-rule/) records in the same space, one record per rule. Each has a stable URI, so a moderation label can cite exactly which rule it enforces.
+
+## Public, but still a space
+
+Many groups want their `meta` space public even when the rest of the group is members-only. Even then, the data is still published in a space. The space's [`access`](/reference/lexicons/group-opensocial-access/) record sets `public` to true, which lets anyone signed in read it, member or not. A group can equally keep its profile to members only.
+
+## The declaration
+
+A group that wants to be easy to find also publishes a [`declaration`](/reference/lexicons/group-opensocial-declaration/) to the public broadcast protocol, in its ordinary public repo. The declaration just points at the group's `meta` space.
+
+```json
+{
+  "$type": "group.opensocial.declaration",
+  "meta": "at://did:plc:7x2k…/space/group.opensocial.meta/self"
+}
+```
+
+The declaration is for discovery only. It announces that the DID is a group and where to look. The profile, rules and everything else stay in spaces. A group publishes one only while its `meta` space is public.
+
+<Note title="Reading without signing in">
+
+Reading a space through the spaces protocol needs a signed-in reader, so a signed-out visitor to a group's website can't read its `meta` space that way. A host may offer its own way to show public profiles to signed-out visitors. The reference host's is [`listGroups`](/docs/build/finding-groups/#for-signed-out-visitors-listgroups), which isn't part of the standard.
+
+</Note>

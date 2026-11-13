@@ -1,9 +1,14 @@
 // The audiences: the doors on the landing page and the pages behind them.
 // Draft copy, for Dame to rewrite. The groups in each story are made up.
 //
-// The landing page directions offer two ways in, app makers first and then
-// community organizers (WAYS_IN, at the bottom). Friends and family keeps its
-// page, and the first pass at a landing page still has a door to it.
+// The landing page offers two ways in, app makers first and then community
+// organizers (WAYS_IN, at the bottom). Friends and family keeps its page, and
+// the first pass at a landing page still has a door to it.
+//
+// No line here should promise more than travels between apps. Who's in a
+// group and their roles come along on their own; posts, photos and events
+// only when the next app reads the same kind of space (TRAVELS, and
+// /docs/what-travels/).
 
 import type { IconName } from "@/components/Icon";
 import { BOOK_CLUB, COFFEE_SHOP, type ExampleGroup, RUN_CLUB } from "./groups";
@@ -13,6 +18,16 @@ export interface Audience {
   label: string;
   tone: "sunrise" | "field" | "sky";
   door: { title: string; text: string };
+  /**
+   * The door's name, set across the top of the page as wide as it goes, as
+   * the doors on the landing page are. `em` is its width at that setting, in
+   * em, so it can be sized to fill the page. Measured in Roboto Flex in a
+   * browser at optical size 144, which the giant words are pinned to, with a
+   * hair to spare; a change to the word or the setting means measuring again.
+   */
+  word: { text: string; wdth: number; wght: number; em: number };
+  /** The example group's cloud: how big it is, and which shape. */
+  cloud: { members: number; seed: number };
   hero: { title: string; lede: string };
   group: ExampleGroup;
   story: {
@@ -29,16 +44,18 @@ export interface Audience {
 
 export const AUDIENCES: Audience[] = [
   {
-    slug: "friends-and-family",
+    slug: "friends",
     label: "Friends & family",
     tone: "sunrise",
     door: {
       title: "Friends & family",
       text: "The book club, the family chat, the group that plans the yearly trip. Keep your people together when an app changes.",
     },
+    word: { text: "Friends and family", wdth: 62, wght: 820, em: 7.32 },
+    cloud: { members: 58, seed: 40 },
     hero: {
       title: "Keep your people together, whichever app you're in.",
-      lede: "Most group chats live inside one company's app. When that app adds ads or changes hands, the group starts over somewhere else. A group on Open Social has its own account, so it carries on when you switch apps.",
+      lede: "Most group chats live inside one company's app. When that app adds ads or changes hands, the group starts over somewhere else. A group on Open Social has an account of its own, so who's in it carries on when you switch apps.",
     },
     group: BOOK_CLUB,
     story: {
@@ -63,7 +80,7 @@ export const AUDIENCES: Audience[] = [
         {
           icon: "move",
           title: "The reading app changes",
-          text: "Maya opens a different one. The club, its members and who runs it are all there, along with anything the new app knows how to read.",
+          text: "Maya opens a different one. The club, its members and who runs it are all there. Their old posts come along too if the new app reads the same kind of thing.",
         },
       ],
     },
@@ -78,12 +95,12 @@ export const AUDIENCES: Audience[] = [
         {
           icon: "lock",
           title: "Spaces for members only",
-          text: "Plans, chats and photos can stay inside the group. The group decides who reads them.",
+          text: "Plans, chats and photos can stay inside the group, and the group decides who reads them. Members-only isn't the same as encrypted: the group's host can read them too.",
         },
         {
           icon: "move",
           title: "A way out",
-          text: "If an app goes downhill, open another. Nobody starts over.",
+          text: "If an app goes downhill, open another that supports groups. Nobody has to find everyone again.",
         },
         {
           icon: "people",
@@ -109,7 +126,7 @@ export const AUDIENCES: Audience[] = [
           text: "Your group will already be there.",
         },
       ],
-      note: "Open Social is new, and only a few apps support it so far.",
+      note: "Open Social is a proposal, and only a few apps support it so far.",
     },
   },
   {
@@ -120,6 +137,8 @@ export const AUDIENCES: Audience[] = [
       title: "Community organizers",
       text: "Cafés, clubs, volunteer groups and local organizations. Roles, rules and members-only spaces, in a group you can move to another host.",
     },
+    word: { text: "Community organizers", wdth: 56, wght: 760, em: 8.17 },
+    cloud: { members: 30, seed: 57 },
     hero: {
       title: "Run your community without renting it from a platform.",
       lede: "Plenty of groups run on a chat server, a social page and a spreadsheet, each with its own member list. An Open Social group keeps one list of members, roles and rules, and every app that supports the standard reads from it.",
@@ -147,7 +166,7 @@ export const AUDIENCES: Audience[] = [
         {
           icon: "move",
           title: "Moving hosts",
-          text: "When the café outgrows its host, the group moves to another one, and its handle and members go with it.",
+          text: "The group is an account like anyone's, so it isn't tied to the host it started on. Moving to another one, members and roles and all, is part of the design.",
         },
       ],
     },
@@ -172,7 +191,7 @@ export const AUDIENCES: Audience[] = [
         {
           icon: "move",
           title: "A group you can move",
-          text: "Change hosts and keep your handle and your members.",
+          text: "Change hosts without starting over. It's early, and the reference host is the first to do it.",
         },
       ],
     },
@@ -180,7 +199,7 @@ export const AUDIENCES: Audience[] = [
       steps: [
         {
           title: "Choose where the group lives",
-          text: "Start it in an app or on a group host. The directory lists both.",
+          text: "Start it in an app that supports groups, or on a group host. The projects list has both.",
           href: "/projects/",
           link: "See projects",
         },
@@ -190,20 +209,22 @@ export const AUDIENCES: Audience[] = [
         },
         {
           title: "Bring your people in",
-          text: "Invite them by handle, or let them ask to join.",
+          text: "Invite them by handle, or let them ask to join. They use the accounts they already have, like their Bluesky one.",
         },
       ],
       note: "Open Social is a proposal, and the tools for running a group are early. Some of them won't work yet.",
     },
   },
   {
-    slug: "builders",
+    slug: "makers",
     label: "Builders",
     tone: "sky",
     door: {
       title: "App makers",
       text: "Add groups to your app without building membership, roles and invites from scratch. People arrive with their groups.",
     },
+    word: { text: "App makers", wdth: 151, wght: 1000, em: 8.1 },
+    cloud: { members: 24, seed: 74 },
     hero: {
       title: "Your users already have groups. Let them bring them.",
       lede: "Groups need membership, invites, roles and moderation, and every app that builds its own keeps its groups to itself. Open Social defines them once, as atproto lexicons, so a running app can add run clubs without building a social network.",
@@ -263,14 +284,26 @@ export const AUDIENCES: Audience[] = [
     start: {
       steps: [
         {
-          title: "Read the standard",
-          text: "Start with how a group, its spaces and its roles fit together.",
-          href: "/docs/",
-          link: "Docs",
+          title: "Learn the model",
+          text: "How a group, its spaces and its roles fit together, on one page.",
+          href: "/docs/core-concepts/",
+          link: "Core concepts",
+        },
+        {
+          title: "Build against it",
+          text: "Signing in, finding a person's groups, reading a space and writing records, with code.",
+          href: "/docs/build/",
+          link: "Build an app",
+        },
+        {
+          title: "Already have an app?",
+          text: "What it takes to add groups to one that's running, with Grain as the example.",
+          href: "/docs/build/existing-app/",
+          link: "Adding groups to an existing app",
         },
         {
           title: "Browse the lexicons",
-          text: "One page per schema, generated from the published records.",
+          text: "One page per schema, made from the published records.",
           href: "/reference/lexicons/",
           link: "Lexicons",
         },
@@ -290,8 +323,31 @@ export function getAudience(slug: string): Audience | undefined {
   return AUDIENCES.find((a) => a.slug === slug);
 }
 
+// Each audience's page sits at the top of the site, at its slug:
+// /makers/, /organizers/, /friends/.
+export function audienceHref(a: Pick<Audience, "slug">): string {
+  return `/${a.slug}/`;
+}
+
 // The two ways in the landing page directions offer, in the order they offer
 // them.
-export const WAYS_IN: Audience[] = ["builders", "organizers"].flatMap((slug) =>
+export const WAYS_IN: Audience[] = ["makers", "organizers"].flatMap((slug) =>
   AUDIENCES.filter((a) => a.slug === slug),
 );
+
+// What comes along when a group opens another app, said the same way on
+// every audience page. The longer version is /docs/what-travels/.
+export const TRAVELS = [
+  {
+    title: "Comes along on its own",
+    text: "The group's name and account, its profile and rules, who's in it and what roles they hold.",
+  },
+  {
+    title: "Follows when the next app reads the same kind of thing",
+    text: "Posts, photos, events and chat. Two calendar apps can share a calendar; a photo app won't show the forum.",
+  },
+  {
+    title: "Stays behind",
+    text: "Each app's own settings, and anything an app keeps to itself.",
+  },
+];

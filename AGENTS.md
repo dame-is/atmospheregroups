@@ -28,9 +28,12 @@ projects that use it. Background: https://discourse.atmosphere.community/t/websi
   the standard is for: setting groups free from the walled gardens of big platforms. Open
   sky above, green field below, bright and open. The landing page tells the same story as
   the atmosphere.online tour: a group stuck indoors in someone else's app, then out under
-  open sky. Day and night are a day sky and a night sky (`src/components/sky/`). Colors and
-  type are tokens in `src/app/globals.css`. Don't copy design, styles or components from
-  atproto.com, bsky.network or the old docs.opensocial.fyi.
+  open sky. Liftoff (`src/components/directions/liftoff/`) is the landing page, and the rest
+  of the site carries its look: paper and ink, sky and field as flat colors, signal orange,
+  the visible grid, Roboto Flex. Day is paper; night turns the paper to the night sky.
+  Colors and type are tokens in `src/app/site.css` (`src/app/globals.css` holds the older
+  pages' tokens, kept for the directions and the first pass). Don't copy design, styles or
+  components from atproto.com, bsky.network or the old docs.opensocial.fyi.
 - **Type that doesn't read as machine-made.** One typeface for a design, in sentence case.
   No all-caps labels, no small eyebrow labels over headings, and no second monospace face
   for numbers and notes. Monospace is for code only, as in the docs and the lexicon

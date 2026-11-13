@@ -32,11 +32,11 @@ export function Daylight() {
           </header>
           <nav className={s.doors} aria-label="Who it's for">
             {AUDIENCES.map((a) => (
-              <Link key={a.slug} href={`/for/${a.slug}/`} className={s.door}>
+              <Link key={a.slug} href={`/${a.slug}/`} className={s.door}>
                 <b>{a.door.title}</b>
                 <span>{a.door.text}</span>
                 <span className={s.doorGo}>
-                  {a.slug === "builders" ? "Build with it" : "See how it works"}
+                  {a.slug === "makers" ? "Build with it" : "See how it works"}
                   <Icon name="arrow" size={17} />
                 </span>
               </Link>

@@ -1,0 +1,64 @@
+{
+  "id": "fyi.opensocial.resolveSubject",
+  "defs": {
+    "main": {
+      "type": "procedure",
+      "input": {
+        "schema": {
+          "type": "object",
+          "required": [
+            "group",
+            "subject",
+            "status"
+          ],
+          "properties": {
+            "note": {
+              "type": "string",
+              "maxLength": 20000,
+              "maxGraphemes": 2000
+            },
+            "group": {
+              "type": "string",
+              "format": "did",
+              "description": "The group DID. Every method is served by the group's host and authorized against that group's roles."
+            },
+            "status": {
+              "enum": [
+                "resolved",
+                "escalated"
+              ],
+              "type": "string"
+            },
+            "subject": {
+              "refs": [
+                "fyi.opensocial.defs#accountSubject",
+                "fyi.opensocial.defs#recordSubject"
+              ],
+              "type": "union"
+            }
+          }
+        },
+        "encoding": "application/json"
+      },
+      "errors": [
+        {
+          "name": "InvalidSubject",
+          "description": "The subject isn't an account or record in this group."
+        },
+        {
+          "name": "SubjectNotFound",
+          "description": "The subject has never been reported."
+        }
+      ],
+      "output": {
+        "schema": {
+          "ref": "fyi.opensocial.defs#subjectView",
+          "type": "ref"
+        },
+        "encoding": "application/json"
+      },
+      "description": "Resolve or escalate a subject, optionally with a note. Repeating the current status adds the note. Requires mod.resolve."
+    }
+  },
+  "lexicon": 1
+}

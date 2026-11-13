@@ -1,0 +1,36 @@
+{
+  "id": "fyi.opensocial.getJoinRequest",
+  "defs": {
+    "main": {
+      "type": "query",
+      "output": {
+        "schema": {
+          "type": "object",
+          "required": [],
+          "properties": {
+            "request": {
+              "ref": "fyi.opensocial.defs#joinRequest",
+              "type": "ref"
+            }
+          }
+        },
+        "encoding": "application/json"
+      },
+      "parameters": {
+        "type": "params",
+        "required": [
+          "group"
+        ],
+        "properties": {
+          "group": {
+            "type": "string",
+            "format": "did",
+            "description": "The group DID. Every method is served by the group's host and authorized against that group's roles."
+          }
+        }
+      },
+      "description": "The caller's own pending request to join, if they have one. Requires no action: listJoinRequests is the moderator's queue and needs `admit`, which leaves a requester unable to see the request they themselves made. Returns nothing once a request has been decided, so a denial is not disclosed."
+    }
+  },
+  "lexicon": 1
+}

@@ -1,0 +1,67 @@
+export const metadata = {
+  title: "What travels between apps",
+  description:
+    "What a group keeps in every app that supports the standard, what follows only when the next app reads the same kind of space, and what stays behind.",
+}
+
+# What travels between apps
+
+What a group keeps in every app that supports the standard, what follows only when the next app reads the same kind of space, and what stays behind.
+
+A group on Open Social is its own account on the network, not something that lives inside one app. That's why some of it shows up in every app. Not all of it does, and this page says which parts.
+
+| What happens | What | Why |
+| --- | --- | --- |
+| Comes along | The group's name and handle, its profile and rules, who's in it and their roles | They're in the group's own account and its two standard spaces, which every app that supports the standard reads. |
+| Follows when the next app reads the same kind of space | Posts, photos, events, chat | Each kind lives in a space of its own, in the format of the app that made it. |
+| Stays behind | Each app's settings and its own database, and each person's sign-in to each app | They were never part of the group's account. |
+
+## What comes along
+
+Every app that supports the standard reads the same three things:
+
+- **The group's account.** Like a person, the group has its own handle and a DID, the network's lasting ID for an account.
+- **Its profile and rules.** Its name, description, picture and rules live in the group's meta space, which is often public.
+- **Who's in it and their roles.** These live in the group's members space, which is usually members-only.
+
+So a member who opens the group in a new app finds the same group, the same people and the same roles, without anyone setting it up again. See [Spaces](/docs/spaces/) and [Roles and access](/docs/roles-and-access/).
+
+## What follows only sometimes
+
+Posts, photos, events and chat don't live in those two spaces. Each kind of app keeps its content in a space of its own kind, one per kind of app, in that app's own record format. The proposal calls these modality spaces.
+
+The next app shows that content only if it reads the same kind of space. Two calendar apps that both read a calendar space see the same events. A photo app doesn't show the forum. Nothing is lost when an app can't show a space: the space is still there for any app that can.
+
+## What stays behind
+
+- Each app's own settings, and anything an app keeps in its own database rather than in the group's spaces.
+- Each person's sign-in to each app. Using the group in a new app means signing in to that app.
+
+## Members-only, not encrypted
+
+A members-only space is access control, not encryption. The group's host checks who may read it, but the content itself isn't encrypted. These can read a members-only space:
+
+- its members, as far as the group's access record allows for their roles
+- the group's host, which stores and serves it
+- apps that members have let read it when they signed in
+- each member's own server, for the records that member wrote there
+
+Anything that has to stay secret from the host, or from the apps members use, doesn't belong in a group space.
+
+## Where the content lives
+
+What members write lives on their own servers, like everything else they post, even when it's in one of the group's spaces. A member's photo in the group's photo pool is stored with that member.
+
+What the group itself writes lives on the group's host: its profile, rules, roles, memberships and labels, and anything posted in the group's own name. See [Membership](/docs/membership/).
+
+## What a group's staying power depends on
+
+Two things matter most.
+
+### Its host
+
+The host holds the group's account and its records, and it's where people sign in to act as the group. Moving to another host is a design goal of [the proposal](https://tangled.org/opensocial.group/proposal) (its "Migration" section): a group would move the way any atproto account does, taking its spaces and its own records in them. Members' posts stay where they already are, on members' own servers. What the old host keeps privately wouldn't move, such as pending join requests and the moderation queue and history, and anyone acting as the group in an app would sign in for that again. That is the design, not a promise every host keeps today. See [Status](/docs/status/).
+
+### A second admin
+
+Only people whose roles allow it can change the group's settings, roles and members. If one person holds that role and loses their account or walks away, nobody else can. Give the role to at least two people.

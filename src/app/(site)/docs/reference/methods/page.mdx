@@ -1,0 +1,50 @@
+export const metadata = {
+  title: "Methods",
+  description: "The calls an app makes to a group's host, and the action each one requires.",
+}
+
+# Methods
+
+The calls an app makes to a group's host, and the action each one requires.
+
+Every method is served by the group's host and authorized against that group's roles. Each takes the group's DID as `group`. On the reference host, the caller authenticates as themselves, with service auth from their own PDS, so the host knows who is asking without holding any of their credentials.
+
+All names are under `group.opensocial`. They're published as `fyi.opensocial.*`, and an app calling a real host uses those.
+
+| Name | Requires | Purpose |
+| --- | --- | --- |
+| [`group.opensocial.updateProfile`](/reference/lexicons/group-opensocial-updateProfile/) | `group.configure` | Replace the profile. |
+| [`group.opensocial.uploadImage`](/reference/lexicons/group-opensocial-uploadImage/) | `group.configure` | Upload an avatar or banner image. |
+| [`group.opensocial.putRule`](/reference/lexicons/group-opensocial-putRule/) | `group.configure` | Create or update a rule. |
+| [`group.opensocial.deleteRule`](/reference/lexicons/group-opensocial-deleteRule/) | `group.configure` | Remove a rule. |
+| [`group.opensocial.putRole`](/reference/lexicons/group-opensocial-putRole/) | `group.configure` | Create or update a role and its grant. |
+| [`group.opensocial.deleteRole`](/reference/lexicons/group-opensocial-deleteRole/) | `group.configure` | Remove a role. Fails while any member holds it. |
+| [`group.opensocial.createSpace`](/reference/lexicons/group-opensocial-createSpace/) | `space.create` | Add a space, with its `access` record and an index entry. |
+| [`group.opensocial.updateSpace`](/reference/lexicons/group-opensocial-updateSpace/) | `space.configure` | Change a space's name in the index, or replace its `access` record. |
+| [`group.opensocial.deleteSpace`](/reference/lexicons/group-opensocial-deleteSpace/) | `space.delete` | Remove a space and its index entry. Refuses the two well-known spaces. |
+| [`group.opensocial.assignRoles`](/reference/lexicons/group-opensocial-assignRoles/) | `role.assign` | Set a member's full role set. |
+| [`group.opensocial.ejectMember`](/reference/lexicons/group-opensocial-ejectMember/) | `eject` | Remove a member and their access. |
+| [`group.opensocial.createInvite`](/reference/lexicons/group-opensocial-createInvite/) | `invite` | Write an invite into someone's own invites space. |
+| [`group.opensocial.listInvites`](/reference/lexicons/group-opensocial-listInvites/) | `invite` | Outstanding invites. |
+| [`group.opensocial.revokeInvite`](/reference/lexicons/group-opensocial-revokeInvite/) | `invite` | Retract an outstanding invite. |
+| [`group.opensocial.requestJoin`](/reference/lexicons/group-opensocial-requestJoin/) | none | Ask to join, or redeem an invite. |
+| [`group.opensocial.cancelJoinRequest`](/reference/lexicons/group-opensocial-cancelJoinRequest/) | none | Withdraw a pending join request. |
+| [`group.opensocial.leaveGroup`](/reference/lexicons/group-opensocial-leaveGroup/) | none | Leave the group. |
+| [`group.opensocial.listJoinRequests`](/reference/lexicons/group-opensocial-listJoinRequests/) | `admit` | The pending-requests queue. |
+| [`group.opensocial.admitMember`](/reference/lexicons/group-opensocial-admitMember/) | `admit` | Approve a join request. |
+| [`group.opensocial.denyJoinRequest`](/reference/lexicons/group-opensocial-denyJoinRequest/) | `admit` | Deny a join request. |
+| [`group.opensocial.listSubjects`](/reference/lexicons/group-opensocial-listSubjects/) | `mod.read` | The moderation queue. |
+| [`group.opensocial.getSubjectHistory`](/reference/lexicons/group-opensocial-getSubjectHistory/) | `mod.read` | Every event on one subject. |
+| [`group.opensocial.resolveSubject`](/reference/lexicons/group-opensocial-resolveSubject/) | `mod.resolve` | Resolve or escalate a subject, optionally with a note. |
+| [`group.opensocial.applyLabel`](/reference/lexicons/group-opensocial-applyLabel/) | `label` or `takedown` | Write a label into the subject's space. |
+| [`group.opensocial.negateLabel`](/reference/lexicons/group-opensocial-negateLabel/) | `label` or `takedown` | Negate a previously applied label. |
+
+`takedown` is needed for the labels `!hide` and `!takedown`; `label` covers the rest. Actions are explained in [Actions](/docs/reference/actions/).
+
+<Note title="The proposal names fewer methods">
+
+The proposal keeps methods for what the host stores privately (join requests and the moderation queue), for creating and deleting spaces, and for things people do as themselves. Its group methods (`createSpace`, `deleteSpace`, `listJoinRequests`, `denyJoinRequest`, `listSubjects`, `getSubjectHistory` and `resolveSubject`) are called with an OAuth session for the group DID. `requestJoin`, `cancelJoinRequest`, `leaveGroup` and `createReport` use service auth from the person's own account.
+
+Most of the rest of the table, such as changing the profile, rules, roles, memberships, `access` records, invites and labels, the proposal does by writing records directly as the group. See [Writing as the group](/docs/writing-as-the-group/). `createReport` isn't published yet.
+
+</Note>

@@ -1,99 +1,156 @@
 import Link from "next/link";
-import { GroupBadge } from "@/components/GroupBadge";
-import { Icon } from "@/components/Icon";
-import { Sky } from "@/components/sky/Sky";
-import { AUDIENCES, type Audience } from "@/content/audiences";
-import s from "./Audience.module.css";
+import type { CSSProperties } from "react";
+import { Cloud } from "@/components/cloud/Cloud";
+import { type Audience, audienceHref, TRAVELS, WAYS_IN } from "@/content/audiences";
+import s from "./audience.module.css";
 
-// One page per audience, from src/content/audiences.ts.
+// One page per audience, from src/content/audiences.ts. It opens the way the
+// door on the landing page does when you go through it: the page is the
+// door's color, with its name across the top as wide as it will go. Then the
+// story, told through one made-up group drawn as Liftoff draws them, what you
+// get, what comes along between apps, how to start, and the other door.
+
+const ON: Record<Audience["tone"], "sky" | "field" | "signal"> = {
+  sky: "sky",
+  field: "field",
+  sunrise: "signal",
+};
+
 export function AudiencePage({ audience: a }: { audience: Audience }) {
-  const others = AUDIENCES.filter((other) => other.slug !== a.slug);
+  // The other ways in: the other door, or both for the page without one.
+  const others = WAYS_IN.some((w) => w.slug === a.slug)
+    ? WAYS_IN.filter((w) => w.slug !== a.slug)
+    : WAYS_IN;
+  const word = { "--em": a.word.em, "--wdth": a.word.wdth, "--wght": a.word.wght } as CSSProperties;
 
   return (
     <>
-      <Sky size="band" className={s[a.tone]}>
-        <div className={s.hero}>
-          <div>
-            <h1 className={`display ${s.title}`}>{a.hero.title}</h1>
-            <p className={s.lede}>{a.hero.lede}</p>
-          </div>
-          <div className={s.heroGroup} aria-hidden="true">
-            <GroupBadge group={a.group} />
-          </div>
+      <header className={`${s.hero} ${s[a.tone]}`}>
+        <p className={s.word} style={word} aria-hidden="true">
+          {a.word.text}
+        </p>
+        <div className={s.heroText}>
+          <h1 className={s.title}>{a.hero.title}</h1>
+          <p className={s.lede}>{a.hero.lede}</p>
         </div>
-      </Sky>
+        <figure className={s.heroCloud}>
+          <Cloud
+            members={a.cloud.members}
+            seed={a.cloud.seed}
+            on={ON[a.tone]}
+            className={s.cloud}
+            label={`${a.group.name}, drawn as a cloud of three sheets: its members at the back, its roles in the middle, and its account in front.`}
+          />
+          <figcaption>
+            <span>{a.group.name}</span>
+            <span className={s.figNote}>{a.group.detail}. Made up, to show how it works.</span>
+          </figcaption>
+        </figure>
+      </header>
 
-      <section className={s.story}>
-        <div className="wrap">
-          <div className={`${s.head} reveal`}>
-            <h2 className={`display ${s.h2}`}>{a.story.title}</h2>
-            <p className={s.intro}>{a.story.intro}</p>
-          </div>
-          <ol className={s.beats}>
-            {a.story.beats.map((beat) => (
-              <li key={beat.title} className="reveal">
-                <span className={s.beatIcon}>
-                  <Icon name={beat.icon} size={22} />
-                </span>
-                <h3>{beat.title}</h3>
-                <p>{beat.text}</p>
-              </li>
-            ))}
-          </ol>
+      <section className={s.story} aria-labelledby="story">
+        <div className={s.storyHead}>
+          <h2 id="story" className={s.h2}>
+            {a.story.title}
+          </h2>
+          <p className={s.intro}>{a.story.intro}</p>
         </div>
+        <ol className={s.beats}>
+          {a.story.beats.map((beat, i) => (
+            <li key={beat.title}>
+              <span className={s.num} aria-hidden="true">
+                {i + 1}
+              </span>
+              <h3>{beat.title}</h3>
+              <p>{beat.text}</p>
+            </li>
+          ))}
+        </ol>
       </section>
 
-      <section className={s.gets}>
-        <div className="wrap">
-          <h2 className={`display ${s.h2} reveal`}>{a.gets.title}</h2>
-          <div className={s.getGrid}>
-            {a.gets.items.map((item) => (
-              <div key={item.title} className={`${s.get} reveal`}>
-                <Icon name={item.icon} size={24} />
-                <h3>{item.title}</h3>
-                <p>{item.text}</p>
-              </div>
-            ))}
-          </div>
-        </div>
+      <section className={s.gets} aria-labelledby="gets">
+        <h2 id="gets" className={s.h2}>
+          {a.gets.title}
+        </h2>
+        <ul className={s.getGrid}>
+          {a.gets.items.map((item) => (
+            <li key={item.title}>
+              <h3>{item.title}</h3>
+              <p>{item.text}</p>
+            </li>
+          ))}
+        </ul>
       </section>
 
-      <section className={s.start}>
-        <div className="wrap">
-          <h2 className={`display ${s.h2} reveal`}>Getting started</h2>
-          <ol className={s.startSteps}>
-            {a.start.steps.map((step) => (
-              <li key={step.title} className="reveal">
-                <h3>{step.title}</h3>
-                <p>{step.text}</p>
-                {step.href && (
-                  <Link href={step.href} className={s.stepLink}>
-                    {step.link} <Icon name="arrow" size={16} />
-                  </Link>
-                )}
-              </li>
-            ))}
-          </ol>
-          <p className={s.note}>{a.start.note}</p>
+      <section className={s.travels} aria-labelledby="travels">
+        <div className={s.travelsHead}>
+          <h2 id="travels" className={s.h2}>
+            What comes along
+          </h2>
+          <p>
+            When a group opens another app, some of it is there already and some of it isn't.{" "}
+            <Link href="/docs/what-travels/">The longer version</Link>.
+          </p>
         </div>
+        <ul className={s.travelList}>
+          {TRAVELS.map((t, i) => (
+            <li key={t.title} data-step={i}>
+              <h3>{t.title}</h3>
+              <p>{t.text}</p>
+            </li>
+          ))}
+        </ul>
       </section>
 
-      <section className={s.others}>
-        <div className="wrap">
-          <h2 className={s.othersTitle}>Who else it's for</h2>
-          <div className={s.otherGrid}>
-            {others.map((other) => (
-              <Link key={other.slug} href={`/for/${other.slug}/`} className={s.other}>
-                <span>
-                  <strong>{other.door.title}</strong>
-                  <small>{other.door.text}</small>
-                </span>
-                <Icon name="arrow" size={20} />
-              </Link>
-            ))}
-          </div>
-        </div>
+      <section className={s.start} aria-labelledby="start">
+        <h2 id="start" className={s.h2}>
+          Getting started
+        </h2>
+        <ol className={s.steps}>
+          {a.start.steps.map((step) => (
+            <li key={step.title}>
+              {step.href ? (
+                <Link href={step.href} className={s.step}>
+                  <StepBody step={step} />
+                  <span className="arrow" aria-hidden="true">
+                    →
+                  </span>
+                </Link>
+              ) : (
+                <div className={s.step}>
+                  <StepBody step={step} />
+                </div>
+              )}
+            </li>
+          ))}
+        </ol>
+        <p className={s.note}>{a.start.note}</p>
       </section>
+
+      <nav className={s.doors} aria-label="Who else it's for">
+        {others.map((o) => (
+          <Link
+            key={o.slug}
+            href={audienceHref(o)}
+            className={`${s.door} ${s[o.tone]}`}
+            style={
+              { "--em": o.word.em, "--wdth": o.word.wdth, "--wght": o.word.wght } as CSSProperties
+            }
+          >
+            <span className={s.doorLine}>{o.door.text}</span>
+            <span className={s.doorWord}>{o.door.title}</span>
+          </Link>
+        ))}
+      </nav>
     </>
+  );
+}
+
+function StepBody({ step }: { step: Audience["start"]["steps"][number] }) {
+  return (
+    <span className={s.stepBody}>
+      <span className={s.stepTitle}>{step.title}</span>
+      <span className={s.stepText}>{step.text}</span>
+    </span>
   );
 }

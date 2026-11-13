@@ -22,6 +22,10 @@ BUSY points the agent at a scaffolding tool (`busy-tools`) and a fixed list of d
 As far as this repo knows, Open Social has no starter project or CLI yet. Either one gets
 made, or the instructions pick existing atproto libraries and say how to use them.
 
+What exists now: the site serves the docs as `/llms.txt`, and the docs with every schema as
+`/llms-full.txt`, generated from the same MDX as the pages (`src/lib/llms.ts`). An agent
+could start from either.
+
 ### How does the agent get an account, and what happens to the credentials?
 
 Making a group means writing records with an atproto account. BUSY's page tells people to

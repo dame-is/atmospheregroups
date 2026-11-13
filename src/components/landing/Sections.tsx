@@ -237,7 +237,7 @@ export function Doors() {
           {AUDIENCES.map((a) => (
             <Link
               key={a.slug}
-              href={`/for/${a.slug}/`}
+              href={`/${a.slug}/`}
               className={`${s.door} reveal`}
               data-tone={a.tone}
             >
@@ -339,8 +339,8 @@ export function Closing() {
           {AUDIENCES.map((a) => (
             <Link
               key={a.slug}
-              href={`/for/${a.slug}/`}
-              className={`button ${a.slug === "friends-and-family" ? "button-primary" : "button-ghost"}`}
+              href={`/${a.slug}/`}
+              className={`button ${a.slug === "friends" ? "button-primary" : "button-ghost"}`}
             >
               {a.door.title}
             </Link>

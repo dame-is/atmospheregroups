@@ -1,0 +1,46 @@
+export const metadata = {
+  title: "Status",
+  description: "Where the proposal stands, what runs today, and what's still open, as of November 2026.",
+}
+
+# Status
+
+Where the proposal stands, what runs today, and what's still open, as of November 2026.
+
+`opensocial.group` is a proposal. The model runs end to end on a reference host and in one app, Grain, on the spaces alpha, as a prototype. It isn't frozen, and names and details may change.
+
+It isn't a feature of the Bluesky app: it's a proposed standard that any atproto app can support.
+
+## The reference implementation
+
+| Piece | What it is |
+| --- | --- |
+| Group host ([opensocial.fyi](https://opensocial.fyi)) | The reference host: a PDS for group DIDs and their spaces, the OAuth authorization server for acting as a group, and the group methods. It also has its own console for running a group, and its own group sites. |
+| [Grain](https://grain.social) | A photo app made by Chad Miller, who also builds the reference host. Group photo pools use the standard as it is, and people can start a group without leaving the app. |
+
+The reference host is one implementation of the standard. Its console and group sites are its own, and the standard defines neither.
+
+## Namespace
+
+The lexicons are published as `fyi.opensocial.*` until the `opensocial.group` domain can publish them as `group.opensocial.*`. These docs use the intended names.
+
+The records use the [proposal](https://tangled.org/opensocial.group/proposal)'s fields. Some carry optional fields of the reference host's own, which an app may ignore: a role's `bot`, a space index entry's `name`, the profile's `topics`, `location` and `languages`, and the `access` record's `people` and `writableBy`.
+
+A few names differ too. The proposal's `invites` space is published as `inbox`, and labels, which the proposal expects to become a `com.atproto` record type, are published as `label`. See [Spaces and records](/docs/reference/records/).
+
+## Open items
+
+| Item | Where it stands |
+| --- | --- |
+| Reading a public `meta` space without signing in | Waiting on the spaces protocol. Until then, the reference host's `listGroups` shows public profiles to signed-out visitors. See [Presence and discovery](/docs/presence-and-discovery/). |
+| Split read and write decisions for spaces, needed for invite inboxes | Waiting on a small permissioned-data change: anyone may write into an inbox, only its owner may read it. |
+| Reports about accounts, not only records | Waiting on each group being addressable as its own labeler. |
+| Who may get a session for the group DID | A decision in the proposal. See [Writing as the group](/docs/writing-as-the-group/). |
+| Writing memberships, `permissions` and `access` directly, and shared sessions | The proposal now describes both. The published `membership` and `permissions` schemas allow direct writes, bounded by `assignable`. The reference host also keeps its methods for the same changes. |
+| A `com.atproto` label record type | Upstream. |
+
+<Note>
+
+Building the prototype also produced host-level pieces the proposal doesn't cover: provisioning a group from an app in one call, recovery keys and deactivation. The proposal now describes creating a group and moving between hosts. The rest will be documented here as the proposal takes them up.
+
+</Note>

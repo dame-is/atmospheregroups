@@ -4,14 +4,26 @@
 // The proposal names its lexicons group.opensocial.*. The schemas on the
 // network are the reference host's, published as fyi.opensocial.*. Pages show
 // the proposal's name and say where the schema is published, as the old site
-// did. Whether these are the right schemas to show is open (docs/lexicons.md).
-// The raw JSON on each page is left as published.
+// did. The host's own extensions aren't part of the standard, so they keep
+// their published names (HOST_EXTENSIONS). Whether these are the right
+// schemas to show is open (docs/lexicons.md). The raw JSON on each page is
+// left as published.
 
 import { readdirSync, readFileSync } from "node:fs";
 import { join, relative, sep } from "node:path";
 
 export const PUBLISHED_PREFIX = "fyi.opensocial.";
 export const PROPOSAL_PREFIX = "group.opensocial.";
+
+// What the reference host serves beyond the proposal that apps need today
+// (/docs/reference/extensions/). Shown under their published names.
+export const HOST_EXTENSIONS = new Set([
+  "listGroups",
+  "getGroupAuth",
+  "getJoinRequest",
+  "provisionGroup",
+  "basePermissions",
+]);
 
 // biome-ignore lint/suspicious/noExplicitAny: lexicon defs are open-ended JSON
 export type LexDef = Record<string, any>;
@@ -53,14 +65,27 @@ export function lexiconHref(id: string): string {
   return `/reference/lexicons/${id.replaceAll(".", "-")}/`;
 }
 
+const PUBLISHED_NAME = /fyi\.opensocial\.([A-Za-z0-9]+)/g;
+
+// fyi.opensocial.role -> group.opensocial.role, anywhere in a string, except
+// for the host's extensions.
+function renameIn(text: string): string {
+  return text.replace(PUBLISHED_NAME, (whole, name: string) =>
+    HOST_EXTENSIONS.has(name) ? whole : PROPOSAL_PREFIX + name,
+  );
+}
+
 export function toDisplayId(nsid: string): string {
-  return nsid.startsWith(PUBLISHED_PREFIX)
-    ? PROPOSAL_PREFIX + nsid.slice(PUBLISHED_PREFIX.length)
-    : nsid;
+  return renameIn(nsid);
+}
+
+/** Whether a schema is one of the host's extensions rather than the standard. */
+export function isExtension(lexicon: Lexicon): boolean {
+  return lexicon.id.startsWith(PUBLISHED_PREFIX);
 }
 
 function rename<T>(value: T): T {
-  if (typeof value === "string") return value.replaceAll(PUBLISHED_PREFIX, PROPOSAL_PREFIX) as T;
+  if (typeof value === "string") return renameIn(value) as T;
   if (Array.isArray(value)) return value.map(rename) as T;
   if (value && typeof value === "object") {
     return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, rename(v)])) as T;

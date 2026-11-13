@@ -212,7 +212,7 @@ export function Liftoff() {
     const isReduced = prefersReducedMotion();
     setReduced(isReduced);
     setLive(true);
-    const family = getComputedStyle(root).getPropertyValue("--bo-flex").trim();
+    const family = getComputedStyle(root).getPropertyValue("--font-flex").trim();
     const clouds = new Clouds(canvas, {
       font: `${family ? `${family}, ` : ""}Arial, sans-serif`,
       reduced: isReduced,

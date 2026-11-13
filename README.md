@@ -23,22 +23,31 @@ It has three parts:
 
 ## Status
 
-A first designed pass. Liftoff, one of the landing page directions (see below), is the landing
-page at `/`; the other directions are kept for reference, and the first pass at a landing page
-is at `/first-pass/`. That page, the
-three audience pages (friends and family, organizers, builders) and the projects directory
-are built, with draft copy. The projects
-listed are placeholders until the team picks them. The docs are a stub that points at the
-proposal and the old docs, and no content from the old site has moved in yet.
+A first pass at the whole site in Liftoff's look. Liftoff, the landing page direction that was
+picked (see below), is the home page at `/`. Behind it:
 
-For now the site shows only the landing page, the directions and the first pass. The docs, the
-lexicon reference, the audience pages and the projects directory aren't ready, so their
-pages are parked in `src/app/(site)/_not-ready/`, which isn't a route, and their addresses
-send people to [docs.opensocial.fyi](https://docs.opensocial.fyi) instead
-(`src/app/[...notReady]/page.tsx`). The links in the landing page and the directions keep their real addresses,
-so they need no change when the pages come back. To bring a section back, move its folder
-into `src/app/(site)/`, take its addresses out of the list in that page, and add it back to
-`src/app/sitemap.ts` if it belongs there.
+- **Two ways in**, one page each, at short addresses at the top of the site: app makers
+  (`/makers/`) and community organizers (`/organizers/`), with friends and family
+  (`/friends/`) kept but out of the main nav. They used to sit under `/for/`, and those
+  addresses send people on to the new ones (`src/app/for/`). Each opens
+  in its door's color, with the door's name across the top, and follows one made-up group,
+  drawn as a cloud the way Liftoff draws them.
+- **The docs** (`/docs/`), adapted from [docs.opensocial.fyi](https://docs.opensocial.fyi),
+  which Chad Miller wrote. Each page says where it came from and credits him. They were
+  checked against the proposal and the schemas published on 2026-11-13, and the stale lines
+  the old site had (the alpha pin, "runs in production" and others) are fixed. One page is
+  new: What travels between apps (`/docs/what-travels/`), which every other page can point
+  to so none of them has to overclaim.
+- **The lexicon reference** (`/reference/lexicons/`): a page per schema, now the standard's
+  records, spaces and methods and the host's extensions (see `docs/lexicons.md`).
+- **The projects directory** (`/projects/`). The projects listed are placeholders until the
+  team picks them.
+- **`/llms.txt` and `/llms-full.txt`**: the docs as one Markdown file, and with every schema,
+  generated from the same MDX as the pages (`src/lib/llms.ts`).
+
+All the copy is a draft for Dame to rewrite. The first pass at a landing page is at
+`/first-pass/`, with the header and footer it had, and the other directions are at
+`/directions/`; both are kept for reference.
 
 ## Design directions
 
@@ -247,40 +256,60 @@ HTML, CSS and JS to `out/`, so any static host can serve it.
 
 ```
 src/app/                    routes
-  layout.tsx                fonts, header, footer, theme script
+  layout.tsx                fonts, theme script
+  site.css                  the site's tokens and type (globals.css is the older pages')
   page.tsx                  the home page: the landing page, Liftoff
-  first-pass/               the first pass at a landing page
-  directions/               the landing page directions, kept for reference
-  (site)/_not-ready/        parked until they're ready (see Status):
-    for/[slug]/             the audience pages
+  (site)/                   the site's own pages, with the running head and the foot:
+    makers/, organizers/, friends/
+                            the audience pages, from src/content/audiences.ts
     projects/               the directory
     docs/                   the docs, in MDX
     reference/lexicons/     the lexicon reference, generated from lexicons/
-  [...notReady]/            stands in at the parked pages' addresses, sending people on to
-                            docs.opensocial.fyi
-  robots.ts, sitemap.ts
+  llms.txt/, llms-full.txt/ the docs as plain Markdown, for agents
+  for/[slug]/               the audience pages' old addresses, sending people on
+  first-pass/               the first pass at a landing page, kept for reference
+  directions/               the landing page directions, kept for reference
+  not-found.tsx, robots.ts, sitemap.ts
 src/components/
-  sky/                      the day and night sky every page opens under
-  landing/                  the landing page's sections
+  site/                     running head, foot, mark, theme toggle, the frame pages sit in
+  docs/                     the docs' frame: contents, on this page, notes, prose styles
   audience/                 the audience page template
-  site/                     header, footer, logo, theme toggle
-src/content/                audiences, projects and example groups, as data
+  cloud/                    a group drawn as Liftoff's cloud, standing still, in SVG
+  LexiconDoc.tsx            one schema as a reference page
+  landing/, sky/            the first pass's sections, header, footer and sky
+src/content/                audiences, the docs' order, projects and example groups
 src/lib/site.ts             site name, URL, and whether search engines may index it
+src/lib/fonts.ts            Roboto Flex and Roboto Mono
 src/lib/lexicons.ts         loads the schemas for the reference pages
+src/lib/llms.ts             makes llms.txt and llms-full.txt from the docs' MDX
 src/mdx-components.tsx      components every MDX page gets
 lexicons.json, lexicons/    pinned lexicon schemas (see docs/lexicons.md)
 scripts/lexicons.mjs        fetches them from the network
 docs/                       notes for people working on the site
 ```
 
-Any `page.mdx` under `src/app/` is a page. Export `metadata` from it to set the title.
+Any `page.mdx` under `src/app/` is a page. Export `metadata` from it to set the title. A
+docs page also goes in `src/content/docs.ts`, which orders the sidebar, the links under
+each page and llms.txt, and says which old page it was adapted from. MDX pages get one
+component, `<Note title="...">`, for asides; code is highlighted at build time by Shiki, in
+a day and a night theme.
 
-Day and night follow the system, with a toggle in the header: by day the sky is blue with
-a sun, by night it has a moon, stars and a faint aurora. Colors and type are CSS variables
-at the top of `src/app/globals.css`. Fonts are Instrument Serif and Geist, loaded with
-`next/font`, which downloads them at build time and serves them from the site.
+The look is Liftoff's, carried through: paper and ink, the sky and the field as flat colors,
+signal orange for the one thing that matters on a screen, the twelve columns drawn as thin
+rules behind everything, and a running head ruled off underneath. One typeface, Roboto
+Flex, does everything by moving along its width and weight, with Roboto Mono for code
+only. Both are loaded with `next/font` (`src/lib/fonts.ts`), which downloads them at build
+time and serves them from the site. The giant words (each door's name, the name in the
+foot) are sized to fill the width from their measured width in em, at optical size 144.
 
-Copy for the audience pages and the projects directory is in `src/content/`.
+The tokens are in `src/app/site.css`, on `.site`, the wrapper every one of the site's own
+pages sits in (`src/components/site/SiteFrame.tsx`), because the directions kept for
+reference read some of the same names from `src/app/globals.css`. Day and night follow the
+system, with a toggle in the running head: by night the paper turns to the night sky and the
+ink to paper. Liftoff itself stays in daylight.
+
+Copy for the audience pages, the docs' order and the projects directory is in
+`src/content/`.
 
 ## Hosting
 
