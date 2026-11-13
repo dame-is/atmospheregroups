@@ -160,6 +160,12 @@ export class Pressure {
   private P = 4;
   private dsc = 0;
   private line = 14;
+  // How many lines of small print the floor shows at once.
+  private keep = SMALL_PRINT.length;
+  // Whether the box is too small for all of them.
+  private tight = false;
+  // Half the width of each notice.
+  private halves: number[] = [];
   // How wide the word is at the moment the box bursts, and how deep the
   // floor is then, before any small print has come up in it.
   private hold = 1;
@@ -217,6 +223,16 @@ export class Pressure {
     this.P = Math.max(0, -this.side.offsetLeft - this.T);
     this.dsc = Math.max(0, this.inside.offsetHeight - this.cap - 2 * this.P);
     this.line = this.lines[0]?.offsetHeight || 14;
+    this.halves = this.notices.map((el) => el.offsetWidth / 2);
+    // Every line lifts the floor by its own height, whatever the size of the
+    // box. In a small box, all of them at once would leave the word no room
+    // at all. So the floor shows as many as leave the word about half its
+    // room, the newest ones, and each one after that pushes the oldest out
+    // under it: all five on a wide screen, three on a phone. Where it can't
+    // show them all the box is tight, and the notices keep off the word too.
+    const room = this.cap + this.dsc + this.P;
+    this.keep = clamp(Math.floor((0.56 * room) / this.line), 2, SMALL_PRINT.length);
+    this.tight = this.keep < SMALL_PRINT.length;
     // The box as it is at the burst: the word at its fullest, no small print
     // counted in the floor. It's put that way only long enough to measure,
     // and put back before anything is painted.
@@ -402,13 +418,15 @@ export class Pressure {
     SMALL_PRINT.forEach((_, k) => {
       risen += easeOut(span(t, EVENTS[2 * k], EVENTS[2 * k] + 320));
     });
-    const rise = risen * this.line;
+    const rise = Math.min(risen, this.keep) * this.line;
+    const sunk = risen * this.line - rise;
     const squash = clamp(1 - rise / (this.cap + this.dsc + this.P), 0.3, 1);
 
     this.put("--stretch", stretch);
     this.put("--press", press);
     this.put("--sqy", lerp(squash, 1, snap));
     this.put("--rise", `${rise.toFixed(2)}px`);
+    this.put("--sunk", `${sunk.toFixed(2)}px`);
     this.put("--shake", shake);
     this.put("--jolt", jolt);
     this.put("--pop", pop);
@@ -456,9 +474,13 @@ export class Pressure {
         if (el.style.opacity !== "0") el.style.opacity = "0";
         return;
       }
-      // On a phone they keep nearer the box, to stay on the screen.
-      const x = wide / 2 + n.x * wide * (this.small ? 0.55 : 1);
-      const y = n.y * high;
+      // On a small box they go round its edges, off the word.
+      const [nx, ny] = this.tight ? n.edge : [n.x, n.y];
+      // The box stands in the middle of the picture. A notice goes no nearer
+      // the picture's edge than this, however wide the word has pushed.
+      const reach = Math.max(0, this.W / 2 - (this.halves[k] ?? 0) - 6);
+      const x = wide / 2 + clamp(nx * wide, -reach, reach);
+      const y = ny * high;
       let dx = 0;
       let dy = 0;
       let turn = n.turn;
@@ -470,7 +492,7 @@ export class Pressure {
         const went = this.thrown(vx / d, vy / d, 0.52, tau, shed);
         dx = went.dx;
         dy = went.dy;
-        turn += shed * (n.x >= 0 ? 1 : -1) * (110 + 40 * k);
+        turn += shed * (nx >= 0 ? 1 : -1) * (110 + 40 * k);
         alpha *= went.alpha;
       }
       const slap = lerp(1.45, 1, outBack(on, 2.2));
@@ -496,7 +518,8 @@ export class Pressure {
       const side = k - (this.lines.length - 1) / 2;
       const went = this.thrown(side * 0.5, 0.55, 0.5, tau, shed);
       el.style.transform = `translate(${n1(went.dx)}px, ${n1(went.dy)}px) rotate(${n1(side * 24 * shed)}deg)`;
-      el.style.opacity = String(went.alpha);
+      // The newest come first. Any the floor had no room for stay under it.
+      el.style.opacity = k < this.keep ? String(went.alpha) : "0";
     });
     this.tags.forEach((el, k) => {
       if (!burst) {
@@ -518,9 +541,14 @@ export class Pressure {
   // print come up in its floor.
   private shape(wide: number, rise: number, deep: number, bow: number) {
     const { T, L, P, dsc, cap } = this;
+    const within = bow * 0.8;
+    // The window's bottom edge bows down in its middle (see `sides`). It
+    // starts that much higher, so the frame is still behind the top line of
+    // small print there.
+    const lift = within * 0.55;
     return {
       out: { x0: -P - T, x1: wide + P + T, y0: -P - L, y1: cap + P + dsc + deep, bow },
-      inn: { x0: -P, x1: wide + P, y0: -P, y1: cap + P + dsc - rise, bow: bow * 0.8 },
+      inn: { x0: -P, x1: wide + P, y0: -P, y1: cap + P + dsc - rise - lift, bow: within },
     };
   }
 
@@ -529,7 +557,7 @@ export class Pressure {
   private breakUp() {
     const g = this.shape(
       this.hold,
-      SMALL_PRINT.length * this.line,
+      this.keep * this.line,
       this.deep,
       this.opts.reduced ? 0 : this.bow(1, this.full()),
     );

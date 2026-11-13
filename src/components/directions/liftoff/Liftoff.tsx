@@ -147,6 +147,7 @@ export function Liftoff() {
   const rideRef = useRef<HTMLSpanElement>(null);
   const orbitRef = useRef<HTMLDivElement>(null);
   const deckRef = useRef<HTMLDivElement>(null);
+  const doorsRef = useRef<HTMLUListElement>(null);
 
   const [part, setPart] = useState(0);
   const [paused, setPaused] = useState(false);
@@ -202,6 +203,7 @@ export function Liftoff() {
     const ride = rideRef.current;
     const orbit = orbitRef.current;
     const deck = deckRef.current;
+    const doors = doorsRef.current;
     const layers = layerRefs.current;
     if (!root || !stage || !canvas || !opening || !crate || !hold || !ride || !orbit || !deck) {
       return;
@@ -230,6 +232,23 @@ export function Liftoff() {
     let onTop = 0;
     let ready = false;
     let gone = false;
+
+    // On a touch screen each door's line is always showing, over its name.
+    // Where a door hasn't the room for both, the doors are down to their
+    // names. It's measured, not guessed from the screen's size, since it
+    // turns on how the lines wrap.
+    const always = window.matchMedia("(hover: none)");
+    const fitDoors = () => {
+      if (!doors) return;
+      delete doors.dataset.names;
+      if (!always.matches) return;
+      const crowded = Array.from(doors.children).some((door) => {
+        const line = door.querySelector('[data-door="line"]')?.getBoundingClientRect();
+        const name = door.querySelector('[data-door="name"]')?.getBoundingClientRect();
+        return line && name && line.height > 0 && line.bottom > name.top - 8;
+      });
+      if (crowded) doors.dataset.names = "";
+    };
 
     // What is behind a point at height y: the topmost layer that has come up
     // that far, or the box's own paper until the sky and the field, which
@@ -274,6 +293,7 @@ export function Liftoff() {
       clouds.place(places);
       const d = rectIn(deck, stage);
       deckY = d.y + d.h / 2;
+      fitDoors();
     };
 
     let inView = true;
@@ -638,7 +658,7 @@ export function Liftoff() {
           inert={live && part !== LAST}
         >
           <h2 className={s.waysTitle}>{WAYS_TITLE}</h2>
-          <ul className={s.doors}>
+          <ul ref={doorsRef} className={s.doors}>
             {DOORS.map((d) => (
               <li key={d.href} className={s[d.tone]}>
                 <Link
@@ -647,13 +667,19 @@ export function Liftoff() {
                   style={{ "--em": EM, "--wdth": d.wdth, "--wght": d.wght } as CSSProperties}
                   aria-label={`${d.word}. ${d.line}`}
                 >
-                  <span className={s.reveal}>
+                  <span className={s.reveal} data-door="line">
                     <span className={s.doorLine}>{d.line}</span>
                     <span className={s.go} aria-hidden="true">
                       Read more <span className={s.arrow}>→</span>
                     </span>
                   </span>
-                  <span className={s.word}>{d.word}</span>
+                  <span className={s.word} data-door="name">
+                    {d.word}
+                  </span>
+                  {/* On a phone the arrow stands in the door's corner. */}
+                  <span className={`${s.arrow} ${s.corner}`} aria-hidden="true">
+                    →
+                  </span>
                 </Link>
               </li>
             ))}

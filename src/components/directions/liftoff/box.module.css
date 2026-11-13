@@ -164,6 +164,11 @@
     "wght" 560;
 }
 
+/* Where the floor shows only its newest lines, the oldest go out under it. */
+.more p:last-child {
+  margin-bottom: calc(-1 * var(--sunk, 0px));
+}
+
 .side {
   top: calc(-1 * (var(--P) + var(--L)));
   bottom: calc(-1 * (var(--P) + var(--dsc)));
@@ -275,6 +280,10 @@
 
   .floor {
     font-size: 10px;
+  }
+
+  .more p {
+    padding-block: 1px;
   }
 }
 

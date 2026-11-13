@@ -710,6 +710,12 @@
   transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
+/* The arrow a door has in its corner on a phone, where "Read more" hasn't
+   the room. */
+.doors .corner {
+  display: none;
+}
+
 .word {
   grid-column: 1 / -1;
   grid-row: 2;
@@ -748,12 +754,17 @@
   }
 }
 
-/* On a touch screen the line is always showing. */
+/* On a touch screen the line is always showing, unless a door hasn't the
+   room for it over its name (Liftoff.tsx measures that). */
 @media (hover: none) {
   .reveal {
     opacity: 1;
     transform: none;
   }
+}
+
+.doors[data-names] .reveal {
+  display: none;
 }
 
 /* The standard itself, on the paper under the doors, beside the controls. */
@@ -1008,18 +1019,33 @@
   }
 
   /* The words wrap here: the longer one takes two rows. 4.4em is room for
-     "App makers" on one. */
+     "App makers" on one, beside the arrow in the door's corner. */
   .door {
-    --fs: min(calc((100cqw - 2 * var(--m) - 8px) / 4.4), 9.4cqh);
-    grid-template-columns: minmax(0, 1fr);
-    gap: 12px;
+    --fs: min(calc((100cqw - 2 * var(--m) - 46px) / 4.4), 9.4cqh);
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 12px 8px;
     padding-top: 14px;
   }
 
+  /* Only the line is over the name. "Read more" is down to its arrow, which
+     stands in the corner, on the name's last line. */
   .reveal {
-    grid-column: 1;
-    gap: 10px;
+    grid-column: 1 / -1;
     padding-top: 0;
+  }
+
+  .go {
+    display: none;
+  }
+
+  .doors .corner {
+    display: inline-grid;
+    grid-column: 2;
+    grid-row: 2;
+    align-self: end;
+    width: 30px;
+    height: 30px;
+    font-size: 14px;
   }
 
   .doorLine {
@@ -1027,6 +1053,7 @@
   }
 
   .word {
+    grid-column: 1;
     white-space: normal;
     line-height: 0.86;
   }
