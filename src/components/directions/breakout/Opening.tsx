@@ -1,6 +1,7 @@
 "use client";
 
 import shared from "./breakout.module.css";
+import { BOX } from "./copy";
 import { Letters } from "./Letters";
 import s from "./opening.module.css";
 import { easeIn, easeInOut, easeOut, setVars, span, useScene } from "./useScene";
@@ -62,8 +63,9 @@ export function Box() {
 
 // FriendCorp's box with the word shut in it, and the sky and the field that
 // come in behind it once it's open. It reads its sizes (--fs, --T and the
-// rest) and how far open it is (--lift, --stretch and the rest) from whatever
-// it stands in: here the stage in opening.module.css, and in Liftoff its own.
+// rest) and how far open it is (--lift, --stretch and the rest) from the
+// stage in opening.module.css. Liftoff has a box of its own (liftoff/Box.tsx),
+// which bursts where this one is opened.
 export function Crate() {
   return (
     <div className={s.wrap}>
@@ -74,14 +76,11 @@ export function Crate() {
         <Letters text="Groups" className={s.l} />
       </div>
       <div className={s.top} aria-hidden="true">
-        <span>FriendCorp</span>
-        <span className={s.group}>Overdue Book Club</span>
+        <span>{BOX.app}</span>
+        <span className={s.group}>{BOX.group}</span>
       </div>
       <div className={s.bottom}>
-        <p>
-          © FriendCorp Inc. All rights reserved. Members may not leave. Posts, photos and member
-          lists belong to FriendCorp. Export is not available.
-        </p>
+        <p>{BOX.small}</p>
       </div>
       <div className={`${s.side} ${s.left}`} aria-hidden="true" />
       <div className={`${s.side} ${s.right}`} aria-hidden="true" />

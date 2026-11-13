@@ -105,9 +105,9 @@ groups. The friends and family page is still in `AUDIENCES`, and the first pass,
 Thread, Commons and Daylight still offer all three.
 
 Liftoff (`/directions/liftoff/`, `src/components/directions/liftoff/`) is Breakout and Orbit
-as one page. From Breakout it takes the poster: the box that opens onto sky and field, one
-big statement to a screen, the grid, the type that moves along its width and weight, and the
-two doors. From Orbit it takes the way the page is read and who is in the picture. It plays
+as one page. From Breakout it takes the poster: FriendCorp's box with sky and field behind
+it, one big statement to a screen, the grid, the type that moves along its width and weight,
+and the two doors. From Orbit it takes the way the page is read and who is in the picture. It plays
 on its own like a set of stories, in six parts. The head's bottom rule is cut into six
 pieces that fill as each part plays, with each part's name under its piece on wide screens.
 Tap or click the right of the picture to skip ahead and the left to go back, or hold to
@@ -120,31 +120,55 @@ The groups are in it, as clouds on one canvas over all six parts (`clouds.ts`), 
 carry on from one statement to the next. Nobody is drawn one by one. Each cloud is three
 sheets of cut paper standing on one base: the back sheet is the group's members, the middle
 one its roles, and the front one, with a ringed dot on it, its account. A bigger group is a
-bigger cloud. First they're shut in the box with the word, out of sight, while the word
-pushes at the walls a little harder each time. When the box opens they rise out of it in
-ink, and as the sky and the field close in behind them they take their groups' own colors
-and float in the sky, each with its name under it (seven of them on a wide screen, five on
-a phone). That is where the page goes from black and white to color. Then the other groups
-step back and Overdue Book Club carries on alone: held still under "No more starting
-over.", with a note on each thing its account holds pointing at the sheet that stands for
-it, and a dashed line round the cloud for its rules; riding along the band of app names in
-"Surf the web, together."; and beside the numbers, with the apps going round it as they do
-in Orbit. A sheet swells a little as its note comes on, and again as its number lands. A
-cloud is drawn by what's behind it: ink on paper, its group's color on the opening's sky,
-and paper on the sky and the field of the later parts. So as one part comes up over another
-a cloud changes where the edge crosses it, and so do the controls and the parts' names. The
-story stops on the two doors, with the standard's links and the controls on the paper under
-them, and the page goes on to Breakout's ending.
+bigger cloud.
 
-Liftoff has no wording of its own. Its first two parts say what Orbit's first two chapters
+First they're shut in the box with the word, out of sight. Liftoff's box is its own (`Box.tsx`,
+run by `pressure.ts`), and where Breakout's is opened, this one bursts. While the first part
+plays, FriendCorp makes the box worse: a line of small print comes up in its floor, then a
+notice is stuck over it, and so on, sooner each time. The word has less room with each one, so
+it puts on weight and pushes harder and faster, and the box swells. The frame is one drawing,
+not four walls, so all four sides bow out together. A small box, as on a phone or a tablet,
+hasn't the room for all of it: its floor shows only the newest lines, three of them on a phone,
+each new one pushing the oldest out under it, and the notices go round the edges of the box, so
+the word can still be read (`edge` in `liftoff/copy.ts`). When the story moves on, the frame
+cracks, holds still for an instant and bursts into ten pieces, which are thrown off the screen
+with the small print and the notices. The sky and the field open out from the horizon in the
+same moment, which is where the page goes from black and white to color, and the word runs out
+to its full width. Then the clouds rise out of where the box was, one after another, in their
+groups' own colors, and float in the sky, each with its name under it (seven of them on a wide
+screen, five on a phone). All of it is worked out from one clock, so going back to the first
+part runs the burst backward and shuts the group in again, and skipping ahead early runs
+through what's left of the squeeze first.
+
+After that the other groups step back and Overdue Book Club carries on alone: held still
+under "No more starting over.", with a note on each thing its account holds pointing at the
+sheet that stands for it, and a dashed line round the cloud for its rules; riding along the
+band of app names in "Surf the web, together."; and beside the numbers, with the apps going
+round it as they do in Orbit. A sheet swells a little as its note comes on, and again as its
+number lands. A cloud is drawn by what's behind it: ink on paper, its group's color on the
+opening's sky, and paper on the sky and the field of the later parts. So as one part comes
+up over another a cloud changes where the edge crosses it, and so do the controls and the
+parts' names. The story stops on the two doors, with the standard's links and the controls
+on the paper under them, and the page goes on to Breakout's ending.
+
+A cloud's sheets aren't stuck together. The two in front sway a little, trail behind when
+the cloud moves and lean toward a mouse over the picture, and each sheet gets a touch bigger
+and smaller in its own time, so a cloud has some depth to it.
+
+Most of Liftoff's wording is borrowed. Its first two parts say what Orbit's first two chapters
 say, its statements and doors are Breakout's, and the note under the numbers is the title of
-Orbit's third chapter, so a line changed in `breakout/copy.ts` or `orbit/data.ts` changes
-here too. It also uses Breakout's box (`Crate` in its `Opening.tsx`), frame and typeface, and
-Orbit's groups and app icons (`orbit/glyph.ts`). On a short phone the sentence under each
-statement gives way so the picture keeps its room, and the doors are down to their names.
-With reduced motion it doesn't play by itself and nothing moves: the same controls step
-through six still pictures. Without scripts the six parts stand in the page one after
-another, with the group already out.
+Orbit's third chapter, so a line changed in `breakout/copy.ts` or `orbit/data.ts` changes here
+too. The names on the box and its own small print are Breakout's as well (`BOX` in
+`breakout/copy.ts`). What Liftoff adds is what FriendCorp does to the box: the lines of small
+print and the notices in `liftoff/copy.ts`, which are drafts. It also uses Breakout's frame and
+typeface, and Orbit's groups and app icons (`orbit/glyph.ts`). On a phone each door has an
+arrow in its corner in place of "Read more", with its line over its name. On a touch screen
+that line is always showing, so the page measures whether each door has the room for it, and
+where one hasn't, both doors are down to their names. On a short phone the sentence under each
+statement gives way too, so the picture keeps its room. With reduced motion it doesn't play by
+itself and nothing moves: the same controls step through six still pictures, the first of them
+the box at its worst, with all its small print and notices on it. Without scripts the six parts
+stand in the page one after another, with the group already out.
 
 The directions follow one made-up group, Overdue Book Club (`src/content/groups.ts` says
 how to rename it). In Flight it has its own picture, a library book with a clock on it,

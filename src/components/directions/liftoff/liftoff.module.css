@@ -218,16 +218,16 @@
 
 /* ------------------------------------------- parts one and two: the box */
 
-/* The box is Breakout's (Crate, in its Opening.tsx). These are the sizes it
+/* The box is Liftoff's own (Box.tsx, box.module.css). These are the sizes it
    reads: wall thickness, lid height, inner padding, how wide the word ends
-   up, and the word's width at full stretch, in em. The script sets how far
-   open it is. */
+   up, and the word's width at full stretch, in em. The script writes how
+   far along it is: the squeeze, and then the burst (pressure.ts). */
 .open {
-  --lift: 0;
   --stretch: 0;
-  --fly: 0;
+  --press: 0;
   --open: 0;
   --light: 0;
+  --before: 1;
   --cap: 0;
   --T: clamp(10px, 1.3vw, 19px);
   --L: 24px;
@@ -263,7 +263,7 @@
   z-index: 2;
 }
 
-/* The two parts' words share one place: the first leaves as the lid lifts,
+/* The two parts' words share one place: the first leaves as the box gives,
    the second arrives once the group is out. */
 .say {
   grid-area: 1 / 1;
@@ -275,8 +275,8 @@
 
 .before {
   color: var(--ink);
-  opacity: calc(1 - var(--lift) * 1.4);
-  transform: translateY(calc(var(--lift) * -16px));
+  opacity: var(--before);
+  transform: translateY(calc((1 - var(--before)) * -16px));
 }
 
 .after {
@@ -710,6 +710,12 @@
   transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
+/* The arrow a door has in its corner on a phone, where "Read more" hasn't
+   the room. */
+.doors .corner {
+  display: none;
+}
+
 .word {
   grid-column: 1 / -1;
   grid-row: 2;
@@ -748,12 +754,17 @@
   }
 }
 
-/* On a touch screen the line is always showing. */
+/* On a touch screen the line is always showing, unless a door hasn't the
+   room for it over its name (Liftoff.tsx measures that). */
 @media (hover: none) {
   .reveal {
     opacity: 1;
     transform: none;
   }
+}
+
+.doors[data-names] .reveal {
+  display: none;
 }
 
 /* The standard itself, on the paper under the doors, beside the controls. */
@@ -1008,18 +1019,33 @@
   }
 
   /* The words wrap here: the longer one takes two rows. 4.4em is room for
-     "App makers" on one. */
+     "App makers" on one, beside the arrow in the door's corner. */
   .door {
-    --fs: min(calc((100cqw - 2 * var(--m) - 8px) / 4.4), 9.4cqh);
-    grid-template-columns: minmax(0, 1fr);
-    gap: 12px;
+    --fs: min(calc((100cqw - 2 * var(--m) - 46px) / 4.4), 9.4cqh);
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 12px 8px;
     padding-top: 14px;
   }
 
+  /* Only the line is over the name. "Read more" is down to its arrow, which
+     stands in the corner, on the name's last line. */
   .reveal {
-    grid-column: 1;
-    gap: 10px;
+    grid-column: 1 / -1;
     padding-top: 0;
+  }
+
+  .go {
+    display: none;
+  }
+
+  .doors .corner {
+    display: inline-grid;
+    grid-column: 2;
+    grid-row: 2;
+    align-self: end;
+    width: 30px;
+    height: 30px;
+    font-size: 14px;
   }
 
   .doorLine {
@@ -1027,6 +1053,7 @@
   }
 
   .word {
+    grid-column: 1;
     white-space: normal;
     line-height: 0.86;
   }
@@ -1085,11 +1112,10 @@
   }
 
   .open {
-    --lift: 1;
     --stretch: 1;
-    --fly: 1;
     --open: 1;
     --light: 1;
+    --before: 0;
     --cap: 1;
   }
 

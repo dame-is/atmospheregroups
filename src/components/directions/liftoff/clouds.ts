@@ -3,9 +3,13 @@
 // and its apps. Nobody is drawn one by one. A group is a cloud of three
 // sheets of cut paper standing on one base: the back sheet is its members,
 // the middle one its roles, and the front one, with a ringed dot on it, its
-// account. Here they act out Breakout's statements. They rise out of the box
-// and float in the sky, then the book club holds still, rides along the band
-// of apps, and has the apps go round it.
+// account. Here they act out Breakout's statements. When the box bursts they
+// rise out of it, one after another, and float in the sky. Then the book club
+// holds still, rides along the band of apps, and has the apps go round it.
+//
+// The sheets are not stuck together. The two in front sway a little on their
+// own, trail behind when the cloud moves, and lean toward a mouse over the
+// picture, the front one most, so a cloud has some depth to it.
 //
 // No libraries. The page runs the clock and calls step(); this only knows
 // where every cloud should be and draws it.
@@ -44,8 +48,8 @@ export type Ground = "paper" | "open" | "sky" | "field" | "none";
 export interface Beat {
   /** The slide showing, from 0. */
   scene: number;
-  /** How far out of the box the group is, 0 to 1. */
-  out: number;
+  /** Whether the box has burst and the clouds are out. */
+  released: boolean;
   /** How far the slide's own animation has run, 0 to 1. */
   play: number;
   /** How far through its time on screen the slide is, 0 to 1. */
@@ -117,16 +121,26 @@ interface Group {
   hh: number;
   hue: number;
   seed: number;
-  // How hard it is pulled to its place, and when it leaves the box, 0 to 1.
-  k: number;
+  // How long after the box bursts it leaves, in seconds, how long it has
+  // been out, and where it left from.
   delay: number;
   out: boolean;
+  age: number;
+  fx: number;
+  fy: number;
   x: number;
   y: number;
-  vx: number;
-  vy: number;
   s: number;
   a: number;
+  // Where it was a frame ago, and how fast it's going, smoothed.
+  lx: number;
+  ly: number;
+  ux: number;
+  uy: number;
+  // How far its front sheet leans across, and how far the two in front
+  // have sunk behind the back one.
+  lean: number;
+  sink: number;
   // Its place in the sky.
   sx: number;
   sy: number;
@@ -160,10 +174,12 @@ const FIELD = "#14864a";
 const WIDE = [0, 1, 3, 2, 4, 5, 6];
 const NARROW = [0, 1, 3, 2, 6];
 
-// How far out of the box the group is when the clouds start to leave, and
-// how long, in seconds, the last of them takes to follow the first.
-const RELEASE = 0.4;
-const SPREAD = 1.3;
+// In seconds: how long each cloud leaves after the one before, how long one
+// takes to float up to its place, and how long after the first has left
+// their names come on.
+const STAGGER = 0.092;
+const LIFT = 1.4;
+const NAMED = 1.7;
 
 // The two sheets in front of the back one: how big each is beside it, and
 // how far across it stands, as a share of the cloud's width. And how far the
@@ -173,6 +189,8 @@ const SHEETS = [
   { k: 0.52, dx: 0.15 },
 ] as const;
 const FADE = [0.58, 0.3] as const;
+// How much of a cloud's lean each of the two takes: the front one all of it.
+const LEAN = [0.45, 1] as const;
 // How much a sheet swells as its note or its number lands, and a cloud at rest.
 const SWELL = 0.07;
 const REST = [0, 0, 0];
@@ -187,6 +205,10 @@ const smooth = (a: number, b: number, v: number) => {
 };
 const approach = (v: number, target: number, rate: number, dt: number) =>
   v + (target - v) * (1 - Math.exp(-rate * dt));
+const easeOut = (t: number) => 1 - (1 - t) ** 3;
+const outQuint = (t: number) => 1 - (1 - clamp(t)) ** 5;
+// Past its mark and back.
+const outBack = (t: number, more: number) => 1 + (more + 1) * (t - 1) ** 3 + more * (t - 1) ** 2;
 // A rise and a fall, once, as something goes from 0 to 1.
 const bump = (u: number) => (u > 0 && u < 1 ? Math.sin(Math.PI * u) : 0);
 
@@ -362,11 +384,12 @@ function outline(g: Group, s: number, pad: number, t: number): Outline {
   return { arcs, base: -cy * unit + pad };
 }
 
-// Adds an outline to the path: as it is, or shrunk by `k` toward its base
-// and moved `dx` across, which is how the smaller sheets stand in front.
-function trace(c: CanvasRenderingContext2D, o: Outline, k = 1, dx = 0) {
-  const dy = o.base * (1 - k);
-  c.moveTo(o.arcs[0].x * k + dx, o.base);
+// Adds an outline to the path: as it is, or shrunk by `k` toward its base,
+// moved `dx` across and `sink` down, which is how the smaller sheets stand
+// in front.
+function trace(c: CanvasRenderingContext2D, o: Outline, k = 1, dx = 0, sink = 0) {
+  const dy = o.base * (1 - k) + sink;
+  c.moveTo(o.arcs[0].x * k + dx, o.base + sink);
   for (const q of o.arcs) c.arc(q.x * k + dx, q.y * k + dy, q.r * k, q.a0, q.a1);
   c.closePath();
 }
@@ -416,6 +439,10 @@ export class Clouds {
   // How far each sheet of the book club's cloud is swollen: the back one for
   // its members, the middle one for its roles, the front one for its account.
   private swell = [0, 0, 0];
+  // Where a mouse is over the picture, across it from the middle, -0.5 to
+  // 0.5, and how far the sheets have leaned toward it.
+  private pointer = 0;
+  private toward = 0;
 
   constructor(canvas: HTMLCanvasElement, opts: Options) {
     const ctx = canvas.getContext("2d");
@@ -448,6 +475,12 @@ export class Clouds {
     this.layout();
   }
 
+  // Where a mouse is over the picture, measured from its middle: -0.5 at the
+  // left edge, 0.5 at the right. The sheets lean toward it.
+  point(x: number) {
+    this.pointer = clamp(x, -0.5, 0.5);
+  }
+
   // ------------------------------------------------------------------ build
 
   private build(tier: string) {
@@ -472,16 +505,22 @@ export class Clouds {
         hh: 0,
         hue: HUES[i % HUES.length],
         seed: r() * TAU,
-        k: 0.8 + r() * 0.4,
         // The book club first, then the rest in turn.
-        delay: (i / Math.max(1, picks.length - 1)) * 0.8,
+        delay: i * STAGGER,
         out: false,
+        age: LIFT,
+        fx: 0,
+        fy: 0,
         x: 0,
         y: 0,
-        vx: 0,
-        vy: 0,
         s: 0.1,
         a: 0,
+        lx: 0,
+        ly: 0,
+        ux: 0,
+        uy: 0,
+        lean: 0,
+        sink: 0,
         sx: 0,
         sy: 0,
       };
@@ -608,10 +647,14 @@ export class Clouds {
     return clamp((most - (this.small ? 8 : 14)) / (g.hw * REACH), 0.5, this.small ? 1.6 : 1.75);
   }
 
-  // Where the account is on a cloud: in the middle of its front sheet.
+  // Where the account is on a cloud: in the middle of its front sheet,
+  // wherever that has leaned to.
   private account(g: Group) {
     const front = SHEETS[1];
-    return { x: g.x + front.dx * g.hw * 2 * g.s, y: g.y + g.hh * g.s * (1 - front.k) };
+    return {
+      x: g.x + front.dx * g.hw * 2 * g.s + g.lean,
+      y: g.y + g.hh * g.s * (1 - front.k) + g.sink,
+    };
   }
 
   // How big the ring round the account is. On a small cloud it's no bigger
@@ -635,14 +678,15 @@ export class Clouds {
     if (!snap && !b.held) this.t += dt;
     const scene = b.scene;
 
-    // The clouds leave the box once it has started to open.
-    const released = scene > 1 || (scene === 1 && b.out > RELEASE);
+    // The clouds leave the box once it has burst.
+    const released = scene > 1 || (scene === 1 && b.released);
     if (!released) this.since = 0;
     else if (!b.held) this.since += dt;
 
     const ease = (cur: number, to: number, rate = 3.2) => (snap ? to : approach(cur, to, rate, dt));
     const v = this.v;
-    v.sky = ease(v.sky, scene === 1 && (snap || this.since > SPREAD + 1) ? 1 : 0, 3);
+    v.sky = ease(v.sky, scene === 1 && (snap || this.since > NAMED) ? 1 : 0, 3);
+    this.toward = ease(this.toward, this.pointer, 3.5);
     v.hold = ease(v.hold, scene === 2 ? 1 : 0, 4);
     v.ride = ease(v.ride, scene === 3 ? 1 : 0, 4);
     v.orbit = ease(v.orbit, scene === 4 ? 1 : 0, 4);
@@ -665,8 +709,6 @@ export class Clouds {
     // Clouds. Shut in, they wait in the upper part of the box.
     const boxX = P.box.x + P.box.w / 2;
     const boxY = P.box.y + P.box.h * 0.35;
-    const f = dt * 60;
-    const damp = 0.8 ** f;
     this.groups.forEach((g, i) => {
       let tx = g.sx;
       let ty = g.sy;
@@ -699,24 +741,29 @@ export class Clouds {
           ty = P.orbit.y + P.orbit.h / 2;
         }
       }
-      const should = snap ? scene >= 1 : released && this.since >= g.delay * SPREAD;
+      const should = snap ? scene >= 1 : released && this.since >= g.delay;
       if (snap) {
         g.out = should;
         g.x = tx;
         g.y = ty;
         g.s = s;
         g.a = should ? a : 0;
+        g.lean = 0;
+        g.sink = 0;
         return;
       }
       if (b.held) return;
       if (should && !g.out) {
-        // Out of the box: small, from inside it, with a push up and away.
+        // Out of the burst box: small, from behind the top of the word.
         g.out = true;
-        g.x = boxX + (g.sx - boxX) * 0.1;
-        g.y = boxY;
-        g.s = this.skyScale * 0.14;
-        g.vx = (g.sx - boxX) * 0.012;
-        g.vy = -5 - g.k * 3;
+        g.age = 0;
+        g.fx = boxX + (g.sx - boxX) * 0.34;
+        g.fy = P.box.y + P.box.h * 0.22;
+        g.x = g.fx;
+        g.y = g.fy;
+        g.lx = g.x;
+        g.ly = g.y;
+        g.s = this.skyScale * 0.1;
       } else if (!should && g.out) {
         g.out = false;
       }
@@ -729,24 +776,45 @@ export class Clouds {
         return;
       }
       if (scene === 1) {
-        // Floating: pulled to its place on a spring, and drifting round it.
+        // Floating: it drifts a little round its place.
         tx += Math.sin(this.t * 0.13 + g.seed) * 4 * s;
         ty += Math.sin(this.t * 0.21 + g.seed * 2) * 3;
-        const k = 0.02 * g.k;
-        g.vx = (g.vx + (tx - g.x) * k * f) * damp;
-        g.vy = (g.vy + (ty - g.y) * k * f) * damp;
-        g.x += g.vx * f;
-        g.y += g.vy * f;
-        g.s = approach(g.s, s, 2.6, dt);
+        g.age += dt;
+        if (g.age < LIFT) {
+          // On its way up: a quick lift and a long float, up faster than
+          // across, and a little over its size before it settles.
+          g.x = lerp(g.fx, tx, easeOut(clamp(g.age / 1.15)));
+          g.y = lerp(g.fy, ty, outQuint(g.age / LIFT));
+          g.s = s * lerp(0.1, 1, outBack(clamp(g.age / 0.76), 1.5));
+          g.a = clamp(g.age / 0.11);
+        } else {
+          g.x = approach(g.x, tx, 3, dt);
+          g.y = approach(g.y, ty, 3, dt);
+          g.s = approach(g.s, s, 2.6, dt);
+          g.a = approach(g.a, a, 6, dt);
+        }
       } else {
         const rate = scene === 3 ? 5 : 2.8;
+        g.age = LIFT;
         g.x = approach(g.x, tx, rate, dt);
         g.y = approach(g.y, ty, rate, dt);
         g.s = approach(g.s, s, 2.8, dt);
-        g.vx = 0;
-        g.vy = 0;
+        g.a = approach(g.a, a, 5, dt);
       }
-      g.a = approach(g.a, a, scene === 1 ? 6 : 5, dt);
+
+      // Its sheets: the two in front sway a little on their own, trail
+      // behind as it moves, and lean toward a mouse over the picture. On
+      // the way up they sink back behind the one at the back.
+      const width = g.hw * 2 * g.s;
+      const step = Math.max(dt, 0.001);
+      g.ux = approach(g.ux, (g.x - g.lx) / step, 9, dt);
+      g.uy = approach(g.uy, (g.y - g.ly) / step, 9, dt);
+      g.lx = g.x;
+      g.ly = g.y;
+      const sway = Math.sin(this.t * 0.37 + g.seed * 1.3) * 0.014 * width;
+      const lean = sway - g.ux * 0.05 + this.toward * 0.07 * width;
+      g.lean = clamp(lean, -0.075 * width, 0.075 * width);
+      g.sink = clamp(-g.uy * 0.03, 0, g.hh * g.s * 0.18);
     });
 
     // Apps: they arrive one by one once the last of the numbers lands.
@@ -889,8 +957,16 @@ export class Clouds {
     c.clip();
     SHEETS.forEach((sheet, n) => {
       const o = outline(g, g.s, 0, this.t + (n + 1) * 2.3);
+      // Each a touch bigger and smaller in its own time, as if breathing.
+      const breath = 1 + 0.012 * Math.sin(this.t * 0.5 + n * 2.1 + g.seed);
       c.beginPath();
-      trace(c, o, sheet.k * (1 + SWELL * swell[n + 1]), sheet.dx * width);
+      trace(
+        c,
+        o,
+        sheet.k * breath * (1 + SWELL * swell[n + 1]),
+        sheet.dx * width + LEAN[n] * g.lean,
+        LEAN[n] * g.sink,
+      );
       c.fillStyle = n ? body : mix(body, far, FADE[1]);
       c.fill();
     });
@@ -899,8 +975,8 @@ export class Clouds {
     // The account. Out in the opening's sky it's a hole in the cloud; after
     // that it's the orange full stop, ringed in what's behind the cloud.
     const front = SHEETS[1];
-    const x = front.dx * width;
-    const y = g.hh * g.s * (1 - front.k);
+    const x = front.dx * width + g.lean;
+    const y = g.hh * g.s * (1 - front.k) + g.sink;
     const r = this.ring(g) * (1 + 0.25 * swell[2]);
     let dot = COLORS[SIGNAL];
     if (ground === "open") dot = behind;
@@ -954,8 +1030,12 @@ export class Clouds {
       this.account(g),
       { x: g.x + tallest.x + tallest.r * 0.35, y: g.y + tallest.y - tallest.r * 0.55 },
       {
-        x: g.x + (shoulder.x - shoulder.r * 0.2) * middle.k + middle.dx * width,
-        y: g.y + (shoulder.y - shoulder.r * 0.25) * middle.k + back.base * (1 - middle.k),
+        x: g.x + (shoulder.x - shoulder.r * 0.2) * middle.k + middle.dx * width + LEAN[0] * g.lean,
+        y:
+          g.y +
+          (shoulder.y - shoulder.r * 0.25) * middle.k +
+          back.base * (1 - middle.k) +
+          LEAN[0] * g.sink,
       },
       {
         x: g.x + corner.x + Math.cos(0.85) * corner.r,
@@ -1017,7 +1097,8 @@ export class Clouds {
     c.translate(g.x, g.y);
     c.beginPath();
     SHEETS.forEach((sheet, n) => {
-      trace(c, outline(g, g.s, 0, this.t + (n + 1) * 2.3), sheet.k, sheet.dx * width);
+      const o = outline(g, g.s, 0, this.t + (n + 1) * 2.3);
+      trace(c, o, sheet.k, sheet.dx * width + LEAN[n] * g.lean, LEAN[n] * g.sink);
     });
     c.clip();
     c.translate(-g.x, -g.y);

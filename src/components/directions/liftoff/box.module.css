@@ -1,0 +1,299 @@
+/* Liftoff's box. It reads its sizes (--fs, --T and the rest) from the slide
+   it stands in (.open in liftoff.module.css), and how far along everything
+   is from what pressure.ts writes there: --stretch, --press, --open and the
+   rest. */
+
+/* The word sets the size of the box. Under pressure the whole box shakes,
+   and it takes the knock when it bursts. */
+.box {
+  position: relative;
+  display: inline-block;
+  translate: calc(var(--shake, 0) * 1px) calc(var(--jolt, 0) * 1px);
+}
+
+/* Squashed by the small print coming up under it, and run a little over
+   its full width as it bursts out. */
+.word {
+  position: relative;
+  z-index: 3;
+  display: block;
+  font-size: var(--fs);
+  line-height: 1;
+  white-space: nowrap;
+  text-box: trim-both cap alphabetic;
+  transform-origin: 50% 0;
+  transform: scale(var(--pop, 1), var(--sqy, 1));
+  color: color-mix(in oklab, var(--ink), var(--paper) calc(var(--light, 0) * 100%));
+}
+
+@supports not (text-box: trim-both cap alphabetic) {
+  .word {
+    line-height: 0.7;
+  }
+}
+
+.l {
+  /* The middle letters push first, the ends follow. */
+  --t: clamp(0, calc((var(--stretch, 0) - var(--d) * 0.25) / 0.75), 1);
+  font-variation-settings:
+    "wdth" calc(25 + (var(--wEnd) - 25) * var(--t)),
+    /* Under pressure the letters put on weight where they stand. */ "wght"
+    calc(480 + 520 * max(var(--t), var(--press, 0) * 0.8));
+}
+
+/* The frame, drawn as one piece: its window under the word, its rim over it. */
+.pane,
+.rim {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1px;
+  height: 1px;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.pane {
+  z-index: 1;
+}
+
+.pane path {
+  fill: var(--paper-2);
+  opacity: var(--inside, 1);
+}
+
+.rim {
+  z-index: 4;
+}
+
+.whole,
+.shards path {
+  fill: var(--ink);
+}
+
+.cracks path {
+  fill: none;
+  stroke: var(--paper);
+  stroke-width: 1.6;
+}
+
+/* In pieces once it has burst, and whole until then. */
+.box[data-burst] .whole,
+.box[data-burst] .cracks,
+.box:not([data-burst]) .shards {
+  display: none;
+}
+
+/* The four planks of Breakout's box. They are the frame until the script is
+   running, so the box doesn't show up late. After that they only carry what
+   is written on them, and say how big the frame is. */
+.inside {
+  position: absolute;
+  z-index: 1;
+  inset: calc(-1 * var(--P)) calc(-1 * var(--P)) calc(-1 * (var(--P) + var(--dsc)));
+  background: var(--paper-2);
+}
+
+.lid,
+.floor,
+.side {
+  position: absolute;
+  z-index: 4;
+  background: var(--ink);
+  color: rgb(241 238 230 / 0.78);
+}
+
+/* As wide as the box, until it bursts: then they keep the width they had,
+   and the word widens without them. */
+.lid,
+.floor {
+  left: calc(50% - var(--hold, 100%) / 2 - var(--P) - var(--T));
+  width: calc(var(--hold, 100%) + 2 * (var(--P) + var(--T)));
+  box-sizing: border-box;
+  padding: 0 calc(var(--T) + 3px);
+}
+
+/* The lid carries the name of the app, and of the group inside it. */
+.lid {
+  bottom: calc(100% + var(--P));
+  height: var(--L);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1em;
+  font-size: 13px;
+  line-height: 1;
+  font-variation-settings:
+    "wdth" 100,
+    "wght" 560;
+  white-space: nowrap;
+}
+
+/* The floor comes up as small print is added to it. */
+.floor {
+  top: calc(100% + var(--P) + var(--dsc) - var(--rise, 0px));
+  min-height: var(--T);
+  padding-block: 8px 9px;
+  font-size: 12px;
+  line-height: 1.3;
+}
+
+.own {
+  margin: 0;
+  font-variation-settings:
+    "wdth" 100,
+    "wght" 440;
+  text-wrap: pretty;
+}
+
+/* New lines come in over the old ones, so the floor grows upward. */
+.more {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  height: var(--rise, 0px);
+  overflow: clip;
+}
+
+.more p {
+  margin: 0;
+  color: var(--paper);
+  white-space: nowrap;
+  font-variation-settings:
+    "wdth" 100,
+    "wght" 560;
+}
+
+/* Where the floor shows only its newest lines, the oldest go out under it. */
+.more p:last-child {
+  margin-bottom: calc(-1 * var(--sunk, 0px));
+}
+
+.side {
+  top: calc(-1 * (var(--P) + var(--L)));
+  bottom: calc(-1 * (var(--P) + var(--dsc)));
+  width: var(--T);
+}
+
+.left {
+  right: calc(100% + var(--P));
+}
+
+.right {
+  left: calc(100% + var(--P));
+}
+
+.box[data-live] .side,
+.box[data-live] .inside {
+  visibility: hidden;
+}
+
+.box[data-live] .lid,
+.box[data-live] .floor {
+  background: none;
+}
+
+/* Blown off, each line of small print and each name on the lid is a strip
+   of its own. */
+.box[data-burst] .more {
+  overflow: visible;
+}
+
+.box[data-burst] .more p {
+  width: max-content;
+  background: var(--ink);
+  box-shadow: 0 0 0 0.3em var(--ink);
+}
+
+.box[data-burst] .lid span {
+  background: var(--ink);
+  box-shadow: 0 0 0 0.45em var(--ink);
+}
+
+/* A notice stuck over the box. */
+.notice {
+  position: absolute;
+  z-index: 5;
+  margin: 0;
+  padding: 0.5em 0.7em 0.55em;
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: 0 0 0 1.5px var(--ink);
+  font-size: clamp(11px, 1.2cqw, 15px);
+  line-height: 1.05;
+  font-variation-settings:
+    "wdth" 100,
+    "wght" 660;
+  white-space: nowrap;
+  opacity: 0;
+}
+
+/* Open sky above the word, a field below it. The horizon is the baseline,
+   and they open out from it. */
+.sky,
+.field {
+  position: absolute;
+  z-index: 0;
+  left: 50%;
+  width: 100cqw;
+  margin-left: -50cqw;
+  height: 100cqh;
+  transform: scaleY(var(--open, 0));
+}
+
+.sky {
+  bottom: 0;
+  background: var(--sky);
+  transform-origin: 50% 100%;
+}
+
+.field {
+  top: 100%;
+  background: var(--field);
+  transform-origin: 50% 0;
+}
+
+@media (max-width: 1180px) {
+  /* The floor's own small print needs more room than the box has here. The
+     lines that come up in it are short, and stay. */
+  .floor {
+    padding-block: 0;
+  }
+
+  .own {
+    display: none;
+  }
+
+  .more p {
+    padding-block: 2px;
+  }
+}
+
+@media (max-width: 560px) {
+  .lid {
+    font-size: 12px;
+  }
+
+  .group {
+    display: none;
+  }
+
+  .floor {
+    font-size: 10px;
+  }
+
+  .more p {
+    padding-block: 1px;
+  }
+}
+
+/* Without scripts the box can't burst: the group is shown already out. */
+@media (scripting: none) {
+  .inside,
+  .lid,
+  .floor,
+  .side,
+  .notice {
+    display: none;
+  }
+}
