@@ -5,9 +5,9 @@ import { DIRECTIONS, href } from "./list";
 // The list of landing page directions: just their numbers and names, so the
 // page can be sent to someone to try them. The top picks come first, at full
 // size; the rest follow in a smaller, quieter list. Breakout has a row of its
-// own with a link to each of its versions, Scroll and Autoplay. It's the
-// site's home for now, at /, until one is picked, and stays at /directions/
-// after that.
+// own with a link to each of its versions, Scroll and Autoplay. It was the
+// site's home until Liftoff was picked; now it's at /directions/ only, linked
+// from nowhere, to keep the directions to hand for reference.
 export function DirectionsIndex() {
   const picks = DIRECTIONS.filter((d) => d.pick);
   const others = DIRECTIONS.filter((d) => !d.pick);

@@ -23,18 +23,19 @@ It has three parts:
 
 ## Status
 
-A first designed pass. Until a landing page direction is picked, the home page lists the
-directions (see below); the first pass at a landing page is at `/first-pass/`. That page, the
+A first designed pass. Liftoff, one of the landing page directions (see below), is the landing
+page at `/`; the other directions are kept for reference, and the first pass at a landing page
+is at `/first-pass/`. That page, the
 three audience pages (friends and family, organizers, builders) and the projects directory
 are built, with draft copy. The projects
 listed are placeholders until the team picks them. The docs are a stub that points at the
 proposal and the old docs, and no content from the old site has moved in yet.
 
-For now the site shows only the landing page directions and the first pass. The docs, the
+For now the site shows only the landing page, the directions and the first pass. The docs, the
 lexicon reference, the audience pages and the projects directory aren't ready, so their
 pages are parked in `src/app/(site)/_not-ready/`, which isn't a route, and their addresses
 send people to [docs.opensocial.fyi](https://docs.opensocial.fyi) instead
-(`src/app/[...notReady]/page.tsx`). The links in the directions keep their real addresses,
+(`src/app/[...notReady]/page.tsx`). The links in the landing page and the directions keep their real addresses,
 so they need no change when the pages come back. To bring a section back, move its folder
 into `src/app/(site)/`, take its addresses out of the list in that page, and add it back to
 `src/app/sitemap.ts` if it belongs there.
@@ -42,8 +43,11 @@ into `src/app/(site)/`, take its addresses out of the list in that page, and add
 ## Design directions
 
 Seven explorations for the landing page live at `/directions/`, each in its own folder under
-`src/app/directions/` and `src/components/directions/`, with a switcher pinned to the bottom
-of each. The top picks come first: Breakout, Orbit, Liftoff and Flight. Liftoff is Breakout
+`src/app/directions/` and `src/components/directions/`. Liftoff was picked, so it's the landing
+page at `/` too; the rest are kept for reference. Each used to have a switcher pinned to its
+bottom (`src/components/directions/DirectionsBar.tsx`). It's hidden now: the directions' layout
+(`src/app/directions/layout.tsx`) doesn't render it, and the list at `/directions/` is the way
+between them. What follows says how it works, for when it comes back. The top picks come first: Breakout, Orbit, Liftoff and Flight. Liftoff is Breakout
 and Orbit as one page, so it sits after the two it's made from, and its label is 1+2 where
 the others have a number. Thread, Commons and Daylight
 follow, set back a step: on the switcher a rule comes before them and they're dimmer, with
@@ -64,13 +68,11 @@ reader: Pause, how far along the chat is and Skip while it plays, then what to d
 Replay once it's over. At the end the conversation dims behind the three pages, so they're
 what's left to look at; scrolling back up brings it back. On a phone the chat is set a size
 smaller than on a desktop.
-They're sketches with placeholder copy, kept out of the sitemap and marked noindex. For now
-the home page, `/`, shows the same list as `/directions/`
-(`src/components/directions/DirectionsIndex.tsx`): the directions' labels and names, and
-Breakout's two versions, and nothing else, so it can be sent to someone to try them. It's marked noindex too, and links
-nowhere else on the site; the first pass is reached by its address for now. Once a
-direction is picked, it becomes the landing page at `/`, and
-the list stays at `/directions/`.
+They're sketches with placeholder copy, kept out of the sitemap and marked noindex. The list
+at `/directions/` (`src/components/directions/DirectionsIndex.tsx`) has the directions' labels
+and names, and Breakout's two versions, and nothing else. It was the home page until Liftoff
+was picked. Nothing links to it now, and it's marked noindex too; it and the first pass are
+reached by their addresses.
 
 Breakout comes in two versions, Scroll and Autoplay, and both are on the switcher and the
 list. On the switcher Breakout is one pill with a button for each version, and the one you're
@@ -104,8 +106,10 @@ first Orbit, app makers' door is hung with the apps and community organizers' wi
 groups. The friends and family page is still in `AUDIENCES`, and the first pass, Flight,
 Thread, Commons and Daylight still offer all three.
 
-Liftoff (`/directions/liftoff/`, `src/components/directions/liftoff/`) is Breakout and Orbit
-as one page. From Breakout it takes the poster: FriendCorp's box with sky and field behind
+Liftoff (`/`, and `/directions/liftoff/` among the directions;
+`src/components/directions/liftoff/`) is Breakout and Orbit as one page. It's the landing page,
+and its controls sit as far up from the bottom as the margin is in from the sides, since
+there's no switcher under them. From Breakout it takes the poster: FriendCorp's box with sky and field behind
 it, one big statement to a screen, the grid, the type that moves along its width and weight,
 and the two doors. From Orbit it takes the way the page is read and who is in the picture. It plays
 on its own like a set of stories, in six parts. The head's bottom rule is cut into six
@@ -244,9 +248,9 @@ HTML, CSS and JS to `out/`, so any static host can serve it.
 ```
 src/app/                    routes
   layout.tsx                fonts, header, footer, theme script
-  page.tsx                  the home page: for now, the list of directions
+  page.tsx                  the home page: the landing page, Liftoff
   first-pass/               the first pass at a landing page
-  directions/               the landing page directions
+  directions/               the landing page directions, kept for reference
   (site)/_not-ready/        parked until they're ready (see Status):
     for/[slug]/             the audience pages
     projects/               the directory

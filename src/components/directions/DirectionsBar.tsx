@@ -8,6 +8,8 @@ import { DIRECTIONS, href, isAt } from "./list";
 
 // A small switcher pinned to the bottom of every direction, to flip
 // between them and back to the list. The list itself doesn't need it.
+// Hidden for now, since Liftoff was picked: the directions' layout doesn't
+// render it (src/app/directions/layout.tsx).
 // The top picks come first. A rule sets the rest apart, and they're drawn a
 // step quieter until you're on one. Breakout carries its two versions, Scroll
 // and Autoplay, so either can be opened from anywhere.
