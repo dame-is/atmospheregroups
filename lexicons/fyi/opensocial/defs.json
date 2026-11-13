@@ -1,24 +1,26 @@
 {
   "id": "fyi.opensocial.defs",
   "defs": {
-    "file": {
+    "link": {
       "type": "object",
       "required": [
-        "path",
-        "file"
+        "url"
       ],
       "properties": {
-        "file": {
-          "type": "blob",
-          "maxSize": 5000000
-        },
-        "path": {
+        "url": {
           "type": "string",
-          "maxLength": 256,
-          "description": "Where it is among the rest: `events/calendar.html`."
+          "format": "uri",
+          "maxLength": 2048,
+          "description": "An http or https address."
+        },
+        "title": {
+          "type": "string",
+          "maxLength": 640,
+          "description": "What it is, as the group puts it.",
+          "maxGraphemes": 64
         }
       },
-      "description": "One file of what a site, a channel or a template is made of, by its path there: a page, a script, a stylesheet, JSON (a lexicon), an image or a font. What it is served as follows its path's extension."
+      "description": "A place on the web where the group is: its site, a chat, a calendar."
     },
     "action": {
       "type": "string",
@@ -39,6 +41,42 @@
         "group.configure"
       ]
     },
+    "roleId": {
+      "type": "string",
+      "format": "record-key",
+      "maxLength": 512,
+      "description": "The rkey of a role record in the group's members space."
+    },
+    "roleRef": {
+      "type": "object",
+      "required": [
+        "role"
+      ],
+      "properties": {
+        "role": {
+          "type": "string",
+          "maxLength": 64
+        }
+      },
+      "description": "A role, by its id: the record key of a fyi.opensocial.role record."
+    },
+    "audience": {
+      "type": "object",
+      "required": [
+        "role"
+      ],
+      "properties": {
+        "role": {
+          "type": "string",
+          "maxLength": 64,
+          "description": "A role id, or public for anyone signed in.",
+          "knownValues": [
+            "public"
+          ]
+        }
+      },
+      "description": "Who may read or write a space: a role, by its id, or everyone signed in."
+    },
     "roleView": {
       "type": "object",
       "required": [
@@ -56,25 +94,41 @@
         "name": {
           "type": "string"
         },
+        "default": {
+          "type": "boolean",
+          "description": "Granted to members who join through requestJoin."
+        },
         "description": {
           "type": "string"
         }
       }
     },
-    "actorLink": {
+    "scopeRef": {
       "type": "object",
       "required": [
-        "url"
+        "scope"
       ],
       "properties": {
-        "url": {
+        "scope": {
           "type": "string",
-          "format": "uri"
-        },
-        "title": {
-          "type": "string"
+          "maxLength": 400
         }
-      }
+      },
+      "description": "An OAuth scope, as a permission or permission set is written."
+    },
+    "topicRef": {
+      "type": "object",
+      "required": [
+        "topic"
+      ],
+      "properties": {
+        "topic": {
+          "type": "string",
+          "maxLength": 640,
+          "maxGraphemes": 64
+        }
+      },
+      "description": "A topic the group is about."
     },
     "actorView": {
       "type": "object",
@@ -82,87 +136,21 @@
         "did"
       ],
       "properties": {
-        "bot": {
-          "type": "boolean",
-          "description": "In the group the view is of, one of their roles says its people are bots: an account that acts on its own, not a person."
-        },
         "did": {
           "type": "string",
           "format": "did"
         },
-        "links": {
-          "type": "array",
-          "items": {
-            "ref": "#actorLink",
-            "type": "ref"
-          },
-          "description": "The links on their profile in the group, in order."
-        },
-        "avatar": {
-          "type": "string",
-          "format": "uri",
-          "description": "Served renderably by the host: at /img/actor/{did}/{cid}; or their picture in the group, from its members space, through getSpaceBlob, for whoever may read it."
-        },
         "handle": {
           "type": "string",
-          "format": "handle"
-        },
-        "pronouns": {
-          "type": "string"
-        },
-        "description": {
-          "type": "string"
-        },
-        "displayName": {
-          "type": "string"
+          "format": "handle",
+          "description": "The handle their DID document names; missing when it names none or cannot be read."
         },
         "canCreateGroup": {
           "type": "boolean",
           "description": "Only on the caller's own view, from getActor: whether this host lets them start a group (createGroup)."
         }
       },
-      "description": "A person, as a view names them: their handle from their DID document, and their name, words about themselves and face from their profile in the group the view is of, or else the Bluesky profile in their own repo, or Grain's for somebody with none."
-    },
-    "eventView": {
-      "type": "object",
-      "required": [
-        "type",
-        "createdAt"
-      ],
-      "properties": {
-        "val": {
-          "type": "string"
-        },
-        "note": {
-          "type": "string"
-        },
-        "type": {
-          "type": "string",
-          "knownValues": [
-            "report",
-            "label",
-            "negate",
-            "resolve",
-            "escalate",
-            "note",
-            "eject"
-          ]
-        },
-        "actor": {
-          "type": "string",
-          "format": "did"
-        },
-        "reason": {
-          "type": "string"
-        },
-        "createdAt": {
-          "type": "string",
-          "format": "datetime"
-        },
-        "reasonType": {
-          "type": "string"
-        }
-      }
+      "description": "A person, as a view names them: their DID, and the handle their DID document names, when it can be read."
     },
     "groupRule": {
       "type": "object",
@@ -172,13 +160,18 @@
       ],
       "properties": {
         "rkey": {
-          "type": "string"
+          "type": "string",
+          "format": "record-key"
         },
         "text": {
-          "type": "string"
+          "type": "string",
+          "maxLength": 20000,
+          "maxGraphemes": 2000
         },
         "title": {
-          "type": "string"
+          "type": "string",
+          "maxLength": 1000,
+          "maxGraphemes": 100
         },
         "createdAt": {
           "type": "string",
@@ -190,9 +183,7 @@
       "type": "object",
       "required": [
         "did",
-        "handle",
-        "meta",
-        "members"
+        "handle"
       ],
       "properties": {
         "did": {
@@ -217,11 +208,11 @@
         },
         "avatar": {
           "type": "string",
-          "description": "CID of the avatar blob; the host serves it at /img/{did}/avatar."
+          "description": "CID of the avatar blob; the host serves it at /img/{did}/{cid}, to whoever may see the profile."
         },
         "banner": {
           "type": "string",
-          "description": "CID of the banner blob; the host serves it at /img/{did}/banner."
+          "description": "CID of the banner blob; the host serves it at /img/{did}/{cid}, to whoever may see the profile."
         },
         "handle": {
           "type": "string",
@@ -234,16 +225,15 @@
         "topics": {
           "type": "array",
           "items": {
-            "type": "string",
-            "maxLength": 640,
-            "maxGraphemes": 64
+            "ref": "#topicRef",
+            "type": "ref"
           },
           "maxLength": 10,
           "description": "What it's about, a few words each, as the group puts it: climbing, choir, renters' union."
         },
         "address": {
           "type": "string",
-          "description": "The hostname this host serves the group's site at: one label under its handle domain, set when the group is made or arrives. Its handle, until the group takes one of its own."
+          "description": "The group's address here: one label under this host's handle domain, set when the group is made or arrives. Its handle, until the group takes one of its own."
         },
         "members": {
           "type": "string",
@@ -267,8 +257,8 @@
         "languages": {
           "type": "array",
           "items": {
-            "type": "string",
-            "format": "language"
+            "ref": "#languageRef",
+            "type": "ref"
           },
           "maxLength": 5,
           "description": "The languages it uses, as BCP 47 tags: en, pl, sl."
@@ -287,13 +277,14 @@
         "displayName": {
           "type": "string"
         }
-      }
+      },
+      "description": "A group as a list shows it. To a caller not signed in, only its did and handle."
     },
     "spaceView": {
       "type": "object",
       "required": [
         "uri",
-        "type"
+        "spaceType"
       ],
       "properties": {
         "uri": {
@@ -303,41 +294,91 @@
         "name": {
           "type": "string"
         },
-        "type": {
-          "type": "string",
-          "format": "nsid"
+        "grants": {
+          "type": "array",
+          "items": {
+            "ref": "#spaceGrant",
+            "type": "ref"
+          },
+          "description": "The scopes each role is granted there, when the viewer may read the space."
         },
         "people": {
           "type": "array",
           "items": {
-            "type": "string",
-            "format": "did"
+            "ref": "#accountRef",
+            "type": "ref"
           },
           "description": "For chosen people: who they are, when the viewer is one of them. Only they read it or write in it."
         },
-        "readableBy": {
-          "type": "array",
-          "items": {
-            "type": "string"
-          },
-          "description": "The space's read gate, when the viewer may read the space."
+        "public": {
+          "type": "boolean",
+          "description": "Whether anyone signed in may read it, when the viewer may read the space."
+        },
+        "spaceType": {
+          "type": "string",
+          "format": "nsid"
         },
         "writableBy": {
           "type": "array",
           "items": {
-            "type": "string"
-          },
-          "description": "Who may write there in their own name, when the viewer may read the space. Absent is any member."
-        },
-        "credentialScopes": {
-          "type": "array",
-          "items": {
-            "ref": "fyi.opensocial.access#roleScopes",
+            "ref": "#audience",
             "type": "ref"
           },
-          "description": "What each role may write there as the group, when the viewer may read the space."
+          "description": "Who may write there in their own name, when the viewer may read the space. Absent is every member whose roles grant read."
         }
       }
+    },
+    "accountRef": {
+      "type": "object",
+      "required": [
+        "did"
+      ],
+      "properties": {
+        "did": {
+          "type": "string",
+          "format": "did"
+        }
+      },
+      "description": "An account, by its DID."
+    },
+    "ejectEvent": {
+      "type": "object",
+      "properties": {},
+      "description": "The subject's membership was deleted."
+    },
+    "groupGrant": {
+      "type": "object",
+      "required": [
+        "role",
+        "scopes",
+        "assignable"
+      ],
+      "properties": {
+        "role": {
+          "ref": "fyi.opensocial.defs#roleId",
+          "type": "ref"
+        },
+        "scopes": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 2000,
+            "minLength": 1
+          },
+          "maxLength": 100,
+          "description": "OAuth scopes, one per item. May include permission sets. `repo:` scopes are the public-repo collections holders may write as the group."
+        },
+        "assignable": {
+          "type": "array",
+          "items": {
+            "ref": "fyi.opensocial.defs#roleId",
+            "type": "ref"
+          },
+          "maxLength": 100,
+          "description": "Roles holders may grant or revoke, and whose holders they may eject."
+        }
+      },
+      "description": "Scopes a role is granted across the group, and the roles its holders may assign."
     },
     "inviteView": {
       "type": "object",
@@ -350,6 +391,11 @@
         "uri": {
           "type": "string",
           "format": "at-uri"
+        },
+        "actor": {
+          "ref": "#actorView",
+          "type": "ref",
+          "description": "Whom it invites, with their handle where it can be read: on listInvites."
         },
         "invitee": {
           "type": "string",
@@ -368,6 +414,39 @@
         }
       }
     },
+    "joinPolicy": {
+      "type": "string",
+      "description": "open admits anyone; approval queues a join request; invite requires an invitation. An invitation admits its recipient under any policy.",
+      "knownValues": [
+        "open",
+        "approval",
+        "invite"
+      ]
+    },
+    "labelEvent": {
+      "type": "object",
+      "required": [
+        "uri",
+        "val"
+      ],
+      "properties": {
+        "uri": {
+          "type": "string",
+          "format": "at-uri",
+          "description": "The label record."
+        },
+        "val": {
+          "type": "string",
+          "maxLength": 128,
+          "minLength": 1
+        },
+        "deleted": {
+          "type": "boolean",
+          "default": false
+        }
+      },
+      "description": "A label record was written or deleted."
+    },
     "memberView": {
       "type": "object",
       "required": [
@@ -382,10 +461,101 @@
         "roles": {
           "type": "array",
           "items": {
-            "type": "string"
+            "ref": "#roleRef",
+            "type": "ref"
           }
         }
       }
+    },
+    "spaceGrant": {
+      "type": "object",
+      "required": [
+        "role",
+        "scopes"
+      ],
+      "properties": {
+        "role": {
+          "type": "string",
+          "format": "record-key",
+          "maxLength": 512,
+          "description": "A role id: the record key of a fyi.opensocial.role record."
+        },
+        "scopes": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 2000,
+            "minLength": 1
+          },
+          "maxLength": 100,
+          "description": "OAuth scopes, one per item: space scopes, read against this space. One granting read lets the role read the space; one naming collections lets it write those as the group here."
+        }
+      },
+      "description": "Scopes a role is granted in one space."
+    },
+    "joinRequest": {
+      "type": "object",
+      "required": [
+        "member",
+        "createdAt"
+      ],
+      "properties": {
+        "actor": {
+          "ref": "#actorView",
+          "type": "ref",
+          "description": "Who is asking, as a view names them."
+        },
+        "member": {
+          "type": "string",
+          "format": "did"
+        },
+        "message": {
+          "type": "string",
+          "maxLength": 20000,
+          "maxGraphemes": 2000
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "datetime"
+        }
+      },
+      "description": "A request to join, waiting in the host."
+    },
+    "languageRef": {
+      "type": "object",
+      "required": [
+        "language"
+      ],
+      "properties": {
+        "language": {
+          "type": "string",
+          "format": "language"
+        }
+      },
+      "description": "A language the group uses."
+    },
+    "reportEvent": {
+      "type": "object",
+      "required": [
+        "reasonType"
+      ],
+      "properties": {
+        "rule": {
+          "type": "string",
+          "format": "at-uri",
+          "description": "A rule in the group's meta space."
+        },
+        "reason": {
+          "type": "string",
+          "maxLength": 20000,
+          "maxGraphemes": 2000
+        },
+        "reasonType": {
+          "ref": "com.atproto.moderation.defs#reasonType",
+          "type": "ref"
+        }
+      },
+      "description": "Someone reported the subject."
     },
     "roleBinding": {
       "type": "object",
@@ -402,7 +572,8 @@
         "scopes": {
           "type": "array",
           "items": {
-            "type": "string"
+            "ref": "#scopeRef",
+            "type": "ref"
           },
           "description": "The role's grant as the permissions record has it."
         },
@@ -416,40 +587,59 @@
         "assignable": {
           "type": "array",
           "items": {
-            "type": "string",
-            "maxLength": 64
+            "ref": "#roleRef",
+            "type": "ref"
           }
         },
         "repoCollections": {
           "type": "array",
           "items": {
-            "type": "string"
+            "ref": "#collectionRef",
+            "type": "ref"
           },
           "description": "The public-repo collections holders may write as the group; `*` for any."
         }
       },
       "description": "What one role may do, as the host reads its grant."
     },
+    "statusEvent": {
+      "type": "object",
+      "required": [
+        "status"
+      ],
+      "properties": {
+        "note": {
+          "type": "string",
+          "maxLength": 20000,
+          "maxGraphemes": 2000
+        },
+        "status": {
+          "ref": "fyi.opensocial.defs#subjectStatus",
+          "type": "ref"
+        }
+      },
+      "description": "A moderator set the subject's status, optionally with a note."
+    },
     "subjectView": {
       "type": "object",
       "required": [
         "subject",
         "status",
-        "createdAt"
+        "createdAt",
+        "updatedAt",
+        "reportCount"
       ],
       "properties": {
         "status": {
-          "type": "string",
-          "knownValues": [
-            "open",
-            "escalated",
-            "resolved"
-          ]
+          "ref": "fyi.opensocial.defs#subjectStatus",
+          "type": "ref"
         },
         "subject": {
-          "type": "string",
-          "format": "uri",
-          "description": "A record's at-uri, or an account's DID."
+          "refs": [
+            "fyi.opensocial.defs#accountSubject",
+            "fyi.opensocial.defs#recordSubject"
+          ],
+          "type": "union"
         },
         "createdAt": {
           "type": "string",
@@ -460,11 +650,8 @@
           "format": "datetime"
         },
         "reportCount": {
-          "type": "integer"
-        },
-        "lastReportedAt": {
-          "type": "string",
-          "format": "datetime"
+          "type": "integer",
+          "minimum": 0
         }
       }
     },
@@ -479,7 +666,8 @@
         "roles": {
           "type": "array",
           "items": {
-            "type": "string"
+            "ref": "#roleRef",
+            "type": "ref"
           }
         },
         "member": {
@@ -494,7 +682,7 @@
           "description": "The union of actions across the viewer's roles: what the host would let them do."
         },
         "request": {
-          "ref": "#joinRequestView",
+          "ref": "#joinRequest",
           "type": "ref",
           "description": "The viewer's own pending request to join, when they are not a member and have one."
         },
@@ -504,6 +692,90 @@
         }
       },
       "description": "The requesting account's standing in the group. Only present for authed requests."
+    },
+    "accessConfig": {
+      "type": "object",
+      "required": [
+        "grants"
+      ],
+      "properties": {
+        "grants": {
+          "type": "array",
+          "items": {
+            "ref": "#spaceGrant",
+            "type": "ref"
+          },
+          "maxLength": 100
+        },
+        "public": {
+          "type": "boolean",
+          "default": false
+        },
+        "writableBy": {
+          "type": "array",
+          "items": {
+            "ref": "#audience",
+            "type": "ref"
+          },
+          "maxLength": 50,
+          "description": "Who may write into the space in their own name, when not every member whose roles grant read: role ids, or 'public' for anyone signed in. Absent or empty is every such member."
+        }
+      },
+      "description": "Contents of an access record."
+    },
+    "collectionRef": {
+      "type": "object",
+      "required": [
+        "collection"
+      ],
+      "properties": {
+        "collection": {
+          "type": "string",
+          "maxLength": 317
+        }
+      },
+      "description": "A collection of records, by its NSID, or * for any."
+    },
+    "recordSubject": {
+      "type": "object",
+      "required": [
+        "uri"
+      ],
+      "properties": {
+        "cid": {
+          "type": "string",
+          "format": "cid",
+          "description": "A specific version. Omit for the record as a whole."
+        },
+        "uri": {
+          "type": "string",
+          "format": "at-uri",
+          "description": "A record in one of the group's spaces."
+        }
+      },
+      "description": "A record, as a moderation subject."
+    },
+    "subjectStatus": {
+      "enum": [
+        "open",
+        "escalated",
+        "resolved"
+      ],
+      "type": "string",
+      "description": "Where a subject stands in the moderation queue."
+    },
+    "accountSubject": {
+      "type": "object",
+      "required": [
+        "did"
+      ],
+      "properties": {
+        "did": {
+          "type": "string",
+          "format": "did"
+        }
+      },
+      "description": "An account, as a moderation subject."
     },
     "groupViewBasic": {
       "type": "object",
@@ -531,7 +803,7 @@
         },
         "address": {
           "type": "string",
-          "description": "The hostname this host serves the group's site at: one label under its handle domain, set when the group is made or arrives. Its handle, until the group takes one of its own."
+          "description": "The group's address here: one label under this host's handle domain, set when the group is made or arrives. Its handle, until the group takes one of its own."
         },
         "displayName": {
           "type": "string"
@@ -552,42 +824,69 @@
         }
       }
     },
-    "joinRequestView": {
+    "labelerPolicies": {
       "type": "object",
       "required": [
-        "did",
-        "createdAt"
+        "labelValues"
       ],
       "properties": {
-        "did": {
+        "labelValues": {
+          "type": "array",
+          "items": {
+            "ref": "com.atproto.label.defs#labelValue",
+            "type": "ref"
+          },
+          "description": "The label values it applies."
+        },
+        "labelValueDefinitions": {
+          "type": "array",
+          "items": {
+            "ref": "com.atproto.label.defs#labelValueDefinition",
+            "type": "ref"
+          },
+          "description": "Its own label values, defined."
+        }
+      }
+    },
+    "moderationEvent": {
+      "type": "object",
+      "required": [
+        "id",
+        "createdAt",
+        "event"
+      ],
+      "properties": {
+        "id": {
           "type": "string",
-          "format": "did"
+          "maxLength": 512,
+          "minLength": 1
         },
-        "actor": {
-          "ref": "#actorView",
-          "type": "ref",
-          "description": "Who is asking, as a view names them."
-        },
-        "invite": {
-          "type": "string",
-          "format": "at-uri"
-        },
-        "message": {
-          "type": "string"
+        "event": {
+          "refs": [
+            "fyi.opensocial.defs#reportEvent",
+            "fyi.opensocial.defs#statusEvent",
+            "fyi.opensocial.defs#labelEvent",
+            "fyi.opensocial.defs#ejectEvent"
+          ],
+          "type": "union"
         },
         "createdAt": {
           "type": "string",
           "format": "datetime"
+        },
+        "createdBy": {
+          "type": "string",
+          "format": "did",
+          "description": "Hosts may withhold this to protect reporters and moderators."
         }
-      }
+      },
+      "description": "One event in the host's private moderation history."
     },
     "groupViewDetailed": {
       "type": "object",
       "required": [
         "did",
-        "handle",
-        "meta",
-        "members"
+        "handle"
       ],
       "properties": {
         "did": {
@@ -603,6 +902,15 @@
           "type": "string",
           "format": "space-ref"
         },
+        "links": {
+          "type": "array",
+          "items": {
+            "ref": "#link",
+            "type": "ref"
+          },
+          "maxLength": 5,
+          "description": "Where else the group is, as its profile lists them."
+        },
         "rules": {
           "type": "array",
           "items": {
@@ -613,11 +921,11 @@
         },
         "avatar": {
           "type": "string",
-          "description": "CID of the avatar blob; the host serves it at /img/{did}/avatar."
+          "description": "CID of the avatar blob; the host serves it at /img/{did}/{cid}, to whoever may see the profile."
         },
         "banner": {
           "type": "string",
-          "description": "CID of the banner blob; the host serves it at /img/{did}/banner."
+          "description": "CID of the banner blob; the host serves it at /img/{did}/{cid}, to whoever may see the profile."
         },
         "handle": {
           "type": "string",
@@ -630,9 +938,8 @@
         "topics": {
           "type": "array",
           "items": {
-            "type": "string",
-            "maxLength": 640,
-            "maxGraphemes": 64
+            "ref": "#topicRef",
+            "type": "ref"
           },
           "maxLength": 10,
           "description": "What it's about, a few words each, as the group puts it: climbing, choir, renters' union."
@@ -643,7 +950,7 @@
         },
         "address": {
           "type": "string",
-          "description": "The hostname this host serves the group's site at: one label under its handle domain, set when the group is made or arrives. Its handle, until the group takes one of its own."
+          "description": "The group's address here: one label under this host's handle domain, set when the group is made or arrives. Its handle, until the group takes one of its own."
         },
         "members": {
           "type": "string",
@@ -662,8 +969,8 @@
         "languages": {
           "type": "array",
           "items": {
-            "type": "string",
-            "format": "language"
+            "ref": "#languageRef",
+            "type": "ref"
           },
           "maxLength": 5,
           "description": "The languages it uses, as BCP 47 tags: en, pl, sl."
@@ -681,6 +988,11 @@
         },
         "displayName": {
           "type": "string"
+        },
+        "memberCount": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "How many are in it. Present only when the viewer may read the members space, whose members listMembers gives a page at a time."
         }
       },
       "description": "A group in full, as the viewer may see it. Profile fields and rules are present only when the viewer may read the meta space."

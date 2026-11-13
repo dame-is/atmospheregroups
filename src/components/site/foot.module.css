@@ -1,0 +1,186 @@
+/* The foot: ink, whatever the time of day, with the name across it. */
+
+.foot {
+  --foot-ink: light-dark(#121211, #05070f);
+  --foot-paper: #f1eee6;
+  position: relative;
+  z-index: 1;
+  container-type: inline-size;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(40px, 7vw, 96px);
+  padding: clamp(44px, 6vw, 72px) var(--m) 20px;
+  background: var(--foot-ink);
+  color: var(--foot-paper);
+  font-size: 15px;
+  line-height: 1.4;
+}
+
+.foot ::selection {
+  background: var(--signal);
+  color: #121211;
+}
+
+.top {
+  display: grid;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  row-gap: 36px;
+}
+
+.about {
+  grid-column: 1 / span 3;
+  display: grid;
+  align-content: start;
+  gap: 12px;
+  padding: 0 24px 0 6px;
+}
+
+.about p {
+  margin: 0;
+  max-width: 28ch;
+  color: rgb(241 238 230 / 0.78);
+}
+
+.about .brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--foot-paper);
+  font-size: 17px;
+  font-variation-settings:
+    "wdth" 151,
+    "wght" 820;
+}
+
+.about .draft {
+  color: rgb(241 238 230 / 0.5);
+  font-size: 13.5px;
+}
+
+.col {
+  grid-column: span 3;
+  padding-left: 6px;
+}
+
+.col:nth-of-type(1) {
+  grid-column: 7 / span 2;
+}
+
+.col:nth-of-type(2) {
+  grid-column: 9 / span 2;
+}
+
+.col:nth-of-type(3) {
+  grid-column: 11 / span 2;
+}
+
+.col h2 {
+  margin: 0 0 14px;
+  font-size: 15px;
+  font-weight: 400;
+  color: rgb(241 238 230 / 0.5);
+  font-variation-settings:
+    "wdth" 100,
+    "wght" 480;
+}
+
+.col ul {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.col a {
+  display: inline-block;
+  padding: 5px 0;
+  text-decoration: none;
+  transition: font-variation-settings 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+  font-variation-settings:
+    "wdth" 100,
+    "wght" 480;
+}
+
+@media (hover: hover) {
+  .col a:hover {
+    font-variation-settings:
+      "wdth" 125,
+      "wght" 700;
+  }
+}
+
+/* The name, as wide as the page: sky over field, cut along the horizon.
+   EM is its width at full stretch, in em. */
+.word {
+  /* 7.9em at optical size 144, measured in a browser, and a hair to spare.
+     The foot is the container, and cqw is measured inside its padding. */
+  --em: 7.95;
+  margin: 0;
+  overflow: hidden;
+  font-size: calc(100cqw / var(--em));
+  line-height: 1;
+  white-space: nowrap;
+  font-variation-settings:
+    "wdth" 151,
+    "wght" 1000,
+    "opsz" 144;
+}
+
+.word span {
+  display: block;
+  text-box: trim-both cap alphabetic;
+  color: transparent;
+  background: linear-gradient(#2a5cf0 0 57%, #f1eee6 57% 60%, #14864a 60% 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+
+.bottom {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0 24px;
+  padding: 0 6px;
+  border-top: 1px solid rgb(241 238 230 / 0.2);
+  font-size: 13.5px;
+  color: rgb(241 238 230 / 0.6);
+}
+
+.bottom a,
+.bottom span {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  text-decoration: none;
+}
+
+@media (hover: hover) {
+  .bottom a:hover {
+    color: var(--foot-paper);
+  }
+}
+
+@media (max-width: 960px) {
+  .about {
+    grid-column: 1 / -1;
+  }
+
+  .col:nth-of-type(1),
+  .col:nth-of-type(2),
+  .col:nth-of-type(3) {
+    grid-column: span 2;
+  }
+}
+
+@media (max-width: 560px) {
+  .col:nth-of-type(1),
+  .col:nth-of-type(2) {
+    grid-column: span 2;
+  }
+
+  .col:nth-of-type(3) {
+    grid-column: 1 / -1;
+  }
+}

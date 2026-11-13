@@ -1,0 +1,32 @@
+{
+  "id": "fyi.opensocial.permissions",
+  "defs": {
+    "main": {
+      "key": "literal:self",
+      "type": "record",
+      "record": {
+        "type": "object",
+        "required": [
+          "grants"
+        ],
+        "properties": {
+          "grants": {
+            "type": "array",
+            "items": {
+              "ref": "fyi.opensocial.defs#groupGrant",
+              "type": "ref"
+            },
+            "maxLength": 100,
+            "description": "At most one entry per role."
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "datetime"
+          }
+        }
+      },
+      "description": "Group-wide grants for each role, in the members space: the OAuth scopes the role holds and the roles its holders may assign. Roles compose by union; there are no deny rules. A writer changes the grants only of roles they may assign, adds no scope their own roles do not hold, and lets no role assign one they may not."
+    }
+  },
+  "lexicon": 1
+}

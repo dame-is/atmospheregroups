@@ -14,7 +14,7 @@
   --m: clamp(16px, 2.4vw, 36px);
   --head: 44px;
   --cols: 12;
-  --flex: var(--bo-flex), "Arial Narrow", Arial, sans-serif;
+  --flex: var(--font-flex), "Arial Narrow", Arial, sans-serif;
 
   position: relative;
   min-height: 100svh;

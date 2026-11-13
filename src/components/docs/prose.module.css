@@ -1,0 +1,259 @@
+/* Long-form writing: the docs, the lexicon reference, anything in MDX. One
+   face throughout; monospace is for code only. Each section opens under a
+   rule, like a printed manual's. */
+
+.prose {
+  max-width: 44rem;
+  overflow-wrap: break-word;
+}
+
+.prose > :first-child {
+  margin-top: 0;
+}
+
+.prose h1 {
+  margin: 0 0 20px;
+  font-size: clamp(36px, 4.4vw, 62px);
+  font-weight: 400;
+  line-height: 0.98;
+  letter-spacing: -0.02em;
+  font-variation-settings:
+    "wdth" 112,
+    "wght" 820;
+  text-wrap: balance;
+}
+
+/* The lede: the paragraph right under the title. */
+.prose h1 + p {
+  margin: 0 0 40px;
+  max-width: 36ch;
+  font-size: clamp(19px, 1.6vw, 23px);
+  line-height: 1.28;
+  font-variation-settings:
+    "wdth" 100,
+    "wght" 460;
+}
+
+.prose h2 {
+  margin: 56px 0 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--ink);
+  font-size: clamp(23px, 2vw, 28px);
+  font-weight: 400;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+  font-variation-settings:
+    "wdth" 110,
+    "wght" 720;
+  text-wrap: balance;
+}
+
+.prose h3 {
+  margin: 36px 0 8px;
+  font-size: 19px;
+  font-weight: 400;
+  line-height: 1.25;
+  font-variation-settings:
+    "wdth" 104,
+    "wght" 680;
+}
+
+.prose h2,
+.prose h3,
+.prose section[id] {
+  scroll-margin-top: calc(var(--head) + 64px);
+}
+
+.prose p,
+.prose ul,
+.prose ol {
+  margin: 0 0 16px;
+}
+
+.prose ul,
+.prose ol {
+  padding-left: 22px;
+}
+
+.prose li {
+  margin: 4px 0;
+  padding-left: 4px;
+}
+
+.prose ul > li::marker {
+  content: "■  ";
+  font-size: 0.6em;
+  color: var(--ink-faint);
+}
+
+.prose ol > li::marker {
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-soft);
+  font-variation-settings:
+    "wdth" 100,
+    "wght" 600;
+}
+
+.prose strong {
+  font-weight: 400;
+  font-variation-settings:
+    "wdth" 100,
+    "wght" 680;
+}
+
+.prose a {
+  color: var(--link);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+  transition: color 0.2s ease;
+}
+
+@media (hover: hover) {
+  .prose a:hover {
+    color: var(--signal);
+  }
+}
+
+.prose hr {
+  margin: 40px 0;
+  border: 0;
+  border-top: 1px solid var(--line);
+}
+
+/* Code: the only place for the mono. */
+.prose code,
+.prose pre {
+  font-family: var(--code);
+  font-variation-settings: normal;
+}
+
+.prose :not(pre) > code {
+  padding: 0.08em 0.3em;
+  background: var(--paper-2);
+  font-size: 0.84em;
+  overflow-wrap: anywhere;
+}
+
+.prose a code {
+  color: inherit;
+}
+
+.prose pre {
+  margin: 0 0 20px;
+  padding: 16px 18px;
+  overflow-x: auto;
+  background: var(--paper-2);
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  font-size: 13.5px;
+  line-height: 1.6;
+  tab-size: 2;
+}
+
+/* Highlighted by Shiki at build time, with a day and a night theme. */
+.prose pre span {
+  color: light-dark(var(--shiki-light), var(--shiki-dark));
+}
+
+.prose blockquote {
+  margin: 0 0 20px;
+  padding: 2px 0 2px 20px;
+  border-left: 3px solid var(--sky);
+  font-size: 20px;
+  line-height: 1.32;
+  font-variation-settings:
+    "wdth" 100,
+    "wght" 500;
+}
+
+.prose blockquote p {
+  margin: 0;
+}
+
+/* Tables sit in a scroller (mdx-components.tsx), so a wide one never pushes
+   the page sideways. */
+.table {
+  margin: 0 0 24px;
+  overflow-x: auto;
+}
+
+.prose table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 15px;
+  line-height: 1.4;
+}
+
+.prose th,
+.prose td {
+  padding: 10px 14px 10px 0;
+  text-align: left;
+  vertical-align: top;
+}
+
+.prose th {
+  font-weight: 400;
+  border-bottom: 1px solid var(--ink);
+  font-variation-settings:
+    "wdth" 100,
+    "wght" 640;
+}
+
+.prose td {
+  border-bottom: 1px solid var(--line);
+}
+
+.prose td code {
+  white-space: nowrap;
+}
+
+.prose details {
+  margin: 32px 0;
+  border-top: 1px solid var(--ink);
+}
+
+.prose summary {
+  padding: 12px 0;
+  cursor: pointer;
+  font-variation-settings:
+    "wdth" 100,
+    "wght" 600;
+}
+
+/* An aside: on the paper's darker shade, led by the mark's square. */
+.note {
+  margin: 0 0 20px;
+  padding: 16px 20px 2px;
+  background: var(--paper-2);
+  border-left: 3px solid var(--ink);
+}
+
+.note > p,
+.note > ul {
+  margin-bottom: 14px;
+}
+
+.noteTitle {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-variation-settings:
+    "wdth" 108,
+    "wght" 700;
+}
+
+.noteTitle::before {
+  content: "";
+  flex: none;
+  width: 7px;
+  height: 7px;
+  background: var(--signal);
+}
+
+@media (max-width: 560px) {
+  .prose pre {
+    margin-left: calc(-1 * var(--m) - 6px);
+    margin-right: calc(-1 * var(--m) - 6px);
+    padding-left: calc(var(--m) + 6px);
+  }
+}

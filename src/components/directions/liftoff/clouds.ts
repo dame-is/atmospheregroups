@@ -68,7 +68,7 @@ interface Options {
 
 // One bump of a cloud: where it is across, how big, and how high it rides.
 // 1 stands on the base, more is higher.
-interface Lobe {
+export interface Lobe {
   x: number;
   r: number;
   lift: number;
@@ -239,7 +239,7 @@ function mix(from: string, to: string, t: number) {
 // ------------------------------------------------------------------- shapes
 
 // Where two lobes cross: the higher of the two places.
-function upper(a: Circle, b: Circle) {
+export function upper(a: Circle, b: Circle) {
   const dx = b.x - a.x;
   const dy = b.y - a.y;
   const d = Math.hypot(dx, dy) || 1e-6;
@@ -279,7 +279,7 @@ function fits(lobes: Lobe[], pad: number) {
 // The two at the ends stand on the base and the ones between ride higher,
 // highest at a peak that is somewhere different for each group. A bigger
 // group gets more lobes.
-function lobesFor(dots: number, seed: number): Lobe[] {
+export function lobesFor(dots: number, seed: number): Lobe[] {
   const k = dots < 22 ? 3 : dots < 40 ? 4 : 5;
   const span = k === 3 ? 0.8 : k === 4 ? 0.95 : 1.1;
   for (let attempt = 0; attempt < 60; attempt++) {

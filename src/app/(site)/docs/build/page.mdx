@@ -1,0 +1,124 @@
+export const metadata = {
+  title: "How an app talks to a group",
+  description: "An app that works with groups talks to three kinds of server and does six things, from signing people in to writing records.",
+}
+
+# How an app talks to a group
+
+An app that works with groups talks to three kinds of server and does six things, from signing people in to writing records.
+
+This section is a working guide to building an app against a group host: a group's own website, an events app, anything that shows or acts on groups. It follows the requests the reference apps make.
+
+## Names on the live network
+
+<Note title="Use fyi.opensocial.* when you call a real host">
+
+The standard names its lexicons `group.opensocial.*`. The reference host serves the same schemas as **`fyi.opensocial.*`** until the opensocial.group domain can publish them. Everything in this section uses the published names, because that's what works today: method NSIDs, space types, record `$type`s and OAuth scopes.
+
+</Note>
+
+| Setting | Value |
+| --- | --- |
+| Host URL | `https://opensocial.fyi` |
+| Host DID | `did:web:opensocial.fyi` |
+| Service audience for group methods | `did:web:opensocial.fyi#opensocial` |
+| Namespace | `fyi.opensocial` |
+
+## Three kinds of server
+
+Every request goes to one of three places. Getting this right is most of the work.
+
+| Server | What it does for your app |
+| --- | --- |
+| **The user's own PDS** | Signs them in (OAuth). Mints *service auth* for calling the group host and *delegation tokens* for reading spaces. Stores every record the user writes, including their records inside a group's spaces. |
+| **The group's host** | The group's PDS: the group DID's `#atproto_pds` endpoint points here. Serves the group API (`fyi.opensocial.*`), exchanges delegation tokens for space credentials, lists who has written into each space, and stores records the group itself writes. |
+| **Other members' PDSes** | Store *their* records inside the group's spaces. To read a space you read from each writer's PDS. |
+
+A group's data isn't in one place. The group's profile, roles and events live with the group. A member's RSVP or acceptance lives with that member.
+
+## What an app does
+
+1. **[Sign the user in](/docs/build/sign-in/)** with OAuth, asking for the group permission sets and the host methods you call.
+2. **[Find groups](/docs/build/finding-groups/)**: from declarations on the network, the host's public listing, or the spaces on the user's own PDS.
+3. **[Read a space](/docs/build/reading-spaces/)**: delegation token, then space credential, then records from each writer.
+4. **[Call group methods](/docs/build/calling-the-host/)** with service auth: join, invite, admit, moderate.
+5. **[Write records](/docs/build/writing/)**: a member's own records into a group space, or records *as the group*.
+6. Put it together: **[a group's events page](/docs/build/example-events/)**.
+
+## Setting up a project
+
+Spaces, space scopes and the `com.atproto.space.*` methods exist only in the **spaces alpha** builds of the atproto packages. Pin them exactly, and override the transitive ones too. Each package also has a plain `0.0.0` release that satisfies a `^0.0.0-spaces-alpha-…` range and can't be installed.
+
+```json
+{
+  "dependencies": {
+    "@atproto/oauth-client-browser": "0.0.0-spaces-alpha-20261105160032",
+    "@atproto/lex": "0.0.0-spaces-alpha-20261105160032",
+    "@atproto/lex-client": "0.0.0-spaces-alpha-20261105160032",
+    "@atproto/jwk-jose": "^0.2.4"
+  },
+  "overrides": {
+    "@atproto-labs/did-resolver": "0.0.0-spaces-alpha-20261105160032",
+    "@atproto-labs/fetch-node": "0.0.0-spaces-alpha-20261105160032",
+    "@atproto-labs/handle-resolver": "0.0.0-spaces-alpha-20261105160032",
+    "@atproto-labs/handle-resolver-node": "0.0.0-spaces-alpha-20261105160032",
+    "@atproto-labs/identity-resolver": "0.0.0-spaces-alpha-20261105160032",
+    "@atproto/car": "0.0.0-spaces-alpha-20261105160032",
+    "@atproto/common": "0.0.0-spaces-alpha-20261105160032",
+    "@atproto/common-web": "0.0.0-spaces-alpha-20261105160032",
+    "@atproto/crypto": "0.0.0-spaces-alpha-20261105160032",
+    "@atproto/did": "0.0.0-spaces-alpha-20261105160032",
+    "@atproto/lex-builder": "0.0.0-spaces-alpha-20261105160032",
+    "@atproto/lex-cbor": "0.0.0-spaces-alpha-20261105160032",
+    "@atproto/lex-data": "0.0.0-spaces-alpha-20261105160032",
+    "@atproto/lex-document": "0.0.0-spaces-alpha-20261105160032",
+    "@atproto/lex-installer": "0.0.0-spaces-alpha-20261105160032",
+    "@atproto/lex-json": "0.0.0-spaces-alpha-20261105160032",
+    "@atproto/lex-resolver": "0.0.0-spaces-alpha-20261105160032",
+    "@atproto/lex-schema": "0.0.0-spaces-alpha-20261105160032",
+    "@atproto/lexicon": "0.0.0-spaces-alpha-20261105160032",
+    "@atproto/oauth-client": "0.0.0-spaces-alpha-20261105160032",
+    "@atproto/oauth-types": "0.0.0-spaces-alpha-20261105160032",
+    "@atproto/repo": "0.0.0-spaces-alpha-20261105160032",
+    "@atproto/syntax": "0.0.0-spaces-alpha-20261105160032",
+    "@atproto/xrpc": "0.0.0-spaces-alpha-20261105160032"
+  }
+}
+```
+
+(`overrides` is npm's field. With pnpm, put the same map under `pnpm.overrides`.) `@atproto/jwk-jose` has no alpha build at this date, so it stays on its ordinary release.
+
+<Note title="Pin the build the host runs, not the newest">
+
+That build, `0.0.0-spaces-alpha-20261105160032`, is the last one before the 2026-11-12 alpha renamed several space methods: `com.atproto.space.getSpaceCredential` became `authorizeSpaceSync` (its `credentialKid` became `credentialKey`), `listRepos` became `listWriters` (each entry's `did` became `repo`), `listSpaces` returns `space` in place of `uri`, and `UserNotAuthorized` became `AccountNotAuthorized`. On 2026-11-13 the reference host still answered to the old names, and these guides use them.
+
+Breaking changes still land. When the host moves to a newer build, move every pin and override to it together, and check `npm view @atproto/api dist-tags.alpha` for the newest. A user's PDS answers with the names of whichever build it runs.
+
+</Note>
+
+### Imports
+
+The snippets in these guides use:
+
+```ts
+import { BrowserOAuthClient, type OAuthSession } from "@atproto/oauth-client-browser";
+import { JoseKey } from "@atproto/jwk-jose";
+import { Client } from "@atproto/lex";
+import * as com from "./lexicons/com.js"; // generated, see below
+```
+
+### Typed calls for `com.atproto.space.*`
+
+`new Client(session).call(com.atproto.space.getDelegationToken, …)` needs generated code for those methods. Save the schemas you call into `./lexicons/`, one JSON file per NSID (`lexicons/com/atproto/space/getDelegationToken.json`, …), then generate:
+
+```sh
+npx lex build --lexicons ./lexicons --out ./src/lexicons
+```
+
+The schemas are in [llms-full.txt](/llms-full.txt) under "Permissioned-data methods". Generate only the ones you call: a schema that refers to another (the calendar event refers to `community.lexicon.location.*`) needs that one in the folder too.
+
+If you'd rather not generate code, call XRPC through the session directly. `session.fetchHandler("/xrpc/com.atproto.space.getDelegationToken?space=…")` sends an authenticated request to the user's PDS.
+
+## Schemas
+
+Every schema these guides mention, including the `com.atproto.space.*` methods, is in [llms-full.txt](/llms-full.txt) under the names the host serves.

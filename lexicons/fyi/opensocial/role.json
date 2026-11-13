@@ -16,7 +16,7 @@
           },
           "default": {
             "type": "boolean",
-            "description": "Granted to members who join through requestJoin."
+            "description": "Granted to members who join through requestJoin. With no role marked so, a newcomer gets member."
           },
           "createdAt": {
             "type": "string",
@@ -24,8 +24,8 @@
           },
           "description": {
             "type": "string",
-            "maxLength": 3000,
-            "maxGraphemes": 300
+            "maxLength": 20000,
+            "maxGraphemes": 2000
           },
           "displayName": {
             "type": "string",
@@ -34,7 +34,7 @@
           }
         }
       },
-      "description": "Declares that a role exists. The record key is the role id."
+      "description": "Declares that a role exists, in the members space. The record key is the role id, of 64 characters at most. A role is deleted only once no member holds it and the permissions record grants it nothing."
     }
   },
   "lexicon": 1

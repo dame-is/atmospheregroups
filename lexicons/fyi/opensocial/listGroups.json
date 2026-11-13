@@ -1,0 +1,32 @@
+{
+  "id": "fyi.opensocial.listGroups",
+  "defs": {
+    "main": {
+      "type": "query",
+      "output": {
+        "schema": {
+          "type": "object",
+          "required": [
+            "groups"
+          ],
+          "properties": {
+            "groups": {
+              "type": "array",
+              "items": {
+                "ref": "fyi.opensocial.defs#groupView",
+                "type": "ref"
+              }
+            }
+          }
+        },
+        "encoding": "application/json"
+      },
+      "parameters": {
+        "type": "params",
+        "properties": {}
+      },
+      "description": "Host-level: the groups hosted here, with their profiles. v1 discovery; a real index would come from declarations on the public network."
+    }
+  },
+  "lexicon": 1
+}

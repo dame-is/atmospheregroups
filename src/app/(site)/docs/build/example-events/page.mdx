@@ -1,0 +1,133 @@
+export const metadata = {
+  title: "Example: a group's events page",
+  description: "This example puts the previous guides together: set up a group calendar, list events with who's going, RSVP, and post an event as the group.",
+}
+
+# Example: a group's events page
+
+This example puts the previous guides together: set up a group calendar, list events with who's going, RSVP, and post an event as the group.
+
+This walks through an events page of your own for a group, on the same calendar the group's site on opensocial.fyi keeps. Each step links to the guide that explains it.
+
+The calendar belongs to the reference host's calendar template, not to the standard. Its kind of space, `fyi.opensocial.events`, and its poster record, `fyi.opensocial.eventImage`, are that template's own lexicons, and nobody publishes them, so the page asks for the space with a scope that names its collections.
+
+## The pieces
+
+- **Space:** `at://<group>/space/fyi.opensocial.events/self`, readable by members.
+- **Events:** `community.lexicon.calendar.event` records, written **by the group** into its own repo in that space.
+- **RSVPs:** `community.lexicon.calendar.rsvp` records, written by **each member** into their own repo in the same space, on their own PDS.
+- **Scope:** `atproto`, `include:fyi.opensocial.basePermissions?aud=…`, `space:fyi.opensocial.events?authority=*&collection=community.lexicon.calendar.rsvp&action=read&action=create&action=update&action=delete`, plus an `rpc:…?aud=…` entry for each host method the page calls: `requestJoin`, [`getJoinRequest`](/reference/lexicons/fyi-opensocial-getJoinRequest/), `cancelJoinRequest`, [`getGroupAuth`](/reference/lexicons/fyi-opensocial-getGroupAuth/), and `createSpace` if it sets up the calendar. [`listGroups`](/reference/lexicons/fyi-opensocial-listGroups/) needs none. See [Signing in](/docs/build/sign-in/).
+
+## 1. Make sure the calendar exists
+
+Read the group's space index: `fyi.opensocial.space` records in its `members` space ([Reading a space](/docs/build/reading-spaces/)). Each one's `space` field is a space URI. If none is a `fyi.opensocial.events` space (`at://<group>/space/fyi.opensocial.events/…`), an admin creates it with `createSpace` ([Creating a space](/docs/build/writing/#creating-a-space)):
+
+```json
+{
+  "group": "did:plc:…",
+  "type": "fyi.opensocial.events",
+  "skey": "self",
+  "name": "Events",
+  "access": {
+    "grants": [
+      { "role": "member", "scopes": ["space:fyi.opensocial.events?action=read"] },
+      {
+        "role": "admin",
+        "scopes": [
+          "space:fyi.opensocial.events?action=read",
+          "space:fyi.opensocial.events?collection=community.lexicon.calendar.event&action=create&action=update&action=delete"
+        ]
+      }
+    ]
+  }
+}
+```
+
+The `member` grant lets members read the calendar, and with no `public: true` the calendar is members-only: members, the group's host and the apps members let read it can see it. The `admin` grant lets admins post events as the group. With no `writableBy`, any member who can read the calendar can write their own records into it, so members write RSVPs with the `space:` grant in their own scope.
+
+## 2. List events and who's going
+
+With a credential for the events space:
+
+1. `listRepos` on the group's host gives every writer: the group, plus each member who has RSVP'd.
+2. From the host, `listRecords` for the group's repo, collection `community.lexicon.calendar.event`, gives the events.
+3. From each member's PDS, `listRecords` for their repo, collection `community.lexicon.calendar.rsvp`, gives their RSVPs.
+4. Group RSVPs by `subject.uri`, which is the event's URI.
+
+```ts
+const space = `at://${group}/space/fyi.opensocial.events/self`;
+const records = await readSpace(session, space, [
+  "community.lexicon.calendar.event",
+  "community.lexicon.calendar.rsvp",
+]);
+const events = records.filter((r) => r.collection === "community.lexicon.calendar.event");
+const going = (eventUri: string) =>
+  records.filter(
+    (r) =>
+      r.collection === "community.lexicon.calendar.rsvp" &&
+      r.value.subject.uri === eventUri &&
+      r.value.status === "community.lexicon.calendar.rsvp#going",
+  );
+```
+
+A reader who isn't a member gets `UserNotAuthorized` at the credential step. Show a "members only" state, not an error:
+
+- `getJoinRequest` (`?group=`) tells you whether they've already asked. If `request` is present, show "request pending".
+- Otherwise offer "Ask to join", which calls `requestJoin` with `{ group, message }`. It returns `admitted` for an open group or `pending` for one that reviews requests.
+- `cancelJoinRequest` withdraws a pending request.
+
+## 3. RSVP
+
+A member writes their RSVP from their own PDS. The rkey is the event's rkey, so changing their answer overwrites it ([A member's own records](/docs/build/writing/#a-members-own-records)). The calendar lexicons declare `tid` keys; reusing the event's rkey departs from that on purpose, so one member has at most one RSVP per event. Seeded events may have readable rkeys like `cougar-loop`, so don't assume every key is a TID:
+
+```ts
+await new Client(session).call(com.atproto.space.putRecord, {
+  space,
+  repo: session.did,
+  collection: "community.lexicon.calendar.rsvp",
+  rkey: event.rkey,
+  record: {
+    $type: "community.lexicon.calendar.rsvp",
+    subject: { uri: event.uri, cid: event.cid },
+    status: "community.lexicon.calendar.rsvp#going",
+    createdAt: new Date().toISOString(),
+  },
+});
+```
+
+## 4. Post an event as the group
+
+An admin posts the event, and the group authors it. Get a `getGroupAuth` token for the events space, then write into the group's repo on the host ([Writing as the group](/docs/build/writing/#writing-as-the-group)):
+
+```ts
+const grant = await getGroupAuth(session, group, space); // { accessJwt, pds, … }
+await createRecordWithDpop(grant, {
+  space,
+  repo: group,
+  collection: "community.lexicon.calendar.event",
+  record: {
+    $type: "community.lexicon.calendar.event",
+    name: "Saturday coffee ride",
+    startsAt: "2026-10-03T15:00:00.000Z",
+    mode: "community.lexicon.calendar.event#inperson",
+    status: "community.lexicon.calendar.event#scheduled",
+    createdAt: new Date().toISOString(),
+  },
+});
+```
+
+`getGroupAuth` returns `Forbidden` for someone whose roles the events space's `access` record grants nothing to write. To know in advance who may post, and show the "new event" button only to them:
+
+1. Read the viewer's roles: their `fyi.opensocial.membership` record in the `members` space (repo = the group, rkey = the viewer's DID) has `roles`, a list of role ids.
+2. Read the events space's `access` record: `fyi.opensocial.access`, rkey `self`, in the group's repo in that space. Its `grants` hold one entry per role.
+3. The viewer may post if the grant for one of their roles has a scope that writes `community.lexicon.calendar.event`: one whose `collection` names it, or `collection=*`, which means every collection in the space.
+
+## 5. Signed-out visitors
+
+A signed-out visitor can't read the events space. If the group's `meta` space is public, show its name, description and rules from [`listGroups`](/docs/build/finding-groups/#for-signed-out-visitors-listgroups), and a sign-in button.
+
+<Note title="Keep the calendar lexicons as they are">
+
+The records are `community.lexicon.calendar.*`, unchanged, so another calendar app that reads `fyi.opensocial.events` spaces can show them without learning new record types. Only the space type, `fyi.opensocial.events`, and the poster record belong to the reference host's calendar template. A poster for an event is a `fyi.opensocial.eventImage` record beside it, keyed by the event's rkey, because the event itself carries no image.
+
+</Note>

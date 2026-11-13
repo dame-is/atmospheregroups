@@ -1,0 +1,54 @@
+export const metadata = {
+  title: "FAQ",
+  description: "Short answers to the questions that come up first.",
+}
+
+# FAQ
+
+Short answers to the questions that come up first.
+
+## What it is
+
+### Is this part of the Bluesky app?
+
+No. It's a proposed standard that any atproto app can support. Bluesky's own plans for groups are its own to announce.
+
+### Is this the same as Google's OpenSocial?
+
+No. Google's OpenSocial, from 2007, was a set of APIs for apps that ran inside social networks. This is a proposed standard for groups on atproto. Only the name is shared.
+
+### Does this replace the permissioned data protocol?
+
+No. It builds on it. Spaces, space credentials and permissioned records all come from that protocol. This standard adds only what a group needs on top: membership, roles, presence and moderation.
+
+### Does it define how a group governs itself?
+
+No, on purpose. Voting, holding periods and councils are up to each group. The standard defines the interface apps rely on, and a group projects the outcome of its governance onto it: someone gains a role, a rule changes, a member is ejected.
+
+## A group's data
+
+### Where does members' content live?
+
+On the members' own servers. A photo a member posts to a group's pool is stored with the member, like everything else they write. Only records the group itself authors, such as its profile, rules, memberships and labels, live on the group's host. See [What travels between apps](/docs/what-travels/).
+
+### Is there a public member list?
+
+No. Who is in a group is visible only to those who can read its `members` space, usually its members. The standard also says a member appears in the roster only once they've written their own `acceptance`. That record gates the roster, not access: a member who hasn't written one can still read whatever their roles allow.
+
+### Can a group move to a different host?
+
+That's a design goal of the proposal. A group is a DID like any other, so its identity can move. The proposal moves a group with the standard atproto account migration, its spaces included, so everything the group keeps in records, labels too, goes with it. What the old host keeps privately doesn't: join requests, the moderation queue and history, and app sessions, which people authorize again on the new host.
+
+The reference host can migrate a group to another host of the same kind, and stewards can hold recovery keys that let them move a group without the old host's help.
+
+## Building with it
+
+### Does an app need to understand roles to work with a group?
+
+Only as far as it wants to. Read access to every space is enforced by the group's host. An app that writes into its own modality space can express rules like "only moderators may pin" with the group's roles in its own lexicon, or ignore roles entirely.
+
+### Why does the prototype use `fyi.opensocial` instead of `group.opensocial`?
+
+Lexicon names resolve through DNS, and the opensocial.group domain can't publish them yet. The published schemas follow the proposal, with the differences listed on [Status](/docs/status/#namespace). Renaming is mechanical: the reference host already carries the migration.
+
+Something missing? Open an issue on [the proposal](https://tangled.org/opensocial.group/proposal).

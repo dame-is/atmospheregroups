@@ -1,0 +1,48 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { findDoc } from "@/content/docs";
+import s from "./docs.module.css";
+
+// Under each page: where it came from, and the pages before and after it.
+export function DocFoot() {
+  const found = findDoc(usePathname());
+  if (!found) return null;
+  const { page, prev, next } = found;
+
+  return (
+    <footer className={s.docFoot}>
+      <p className={s.credit}>
+        {page.from ? (
+          <>
+            Adapted from <a href={page.from}>{page.title}</a> on docs.opensocial.fyi, written by
+            Chad Miller. A draft: the wording here is still being rewritten.
+          </>
+        ) : (
+          <>New to this site, and a draft.</>
+        )}
+      </p>
+      <ul className={s.pager}>
+        {prev ? (
+          <li>
+            <Link href={prev.href} className={s.prev}>
+              <span className={s.pagerHint}>Before this</span>
+              <span className={s.pagerTitle}>{prev.title}</span>
+            </Link>
+          </li>
+        ) : (
+          <li />
+        )}
+        {next ? (
+          <li>
+            <Link href={next.href} className={s.next}>
+              <span className={s.pagerHint}>Next</span>
+              <span className={s.pagerTitle}>{next.title}</span>
+            </Link>
+          </li>
+        ) : null}
+      </ul>
+    </footer>
+  );
+}

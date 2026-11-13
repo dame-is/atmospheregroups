@@ -1,0 +1,56 @@
+export const metadata = {
+  title: "Core concepts",
+  description: "The whole model on one page: a group is a DID with a set of permissioned spaces under it.",
+}
+
+# Core concepts
+
+The whole model on one page: a group is a DID with a set of permissioned spaces under it.
+
+> An atmospheric group is a DID with a bunch of permissioned spaces under it.
+
+That sentence from the proposal is most of the model. The rest of this page unpacks it.
+
+## The group is an account
+
+A group has its own DID, just like a person. There is one DID per group and one group per DID. Apps resolve it the same way and find the server that hosts it. Nothing about the identifier says "group". What marks it as one is the records it publishes.
+
+## Spaces hold the data
+
+A **space** is the permissioned data protocol's container: a set of records under one DID, readable only by those the space allows. A group has:
+
+- a `meta` space for its public face: profile, description, rules
+- a `members` space for membership and access: members, roles, permissions, and an index of the group's other spaces
+- one modality space per app or kind of activity: a calendar, a forum, a photo pool. Its records use that app's own lexicons.
+
+The standard's two spaces hold records about the group. App data never goes in them. See [Spaces](/docs/spaces/).
+
+## Group hosts
+
+Groups run on **group hosts**. A group host works like a PDS for group accounts: it manages the group's identity on the network, hosts and signs its public repo and its space repos, and serves its spaces. It understands the standard's records and methods, enforces each space's access, and checks a person's roles before letting them act as the group. It is also the OAuth authorization server for the group account.
+
+Members' own records stay on their own PDSes, including the ones they write into the group's spaces. A group should be able to move from one host to another without disrupting how its members use it.
+
+A group host is a peer of the `simplespace` implementation that the permissioned data protocol requires of every PDS, not a layer on top of it. Most PDSes aren't expected to be group hosts.
+
+## Roles, scopes and access
+
+Authorization is flat role-based access control. A group defines roles, gives each member one or more of them, and grants each role a set of OAuth scopes on the group DID. A member may do whatever any of their roles allows. There are no deny rules and no precedence. The reference host's methods describe what those scopes allow as actions, such as `invite`, `admit`, `label` or `group.configure`.
+
+Every space carries an `access` record saying which scopes each role holds in it, including `read`, and whether the space is public. Grants that aren't tied to one space live in a `permissions` record in `members`. What members' records mean inside a modality space (who may pin, post announcements or create an event) is up to that app's own lexicon, though it can refer to the group's roles. See [Roles and access](/docs/roles-and-access/).
+
+## Membership takes two
+
+The group writes a `membership` record for a member, and the member writes an `acceptance` record of their own. The first grants access. The second puts the member on the roster. See [Membership](/docs/membership/).
+
+## Terms
+
+| Term | Meaning |
+| --- | --- |
+| Group | A DID with the standard's spaces under it, hosted on a group host. |
+| Group authority | The group DID acting through its host. It authors the group's own records. |
+| Space | A permissioned container of records under a DID, from the permissioned data protocol. |
+| Modality | A kind of activity an app provides, such as events, forum threads or photos. Each gets its own space. |
+| Role | A name the group declares and grants scopes to. Members hold one or more. |
+| Action | A permission the reference host's methods check, such as `admit` or `space.create`, granted by a scope. The list is in [Actions](/docs/reference/actions/). |
+| Steward | A member whose roles let them manage the group or act on its behalf. |

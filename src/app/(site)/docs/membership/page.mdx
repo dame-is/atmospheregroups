@@ -1,0 +1,53 @@
+export const metadata = {
+  title: "Membership",
+  description:
+    "Membership is two-sided: the group grants roles with a membership record, and the member confirms with an acceptance record of their own.",
+}
+
+# Membership
+
+Membership is two-sided: the group grants roles with a membership record, and the member confirms with an acceptance record of their own.
+
+The group creates a [`membership`](/reference/lexicons/group-opensocial-membership/) record in the `members` space, and the member in turn creates an [`acceptance`](/reference/lexicons/group-opensocial-acceptance/) record in the same space.
+
+## The group's side: `membership`
+
+Written by the group authority, keyed by the member's DID, and listing the member's roles. This is what grants access. Every role check comes from this record, and so does every read and every permission to act as the group that those roles allow.
+
+```json
+{
+  "$type": "group.opensocial.membership",
+  "member": "did:plc:7x2k…",
+  "roles": ["member"],
+  "createdAt": "2026-11-13T09:00:00.000Z"
+}
+```
+
+`roles` lists distinct role ids the group has declared, at most 100.
+
+The group writes it when someone is admitted, redeems an invite or joins an open group. Writing a requester's membership approves their request. A steward changes someone's roles by rewriting the record and ejects them by deleting it, and each of those writes is bounded by the steward's [`assignable`](/docs/roles-and-access/#bounded-actions) roles. It is also deleted when the member [leaves](/reference/lexicons/group-opensocial-leaveGroup/).
+
+The reference host also has methods for these changes: [`assignRoles`](/reference/lexicons/group-opensocial-assignRoles/) sets a member's full role set (action `role.assign`), [`ejectMember`](/reference/lexicons/group-opensocial-ejectMember/) removes a member (action `eject`), and [`admitMember`](/reference/lexicons/group-opensocial-admitMember/) approves a join request (action `admit`).
+
+## The member's side: `acceptance`
+
+Written by the member, from their own account, into the group's `members` space, with record key `self`. It is the member agreeing that they belong. It gates whether the member appears in the roster, not what they can access.
+
+A member whose `membership` exists but who hasn't written an `acceptance` has all the access their roles give. They just aren't listed. And nobody can put someone on a group's roster without that person's consent.
+
+## Finding a person's groups
+
+The acceptance is stored where everything a person writes into a space is stored: on their own PDS. An app answers "which groups am I in?" by asking the person's PDS which spaces of type `group.opensocial.members` they have records in. It doesn't need to crawl groups or read a public roster.
+
+That gives candidates, not proof. It finds only groups where the person has written an acceptance, and a PDS keeps listing a space after the person leaves or is ejected. [Finding groups](/docs/build/finding-groups/) shows how to confirm each one.
+
+## No public roster
+
+There is no public member list. Who is in a group is visible only to those who can read its `members` space, which is usually members. The group's host can read it too, as can apps that members let read it.
+
+## Leaving and ejection
+
+- [`leaveGroup`](/reference/lexicons/group-opensocial-leaveGroup/): a member removes themselves, with service auth from their own account. No role needed. The reference host refuses with `LastConfigurer` when leaving would leave nobody able to configure the group.
+- Ejection: a steward deletes the member's `membership`. Every role the member holds must be in the steward's `assignable` union. On the reference host this is [`ejectMember`](/reference/lexicons/group-opensocial-ejectMember/), which needs the `eject` action.
+
+Both delete the `membership` record, which ends access. A member's `acceptance` is theirs, and only they can delete it.

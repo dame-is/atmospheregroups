@@ -15,10 +15,11 @@
           "roles": {
             "type": "array",
             "items": {
-              "type": "string",
-              "maxLength": 64,
-              "description": "A role id: the record key of a fyi.opensocial.role record."
-            }
+              "ref": "fyi.opensocial.defs#roleId",
+              "type": "ref"
+            },
+            "maxLength": 100,
+            "description": "Distinct roles declared by this group."
           },
           "member": {
             "type": "string",
@@ -30,7 +31,7 @@
           }
         }
       },
-      "description": "Grants a member their roles. Written by the group authority; the record key is the member's DID."
+      "description": "Grants a member their roles, in the members space. Written by the group authority; the record key is the member's DID. Writes are bounded by the writer's assignable roles. Creating one admits one waiting to join and decides their request; deleting one ejects the member."
     }
   },
   "lexicon": 1

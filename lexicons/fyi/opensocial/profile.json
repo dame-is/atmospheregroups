@@ -1,0 +1,102 @@
+{
+  "id": "fyi.opensocial.profile",
+  "defs": {
+    "main": {
+      "key": "literal:self",
+      "type": "record",
+      "record": {
+        "type": "object",
+        "required": [
+          "displayName",
+          "joinPolicy"
+        ],
+        "properties": {
+          "url": {
+            "type": "string",
+            "format": "uri",
+            "description": "The group's own site, if it keeps one. A third-party app that shows the group can link back to it."
+          },
+          "links": {
+            "type": "array",
+            "items": {
+              "ref": "fyi.opensocial.defs#link",
+              "type": "ref"
+            },
+            "maxLength": 5,
+            "description": "Where else the group is, in the order it shows them: each an http or https address, and what it is."
+          },
+          "avatar": {
+            "type": "blob",
+            "accept": [
+              "image/png",
+              "image/jpeg",
+              "image/webp"
+            ],
+            "maxSize": 2000000
+          },
+          "banner": {
+            "type": "blob",
+            "accept": [
+              "image/png",
+              "image/jpeg",
+              "image/webp"
+            ],
+            "maxSize": 2000000
+          },
+          "online": {
+            "type": "boolean",
+            "description": "It meets online, as well as or instead of somewhere."
+          },
+          "topics": {
+            "type": "array",
+            "items": {
+              "ref": "fyi.opensocial.defs#topicRef",
+              "type": "ref"
+            },
+            "maxLength": 10,
+            "description": "What it's about, a few words each, as the group puts it: climbing, choir, renters' union."
+          },
+          "location": {
+            "refs": [
+              "community.lexicon.location.address",
+              "community.lexicon.location.geo",
+              "community.lexicon.location.fsq",
+              "community.lexicon.location.hthree"
+            ],
+            "type": "union",
+            "description": "Where it meets, if it meets somewhere: a town or city is enough."
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "datetime"
+          },
+          "languages": {
+            "type": "array",
+            "items": {
+              "ref": "fyi.opensocial.defs#languageRef",
+              "type": "ref"
+            },
+            "maxLength": 5,
+            "description": "The languages it uses, as BCP 47 tags: en, pl, sl."
+          },
+          "joinPolicy": {
+            "ref": "fyi.opensocial.defs#joinPolicy",
+            "type": "ref"
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 20000,
+            "maxGraphemes": 2000
+          },
+          "displayName": {
+            "type": "string",
+            "maxLength": 640,
+            "maxGraphemes": 64
+          }
+        }
+      },
+      "description": "The group's profile. Written by the group authority into the meta space."
+    }
+  },
+  "lexicon": 1
+}

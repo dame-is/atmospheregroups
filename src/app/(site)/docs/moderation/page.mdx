@@ -1,0 +1,62 @@
+export const metadata = {
+  title: "Moderation",
+  description:
+    "Every group is a moderation service over its own content: reports come in, labels go out, and a simple queue tracks what's open.",
+}
+
+# Moderation
+
+Every group is a moderation service over its own content: reports come in, labels go out, and a simple queue tracks what's open.
+
+Each group is also a **moderation service** with authority over all content in the group.
+
+## Reports in, labels out
+
+Moderation works the normal atproto way: reports come in on one side, labels come out the other. Sometimes a group-specific action is needed too, such as ejecting a member, which deletes their [`membership`](/reference/lexicons/group-opensocial-membership/).
+
+Reports are sent with `group.opensocial.createReport`, using service auth from the reporter's own account. The reporter must be able to read the space the subject is in. A report opens the subject in the group's queue, or reopens it.
+
+`createReport` isn't among the published schemas yet. On the reference host, reports are sent the same way content is reported to any moderation service, addressed to the group.
+
+## Labels live next to their subject
+
+Labels are records the group DID writes in its own repo, in the same space as the content they label. A label on a forum post goes in the forum space. A label can point at an account or at any record in that space, whoever wrote it, but not at content in another space. So anyone who can see the post can see its label, and nobody else.
+
+Labels on accounts go in the `members` space.
+
+A label can cite the [`rule`](/reference/lexicons/group-opensocial-rule/) it enforces. In the proposal, deleting a label record negates it. The published [`label`](/reference/lexicons/group-opensocial-label/) schema also has `neg`: a later label with `neg: true` negates an earlier one with the same value on the same subject.
+
+The proposal anticipates a general `com.atproto` label record type. Until one exists, `group.opensocial.label` fills that role.
+
+The group's [`labeler`](/reference/lexicons/group-opensocial-labeler/) record in its `meta` space defines the group's own label values, says which values it applies, and says what it accepts reports about: its report reasons and the kinds of subject.
+
+The host keeps a history of every label written and every member ejected.
+
+## Two tiers of labelling
+
+The published schemas split label writes between two [actions](/docs/reference/actions/):
+
+- `label` lets a member apply and negate ordinary labels.
+- `takedown` is needed for the two strongest labels, `!hide` and `!takedown`.
+
+A group can let many people tag content while keeping removal with a few. The proposal has no such split: writing labels in any of the group's spaces is one scope, `space:*?collection=com.atproto.label.label`.
+
+## The queue
+
+On top of this, the standard specifies a simple moderation workflow. A subject (a record or an account) is **open**, **escalated** or **resolved**. The queue and each subject's history are kept privately by the host, not in records, so they don't move with the group to a new host. A host may offer an export of its moderation history, but the standard doesn't define one.
+
+| Method | Requires | Does |
+| --- | --- | --- |
+| [`listSubjects`](/reference/lexicons/group-opensocial-listSubjects/) | `mod.read` | The queue, filterable by status. |
+| [`getSubjectHistory`](/reference/lexicons/group-opensocial-getSubjectHistory/) | `mod.read` | Every report, label, note and decision on one subject. |
+| [`resolveSubject`](/reference/lexicons/group-opensocial-resolveSubject/) | `mod.resolve` | Resolve or escalate, optionally with a note. |
+| [`applyLabel`](/reference/lexicons/group-opensocial-applyLabel/) | `label` or `takedown` | Write a label into the subject's space. |
+| [`negateLabel`](/reference/lexicons/group-opensocial-negateLabel/) | `label` or `takedown` | Negate an earlier label. |
+
+In the proposal, a moderator writes and deletes label records directly as the group. `applyLabel` and `negateLabel` are the reference host's methods for the same thing.
+
+Moderators can see limited information and take limited actions. The aim is to support moderation inside ordinary apps, not to replace dedicated tools.
+
+## Beyond the queue
+
+Large groups may need much more complex moderation. That usually means bespoke moderation software working with the group directly, not in-app flows. The standard doesn't try to cover it.

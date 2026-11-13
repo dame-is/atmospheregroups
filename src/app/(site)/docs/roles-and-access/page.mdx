@@ -1,0 +1,168 @@
+export const metadata = {
+  title: "Roles and access",
+  description:
+    "Flat role-based access: each role is granted OAuth scopes, and a member may do whatever any of their roles allows.",
+}
+
+# Roles and access
+
+Flat role-based access: each role is granted OAuth scopes, and a member may do whatever any of their roles allows.
+
+## Flat RBAC
+
+Authorization is **flat role-based access control**. A group defines many roles and gives each member one or more of them. Each role is granted a set of OAuth scopes on the group DID.
+
+There are no deny rules or caveats, so authorization composes by taking the union of all the scopes a member's roles grant. There is no precedence, hierarchy or evaluation order. If any of your roles grants the scope for inviting, you can invite.
+
+The group DID itself is implicitly a member with every permission. It needs no `membership`, `acceptance` or roles of its own.
+
+Scopes are granted in two places:
+
+- Each space has an [`access`](/reference/lexicons/group-opensocial-access/) record that grants each role scopes in that space and nowhere else. See [Access, per space](#access-per-space).
+- The [`permissions`](/reference/lexicons/group-opensocial-permissions/) record in the `members` space grants the scopes that aren't tied to one space, and holds each role's `assignable` list. See [Group-wide grants](#group-wide-grants).
+
+An app works out what a member may do by reading their [`membership`](/reference/lexicons/group-opensocial-membership/), their roles' grants in `access` and `permissions`, and each role's `assignable` list.
+
+## Roles
+
+A role is declared by a [`role`](/reference/lexicons/group-opensocial-role/) record in the `members` space. The record key is the role id, and a member's `membership` lists role ids.
+
+| Field | Meaning |
+| --- | --- |
+| `displayName` | The role's name, as people see it. Required. |
+| `description` | What the role is for. |
+| `default` | Granted to members who join through `requestJoin`. |
+
+<Note title="In the published schemas">
+
+The reference host's `role` adds `bot` (people with the role are bots: accounts that act on their own) and `createdAt`. A role id is at most 64 characters. When no role is marked `default`, a newcomer gets `member`. A role can be deleted only once nobody holds it and the `permissions` record grants it nothing.
+
+</Note>
+
+## Access, per space
+
+Every space, the standard's two and each modality space, holds an `access` record (key `self`) that grants each role scopes in that space. Grants apply only to that space.
+
+- A role granted `read` may read the space. Its members may get space credentials for it and write their own records there.
+- A role granted collections may write those records there as the group. See [Writing as the group](/docs/writing-as-the-group/).
+- `public` set to `true` lets anyone read the space, member or not.
+
+The host enforces this: it only lets a reader into a space if the record allows them.
+
+```json
+{
+  "$type": "group.opensocial.access",
+  "public": false,
+  "grants": [
+    { "role": "member", "scopes": ["space:com.example.forum?action=read"] },
+    {
+      "role": "moderator",
+      "scopes": [
+        "space:com.example.forum?action=read",
+        "space:com.example.forum?collection=com.example.forum.pin"
+      ]
+    }
+  ]
+}
+```
+
+Here members can read the forum and write their own posts in it, and moderators can also write pins as the group. `grants` holds at most one entry per role.
+
+<Note title="In the published schemas">
+
+The reference host's `access` record has two more fields. `writableBy` narrows who may write their own records in the space: role ids, or `public` for anyone signed in. Left out, it's every member whose roles grant `read`. `people` makes a space for chosen accounts: they read it and write in it in their own name while they're members, and roles granted `read` can still read it. The published `public` means anyone signed in, since reading a space through the spaces protocol needs a signed-in reader. Earlier versions of the record had `readableBy` and `credentialScopes` where it now has `grants`.
+
+</Note>
+
+## Group-wide grants
+
+The single `permissions` record in `members` (key `self`) grants the scopes that aren't tied to one existing space: creating spaces, `rpc:` scopes for the group's methods, and grants across every space, such as writing labels. It also holds each role's `assignable` list.
+
+```json
+{
+  "$type": "group.opensocial.permissions",
+  "grants": [
+    {
+      "role": "admin",
+      "scopes": [
+        "include:group.opensocial.configure",
+        "include:group.opensocial.manageSpaces",
+        "include:group.opensocial.manageMembers",
+        "include:group.opensocial.moderate",
+        "space:*?manage=create&manage=delete",
+        "space:*?collection=group.opensocial.access",
+        "space:*?collection=com.atproto.label.label",
+        "repo:*"
+      ],
+      "assignable": ["moderator", "member"]
+    },
+    {
+      "role": "moderator",
+      "scopes": [
+        "include:group.opensocial.moderate",
+        "space:*?collection=com.atproto.label.label"
+      ],
+      "assignable": []
+    },
+    { "role": "member", "scopes": [], "assignable": [] }
+  ]
+}
+```
+
+`include:` scopes are permission sets. `repo:` scopes are what a role may publish in the group's public repo as the group. The proposal defines four permission sets for group-DID sessions:
+
+| Set | Covers |
+| --- | --- |
+| `group.opensocial.configure` | The profile, rules and labeler in `meta`; roles and `permissions` in `members`. |
+| `group.opensocial.manageSpaces` | The space index and `access` records in `meta` and `members`. |
+| `group.opensocial.manageMembers` | Memberships, invites in invitees' invites spaces, `listJoinRequests` and `denyJoinRequest`. |
+| `group.opensocial.moderate` | Labels in `meta` and `members`, `listSubjects`, `getSubjectHistory` and `resolveSubject`. |
+
+A permission set names one space type, so grants across the group's modality spaces are raw scopes: `space:*?collection=com.atproto.label.label` writes labels in any space, `space:*?collection=group.opensocial.access` writes `access` records in any space, and `space:*?manage=create&manage=delete` creates and deletes spaces.
+
+<Note title="In the published schemas">
+
+The reference host publishes only [`configure`](/reference/lexicons/group-opensocial-configure/) of these sets so far. Until a `com.atproto` label record exists, its labels are [`group.opensocial.label`](/reference/lexicons/group-opensocial-label/) records. It also has methods for changes the proposal makes as record writes, such as [`assignRoles`](/reference/lexicons/group-opensocial-assignRoles/), [`ejectMember`](/reference/lexicons/group-opensocial-ejectMember/), [`admitMember`](/reference/lexicons/group-opensocial-admitMember/) and [`createInvite`](/reference/lexicons/group-opensocial-createInvite/), each guarded by one of the [actions](#actions) below.
+
+</Note>
+
+## Bounded actions
+
+Scopes can't say which roles a person may grant, revoke or eject, so each role also has an `assignable` list. When someone writes a membership, every role they add or remove, and every current role of a member they remove, must be in the union of `assignable` across their own roles. The host checks this on every write, against the current roles of the person who authorized the session.
+
+With `assignable: ["moderator", "member"]`, an admin can make someone a moderator or a member and eject either, but can't create another admin or eject one.
+
+## Who can change grants
+
+Writing `permissions` or an `access` record decides what roles can do, so these are admin-level permissions. To keep anyone from granting themselves more than they hold, the host checks each such write. A person may change entries only for roles in their own `assignable` union. Any scope they add must already be covered by their own scopes, after expanding permission sets. Any role they add to an `assignable` list must already be in their own `assignable` union.
+
+## Actions
+
+The proposal speaks only in scopes. The reference host's methods name what a role's scopes allow as twelve actions, and the host tells an app which of them a viewer holds. Each action guards a set of [methods](/docs/reference/methods/) and is granted by one scope. A scope this table doesn't name grants none of them.
+
+| Action | Governs | Granted by |
+| --- | --- | --- |
+| `mod.read` | See the moderation queue and subject histories. | `rpc:…listSubjects` |
+| `mod.resolve` | Resolve or escalate a subject, add notes. | `rpc:…resolveSubject` |
+| `label` | Apply and negate labels, except `!hide` and `!takedown`. | `rpc:…applyLabel` |
+| `takedown` | Apply and negate `!hide` and `!takedown`. Writing label records can say anything, so it grants `label` too. | `space:*?collection=…label` |
+| `invite` | Issue, list and revoke invites. | `rpc:…createInvite` |
+| `admit` | Approve or deny join requests. | `rpc:…admitMember` |
+| `eject` | Remove a member, bounded by `assignable`. | `rpc:…ejectMember` |
+| `role.assign` | Grant and revoke roles, bounded by `assignable`. | `rpc:…assignRoles` |
+| `space.create` | Create a space under the group DID. | `space:*?manage=create` |
+| `space.configure` | Change a space's config, including its `access` record. | `space:*?collection=…access` |
+| `space.delete` | Delete a space. | `space:*?manage=delete` |
+| `group.configure` | Edit the profile, rules, roles and permissions. | `include:…configure` |
+
+[Actions](/docs/reference/actions/) lists the methods each one guards.
+
+## Role conventions
+
+Roles may carry conventions. An app like Bluesky may treat roles named `admin` and `moderator` specially and show badges or extra controls for them. Other roles may just be flair. A group is free to ignore any convention.
+
+## Everything else is the app's
+
+What members' own records mean is an app feature: who may pin a thread, post in an announcements channel or create an event. Each of these is declared in the modality's own lexicon within its space, and those declarations can refer to the group's roles.
+
+This is deliberate. The group standard can't know what "pin" means in every app, but every app can say "only `moderator` may pin" using the same roles the group already has.

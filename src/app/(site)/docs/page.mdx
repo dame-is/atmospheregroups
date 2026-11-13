@@ -1,0 +1,53 @@
+export const metadata = {
+  title: "Introduction",
+  description:
+    "A shared definition of a group on atproto, so the same group can show up, with the same members and roles, in every app it uses.",
+}
+
+# Introduction
+
+A shared definition of a group on atproto, so the same group can show up, with the same members and roles, in every app it uses.
+
+A cycling club posts photos in one app, plans rides in another and talks through routes in a forum. Today each of those apps has its own copy of the club: its own member list, its own admins, its own idea of who's allowed to do what. Change one and the others don't notice.
+
+Open Social proposes that the club exists once, as its own account on the network, and every app reads the same group. That means one identity, one membership, one set of roles and one set of rules.
+
+The proposal calls these **atmospheric groups**: groups that span applications and modalities, and may also have a web presence of their own.
+
+## What the standard is
+
+Because a group spans apps, those apps need a shared understanding of what a group is and how to talk to it. The standard, `opensocial.group` in the proposal, provides that as a suite of lexicons describing:
+
+- **space types**: the containers a group's data lives in
+- **record types**: the profile, roles, memberships, rules and labels inside those spaces
+- **methods**: the calls an app makes to a group's host for what records don't cover, such as joining and leaving, join requests, creating spaces and the moderation queue
+
+It builds on the [permissioned data protocol](https://github.com/bluesky-social/proposals/tree/main/0016-permissioned-data), and in particular on its spaces primitive. That protocol deliberately says nothing about what applications mean by their data. This standard adds the concepts a group needs on top: membership, roles, group presence and moderation.
+
+<Note title="Names on the live network">
+
+The standard names its lexicons `group.opensocial.*`. Until the opensocial.group domain can publish them, the reference host publishes its schemas as `fyi.opensocial.*`, and in a few places they differ from the proposal. When you talk to a real host, such as the reference host at [opensocial.fyi](https://opensocial.fyi), use `fyi.opensocial.*` everywhere: method NSIDs, space types, record `$type`s and OAuth scopes. These docs use the standard's names. The schemas in [llms-full.txt](/llms-full.txt) use the published ones.
+
+</Note>
+
+## What it covers
+
+The proposal focuses on three areas:
+
+- [Roles and access](/docs/roles-and-access/): who is in the group, what they may do, and who can read which space.
+- [Presence and discovery](/docs/presence-and-discovery/): how a group shows up and gets found, through its profile, its rules and its public declaration.
+- [Moderation](/docs/moderation/): every group is a moderation service over its own content.
+
+It also covers the paths in and out: [membership](/docs/membership/), [joining and invites](/docs/joining-and-invites/), and [writing as the group](/docs/writing-as-the-group/) when a record has to come from the group itself.
+
+## What it leaves alone
+
+The standard defines the interface between a group and an application. It doesn't define how a group governs itself: voting, holding periods, who elects whom. It also doesn't define what a forum thread or a calendar event looks like. Those belong to the group and to the apps. See [Design posture](/docs/design-posture/).
+
+## Where to go next
+
+- [Core concepts](/docs/core-concepts/): the whole model on one page.
+- [What travels between apps](/docs/what-travels/): which parts of a group carry over when it starts using another app.
+- [Build an app](/docs/build/): how an app signs people in, finds groups, reads spaces and writes records.
+- [Spaces and records](/docs/reference/records/): every space type and record type, each linked to its schema.
+- [The proposal](https://tangled.org/opensocial.group/proposal) on tangled: the source these docs follow.

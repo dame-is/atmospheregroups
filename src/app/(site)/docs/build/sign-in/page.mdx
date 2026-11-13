@@ -1,0 +1,118 @@
+export const metadata = {
+  title: "Signing in",
+  description: "A group app signs people in with ordinary atproto OAuth and asks for a scope that covers the group's spaces and the host methods it calls.",
+}
+
+# Signing in
+
+A group app signs people in with ordinary atproto OAuth and asks for a scope that covers the group's spaces and the host methods it calls.
+
+Sign-in is ordinary atproto OAuth against the user's own PDS. What's specific to groups is the **scope**.
+
+## The scope
+
+A group app asks for:
+
+```ts
+const AUD = encodeURIComponent("did:web:opensocial.fyi#opensocial");
+const rpc = (method: string) => `rpc:${method}?aud=${AUD}`;
+
+const scope = [
+  "atproto",
+  `include:fyi.opensocial.basePermissions?aud=${AUD}`,
+  // The spaces of the kind you use, and what the user writes there
+  // (here a group's calendar, as the opensocial.fyi calendar keeps it):
+  "space:fyi.opensocial.events?authority=*&collection=community.lexicon.calendar.rsvp&action=read&action=create&action=update&action=delete",
+  // Every host method you call, one entry each:
+  rpc("fyi.opensocial.requestJoin"),
+  rpc("fyi.opensocial.getJoinRequest"),
+  rpc("fyi.opensocial.cancelJoinRequest"),
+  rpc("fyi.opensocial.getGroupAuth"),
+  // Only if you list the user's groups (see Finding groups):
+  "space:fyi.opensocial.members?authority=*&action=read_self",
+].join(" ");
+```
+
+- **`include:fyi.opensocial.basePermissions`**: the group permission set. It covers reading a group's `meta` space, reading the `members` space and writing the user's own `acceptance` there, and using the user's own inbox.
+- **A `space:` grant** for each kind of space you use, naming the records the user writes there: above, reading a group's calendar and writing RSVPs. Always name the collections. A grant without them makes the user's PDS look up the space type's lexicon at sign-in, and a kind of space nobody publishes (a group's calendar, forum or chat on opensocial.fyi) fails there. `authority=*` is any group's; an app for one group can name it instead (`authority=<group DID>`), and `space:*` with it is every space of that group.
+- **One `rpc:` entry for every host method you call.** Each takes the same `?aud=`.
+- **`read_self`** on `fyi.opensocial.members`, only if you call `listSpaces` to find the user's groups.
+
+<Note title="List the host methods you call">
+
+[`basePermissions`](/reference/lexicons/fyi-opensocial-basePermissions/) grants the host's methods (see the list below), so against opensocial.fyi those `rpc:` entries are optional. List them anyway:
+
+- `basePermissions` is the reference host's own set, not part of the standard. Another host's set may grant different methods.
+- Sessions from before 2026-09-29 were granted an older version of the set that covered no methods. They get the methods at their next sign-in.
+- On a local dev network, service auth fails for a host whose DID contains an escaped port (`did:web:localhost%3A4000`) unless each method is listed explicitly.
+
+</Note>
+
+<Note title="Encode the whole audience">
+
+`?aud=` must be `encodeURIComponent` of the full service DID, fragment included: `did%3Aweb%3Aopensocial.fyi%23opensocial`. A DID that already contains an escape (like a local `did:web:localhost%3A4000`) gets encoded again (`%253A`).
+
+Get this wrong and the PDS **silently drops the whole `include:`**. Sign-in succeeds, but every space read fails later.
+
+</Note>
+
+[`listGroups`](/reference/lexicons/fyi-opensocial-listGroups/) needs no scope: it takes no authentication.
+
+## What the permission sets grant
+
+`fyi.opensocial.basePermissions` grants:
+
+- **Spaces:** read `fyi.opensocial.meta` spaces. Read `fyi.opensocial.members` spaces and write only `fyi.opensocial.acceptance` there. Read and write `fyi.opensocial.invite` in `fyi.opensocial.inbox` spaces, and create the user's own inbox.
+- **Host methods:** service auth for 115 of the host's methods, among them every one these guides call: `requestJoin`, [`getJoinRequest`](/reference/lexicons/fyi-opensocial-getJoinRequest/), `cancelJoinRequest`, `leaveGroup`, `listGroups`, [`getGroupAuth`](/reference/lexicons/fyi-opensocial-getGroupAuth/), `createSpace`, `createInvite`, `admitMember`, `denyJoinRequest`, `listJoinRequests`, `listSubjects` and [`provisionGroup`](/reference/lexicons/fyi-opensocial-provisionGroup/).
+- **The user's public repo:** writing three of the host's own record types, `fyi.opensocial.template`, `templateVersion` and `templateLike`, which belong to its site templates rather than to the standard.
+
+Check what a session actually got with `session.getTokenInfo()`. Its `scope` lists the expanded permissions.
+
+## The namespace rule
+
+<Note title="A permission set can only grant space types under its own name">
+
+A PDS expands `include:x.y.somePermissions` only into space permissions whose space type sits under `x.y`, and `rpc` permissions whose methods all sit under `x.y`. A set naming someone else's space type or method **expands to nothing** for that entry. It resolves, grants silently nothing, and the call fails later. An `rpc` entry must also use `inheritAud: true`; one with a fixed `aud` is dropped too.
+
+</Note>
+
+So `basePermissions` grants only the standard's own spaces. Ask for any other kind of space, a group's calendar say, with a `space:` grant of its own that names its collections, as above. Collections aren't subject to the rule: a calendar's events stay ordinary `community.lexicon.calendar.*` records.
+
+## A browser client during development
+
+A browser app on your own machine uses a **loopback client**: no hosted metadata, and the scope goes inside the client ID. Serve the app from `127.0.0.1`, not `localhost`.
+
+```ts
+import { BrowserOAuthClient } from "@atproto/oauth-client-browser";
+
+const redirectUri = "http://127.0.0.1:5191/";
+const client = new BrowserOAuthClient({
+  clientMetadata: {
+    client_id: `http://localhost?redirect_uri=${encodeURIComponent(redirectUri)}&scope=${encodeURIComponent(scope)}`,
+    redirect_uris: [redirectUri],
+    scope,
+    response_types: ["code"],
+    grant_types: ["authorization_code", "refresh_token"],
+    token_endpoint_auth_method: "none",
+    application_type: "native",
+    dpop_bound_access_tokens: true,
+  },
+  handleResolver: "https://bsky.social", // on a local dev network: the dev PDS
+  // Local dev network only:
+  // plcDirectoryUrl: "http://localhost:2582",
+  // allowHttp: true,
+});
+
+const result = await client.init(); // after the redirect back: { session }
+await client.signIn("alex.bsky.social", { scope });
+```
+
+In production, use a hosted client: serve `client-metadata.json` from your app's origin and use its URL as `client_id`.
+
+## Things that go wrong
+
+- **Missing scope.** The user's PDS refuses with `403 ScopeMissingError` and names the exact scope it wanted, for example `Missing required scope "rpc:fyi.opensocial.requestJoin?aud=…"`. Add that entry.
+- **Only ask for permission sets that resolve.** Sign-in fails for users on other PDSes if a set's publisher has no `_lexicon` DNS record. Ask for the `space:` grant directly instead.
+- **A `space:` grant without collections.** The PDS fills them in from the space type's lexicon, and refuses the sign-in when it can't resolve one. Name the collections yourself.
+- **A hosted client's metadata must declare the full scope.** If your `client-metadata.json` declares less than you request, every login fails. Generate both from one function.
+- **New scopes need a new sign-in.** Existing sessions keep the scope they were granted. After you add a method or a space type, users have to sign in again.

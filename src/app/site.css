@@ -1,0 +1,268 @@
+/*
+  The site's own pages: everything but the landing page and the directions,
+  which bring their own. Liftoff's look carried through: paper and ink, the
+  sky and the field as flat colors, signal orange for the one thing that
+  matters on a screen, the twelve-column grid drawn as thin rules, and one
+  typeface, Roboto Flex, set by moving along its width and weight.
+
+  The tokens live on .site rather than :root, because the directions kept for
+  reference read some of the same names from globals.css. Liftoff's own frame
+  (breakout.module.css) uses the same values by day.
+
+  By night the paper turns to the night sky and the ink to paper. The sky and
+  the field stay their colors, a little deeper.
+*/
+
+.site {
+  --paper: light-dark(#f1eee6, #0c1020);
+  --paper-2: light-dark(#e7e3d9, #151a2c);
+  --paper-3: light-dark(#dcd8cd, #1f2539);
+  --ink: light-dark(#121211, #eeebe3);
+  --ink-soft: light-dark(rgb(18 18 17 / 0.66), rgb(238 235 227 / 0.68));
+  --ink-faint: light-dark(rgb(18 18 17 / 0.45), rgb(238 235 227 / 0.45));
+  /* A rule you read past, and the grid's own lines. */
+  --line: light-dark(rgb(18 18 17 / 0.16), rgb(238 235 227 / 0.16));
+  --rule: light-dark(rgb(18 18 17 / 0.07), rgb(238 235 227 / 0.06));
+
+  --sky: light-dark(#2a5cf0, #2550d8);
+  --field: light-dark(#14864a, #127a43);
+  --signal: light-dark(#f4511e, #ff6a3d);
+  /* What's written on the sky and the field. */
+  --on-color: #f1eee6;
+  --link: light-dark(#1f4fe0, #93adff);
+
+  --m: clamp(16px, 2.4vw, 36px);
+  --head: 44px;
+  --cols: 12;
+  --flex: var(--font-flex), "Arial Narrow", Arial, sans-serif;
+  --code: var(--font-code), ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  position: relative;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--flex);
+  font-size: 17px;
+  line-height: 1.55;
+  font-variation-settings:
+    "wdth" 100,
+    "wght" 400;
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+}
+
+@media (max-width: 960px) {
+  .site {
+    --cols: 6;
+  }
+}
+
+@media (max-width: 560px) {
+  .site {
+    --cols: 4;
+    font-size: 16.5px;
+  }
+}
+
+/* Under the page, past its ends, the same paper. */
+:root:has(.site) body {
+  background: light-dark(#f1eee6, #0c1020);
+}
+
+.site ::selection {
+  background: var(--signal);
+  color: #121211;
+}
+
+.site :focus-visible {
+  outline: 2px solid var(--signal);
+  outline-offset: 3px;
+  border-radius: 0;
+}
+
+/* Links take their color from where they are, unless a page says
+   otherwise. :where() keeps this from outranking any page's own styles. */
+:where(.site) a {
+  color: inherit;
+}
+
+.site main {
+  flex: 1;
+  position: relative;
+  z-index: 1;
+}
+
+/* The grid: the twelve columns, drawn as thin rules behind everything. */
+.site-grid {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  display: grid;
+  grid-template-columns: repeat(var(--cols), 1fr);
+  padding: 0 var(--m);
+}
+
+.site-grid span {
+  border-left: 1px solid var(--rule);
+}
+
+.site-grid span:last-child {
+  border-right: 1px solid var(--rule);
+}
+
+@media (max-width: 960px) {
+  .site-grid span:nth-child(n + 7) {
+    display: none;
+  }
+
+  .site-grid span:nth-child(6) {
+    border-right: 1px solid var(--rule);
+  }
+}
+
+@media (max-width: 560px) {
+  .site-grid span:nth-child(n + 5) {
+    display: none;
+  }
+
+  .site-grid span:nth-child(4) {
+    border-right: 1px solid var(--rule);
+  }
+}
+
+/* A row laid on the grid. Children say which columns they take. */
+.cols {
+  display: grid;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  padding: 0 var(--m);
+}
+
+/* ------------------------------------------------------------------ type */
+
+/* Everything in the site is one face. These are the settings it moves
+   between: a giant set at its widest and heaviest, a title, a lede, and the
+   small print of the head and the notes. */
+
+.t-giant {
+  font-weight: 400;
+  line-height: 0.9;
+  letter-spacing: -0.01em;
+  font-variation-settings:
+    "wdth" 151,
+    "wght" 1000;
+  text-box: trim-both cap alphabetic;
+}
+
+.t-title {
+  margin: 0;
+  font-size: clamp(40px, 6.2vw, 92px);
+  font-weight: 400;
+  line-height: 0.96;
+  letter-spacing: -0.02em;
+  font-variation-settings:
+    "wdth" 112,
+    "wght" 820;
+  text-wrap: balance;
+}
+
+.t-lede {
+  margin: 0;
+  max-width: 36ch;
+  font-size: clamp(19px, 1.7vw, 25px);
+  line-height: 1.24;
+  font-variation-settings:
+    "wdth" 100,
+    "wght" 460;
+  text-wrap: pretty;
+}
+
+.t-small {
+  font-size: 13.5px;
+  line-height: 1.35;
+  font-variation-settings:
+    "wdth" 100,
+    "wght" 480;
+}
+
+/* --------------------------------------------------------------- buttons */
+
+/* Square, ruled and as tall as a fingertip, like Liftoff's controls. */
+.site .btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid currentColor;
+  color: inherit;
+  background: none;
+  font: inherit;
+  font-size: 15px;
+  line-height: 1;
+  font-variation-settings:
+    "wdth" 100,
+    "wght" 540;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+@media (hover: hover) {
+  .site .btn:hover {
+    background: color-mix(in oklab, currentColor 12%, transparent);
+  }
+}
+
+.site .btn-solid {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--paper);
+}
+
+@media (hover: hover) {
+  .site .btn-solid:hover {
+    background: color-mix(in oklab, var(--ink) 86%, var(--paper));
+  }
+}
+
+/* The arrow in a box that every way onward carries. */
+.site .arrow {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 26px;
+  height: 26px;
+  border: 1px solid currentColor;
+  font-size: 13px;
+  line-height: 1;
+  transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.site .visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.site .skip {
+  position: absolute;
+  left: -9999px;
+}
+
+.site .skip:focus {
+  position: fixed;
+  z-index: 100;
+  left: var(--m);
+  top: 6px;
+  padding: 10px 14px;
+  background: var(--ink);
+  color: var(--paper);
+  text-decoration: none;
+}

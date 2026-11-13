@@ -1,0 +1,77 @@
+/* The bits of a lexicon page the docs' prose styles don't cover. */
+
+/* An NSID as a title: the site's face, not the code face, broken at its dots. */
+[data-doc] h1.title {
+  font-size: clamp(30px, 3.6vw, 52px);
+  font-variation-settings:
+    "wdth" 100,
+    "wght" 780;
+  overflow-wrap: anywhere;
+}
+
+/* A schema's description can run long, so it's set smaller than a lede. */
+[data-doc] .title + .desc {
+  max-width: 44rem;
+  font-size: 19px;
+  line-height: 1.4;
+}
+
+.facts {
+  display: grid;
+  margin: -16px 0 40px;
+  border-top: 1px solid var(--ink);
+  font-size: 15px;
+}
+
+.facts > div {
+  display: grid;
+  grid-template-columns: 9rem minmax(0, 1fr);
+  gap: 12px;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.facts dt {
+  color: var(--ink-soft);
+}
+
+.facts dd {
+  margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.muted {
+  color: var(--ink-soft);
+  font-size: 0.92em;
+}
+
+h2 .muted {
+  font-family: var(--flex);
+  font-size: 0.7em;
+  font-variation-settings:
+    "wdth" 100,
+    "wght" 480;
+}
+
+ul.muted {
+  margin: 6px 0 0;
+  padding-left: 16px;
+  font-size: 13.5px;
+}
+
+.scroll {
+  margin: 0 0 24px;
+  overflow-x: auto;
+}
+
+.back {
+  margin-top: 40px;
+}
+
+@media (max-width: 560px) {
+  .facts > div {
+    grid-template-columns: 1fr;
+    gap: 2px;
+  }
+}

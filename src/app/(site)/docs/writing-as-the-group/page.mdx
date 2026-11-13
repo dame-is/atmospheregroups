@@ -1,0 +1,82 @@
+export const metadata = {
+  title: "Writing as the group",
+  description:
+    "Records the group itself authors are written with an OAuth session for the group DID, which a member gets by signing in with their own account.",
+}
+
+# Writing as the group
+
+Records the group itself authors are written with an OAuth session for the group DID, which a member gets by signing in with their own account.
+
+Some modality-specific records need to be created by the group DID itself. Pinning a post at the top of a forum might need a `pin` record authored by the group in the forum space. An announcement channel might accept posts only from the group.
+
+The group DID also authors the standard's own records: its profile, rules, roles, permissions, space index, `access` records, memberships, invites and labels.
+
+## A credential, not a password
+
+A person who needs to write as the group, such as an admin, does so through an **OAuth session for the group DID**, writing the record to the group's host with the `com.atproto.space.*` create, update and delete methods. The host checks each write against the rules for that record type and against what the session permits.
+
+This doesn't mean the person has "full access" to the group account, or that they sign in to the app as the group in the traditional sense. The group's host is also the OAuth authorization server for the group DID. Instead of a password, it asks the person to sign in with their own account:
+
+1. The app starts an atproto OAuth flow for the group DID, asking for the scopes it needs.
+2. The group's host signs the person in through their own PDS, in a second flow that only checks who they are.
+3. The host checks the person's roles and asks them to approve the scopes those roles allow.
+4. On approval, the app gets an OAuth session for the group DID.
+
+The person's own account can be on any PDS. That PDS only needs to support the standard atproto OAuth flow.
+
+Sessions for the group DID are kept by the group's host. If the group moves to another host, people authorize them again there.
+
+## Where the scopes come from
+
+Which OAuth scopes a role may use as the group is written in two places.
+
+Each space's [`access`](/reference/lexicons/group-opensocial-access/) record grants each role scopes for that space, and nothing beyond it. A role granted `read` can read the space, and its holders can write their own records there unless the record's `writableBy` narrows who may. A scope that names collections lets the role write those records there as the group. Here, in the `meta` space, anyone signed in can read, and admins can edit the profile and rules:
+
+```json
+{
+  "$type": "group.opensocial.access",
+  "public": true,
+  "grants": [
+    { "role": "member", "scopes": ["space:group.opensocial.meta?action=read"] },
+    {
+      "role": "admin",
+      "scopes": [
+        "space:group.opensocial.meta?collection=group.opensocial.profile&collection=group.opensocial.rule"
+      ]
+    }
+  ]
+}
+```
+
+The [`permissions`](/reference/lexicons/group-opensocial-permissions/) record in the `members` space grants the scopes that aren't tied to one space: creating spaces, `rpc:` scopes for the group methods, and grants across every space, such as writing labels. It can also name a permission set, such as [`group.opensocial.configure`](/reference/lexicons/group-opensocial-configure/), in place of a list of scopes.
+
+A person can authorize only the scopes their roles grant. On every request, a session is limited to what the current roles of the person who authorized it grant, so if they lose a role or leave the group, the session narrows with them. On the reference host, an app that asks for more than the person's roles allow gets less, not an error.
+
+## What the host checks on every write
+
+Some limits depend on the record being written, and OAuth scopes can't express them. So the host keeps track of which person authorized each session, and checks every write, whether a record or a method, against that person's current roles:
+
+- The `assignable` lists of the person's roles bound which roles they may grant or revoke, and which members they may eject.
+- In an `access` or `permissions` write, the person may change entries only for roles they can assign, add only scopes their own roles already hold, and add to an `assignable` list only roles they can assign themselves.
+
+Without the second check, anyone who can write `access` or `permissions` could give their own role every scope in the group. See [Roles and access](/docs/roles-and-access/).
+
+## Juggling credentials is the app's job
+
+Apps decide how to present this. They might offer an account switcher where an admin switches to acting as the group. Or they might do it transparently, using the group session only when the admin does something that needs it, like pinning a post.
+
+The proposal describes two ways an app can hold these sessions:
+
+- **Per-user sessions.** Each person authorizes a session for their own actions, with the scopes their roles allow. This suits personal tools and independent clients.
+- **Shared application sessions.** An admin authorizes one session that the app uses on behalf of many members, so each member doesn't need a separate group sign-in. The app is then responsible for checking each member's permissions before it acts for them. The host checks writes against the roles of the admin who authorized it.
+
+The reference host also offers [`getGroupAuth`](/reference/lexicons/fyi-opensocial-getGroupAuth/), a short-lived token for writing as the group in one space, from a member's ordinary session. It isn't part of the standard. See [Host extensions](/docs/reference/extensions/).
+
+<Note title="Open question">
+
+The proposal says a person can authorize only the scopes their roles grant, but not whether a member whose roles grant no writes may get a session for the group DID at all. The reference host currently admits any member and then reduces the grant to what their roles allow, so a member with no write permissions still gets a read-only session that identifies them to an app *as the group*.
+
+The proposed rule is that a session is issued only when it keeps at least one write permission. The open question is whether the standard should state this, or tie it to an [action](/docs/reference/actions/) such as `group.configure`.
+
+</Note>

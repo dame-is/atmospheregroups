@@ -1,0 +1,83 @@
+export const metadata = {
+  title: "Finding groups",
+  description: "An app learns that a DID is a group from its declaration, shows groups to signed-out visitors through the host, and asks a person's PDS which groups they're in.",
+}
+
+# Finding groups
+
+An app learns that a DID is a group from its declaration, shows groups to signed-out visitors through the host, and asks a person's PDS which groups they're in.
+
+## From the network: the declaration
+
+A group that wants to be found publishes `fyi.opensocial.declaration` (record key `self`) in its **public repo**:
+
+```json
+{
+  "$type": "fyi.opensocial.declaration",
+  "meta": "at://did:plc:7x2k…/space/fyi.opensocial.meta/self",
+  "createdAt": "2026-09-24T17:37:00.000Z"
+}
+```
+
+Watch for that collection on a firehose (a relay, Jetstream, or the host's own `com.atproto.sync.subscribeRepos`) and you learn about each group as it appears. An indexer can use `fyi.opensocial.declaration` as its signal collection, so it only follows repos that are groups.
+
+The declaration only exists while the group's `meta` space is public. A group with a members-only `meta` publishes none.
+
+## For signed-out visitors: `listGroups`
+
+Reading a group's space through the spaces protocol needs a signed-in reader. The group's host issues a space credential in exchange for a delegation token from the reader's own PDS, and a space whose `access` record sets `public: true` is open to anyone signed in, member or not, rather than to everyone. A host may offer its own way to show public profiles to signed-out visitors. The reference host's is an unauthenticated listing:
+
+```http
+GET https://opensocial.fyi/xrpc/fyi.opensocial.listGroups
+```
+
+```json
+{
+  "groups": [
+    {
+      "did": "did:plc:idmhyhx3335jt2vin45xauu5",
+      "handle": "rainshadow-riders.opensocial.fyi",
+      "meta": "at://did:plc:idmhyhx3335jt2vin45xauu5/space/fyi.opensocial.meta/self",
+      "members": "at://did:plc:idmhyhx3335jt2vin45xauu5/space/fyi.opensocial.members/self",
+      "displayName": "Rainshadow Riders",
+      "description": "Seattle-based cycling club",
+      "url": "https://rainshadow-riders.opensocial.fyi",
+      "joinPolicy": "approval",
+      "avatar": "bafkreifqxrjvscxf6uu23gr34uaugzyobcfdfjjajfialsyvbkorzrgo7q",
+      "rules": []
+    }
+  ]
+}
+```
+
+- Profile and rule fields appear only for groups whose `meta` space is public. Others return no profile: just `did`, `handle`, `address`, `meta`, `members` and `createdAt`.
+- `avatar` is a CID. Show it from `https://opensocial.fyi/img/<did>/avatar` (or `/banner`), with `?v=<cid>` as a cache-buster.
+- A deactivated group comes back with `deactivated: true` and no profile.
+
+<Note title="Not part of the standard">
+
+[`listGroups`](/reference/lexicons/fyi-opensocial-listGroups/) is the reference host's own extension. In the standard, a group's profile lives in its `meta` space, and reading that needs a signed-in reader. Another host may list its groups differently, or not at all.
+
+</Note>
+
+## For a signed-in user: "which groups am I in?"
+
+When a member writes their `acceptance` into a group's `members` space, their PDS records that they have a repo in that space. Ask their PDS:
+
+```http
+GET <user's PDS>/xrpc/com.atproto.space.listSpaces?spaceType=fyi.opensocial.members
+```
+
+(Through the user's OAuth session. It needs `space:fyi.opensocial.members?authority=*&action=read_self` in the scope, or the PDS refuses with `ScopeMissingError`.) The response is `{ "spaces": [{ "uri": "at://<group>/space/fyi.opensocial.members/self" }], "cursor": … }`. A PDS on the 2026-11-12 spaces alpha or later names that field `space` in place of `uri`.
+
+<Note title="Candidates, not proof">
+
+`listSpaces` returns the spaces the user holds a repo in, not the spaces they're a member of. It keeps listing a space after they leave or are ejected. Confirm each one by [getting a read credential](/docs/build/reading-spaces/) for its `members` space. `UserNotAuthorized` means they aren't a member.
+
+The reference console takes a simpler route: it lists every group on the host with `listGroups` and tries to read each `members` space.
+
+</Note>
+
+## From a handle to a group
+
+Resolve the handle to a DID in the usual way. The DID document's `#atproto_pds` service is the group's host, and that's where its spaces and records live. On the reference host, send group methods to `https://opensocial.fyi` with audience `did:web:opensocial.fyi#opensocial` (see [Calling group methods](/docs/build/calling-the-host/)).

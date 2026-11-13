@@ -1,0 +1,62 @@
+{
+  "id": "fyi.opensocial.listSubjects",
+  "defs": {
+    "main": {
+      "type": "query",
+      "output": {
+        "schema": {
+          "type": "object",
+          "required": [
+            "subjects"
+          ],
+          "properties": {
+            "cursor": {
+              "type": "string"
+            },
+            "subjects": {
+              "type": "array",
+              "items": {
+                "ref": "fyi.opensocial.defs#subjectView",
+                "type": "ref"
+              }
+            }
+          }
+        },
+        "encoding": "application/json"
+      },
+      "parameters": {
+        "type": "params",
+        "required": [
+          "group"
+        ],
+        "properties": {
+          "group": {
+            "type": "string",
+            "format": "did",
+            "description": "The group DID. Every method is served by the group's host and authorized against that group's roles."
+          },
+          "limit": {
+            "type": "integer",
+            "default": 50,
+            "maximum": 100,
+            "minimum": 1
+          },
+          "cursor": {
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "open",
+              "escalated",
+              "resolved"
+            ],
+            "type": "string",
+            "default": "open"
+          }
+        }
+      },
+      "description": "List subjects in the moderation queue. Requires mod.read."
+    }
+  },
+  "lexicon": 1
+}

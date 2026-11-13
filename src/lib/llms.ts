@@ -1,0 +1,70 @@
+// llms.txt and llms-full.txt: the docs as one plain Markdown file each, for
+// people's agents, generated at build time from the same MDX as the pages.
+// llms-full.txt adds every schema as published. Runs at build time only.
+
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { DOCS } from "@/content/docs";
+import { allLexicons } from "./lexicons";
+import { site } from "./site";
+
+const DOCS_DIR = join(process.cwd(), "src", "app", "(site)", "docs");
+
+// /docs/build/sign-in/ -> src/app/(site)/docs/build/sign-in/page.mdx
+function sourceOf(href: string): string | null {
+  if (!href.startsWith("/docs/")) return null;
+  const rest = href.slice("/docs/".length).replace(/\/$/, "");
+  return join(DOCS_DIR, rest, "page.mdx");
+}
+
+// MDX to plain Markdown: drop the metadata export and the page's own title,
+// turn each <Note> into a paragraph led by its title, push headings down a level so each
+// page sits under its own, and make the site's links absolute.
+function toMarkdown(mdx: string): string {
+  return mdx
+    .replace(/^export const metadata = \{[\s\S]*?\n\}\n/m, "")
+    .replace(/^# .*\n/m, "")
+    .replace(/<Note title="([^"]*)">\s*/g, "**$1.** ")
+    .replace(/<Note>\s*/g, "")
+    .replace(/\s*<\/Note>/g, "")
+    .replace(/^(#{2,5}) /gm, "#$1 ")
+    .replace(/\]\((\/[^)]*)\)/g, (_, path: string) => `](${site.url}${path})`)
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
+}
+
+const HEAD = `# Open Social
+
+> ${site.description}
+
+A proposed standard for groups on atproto. A group is an account (a DID) with a set of permissioned spaces under it: its own identity, members, roles and rules, the same in every app that supports the standard.
+
+The standard names its lexicons \`group.opensocial.*\`. Until the opensocial.group domain can publish them, the reference host publishes the same schemas as \`fyi.opensocial.*\`. Use \`fyi.opensocial.*\` when you call a real host (https://opensocial.fyi): method NSIDs, space types, record \`$type\`s and OAuth scopes. The host's own extensions keep their \`fyi.opensocial.*\` names everywhere.
+
+These docs are a draft, adapted from docs.opensocial.fyi, which Chad Miller wrote. The proposal itself is at https://tangled.org/opensocial.group/proposal.`;
+
+export function llmsText({ full }: { full: boolean }): string {
+  const parts = [HEAD];
+  if (!full) parts.push(`Everything below plus every lexicon schema: ${site.url}/llms-full.txt`);
+
+  for (const section of DOCS) {
+    for (const page of section.pages) {
+      const file = sourceOf(page.href);
+      if (!file) continue;
+      const body = toMarkdown(readFileSync(file, "utf8"));
+      parts.push(`## ${page.title}\n\n${site.url}${page.href}\n\n${body}`);
+    }
+  }
+
+  if (full) {
+    const schemas = allLexicons().map(
+      (l) =>
+        `### ${l.publishedId}\n\n${site.url}${l.href}\n\n\`\`\`json\n${JSON.stringify(l.published, null, 2)}\n\`\`\``,
+    );
+    parts.push(
+      `## Lexicon schemas\n\nEvery schema the reference pages are made from, exactly as published under \`fyi.opensocial.*\` and the other namespaces they refer to.\n\n${schemas.join("\n\n")}`,
+    );
+  }
+
+  return `${parts.join("\n\n")}\n`;
+}

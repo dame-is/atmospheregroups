@@ -4,10 +4,10 @@ The reference pages under `/reference/lexicons/` are generated from lexicon sche
 fetched from the network and committed to this repo. Builds read the committed files and
 never touch the network.
 
-For now the reference is parked with the docs in `src/app/(site)/_not-ready/`, and its
-addresses send people to docs.opensocial.fyi (see the README's Status). Everything below
-still holds for when it comes back. Until then, a schema added with `pnpm lexicons add`
-gets an address that redirects, since the list of addresses reads the same files.
+The reference sits in the docs' frame, as their last section
+(`src/app/(site)/reference/`). The docs' own reference pages (`/docs/reference/records/`,
+`/methods/`, `/extensions/`) are written by hand and link into it. Every schema in
+`lexicons/` gets a page, and `/llms-full.txt` carries each one as published.
 
 ## Names
 
@@ -30,11 +30,13 @@ servers.
 The published `fyi.opensocial` schemas and the proposal's own drafts are not the same. The
 drafts live in `lexicons/group/opensocial/` of
 [the proposal repo on tangled](https://tangled.org/opensocial.group/proposal), already under
-`group.opensocial` names, and differ in places. For example, on 2026-11-04 the proposal's
-`access` record has `public` and `grants`, where the published one has `readableBy`,
-`writableBy` and `credentialScopes`, and the proposal has an `invites` space.
+`group.opensocial` names, and differ in places. For example, the proposal has an `invites`
+space where the published set has `inbox`, and the published `access` record has
+`people` and `writableBy` beside the proposal's `public` and `grants`. (On 2026-11-04 the
+published `access` had `readableBy` and `credentialScopes` instead; it had moved toward the
+proposal by 2026-11-13.) The docs say where the two differ, page by page.
 
-So showing the published set under the proposal's names, as this scaffold does, may present
+So showing the published set under the proposal's names, as this site does, may present
 the host's API as the standard. That needs settling with Chad before the reference is built
 out. If the proposal's drafts are the answer, they aren't on the network yet, so the script
 would need to read them from the proposal repo instead.
@@ -78,14 +80,28 @@ Once a stable `@atproto/lex` accepts `space-ref`, `lex install` can replace the 
 
 ## What's here now
 
-A sample, picked to cover each kind of schema: a record (`declaration`, `membership`,
-`role`), a space (`members`), a query (`listInvites`), a procedure (`createInvite`) and a
-permission set (`configure`). The rest (`defs`, `access`, and four
-`community.lexicon.location.*` schemas) came in because those refer to them.
+The set the old site showed, re-fetched on 2026-11-13: the standard's records, spaces,
+methods and permission set (`declaration`, `profile`, `rule`, `labeler`, `permissions`,
+`configure`, `space`, `role`, `membership`, `acceptance`, `access`, `label`, `invite`,
+the `meta`, `members` and `inbox` spaces, and the 25 methods on `/docs/reference/methods/`),
+and the host extensions apps need today (`listGroups`, `getGroupAuth`, `getJoinRequest`,
+`provisionGroup`, `basePermissions`). The rest (`defs`, a few `com.atproto.*` schemas and
+four `community.lexicon.location.*` ones) came in because those refer to them.
 
 157 schemas are published under `fyi.opensocial`. The old site showed them in three groups:
 records and methods for the standard, host extensions, and the rest (Chad's host product)
-left out. Whether that split still holds depends on the question above.
+left out. This site does the same. Whether that split still holds depends on the question
+above.
+
+The host extensions keep their published `fyi.opensocial.*` names, on their pages and
+wherever another schema refers to them, because they aren't part of the standard.
+`HOST_EXTENSIONS` in `src/lib/lexicons.ts` lists them; a schema added to that group goes in
+there too.
+
+Found on 2026-11-13, and worth raising with Chad: `invite` and `getGroupAuth` describe the
+inbox as `fyi.opensocial.invites`, though the space is published as `inbox`; and
+`updateProfile` and `provisionGroup` list join policies as `profile#open`, `#request` and
+`#invite`, where `defs#joinPolicy` has `open`, `approval` and `invite`.
 
 ## Found along the way
 

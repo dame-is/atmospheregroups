@@ -92,10 +92,13 @@ A redirect can also be a page. `src/components/Redirect.tsx` puts a meta refresh
 page's HTML, which sends the browser on as soon as it loads, with or without JS, and
 replaces the location when a link inside the site leads there. That moves with the site and
 needs no host config, but it's a page that sends the browser on rather than an HTTP
-redirect, so crawlers and link previews see a page first. This is how the parked docs,
-reference, audience and projects addresses send people to docs.opensocial.fyi for now
-(`src/app/[...notReady]/page.tsx`). Next's own `redirect()` doesn't do this in a static
-export: it writes an empty page that only moves once its JS has loaded.
+redirect, so crawlers and link previews see a page first. Nothing uses it right now; it's
+how the docs, reference, audience and projects addresses sent people to docs.opensocial.fyi
+until those pages were ready. Next's own `redirect()` doesn't do this in a static export:
+it writes an empty page that only moves once its JS has loaded.
+
+`/llms.txt` and `/llms-full.txt` are route handlers marked `force-static`
+(`src/app/llms.txt/route.ts`), so the build writes them as plain files like any page.
 
 If real HTTP redirects or headers are needed, they go in the host's own config (`vercel.json`
 on Vercel, `_redirects` and `_headers` on Cloudflare). Keep that list short, since it has
