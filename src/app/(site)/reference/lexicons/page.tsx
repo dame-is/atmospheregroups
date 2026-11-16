@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { DocsFrame } from "@/components/docs/DocsFrame";
 import { Nsid } from "@/components/Nsid";
 import { allLexicons, isExtension, type Lexicon, PROPOSAL_PREFIX } from "@/lib/lexicons";
 
@@ -9,6 +10,8 @@ export const metadata: Metadata = {
     "Every schema behind Open Social, one page each, generated from the published lexicons.",
 };
 
+// The reference sits in the docs' frame, as their last section.
+//
 // The standard's schemas sorted by kind, then the host's extensions, then
 // what they refer to from other namespaces.
 const KINDS = [
@@ -27,7 +30,7 @@ export default function LexiconsIndex() {
   const placed = new Set(KINDS.flatMap((k) => k.kinds));
 
   return (
-    <>
+    <DocsFrame>
       <h1>Lexicons</h1>
       <p>Every schema behind the standard, one page each, generated from the published records.</p>
       <p>
@@ -70,7 +73,7 @@ export default function LexiconsIndex() {
           intro="Schemas the ones above refer to, published by atproto and lexicon.community."
         />
       )}
-    </>
+    </DocsFrame>
   );
 }
 

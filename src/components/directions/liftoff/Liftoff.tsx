@@ -29,6 +29,7 @@ import { Letters } from "../breakout/Letters";
 import { easeInOut, easeOut, prefersReducedMotion, span } from "../breakout/useScene";
 import { CHAPTERS } from "../orbit/data";
 import { Box } from "./Box";
+import { Built } from "./Built";
 import { Clouds, type Ground, type Places, type Rect } from "./clouds";
 import s from "./liftoff.module.css";
 import { Pressure } from "./pressure";
@@ -759,7 +760,8 @@ export function Liftoff() {
       </section>
 
       <div id="lo-more">
-        <Ending plays />
+        <Built />
+        <Ending plays projects />
       </div>
     </main>
   );

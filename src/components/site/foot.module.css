@@ -110,6 +110,91 @@
   }
 }
 
+/* The projects, in one line of names, with a square of signal orange
+   between each, the way the band of app names runs in Liftoff. The square
+   follows its name, so a line that wraps doesn't start with one. */
+.names {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 22px;
+  padding: 22px 6px 0;
+  border-top: 1px solid rgb(241 238 230 / 0.2);
+}
+
+.namesLabel {
+  color: rgb(241 238 230 / 0.6);
+}
+
+.names ul {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 22px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.names li {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+}
+
+.names li:not(:last-child)::after {
+  content: "";
+  flex: none;
+  width: 9px;
+  height: 9px;
+  background: var(--signal);
+}
+
+.name {
+  font-size: clamp(22px, 2.4vw, 34px);
+  line-height: 1.1;
+  text-decoration: none;
+  font-variation-settings:
+    "wdth" 125,
+    "wght" 760;
+  transition: font-variation-settings 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.all {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  text-decoration: none;
+  font-variation-settings:
+    "wdth" 100,
+    "wght" 540;
+}
+
+.allArrow {
+  display: inline-grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  box-sizing: border-box;
+  border: 1px solid currentColor;
+  font-size: 13px;
+  line-height: 1;
+  transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@media (hover: hover) {
+  .name:hover {
+    font-variation-settings:
+      "wdth" 151,
+      "wght" 900;
+  }
+
+  .all:hover .allArrow {
+    transform: translateX(4px);
+  }
+}
+
 /* The name, as wide as the page: sky over field, cut along the horizon.
    EM is its width at full stretch, in em. */
 .word {

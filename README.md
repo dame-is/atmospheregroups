@@ -41,7 +41,13 @@ picked (see below), is the home page at `/`. Behind it:
 - **The lexicon reference** (`/reference/lexicons/`): a page per schema, now the standard's
   records, spaces and methods and the host's extensions (see `docs/lexicons.md`).
 - **The projects directory** (`/projects/`). The projects listed are placeholders until the
-  team picks them.
+  team picks them. The same list shows in three other places: a few of them on the landing
+  page under the doors, each a picture standing on the horizon, with a third way on in the
+  ending's links; a line of their names in the foot; and on each lexicon's page, the
+  projects that use that schema and what each does with it, with a card down the right.
+  Until the team adds screenshots, each project's picture is drawn
+  (`src/components/projects/Screen.tsx`). What Grain and the reference host do with each
+  schema is taken from the docs.
 - **`/llms.txt` and `/llms-full.txt`**: the docs as one Markdown file, and with every schema,
   generated from the same MDX as the pages (`src/lib/llms.ts`).
 
@@ -274,6 +280,7 @@ src/components/
   site/                     running head, foot, mark, theme toggle, the frame pages sit in
   docs/                     the docs' frame: contents, on this page, notes, prose styles
   audience/                 the audience page template
+  projects/                 a project's picture: its screenshot, or a drawing until there is one
   cloud/                    a group drawn as Liftoff's cloud, standing still, in SVG
   LexiconDoc.tsx            one schema as a reference page
   landing/, sky/            the first pass's sections, header, footer and sky

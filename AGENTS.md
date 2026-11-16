@@ -40,8 +40,10 @@ projects that use it. Background: https://discourse.atmosphere.community/t/websi
   reference.
 - **Content lives in data files.** The audience pages and the landing page's doors read
   `src/content/audiences.ts`; the directory reads `src/content/projects.ts`, which the team
-  (later the stewards) curates. Don't add projects on your own; the examples in
-  `src/content/groups.ts` are made up.
+  (later the stewards) curates, and so do the landing page, the foot and the lexicon pages.
+  Don't add projects on your own; the examples in `src/content/groups.ts` are made up. A
+  project's `uses` (which schemas it reads, writes, calls or serves) are claims about a real
+  project, so take them only from something public, like the docs or the project itself.
 - **Lexicons come from the network.** Don't edit `lexicons/` or `lexicons.json` by hand.
   Use `pnpm lexicons add <nsid>` or `pnpm lexicons update`. Show them as
   `group.opensocial.*`; they're published as `fyi.opensocial.*`. See `docs/lexicons.md`.
