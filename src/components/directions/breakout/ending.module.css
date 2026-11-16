@@ -132,6 +132,13 @@
   opacity: 0.7;
 }
 
+/* The projects' row: a stamp-sized picture of each, at full strength. */
+.stamps {
+  display: flex;
+  gap: 8px;
+  opacity: 1;
+}
+
 .arrow {
   grid-column: 12;
   justify-self: end;

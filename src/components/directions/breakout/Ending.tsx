@@ -2,6 +2,8 @@
 
 import Link from "next/link";
 import type { CSSProperties } from "react";
+import { Stamp } from "@/components/projects/Screen";
+import { PROJECTS } from "@/content/projects";
 import s from "./ending.module.css";
 import { easeInOut, setVars, span, useScene } from "./useScene";
 
@@ -45,7 +47,16 @@ function Lines({ lines, className }: { lines: Line[]; className: string }) {
   );
 }
 
-export function Ending({ plays = false }: { plays?: boolean }) {
+// With `projects` (Liftoff's), a third way on goes to the projects, with a
+// stamp-sized picture for each one the landing page shows.
+export function Ending({
+  plays = false,
+  projects = false,
+}: {
+  plays?: boolean;
+  projects?: boolean;
+}) {
+  const stamps = PROJECTS.filter((p) => p.landing).slice(0, 3);
   const ref = useScene<HTMLElement>(
     plays ? "plays" : "end",
     (p, el) => {
@@ -86,6 +97,21 @@ export function Ending({ plays = false }: { plays?: boolean }) {
             </span>
           </Link>
         </li>
+        {projects && (
+          <li>
+            <Link href="/projects/">
+              <span className={s.label}>See what's been built</span>
+              <span className={`${s.where} ${s.stamps}`}>
+                {stamps.map((p, i) => (
+                  <Stamp key={p.name} ground={i % 2 ? "high" : "low"} />
+                ))}
+              </span>
+              <span className={s.arrow} aria-hidden="true">
+                →
+              </span>
+            </Link>
+          </li>
+        )}
       </ul>
 
       <footer className={s.foot}>

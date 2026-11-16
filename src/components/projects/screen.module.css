@@ -1,0 +1,311 @@
+/* A project's picture. The colors come from wherever it's placed, the site's
+   tokens or Liftoff's, with the day's values to fall back on. */
+
+/* The horizon: the sky over the field, in flat color, with the window
+   standing on it. */
+.picture {
+  --horizon: 64%;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: linear-gradient(
+    var(--sky, #2a5cf0) 0 var(--horizon),
+    var(--field, #14864a) var(--horizon) 100%
+  );
+}
+
+.high {
+  --horizon: 42%;
+}
+
+.window {
+  width: 78%;
+  margin-top: 9%;
+  transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.image {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--ink, #121211);
+}
+
+/* ---------------------------------------------------------- the drawing */
+
+/* Everything inside is sized from the window's width, so it reads the same
+   at any size. */
+.screen {
+  container-type: inline-size;
+  color: var(--ink, #121211);
+}
+
+.frame {
+  --paper-3x: var(--paper-3, #dcd8cd);
+  --line-x: var(--line, rgb(18 18 17 / 0.16));
+  --pale: color-mix(in oklab, var(--sky, #2a5cf0) 38%, var(--paper, #f1eee6));
+  aspect-ratio: 16 / 10;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--paper, #f1eee6);
+  border: 1px solid var(--ink, #121211);
+  font-size: 2.3cqw;
+  line-height: 1.2;
+  font-variation-settings:
+    "wdth" 100,
+    "wght" 460;
+}
+
+.frame [data-tone="sky"] {
+  background: color-mix(in oklab, var(--sky, #2a5cf0) 70%, var(--paper, #f1eee6));
+}
+
+.frame [data-tone="field"] {
+  background: color-mix(in oklab, var(--field, #14864a) 65%, var(--paper, #f1eee6));
+}
+
+.frame [data-tone="signal"] {
+  background: color-mix(in oklab, var(--signal, #f4511e) 55%, var(--paper, #f1eee6));
+}
+
+.frame [data-tone="paper"] {
+  background: var(--paper-3x);
+}
+
+.frame [data-tone="pale"] {
+  background: var(--pale);
+}
+
+.bar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  height: 2.1em;
+  padding: 0 0.7em;
+  border-bottom: 1px solid var(--ink, #121211);
+}
+
+.url {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  height: 1.35em;
+  padding: 0 0.6em;
+  font-size: 0.78em;
+  background: color-mix(in oklab, var(--ink, #121211) 7%, var(--paper, #f1eee6));
+  color: var(--ink-soft, rgb(18 18 17 / 0.66));
+}
+
+.group {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 0.55em;
+  padding: 0.8em 1em 0.65em;
+  white-space: nowrap;
+}
+
+.dot {
+  flex: none;
+  width: 0.75em;
+  height: 0.75em;
+  background: var(--signal, #f4511e);
+}
+
+.groupName {
+  font-size: 1.15em;
+  font-variation-settings:
+    "wdth" 120,
+    "wght" 800;
+}
+
+.count {
+  margin-left: auto;
+  font-size: 0.78em;
+  color: var(--ink-soft, rgb(18 18 17 / 0.66));
+}
+
+/* Photos: a pool of them. */
+.photos {
+  flex: 1;
+  min-height: 0;
+  margin: 0 1em 1em;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  gap: 0.5em;
+}
+
+.tall {
+  grid-row: span 2;
+}
+
+.wide {
+  grid-column: span 2;
+}
+
+/* A host: the tabs down the side, and the members with their roles. */
+.host {
+  flex: 1;
+  min-height: 0;
+  margin: 0 1em 1em;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2.6fr);
+  gap: 1em;
+}
+
+.tabs {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2em;
+  font-size: 0.82em;
+}
+
+.tabs span {
+  padding: 0.4em 0.55em;
+}
+
+.tabs [data-on] {
+  background: var(--ink, #121211);
+  color: var(--paper, #f1eee6);
+}
+
+.members {
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid var(--ink, #121211);
+}
+
+.member {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+  border-bottom: 1px solid var(--line-x);
+}
+
+.face {
+  flex: none;
+  width: 1.3em;
+  height: 1.3em;
+  border-radius: 50%;
+}
+
+.line {
+  height: 0.5em;
+  background: var(--paper-3x);
+}
+
+.role {
+  margin-left: auto;
+  font-size: 0.8em;
+}
+
+/* A desktop of apps, and an invite arriving as a disc. */
+.desktop {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 1em;
+  padding: 1em 1.2em;
+  background: color-mix(in oklab, var(--field, #14864a) 85%, var(--paper, #f1eee6));
+  color: var(--paper, #f1eee6);
+}
+
+.desktopName {
+  font-size: 1.1em;
+  font-variation-settings:
+    "wdth" 120,
+    "wght" 800;
+}
+
+.icons {
+  display: grid;
+  grid-template-columns: repeat(4, 3.6em);
+  gap: 1em 1.2em;
+}
+
+.icon {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35em;
+  font-size: 0.75em;
+}
+
+.tile {
+  width: 3em;
+  height: 3em;
+  border: 1px solid var(--ink, #121211);
+}
+
+.desktop .tile[data-tone="paper"] {
+  background: var(--paper, #f1eee6);
+}
+
+.desktop .tile[data-tone="signal"] {
+  background: var(--signal, #f4511e);
+}
+
+.disc {
+  position: absolute;
+  right: 9%;
+  bottom: 12%;
+  width: 7em;
+  height: 7em;
+  border-radius: 50%;
+  border: 1px solid var(--ink, #121211);
+  background: radial-gradient(
+    circle,
+    var(--paper, #f1eee6) 0 13%,
+    var(--ink, #121211) 13% 15%,
+    var(--signal, #f4511e) 15% 100%
+  );
+}
+
+/* A link around a picture lifts the window a little as you point at it. */
+@media (hover: hover) {
+  a:hover .window {
+    transform: translateY(-10px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .window {
+    transition: none;
+  }
+}
+
+/* --------------------------------------------- a picture the size of a stamp */
+
+/* For a row of them in a line of text: the horizon and a plain window, with
+   nothing drawn inside. */
+.stamp {
+  --horizon: 64%;
+  display: grid;
+  place-items: center;
+  width: 72px;
+  height: 48px;
+  background: linear-gradient(
+    var(--sky, #2a5cf0) 0 var(--horizon),
+    var(--field, #14864a) var(--horizon) 100%
+  );
+}
+
+.stamp::after {
+  content: "";
+  width: 50%;
+  height: 44%;
+  margin-top: 18%;
+  box-sizing: border-box;
+  background: var(--paper, #f1eee6);
+  border: 1px solid var(--ink, #121211);
+}
+
+.stamp.high {
+  --horizon: 42%;
+}

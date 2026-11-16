@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { PROJECTS } from "@/content/projects";
 import { EXTERNAL } from "@/lib/nav";
 import s from "./foot.module.css";
 import { Mark } from "./Mark";
@@ -32,7 +33,8 @@ const COLUMNS = [
   },
 ];
 
-// The foot of every page: the ways on, then the name set across the whole
+// The foot of every page: the ways on, a line of the projects that use the
+// standard (src/content/projects.ts), then the name set across the whole
 // width with the horizon running through it, sky over field.
 export function Foot() {
   return (
@@ -63,6 +65,25 @@ export function Foot() {
           </nav>
         ))}
       </div>
+
+      <nav className={s.names} aria-label="Projects that work with groups">
+        <span className={s.namesLabel}>Works with groups</span>
+        <ul>
+          {PROJECTS.map((p) => (
+            <li key={p.name}>
+              <a href={p.url} className={s.name}>
+                {p.name}
+              </a>
+            </li>
+          ))}
+        </ul>
+        <Link href="/projects/" className={s.all}>
+          All projects
+          <span className={s.allArrow} aria-hidden="true">
+            →
+          </span>
+        </Link>
+      </nav>
 
       <p className={s.word} aria-hidden="true">
         <span>Open Social</span>

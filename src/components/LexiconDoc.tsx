@@ -4,6 +4,8 @@
 
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { Picture } from "@/components/projects/Screen";
+import { projectsUsing, type Use } from "@/content/projects";
 import { isExtension, type LexDef, type Lexicon, refHref } from "@/lib/lexicons";
 import s from "./lexicon.module.css";
 import { breakable } from "./Nsid";
@@ -29,6 +31,7 @@ export function LexiconDoc({ lexicon }: { lexicon: Lexicon }) {
       <h1 className={s.title}>{breakable(lexicon.id)}</h1>
       <p className={s.desc}>{lexicon.description ?? KIND[lexicon.kind] ?? lexicon.kind}</p>
       <Facts lexicon={lexicon} />
+      <UsedBy lexicon={lexicon} />
 
       {names.map((name) => (
         <Def key={name} name={name} def={doc.defs[name]} lexicon={lexicon} />
@@ -86,6 +89,76 @@ function Facts({ lexicon }: { lexicon: Lexicon }) {
         </div>
       )}
     </dl>
+  );
+}
+
+const HOW: Record<Use, string> = {
+  reads: "Reads it",
+  writes: "Writes it",
+  calls: "Calls it",
+  serves: "Serves it",
+};
+
+// What a schema is, in a word, for the card down the right.
+const NOUN: Record<string, string> = {
+  record: "record",
+  space: "space type",
+  query: "method",
+  procedure: "method",
+};
+
+// The projects in the directory that use this schema, and what each does
+// with it, from src/content/projects.ts. Only on the pages of schemas some
+// project uses.
+function UsedBy({ lexicon }: { lexicon: Lexicon }) {
+  const uses = projectsUsing(lexicon.publishedId);
+  if (uses.length === 0) return null;
+  return (
+    <section className={s.usedBy} aria-labelledby="used-by">
+      <h2 id="used-by">Projects that use this</h2>
+      <ul className={s.uses}>
+        {uses.map((u) => (
+          <li key={u.project.name}>
+            <a href={u.project.url} className={s.use}>
+              <span className={s.useText}>
+                <span className={s.useName}>{u.project.name}</span>
+                <span className={s.useNote}>{u.note}</span>
+              </span>
+              <span className={s.useHow}>{HOW[u.how]}</span>
+              <span className={s.useArrow} aria-hidden="true">
+                →
+              </span>
+            </a>
+          </li>
+        ))}
+      </ul>
+      <p className={s.useFoot}>
+        A draft, taken from the docs. The team checks each line with its project.{" "}
+        <Link href="/projects/">All projects</Link>
+      </p>
+    </section>
+  );
+}
+
+// The same, as a card down the right under the page's sections: the first
+// project's picture and a way to the rest.
+export function UsedByCard({ lexicon }: { lexicon: Lexicon }) {
+  const uses = projectsUsing(lexicon.publishedId);
+  if (uses.length === 0) return null;
+  const names = uses.map((u) => u.project.name);
+  const list =
+    names.length === 1
+      ? names[0]
+      : `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`;
+  return (
+    <Link href="/projects/" className={s.card}>
+      <Picture project={uses[0].project} className={s.cardPicture} />
+      <span className={s.cardTitle}>See it working</span>
+      <span className={s.cardText}>
+        {list} {names.length === 1 ? "uses" : "use"} this {NOUN[lexicon.kind] ?? "schema"}.
+      </span>
+      <span className={s.cardMore}>All projects</span>
+    </Link>
   );
 }
 

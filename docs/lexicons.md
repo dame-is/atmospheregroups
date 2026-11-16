@@ -98,6 +98,12 @@ wherever another schema refers to them, because they aren't part of the standard
 `HOST_EXTENSIONS` in `src/lib/lexicons.ts` lists them; a schema added to that group goes in
 there too.
 
+A schema's page also lists the projects in the directory that use it, with what each does
+with it, and a card down the right that points to the projects. Both come from `uses` in
+`src/content/projects.ts`, which names schemas by their published `fyi.opensocial.*` names,
+the ones a real app calls, and matches them to each page's published name. A page no
+project lists shows neither.
+
 Found on 2026-11-13, and worth raising with Chad: `invite` and `getGroupAuth` describe the
 inbox as `fyi.opensocial.invites`, though the space is published as `inbox`; and
 `updateProfile` and `provisionGroup` list join policies as `profile#open`, `#request` and
