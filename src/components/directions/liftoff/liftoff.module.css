@@ -4,10 +4,23 @@
    layer coming up over the one before, the clouds on a canvas over them all,
    and the controls in the bottom corner. */
 
-.root {
+/* By night the paper turns to the night sky and the ink to paper, as on the
+   rest of the site (src/app/site.css). The sky and the field stay their
+   colors, a little deeper, and what's written on them stays paper white.
+   clouds.ts draws in the same colors. */
+main.root {
   --fill: 0;
   --on: 0;
   --on-top: 0;
+  --paper: light-dark(#f1eee6, #0c1020);
+  --paper-2: light-dark(#dcdad3, #1f2539);
+  --ink: light-dark(#121211, #eeebe3);
+  --ink-soft: light-dark(rgb(18 18 17 / 0.62), rgb(238 235 227 / 0.68));
+  --sky: light-dark(#2a5cf0, #2550d8);
+  --field: light-dark(#14864a, #127a43);
+  --signal: light-dark(#f4511e, #ff6a3d);
+  --rule: light-dark(rgb(18 18 17 / 0.1), rgb(238 235 227 / 0.07));
+  --on-color: #f1eee6;
 }
 
 /* ----------------------------------------------------- the bar in the head */
@@ -77,7 +90,7 @@
   line-height: 1;
   white-space: nowrap;
   text-overflow: ellipsis;
-  color: color-mix(in oklab, var(--ink), var(--paper) calc(var(--on-top) * 100%));
+  color: color-mix(in oklab, var(--ink), var(--on-color) calc(var(--on-top) * 100%));
   opacity: 0.7;
   transition: opacity 0.2s ease;
 }
@@ -110,7 +123,7 @@
   font-size: 12.5px;
   line-height: 1;
   pointer-events: none;
-  color: color-mix(in oklab, var(--ink), var(--paper) calc(var(--on-top) * 100%));
+  color: color-mix(in oklab, var(--ink), var(--on-color) calc(var(--on-top) * 100%));
 }
 
 /* While a hold pauses the story, the bar steps back. */
@@ -180,7 +193,7 @@
   bottom: var(--deck);
   display: flex;
   gap: 8px;
-  color: color-mix(in oklab, var(--ink), var(--paper) calc(var(--on) * 100%));
+  color: color-mix(in oklab, var(--ink), var(--on-color) calc(var(--on) * 100%));
   font-size: 13.5px;
   line-height: 1;
   font-variation-settings:
@@ -264,9 +277,13 @@
   background: var(--paper);
 }
 
+/* Shut, the box stands in the middle of the room over the words, --lift up
+   from where the word will stand (the script measures it). As it bursts it
+   comes down with the sky opening, and the word lands on the horizon. */
 .crate {
   grid-row: 2;
   display: flex;
+  translate: 0 calc(-1 * var(--lift, 0px) * (1 - var(--open)));
 }
 
 .says {
@@ -298,7 +315,7 @@
 }
 
 .after {
-  color: var(--paper);
+  color: var(--on-color);
   opacity: var(--cap);
   transform: translateY(calc((1 - var(--cap)) * 24px));
 }
@@ -425,7 +442,7 @@
   /* Room under "together." for the controls, and the note beside them. */
   padding: calc(var(--head) + 52px) 0 calc(var(--deck) + 64px);
   background: var(--sky);
-  color: var(--paper);
+  color: var(--on-color);
 }
 
 .surfType {
@@ -525,7 +542,7 @@
   grid-template-rows: minmax(0, 1fr) auto;
   padding: calc(var(--head) + 44px) var(--m) var(--deck);
   background: var(--field);
-  color: var(--paper);
+  color: var(--on-color);
 }
 
 .figure {
@@ -559,7 +576,7 @@
   left: 0;
   right: 0;
   height: 1px;
-  background: var(--paper);
+  background: var(--on-color);
   transform-origin: left;
   transform: scaleX(var(--r));
 }
@@ -574,7 +591,7 @@
   font-variation-settings:
     "wdth" calc(25 + 126 * var(--r)),
     "wght" calc(200 + 800 * var(--r));
-  color: color-mix(in oklab, var(--paper) calc(22% + 78% * var(--r)), transparent);
+  color: color-mix(in oklab, var(--on-color) calc(22% + 78% * var(--r)), transparent);
 }
 
 .what {
@@ -599,7 +616,7 @@
   font-variation-settings:
     "wdth" 100,
     "wght" 440;
-  color: rgb(241 238 230 / 0.78);
+  color: color-mix(in srgb, var(--on-color) 78%, transparent);
 }
 
 .one .note {
@@ -657,12 +674,12 @@
 
 .sky {
   background: var(--sky);
-  color: var(--paper);
+  color: var(--on-color);
 }
 
 .field {
   background: var(--field);
-  color: var(--paper);
+  color: var(--on-color);
 }
 
 .door {

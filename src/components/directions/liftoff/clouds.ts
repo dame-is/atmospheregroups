@@ -161,14 +161,22 @@ const TAU = Math.PI * 2;
 // Breakout's ink, paper and signal, and three more for the groups once
 // they're out under the sky. The book club, the group the story follows, is
 // the signal orange of every full stop on the page.
-const INK = 0;
 const PAPER = 1;
 const SIGNAL = 2;
 const COLORS = ["#121211", "#f1eee6", "#f4511e", "#ffc83d", "#93e6bb", "#ffa3c9"];
 const HUES = [SIGNAL, 3, PAPER, 4, 5, 3, PAPER];
 // Breakout's sky and field. A white cloud's back sheets fade off into them.
-const SKY = "#2a5cf0";
-const FIELD = "#14864a";
+// What's ink, what's paper and how deep the sky and the field are depend on
+// the hour: by night the paper is the night sky and the ink is paper, as in
+// liftoff.module.css. COLORS[PAPER] stays the paper white of anything on a color.
+const DAY = { ink: "#121211", paper: "#f1eee6", sky: "#2a5cf0", field: "#14864a" };
+const NIGHT = { ink: "#eeebe3", paper: "#0c1020", sky: "#2550d8", field: "#127a43" };
+let hour = DAY;
+
+/** Day or night. The next frame is drawn in its colors. */
+export function setNight(night: boolean) {
+  hour = night ? NIGHT : DAY;
+}
 
 // Which of Orbit's groups come along, the book club first.
 const WIDE = [0, 1, 3, 2, 4, 5, 6];
@@ -881,7 +889,7 @@ export class Clouds {
 
   // Ink or paper for lines and words at a height, whichever shows there.
   private inkAt(y: number, b: Beat) {
-    return b.groundAt(y) === "paper" ? COLORS[INK] : COLORS[PAPER];
+    return b.groundAt(y) === "paper" ? hour.ink : COLORS[PAPER];
   }
 
   // What is behind the picture between two heights, top to bottom: one band
@@ -940,11 +948,11 @@ export class Clouds {
   // one, drawn round the middle of the cloud.
   private sheets(g: Group, i: number, ground: Ground) {
     const c = this.ctx;
-    const body =
-      ground === "open" ? COLORS[g.hue] : ground === "paper" ? COLORS[INK] : COLORS[PAPER];
-    const behind = ground === "paper" ? COLORS[PAPER] : ground === "field" ? FIELD : SKY;
-    // White goes off into what's behind it. A color, or ink, goes off into paper.
-    const far = body === COLORS[PAPER] ? behind : COLORS[PAPER];
+    const body = ground === "open" ? COLORS[g.hue] : ground === "paper" ? hour.ink : COLORS[PAPER];
+    const behind = ground === "paper" ? hour.paper : ground === "field" ? hour.field : hour.sky;
+    // White goes off into what's behind it. A color goes off into paper white,
+    // and ink into the paper it's on.
+    const far = ground === "paper" ? hour.paper : body === COLORS[PAPER] ? behind : COLORS[PAPER];
     const width = g.hw * 2 * g.s;
     const swell = i === 0 ? this.swell : REST;
 
@@ -1016,7 +1024,7 @@ export class Clouds {
     const back = outline(g, g.s, 0, this.t);
     const pad = (this.small ? 9 : 13) * (1 + (g.s - 1) * 0.4);
     const round = outline(g, g.s, pad, this.t);
-    const ink = COLORS[INK];
+    const ink = hour.ink;
 
     // Where each note points, in the order of the list: the account's dot,
     // high on the back sheet where nothing stands in front of it, the middle
@@ -1102,7 +1110,7 @@ export class Clouds {
     });
     c.clip();
     c.translate(-g.x, -g.y);
-    leaders(COLORS[PAPER]);
+    leaders(hour.paper);
     c.restore();
 
     this.font(this.small ? 12.5 : 14.5 * Math.min(this.big, 1.25), 500);
