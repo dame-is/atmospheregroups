@@ -45,10 +45,16 @@ production build on opensocial.group only. Preview builds should never have it.
 
 ## Vercel (now)
 
-Import the repo as a new project. Vercel detects Next.js and pnpm on its own, and needs no
-`vercel.json`. The defaults (build `pnpm build`, Node from `engines`) are right. Don't set
-`SITE_INDEXABLE` yet. Previews and demos run on the project's `vercel.app` address until
-opensocial.group is pointed at it.
+Import the repo as a new project. `vercel.json` tells Vercel to treat it as a plain static
+site, not a Next.js app: run `pnpm build`, then serve what's in `out/`. Vercel's Next.js
+preset deploys its own copy of the build and ignores anything written to `out/`
+afterwards, which would lose the search index and keep the pages the launch build takes
+out. Served this way, Vercel does what any other static host will. Node comes from
+`engines`. Don't set `SITE_INDEXABLE` yet. Previews and demos run on the project's
+`vercel.app` address until opensocial.group is pointed at it.
+
+`vercel.json` holds only that: no redirects or headers. It's the one file to drop when the
+site moves.
 
 The build downloads the fonts from Google Fonts, so it needs network access. Vercel and
 Cloudflare builds have it.
