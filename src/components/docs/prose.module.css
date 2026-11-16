@@ -138,6 +138,59 @@
   color: inherit;
 }
 
+/* A block and the button that copies it (Pre.tsx). */
+.code {
+  position: relative;
+  margin: 0 0 20px;
+}
+
+.code pre {
+  margin: 0;
+}
+
+.copy {
+  position: absolute;
+  top: 0;
+  right: 0;
+  min-width: 44px;
+  height: 32px;
+  padding: 0 10px;
+  border: 0;
+  border-left: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  background: var(--paper-2);
+  color: var(--ink-soft);
+  font-family: var(--flex);
+  font-size: 13px;
+  line-height: 1;
+  font-variation-settings:
+    "wdth" 100,
+    "wght" 520;
+  cursor: pointer;
+  opacity: 0;
+  transition:
+    opacity 0.2s ease,
+    color 0.2s ease;
+}
+
+.code:hover .copy,
+.copy:focus-visible {
+  opacity: 1;
+}
+
+/* Nothing to point with, so the button is always there. */
+@media (hover: none) {
+  .copy {
+    opacity: 1;
+  }
+}
+
+@media (hover: hover) {
+  .copy:hover {
+    color: var(--ink);
+  }
+}
+
 .prose pre {
   margin: 0 0 20px;
   padding: 16px 18px;
@@ -255,5 +308,21 @@
     margin-left: calc(-1 * var(--m) - 6px);
     margin-right: calc(-1 * var(--m) - 6px);
     padding-left: calc(var(--m) + 6px);
+  }
+
+  .copy {
+    right: calc(-1 * var(--m) - 6px);
+  }
+}
+
+/* The list of lexicons: a name stays on one line where there's room. */
+@media (min-width: 561px) {
+  .names td:first-child wbr {
+    display: none;
+  }
+
+  .names td:first-child {
+    white-space: nowrap;
+    padding-right: 28px;
   }
 }

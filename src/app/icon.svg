@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-1.5 -3.5 20 20">
+  <title>Open Social</title>
+  <style>
+    .box { fill: #121211 }
+    @media (prefers-color-scheme: dark) { .box { fill: #eeebe3 } }
+  </style>
+  <path class="box" d="M0 0H13L10 3H3V10H10L13 13H0Z"/>
+  <path fill="#f4511e" d="M12 4h5v5h-5z"/>
+</svg>

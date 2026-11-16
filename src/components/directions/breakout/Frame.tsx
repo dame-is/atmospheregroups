@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { MAIN_LINKS } from "@/lib/nav";
 import s from "./breakout.module.css";
 
 // The frame both versions of Breakout share: the Swiss grid made visible, and
@@ -19,20 +20,43 @@ export function Grid() {
   );
 }
 
-// The running head. `href` is the version's own address; anything passed in
-// sits along its bottom edge.
+// The running head, with the same ways on as every other page's
+// (src/components/site/Head.tsx). `href` is the version's own address;
+// anything passed in sits along its bottom edge. On a narrow screen the links
+// fold into a menu.
 export function Head({ href, children }: { href: string; children?: ReactNode }) {
   return (
     <header className={s.head}>
+      <a className={s.skip} href="#bo-top">
+        Skip to content
+      </a>
       <Link href={href} className={s.brand}>
         <span className={s.mark} aria-hidden="true" />
         Open Social
       </Link>
-      <span className={s.tag}>A proposed standard for groups on atproto</span>
-      <nav className={s.nav} aria-label="Open Social">
-        <Link href="/docs/">Docs</Link>
-        <Link href="/reference/lexicons/">Lexicons</Link>
+      <Link href="/docs/status/" className={s.tag}>
+        A proposed standard for groups on atproto
+      </Link>
+      <nav className={s.nav} aria-label="Main">
+        {MAIN_LINKS.map((link) => (
+          <Link key={link.href} href={link.href}>
+            {link.label}
+          </Link>
+        ))}
       </nav>
+      <details className={s.menu}>
+        <summary>
+          <span className={s.open}>Menu</span>
+          <span className={s.shut}>Close</span>
+        </summary>
+        <nav className={s.sheet} aria-label="Main">
+          {MAIN_LINKS.map((link) => (
+            <Link key={link.href} href={link.href}>
+              {link.label}
+            </Link>
+          ))}
+        </nav>
+      </details>
       {children}
     </header>
   );

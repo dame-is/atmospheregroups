@@ -31,7 +31,9 @@ export function Head() {
         <Mark />
         Open Social
       </Link>
-      <span className={s.tag}>A proposed standard for groups on atproto</span>
+      <Link href="/docs/status/" className={s.tag}>
+        A proposed standard for groups on atproto
+      </Link>
 
       <nav className={s.nav} aria-label="Main">
         {MAIN_LINKS.map((link) => (

@@ -78,7 +78,7 @@
   white-space: nowrap;
   text-overflow: ellipsis;
   color: color-mix(in oklab, var(--ink), var(--paper) calc(var(--on-top) * 100%));
-  opacity: 0.55;
+  opacity: 0.7;
   transition: opacity 0.2s ease;
 }
 
@@ -94,6 +94,23 @@
 
 .root .seg:focus-visible {
   outline-offset: 4px;
+}
+
+/* On a narrow screen the head drops its line about what this is, and the
+   parts' names go too. The line hangs here in their place, and steps aside
+   for the open menu. */
+.tagline {
+  display: none;
+  position: absolute;
+  top: 100%;
+  left: var(--m);
+  right: var(--m);
+  margin: 0;
+  padding: 12px 0 0 1px;
+  font-size: 12.5px;
+  line-height: 1;
+  pointer-events: none;
+  color: color-mix(in oklab, var(--ink), var(--paper) calc(var(--on-top) * 100%));
 }
 
 /* While a hold pauses the story, the bar steps back. */
@@ -796,6 +813,14 @@
 /* The parts' names need the room. Below this the bar says where you are. */
 @media (max-width: 960px) {
   .segLabel {
+    display: none;
+  }
+
+  .tagline {
+    display: block;
+  }
+
+  details[open] ~ .tagline {
     display: none;
   }
 

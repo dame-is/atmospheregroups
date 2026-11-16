@@ -2,10 +2,18 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { findDoc } from "@/content/docs";
+import { DOCS_CHECKED, findDoc } from "@/content/docs";
 import s from "./docs.module.css";
 
-// Under each page: where it came from, and the pages before and after it.
+const CHECKED = new Date(`${DOCS_CHECKED}T00:00:00Z`).toLocaleDateString("en-GB", {
+  day: "numeric",
+  month: "long",
+  year: "numeric",
+  timeZone: "UTC",
+});
+
+// Under each page: where it came from, when it was last checked against the
+// proposal, and the pages before and after it.
 export function DocFoot() {
   const found = findDoc(usePathname());
   if (!found) return null;
@@ -21,7 +29,9 @@ export function DocFoot() {
           </>
         ) : (
           <>New to this site, and a draft.</>
-        )}
+        )}{" "}
+        Checked against the proposal and the published schemas on{" "}
+        <time dateTime={DOCS_CHECKED}>{CHECKED}</time>.
       </p>
       <ul className={s.pager}>
         {prev ? (

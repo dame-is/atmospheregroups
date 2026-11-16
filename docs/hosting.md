@@ -6,13 +6,22 @@ plain static site.
 
 ## What a build produces
 
-`pnpm build` runs `next build` with `output: "export"` and writes everything to `out/`:
+`pnpm build` runs `next build` with `output: "export"`, then `scripts/postbuild.mjs`, and
+writes everything to `out/`:
 
 - every page as `path/index.html` (`trailingSlash: true`), so a host only has to serve a
   directory's `index.html`
 - `404.html` for missing pages
 - `robots.txt` and `sitemap.xml`
 - the JS and CSS under `_next/`
+- the search index under `pagefind/`
+
+The post-build step does two things to the finished pages. It runs
+[Pagefind](https://pagefind.app) over the docs and the lexicon reference to write the
+search index, which the docs' search box reads in the browser. And on the launch build
+(`SITE_INDEXABLE=true`) it removes the pages kept for reference, `/directions/` and
+`/first-pass/`, so they stay in the repo and in previews but aren't on opensocial.group.
+A host has to run `pnpm build`, not `next build` on its own, or the site has no search.
 
 Nothing runs on a server at request time. `pnpm preview` serves `out/` locally the way a
 static host would.
@@ -24,7 +33,7 @@ Both are read at build time, so changing one needs a rebuild.
 | Variable | Default | What it does |
 | --- | --- | --- |
 | `SITE_URL` | see below | The canonical origin, used in metadata and the sitemap |
-| `SITE_INDEXABLE` | unset | `true` lets search engines in. Anything else adds `noindex, nofollow` to every page and makes `robots.txt` disallow everything |
+| `SITE_INDEXABLE` | unset | `true` marks the launch build: it lets search engines in, and leaves out the directions and the first pass. Anything else adds `noindex, nofollow` to every page and makes `robots.txt` disallow everything |
 
 If `SITE_URL` is unset, a build on Vercel uses the project's production domain
 (`VERCEL_PROJECT_PRODUCTION_URL`): the `vercel.app` address until opensocial.group is
@@ -36,10 +45,16 @@ production build on opensocial.group only. Preview builds should never have it.
 
 ## Vercel (now)
 
-Import the repo as a new project. Vercel detects Next.js and pnpm on its own, and needs no
-`vercel.json`. The defaults (build `pnpm build`, Node from `engines`) are right. Don't set
-`SITE_INDEXABLE` yet. Previews and demos run on the project's `vercel.app` address until
-opensocial.group is pointed at it.
+Import the repo as a new project. `vercel.json` tells Vercel to treat it as a plain static
+site, not a Next.js app: run `pnpm build`, then serve what's in `out/`. Vercel's Next.js
+preset deploys its own copy of the build and ignores anything written to `out/`
+afterwards, which would lose the search index and keep the pages the launch build takes
+out. Served this way, Vercel does what any other static host will. Node comes from
+`engines`. Don't set `SITE_INDEXABLE` yet. Previews and demos run on the project's
+`vercel.app` address until opensocial.group is pointed at it.
+
+`vercel.json` holds only that: no redirects or headers. It's the one file to drop when the
+site moves.
 
 The build downloads the fonts from Google Fonts, so it needs network access. Vercel and
 Cloudflare builds have it.
@@ -84,8 +99,8 @@ Static export can't use Next features that need a server at request time:
 - the image optimizer (`images.unoptimized` is on, so `next/image` serves files as they are)
 - `redirects` and `headers` in `next.config.ts`, which static export ignores
 
-Most of what a docs and promo site needs works without these: search can run in the
-browser, data from the network can be fetched at build time, and a scheduled rebuild can
+Most of what a docs and promo site needs works without these: search runs in the
+browser, from an index made at build time, data from the network can be fetched at build time, and a scheduled rebuild can
 keep it fresh.
 
 A redirect can also be a page. `src/components/Redirect.tsx` puts a meta refresh in the
