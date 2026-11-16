@@ -51,9 +51,19 @@ picked (see below), is the home page at `/`. Behind it:
 - **`/llms.txt` and `/llms-full.txt`**: the docs as one Markdown file, and with every schema,
   generated from the same MDX as the pages (`src/lib/llms.ts`).
 
+- **Search** over the docs and the lexicon reference, at the head of the docs' contents.
+  [Pagefind](https://pagefind.app) builds the index from the finished pages after
+  `next build` (`scripts/postbuild.mjs`), and the browser reads it, so it needs no server.
+  It isn't there under `pnpm dev`; use `pnpm build && pnpm preview` to try it.
+- **What a shared link looks like**: the icon (`src/app/icon.svg`, the mark), the
+  home-screen icon (`src/app/apple-icon.png`) and the share image
+  (`src/app/opengraph-image.png`, with its words in `opengraph-image.alt.txt`). The share
+  image is a draft, drawn in the site's type and colors. Replace the file to change it; it
+  stays 1200 by 630.
+
 All the copy is a draft for Dame to rewrite. The first pass at a landing page is at
 `/first-pass/`, with the header and footer it had, and the other directions are at
-`/directions/`; both are kept for reference.
+`/directions/`; both are kept for reference, and left out of the launch build (`docs/hosting.md`).
 
 ## Design directions
 

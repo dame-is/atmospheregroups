@@ -539,6 +539,8 @@ export function Liftoff() {
             </li>
           ))}
         </ol>
+        {/* Where the head has no room for it, what this is hangs under the bar. */}
+        <p className={s.tagline}>A proposed standard for groups on atproto</p>
       </Head>
 
       <section ref={stageRef} id="bo-top" className={s.stage} aria-label="The story">

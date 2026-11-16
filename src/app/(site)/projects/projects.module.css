@@ -80,18 +80,21 @@
 }
 
 .summary {
-  grid-column: 7 / span 4;
+  grid-column: 7 / span 3;
+  padding-right: 12px;
   padding-left: 6px;
   max-width: 40ch;
 }
 
+/* The address sits against the arrow and reads as its label: where the row
+   takes you. */
 .host {
-  grid-column: 11 / span 1;
-  padding-left: 6px;
+  grid-column: 10 / span 2;
+  padding: 0 14px 0 6px;
+  text-align: right;
   font-size: 13.5px;
   color: var(--ink-soft);
-  overflow: hidden;
-  text-overflow: ellipsis;
+  overflow-wrap: anywhere;
 }
 
 .row :global(.arrow) {
@@ -158,6 +161,7 @@
   .host {
     grid-column: 1;
     padding-left: 0;
+    text-align: left;
   }
 
   .row :global(.arrow) {

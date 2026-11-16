@@ -151,7 +151,7 @@
   background: var(--signal);
 }
 
-.tag {
+.root .tag {
   grid-column: 3 / span 5;
   padding-left: 8px;
   color: var(--ink-soft);
@@ -161,11 +161,12 @@
 }
 
 .nav {
-  grid-column: 10 / span 3;
+  grid-column: 8 / span 5;
   display: flex;
   justify-content: flex-end;
   align-items: center;
   gap: 1em;
+  white-space: nowrap;
 }
 
 /* Each link is as tall as the head, so it is an easy tap. */
@@ -181,6 +182,84 @@
 
 .nav a:hover {
   background-size: 100% 1px;
+}
+
+/* A way past the head, for keyboards. */
+.root .skip {
+  position: absolute;
+  left: -9999px;
+}
+
+.root .skip:focus {
+  position: fixed;
+  z-index: 100;
+  left: var(--m);
+  top: 6px;
+  padding: 10px 14px;
+  background: var(--ink);
+  color: var(--paper);
+}
+
+/* The menu the links fold into on a narrow screen, as on the other pages. */
+.menu {
+  display: none;
+  grid-column: -2 / -1;
+  justify-self: end;
+}
+
+.menu summary {
+  list-style: none;
+  display: inline-flex;
+  align-items: center;
+  height: 32px;
+  padding: 0 12px;
+  border: 1px solid currentColor;
+  cursor: pointer;
+  font-variation-settings:
+    "wdth" 100,
+    "wght" 540;
+}
+
+.menu summary::-webkit-details-marker {
+  display: none;
+}
+
+.shut {
+  display: none;
+}
+
+.menu[open] .open {
+  display: none;
+}
+
+.menu[open] .shut {
+  display: inline;
+}
+
+.sheet {
+  position: fixed;
+  top: var(--head);
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 12px var(--m) 32px;
+  overflow-y: auto;
+  background: var(--paper);
+}
+
+.sheet a {
+  display: flex;
+  align-items: center;
+  min-height: 64px;
+  padding: 0 6px;
+  border-bottom: 1px solid var(--ink);
+  font-size: 32px;
+  line-height: 1;
+  font-variation-settings:
+    "wdth" 112,
+    "wght" 700;
 }
 
 .progress {
@@ -204,21 +283,17 @@
   }
 
   .nav {
-    grid-column: 4 / span 3;
+    display: none;
+  }
+
+  .menu {
+    display: block;
   }
 }
 
 @media (max-width: 560px) {
   .brand {
     grid-column: 1 / span 2;
-  }
-
-  .nav {
-    grid-column: 3 / span 2;
-  }
-
-  .nav a:nth-child(2) {
-    display: none;
   }
 }
 

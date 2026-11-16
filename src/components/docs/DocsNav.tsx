@@ -4,10 +4,12 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
 import { DOC_PAGES, DOCS, findDoc } from "@/content/docs";
+import { DocsSearch } from "./DocsSearch";
 import s from "./docs.module.css";
 
 // The docs' contents, down the left on a wide screen. On a narrow one it
 // folds into a bar over the page that says where you are and opens the list.
+// The search box leads the list in both.
 export function DocsNav() {
   const pathname = usePathname();
   const fold = useRef<HTMLDetailsElement>(null);
@@ -25,6 +27,7 @@ export function DocsNav() {
 
   const list = (
     <nav className={s.navList} aria-label="Docs">
+      <DocsSearch />
       {DOCS.map((section) => (
         <div key={section.title} className={s.navSection}>
           <h2>{section.title}</h2>

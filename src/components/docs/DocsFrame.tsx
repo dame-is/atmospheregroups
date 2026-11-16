@@ -8,7 +8,8 @@ import prose from "./prose.module.css";
 // Every docs page and every lexicon page, laid on the grid: the contents down
 // the left, the page in the middle, its sections down the right, with
 // anything in `rail` under them. The docs' order and titles are in
-// src/content/docs.ts.
+// src/content/docs.ts. The article is what the search index reads
+// (data-pagefind-body), so only these pages are searched.
 export function DocsFrame({ children, rail }: { children: ReactNode; rail?: ReactNode }) {
   return (
     <div className={s.docs}>
@@ -16,7 +17,7 @@ export function DocsFrame({ children, rail }: { children: ReactNode; rail?: Reac
         <DocsNav />
       </aside>
       <div className={s.main}>
-        <article className={`${prose.prose} ${s.article}`} data-doc>
+        <article className={`${prose.prose} ${s.article}`} data-doc data-pagefind-body>
           {children}
         </article>
         <DocFoot />

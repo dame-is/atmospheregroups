@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { DocsFrame } from "@/components/docs/DocsFrame";
+import prose from "@/components/docs/prose.module.css";
 import { Nsid } from "@/components/Nsid";
 import { allLexicons, isExtension, type Lexicon, PROPOSAL_PREFIX } from "@/lib/lexicons";
 
@@ -91,7 +92,7 @@ function Section({
     <>
       <h2 id={id}>{title}</h2>
       {intro && <p>{intro}</p>}
-      <table>
+      <table className={prose.names}>
         <thead>
           <tr>
             <th>Lexicon</th>

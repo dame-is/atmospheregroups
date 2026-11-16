@@ -6,13 +6,22 @@ plain static site.
 
 ## What a build produces
 
-`pnpm build` runs `next build` with `output: "export"` and writes everything to `out/`:
+`pnpm build` runs `next build` with `output: "export"`, then `scripts/postbuild.mjs`, and
+writes everything to `out/`:
 
 - every page as `path/index.html` (`trailingSlash: true`), so a host only has to serve a
   directory's `index.html`
 - `404.html` for missing pages
 - `robots.txt` and `sitemap.xml`
 - the JS and CSS under `_next/`
+- the search index under `pagefind/`
+
+The post-build step does two things to the finished pages. It runs
+[Pagefind](https://pagefind.app) over the docs and the lexicon reference to write the
+search index, which the docs' search box reads in the browser. And on the launch build
+(`SITE_INDEXABLE=true`) it removes the pages kept for reference, `/directions/` and
+`/first-pass/`, so they stay in the repo and in previews but aren't on opensocial.group.
+A host has to run `pnpm build`, not `next build` on its own, or the site has no search.
 
 Nothing runs on a server at request time. `pnpm preview` serves `out/` locally the way a
 static host would.
@@ -24,7 +33,7 @@ Both are read at build time, so changing one needs a rebuild.
 | Variable | Default | What it does |
 | --- | --- | --- |
 | `SITE_URL` | see below | The canonical origin, used in metadata and the sitemap |
-| `SITE_INDEXABLE` | unset | `true` lets search engines in. Anything else adds `noindex, nofollow` to every page and makes `robots.txt` disallow everything |
+| `SITE_INDEXABLE` | unset | `true` marks the launch build: it lets search engines in, and leaves out the directions and the first pass. Anything else adds `noindex, nofollow` to every page and makes `robots.txt` disallow everything |
 
 If `SITE_URL` is unset, a build on Vercel uses the project's production domain
 (`VERCEL_PROJECT_PRODUCTION_URL`): the `vercel.app` address until opensocial.group is
@@ -84,8 +93,8 @@ Static export can't use Next features that need a server at request time:
 - the image optimizer (`images.unoptimized` is on, so `next/image` serves files as they are)
 - `redirects` and `headers` in `next.config.ts`, which static export ignores
 
-Most of what a docs and promo site needs works without these: search can run in the
-browser, data from the network can be fetched at build time, and a scheduled rebuild can
+Most of what a docs and promo site needs works without these: search runs in the
+browser, from an index made at build time, data from the network can be fetched at build time, and a scheduled rebuild can
 keep it fresh.
 
 A redirect can also be a page. `src/components/Redirect.tsx` puts a meta refresh in the

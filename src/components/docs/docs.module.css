@@ -112,6 +112,88 @@
   transform: scale(1);
 }
 
+/* The search box at the head of the contents, and what it finds. */
+.search {
+  display: block;
+}
+
+.search input {
+  width: 100%;
+  height: 40px;
+  padding: 0 10px;
+  border: 1px solid var(--ink);
+  border-radius: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  font-size: 15px;
+  font-variation-settings:
+    "wdth" 100,
+    "wght" 460;
+  appearance: none;
+}
+
+.search input::placeholder {
+  color: var(--ink-soft);
+  opacity: 1;
+}
+
+.searchNote {
+  margin: 10px 0 0;
+  font-size: 14px;
+  line-height: 1.35;
+  color: var(--ink-soft);
+}
+
+.hits {
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hits li {
+  border-bottom: 1px solid var(--line);
+}
+
+.hits a {
+  display: block;
+  padding: 10px 0;
+  text-decoration: none;
+}
+
+.hitTitle {
+  display: block;
+  font-size: 15px;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+  font-variation-settings:
+    "wdth" 100,
+    "wght" 680;
+}
+
+.hitExcerpt {
+  display: block;
+  margin-top: 3px;
+  font-size: 13.5px;
+  line-height: 1.35;
+  color: var(--ink-soft);
+  overflow-wrap: anywhere;
+}
+
+.hitExcerpt mark {
+  background: none;
+  color: var(--ink);
+  font-variation-settings:
+    "wdth" 100,
+    "wght" 600;
+}
+
+@media (hover: hover) {
+  .hits a:hover .hitTitle {
+    color: var(--signal);
+  }
+}
+
 /* The folded contents, for narrow screens. */
 .fold {
   display: none;

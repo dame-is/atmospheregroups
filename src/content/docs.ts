@@ -20,6 +20,11 @@ export interface DocSection {
 
 const OLD = "https://docs.opensocial.fyi/docs";
 
+// The day the docs were last read against the proposal and the published
+// schemas. Each page says so at its foot. Change it when they're checked
+// again, not when a page's wording changes.
+export const DOCS_CHECKED = "2026-11-13";
+
 export const DOCS: DocSection[] = [
   {
     title: "Start here",

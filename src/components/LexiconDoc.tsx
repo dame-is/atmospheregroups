@@ -4,6 +4,7 @@
 
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { Pre } from "@/components/docs/Pre";
 import { Picture } from "@/components/projects/Screen";
 import { projectsUsing, type Use } from "@/content/projects";
 import { isExtension, type LexDef, type Lexicon, refHref } from "@/lib/lexicons";
@@ -37,11 +38,11 @@ export function LexiconDoc({ lexicon }: { lexicon: Lexicon }) {
         <Def key={name} name={name} def={doc.defs[name]} lexicon={lexicon} />
       ))}
 
-      <details>
+      <details data-pagefind-ignore>
         <summary>The schema as published</summary>
-        <pre>
+        <Pre>
           <code>{JSON.stringify(lexicon.published, null, 2)}</code>
-        </pre>
+        </Pre>
       </details>
 
       <p className={s.back}>
@@ -55,7 +56,7 @@ export function LexiconDoc({ lexicon }: { lexicon: Lexicon }) {
 function Facts({ lexicon }: { lexicon: Lexicon }) {
   const renamed = lexicon.publishedId !== lexicon.id;
   return (
-    <dl className={s.facts}>
+    <dl className={s.facts} data-pagefind-ignore>
       <div>
         <dt>Kind</dt>
         <dd>{KIND[lexicon.kind] ?? lexicon.kind}</dd>

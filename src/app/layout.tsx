@@ -25,6 +25,18 @@ export const metadata: Metadata = {
   metadataBase: new URL(site.url),
   title: { default: site.name, template: `%s · ${site.name}` },
   description: site.description,
+  // Each page's own address, so a link shared with a query string or from
+  // another host's copy still names one page.
+  alternates: { canonical: "./" },
+  // What a link to the site looks like when it's shared. The picture is
+  // src/app/opengraph-image.png, and every page uses it until it has its own.
+  openGraph: {
+    type: "website",
+    siteName: site.name,
+    locale: "en",
+    url: "./",
+  },
+  twitter: { card: "summary_large_image" },
   robots: site.indexable ? undefined : { index: false, follow: false },
 };
 
