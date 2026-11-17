@@ -225,10 +225,15 @@
      letters are cut from, so they need no script and no element. The horizon
      sits low, so most of each small letter is sky, and the lower cloud rests
      on it. */
-  --cloud: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 150 84' fill='%23f1eee6'><g opacity='.42'><circle cx='46' cy='50' r='30'/><circle cx='84' cy='36' r='36'/><circle cx='118' cy='56' r='26'/><path d='M46 56h74v26H46z'/></g><g opacity='.7'><circle cx='38' cy='58' r='24'/><circle cx='66' cy='50' r='26'/><circle cx='90' cy='64' r='18'/><path d='M38 60h52v22H38z'/></g><circle cx='84' cy='68' r='14'/><circle cx='104' cy='62' r='18'/><circle cx='124' cy='70' r='12'/><path d='M84 68h40v14H84z'/></svg>");
+  --cloud: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 150 84' preserveAspectRatio='none' fill='%23f1eee6'><g opacity='.42'><circle cx='46' cy='50' r='30'/><circle cx='84' cy='36' r='36'/><circle cx='118' cy='56' r='26'/><path d='M46 56h74v26H46z'/></g><g opacity='.7'><circle cx='38' cy='58' r='24'/><circle cx='66' cy='50' r='26'/><circle cx='90' cy='64' r='18'/><path d='M38 60h52v22H38z'/></g><circle cx='84' cy='68' r='14'/><circle cx='104' cy='62' r='18'/><circle cx='124' cy='70' r='12'/><path d='M84 68h40v14H84z'/></svg>");
+  /* The drawing fills whatever box it's given, so each cloud's width is set
+     here rather than left to the drawing: --cloud-w is a cloud as tall as
+     the name, the right shape (150 by 84). Unstretched, the name stands in
+     a box 1em tall. */
+  --cloud-w: calc(150 / 84 * 1em);
   background:
-    var(--cloud) -20% 50% / auto 36% no-repeat,
-    var(--cloud) -20% 66% / auto 24% no-repeat,
+    var(--cloud) -20% 50% / calc(0.36 * var(--cloud-w)) 36% no-repeat,
+    var(--cloud) -20% 66% / calc(0.24 * var(--cloud-w)) 24% no-repeat,
     linear-gradient(#2a5cf0 0 72%, #f1eee6 72% 75%, #14864a 75% 100%);
   -webkit-background-clip: text;
   background-clip: text;
@@ -255,14 +260,10 @@
   }
 
   /* The clouds are pulled upward with the letters, so each is laid down that
-     many times wider than its height calls for (the drawing is 150 by 84) and
-     comes out the right shape. */
+     many times wider than its height calls for and comes out the right
+     shape. The box is the name's caps, stretched. */
   .word span {
     --cloud-w: calc(150 / 84 * var(--stretch) * 1cap);
-    background-size:
-      calc(0.36 * var(--cloud-w)) 36%,
-      calc(0.24 * var(--cloud-w)) 24%,
-      auto;
     scale: 1 var(--stretch);
     transform-origin: top;
   }
