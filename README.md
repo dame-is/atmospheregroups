@@ -321,9 +321,9 @@ foot) are sized to fill the width from their measured width in em, at optical si
 
 The tokens are in `src/app/site.css`, on `.site`, the wrapper every one of the site's own
 pages sits in (`src/components/site/SiteFrame.tsx`), because the directions kept for
-reference read some of the same names from `src/app/globals.css`. Day and night follow the
-system, with a toggle in the running head: by night the paper turns to the night sky and the
-ink to paper. Liftoff has the same night: its tokens are in
+reference read some of the same names from `src/app/globals.css`. Day is the default, whatever
+the system is set to. A switch in the running head (in the menu, on a phone) turns it to night:
+the paper turns to the night sky and the ink to paper. Liftoff has the same night: its tokens are in
 `src/components/directions/liftoff/liftoff.module.css`, and its clouds, which are drawn on a
 canvas, are told the hour (`setNight` in `clouds.ts`).
 

@@ -447,7 +447,7 @@ export function Liftoff() {
 
     // Day or night. The page's colors follow the theme by themselves; the
     // clouds are drawn, so they're told. --night is set on the root element
-    // (globals.css) from the system's setting or the toggle's.
+    // (globals.css) by the switch.
     const hour = () => {
       const night = getComputedStyle(document.documentElement).getPropertyValue("--night");
       setNight(night.trim() === "1");
@@ -455,8 +455,6 @@ export function Liftoff() {
     };
     const themed = new MutationObserver(hour);
     themed.observe(document.documentElement, { attributeFilter: ["data-theme"] });
-    const scheme = window.matchMedia("(prefers-color-scheme: dark)");
-    scheme.addEventListener("change", hour);
     hour();
 
     measure();
@@ -465,7 +463,6 @@ export function Liftoff() {
     return () => {
       gone = true;
       themed.disconnect();
-      scheme.removeEventListener("change", hour);
       window.clearTimeout(timer);
       cancelAnimationFrame(raf);
       ro.disconnect();
@@ -563,8 +560,6 @@ export function Liftoff() {
             </li>
           ))}
         </ol>
-        {/* Where the head has no room for it, what this is hangs under the bar. */}
-        <p className={s.tagline}>A proposed standard for groups on atproto</p>
       </Head>
 
       <section ref={stageRef} id="bo-top" className={s.stage} aria-label="The story">

@@ -151,15 +151,6 @@
   background: var(--signal);
 }
 
-.root .tag {
-  grid-column: 3 / span 4;
-  padding-left: 8px;
-  color: var(--ink-soft);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
 .nav {
   grid-column: 7 / span 5;
   display: flex;
@@ -292,6 +283,44 @@
     "wght" 700;
 }
 
+/* Day and night, in the menu. The one you're in is filled with ink. */
+.root .switch {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  min-inline-size: 0;
+  margin: 28px 0 0;
+  padding: 0;
+  border: 1px solid var(--ink);
+}
+
+.root .switch button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  height: 56px;
+  padding: 0;
+  border: 0;
+  color: inherit;
+  background: none;
+  font: inherit;
+  font-size: 18px;
+  cursor: pointer;
+  font-variation-settings:
+    "wdth" 100,
+    "wght" 540;
+}
+
+.root .switch button + button {
+  border-left: 1px solid var(--ink);
+}
+
+.root .switch button[aria-pressed="true"] {
+  color: var(--paper);
+  background: var(--ink);
+  cursor: default;
+}
+
 .progress {
   position: absolute;
   left: 0;
@@ -308,17 +337,9 @@
     grid-column: 1 / span 3;
   }
 
-  .tag {
-    display: none;
-  }
-
-  .nav {
-    display: none;
-  }
-
+  .nav,
   .theme {
-    grid-column: -3 / -2;
-    margin-right: 2px;
+    display: none;
   }
 
   .menu {

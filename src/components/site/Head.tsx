@@ -6,12 +6,13 @@ import { useEffect, useRef } from "react";
 import { MAIN_LINKS } from "@/lib/nav";
 import s from "./head.module.css";
 import { Mark } from "./Mark";
-import { ThemeToggle } from "./ThemeToggle";
+import { ThemeSwitch, ThemeToggle } from "./ThemeToggle";
 
 // The running head, as on the landing page: a strip of paper over the top of
 // every page, ruled off underneath like a printed manual's. The section
 // you're in is marked by a piece of the rule in signal orange, the way
-// Liftoff's bar fills. On a phone the links fold into a menu.
+// Liftoff's bar fills. On a phone the links fold into a menu, and the day and
+// night switch goes in with them.
 export function Head() {
   const pathname = usePathname();
   const menu = useRef<HTMLDetailsElement>(null);
@@ -35,9 +36,6 @@ export function Head() {
         <Mark />
         Open Social
       </Link>
-      <Link href="/docs/status/" className={s.tag}>
-        A proposed standard for groups on atproto
-      </Link>
 
       <nav className={s.nav} aria-label="Main">
         {MAIN_LINKS.map((link) => (
@@ -54,16 +52,19 @@ export function Head() {
             <span className={s.open}>Menu</span>
             <span className={s.shut}>Close</span>
           </summary>
-          <nav className={s.sheet} aria-label="Main">
-            <Link href="/" aria-current={pathname === "/" ? "page" : undefined}>
-              Home
-            </Link>
-            {MAIN_LINKS.map((link) => (
-              <Link key={link.href} href={link.href} aria-current={current(link.href)}>
-                {link.label}
+          <div className={s.sheet}>
+            <nav aria-label="Main">
+              <Link href="/" aria-current={pathname === "/" ? "page" : undefined}>
+                Home
               </Link>
-            ))}
-          </nav>
+              {MAIN_LINKS.map((link) => (
+                <Link key={link.href} href={link.href} aria-current={current(link.href)}>
+                  {link.label}
+                </Link>
+              ))}
+            </nav>
+            <ThemeSwitch className={s.switch} />
+          </div>
         </details>
       </div>
       {reading ? <span className={s.read} aria-hidden="true" /> : null}

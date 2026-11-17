@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { ThemeToggle } from "@/components/site/ThemeToggle";
+import { ThemeSwitch, ThemeToggle } from "@/components/site/ThemeToggle";
 import { MAIN_LINKS } from "@/lib/nav";
 import s from "./breakout.module.css";
 
@@ -25,7 +25,8 @@ export function Grid() {
 // (src/components/site/Head.tsx). `href` is the version's own address;
 // anything passed in sits along its bottom edge. On a narrow screen the links
 // fold into a menu. `toggle` adds the day and night switch, for a page that
-// has a night to switch to: Liftoff does, Breakout doesn't.
+// has a night to switch to: Liftoff does, Breakout doesn't. On a narrow
+// screen the switch goes into the menu too.
 export function Head({
   href,
   toggle,
@@ -44,9 +45,6 @@ export function Head({
         <span className={s.mark} aria-hidden="true" />
         Open Social
       </Link>
-      <Link href="/docs/status/" className={s.tag}>
-        A proposed standard for groups on atproto
-      </Link>
       <nav className={s.nav} aria-label="Main">
         {MAIN_LINKS.map((link) => (
           <Link key={link.href} href={link.href}>
@@ -64,13 +62,16 @@ export function Head({
           <span className={s.open}>Menu</span>
           <span className={s.shut}>Close</span>
         </summary>
-        <nav className={s.sheet} aria-label="Main">
-          {MAIN_LINKS.map((link) => (
-            <Link key={link.href} href={link.href}>
-              {link.label}
-            </Link>
-          ))}
-        </nav>
+        <div className={s.sheet}>
+          <nav aria-label="Main">
+            {MAIN_LINKS.map((link) => (
+              <Link key={link.href} href={link.href}>
+                {link.label}
+              </Link>
+            ))}
+          </nav>
+          {toggle ? <ThemeSwitch className={s.switch} /> : null}
+        </div>
       </details>
       {children}
     </header>
