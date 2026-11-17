@@ -1,15 +1,20 @@
 import Link from "next/link";
 import type { CSSProperties } from "react";
 import { Cloud } from "@/components/cloud/Cloud";
+import { Icon } from "@/components/Icon";
 import { Breath } from "@/components/motion/Breath";
+import { CopyPrompt } from "@/components/prompt/CopyPrompt";
 import { type Audience, audienceHref, TRAVELS, WAYS_IN } from "@/content/audiences";
+import { wayInPrompt } from "@/content/prompts";
 import s from "./audience.module.css";
 
 // One page per audience, from src/content/audiences.ts. It opens the way the
 // door on the landing page does when you go through it: the page is the
 // door's color, with its name across the top as wide as it will go. Then the
 // story, told through one made-up group drawn as Liftoff draws them, what you
-// get, what comes along between apps, how to start, and the other door.
+// get, what comes along between apps, how to start, and the other door. Each
+// way in can also start with an AI agent: beside "Getting started", a button
+// copies the agent quick start for that way in (src/content/prompts.ts).
 
 const ON: Record<Audience["tone"], "sky" | "field" | "signal"> = {
   sky: "sky",
@@ -23,6 +28,7 @@ export function AudiencePage({ audience: a }: { audience: Audience }) {
     ? WAYS_IN.filter((w) => w.slug !== a.slug)
     : WAYS_IN;
   const word = { "--em": a.word.em, "--wdth": a.word.wdth, "--wght": a.word.wght } as CSSProperties;
+  const quick = wayInPrompt(a.slug);
 
   return (
     <>
@@ -109,6 +115,32 @@ export function AudiencePage({ audience: a }: { audience: Audience }) {
         <h2 id="start" className={s.h2}>
           Getting started
         </h2>
+        {quick ? (
+          <div className={s.quick}>
+            <h3 className={s.quickTitle}>Or start with an AI agent</h3>
+            <p className={s.quickText}>
+              Copy a prompt and paste it into the AI app you use. {quick.blurb}
+            </p>
+            <div className={s.quickDo}>
+              <CopyPrompt
+                text={quick.text}
+                className={s.quickCopy}
+                copied={
+                  <>
+                    <Icon name="check" size={18} />
+                    Copied. Paste it into your AI app
+                  </>
+                }
+              >
+                <Icon name="copy" size={18} />
+                Copy agent quick start
+              </CopyPrompt>
+              <Link href={quick.href} className={s.quickRead}>
+                Read it first
+              </Link>
+            </div>
+          </div>
+        ) : null}
         <ol className={s.steps}>
           {a.start.steps.map((step) => (
             <li key={step.title}>

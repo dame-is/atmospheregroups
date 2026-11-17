@@ -37,11 +37,21 @@ picked (see below), is the home page at `/`. Behind it:
 - **The docs** (`/docs/`), adapted from [docs.opensocial.fyi](https://docs.opensocial.fyi),
   which Chad Miller wrote. Each page says where it came from and credits him. They were
   checked against the proposal and the schemas published on 2026-11-13, and the stale lines
-  the old site had (the alpha pin, "runs in production" and others) are fixed. One page is
+  the old site had (the alpha pin, "runs in production" and others) are fixed. Two pages are
   new: What travels between apps (`/docs/what-travels/`), which every other page can point
-  to so none of them has to overclaim.
+  to so none of them has to overclaim, and Quick start with an AI agent
+  (`/docs/quick-start/`), below.
 - **The lexicon reference** (`/reference/lexicons/`): a page per schema, now the standard's
-  records, spaces and methods and the host's extensions (see `docs/lexicons.md`).
+  records, spaces and methods and the host's extensions (see `docs/lexicons.md`). It's part
+  of the docs: the head and the landing page link to Docs, and the lexicons are in the docs'
+  contents.
+- **The agent quick start**: a short Markdown prompt that one tap copies, for someone to
+  paste into whatever AI app they use. It says what the standard is, points the agent at
+  the pages it needs and tells it what to ask first. The landing page has it beside Read the
+  docs, under the two doors and again in its ending, and the phone menu has it on every
+  page. Each way in has its own version beside its Getting started, and the quick start page
+  (`/docs/quick-start/`) shows all three in full and says what the agent reads. The prompts
+  are in `src/content/prompts.ts`; what's still open is in `docs/building-with-agents.md`.
 - **The projects directory** (`/projects/`). The projects listed are placeholders until the
   team picks them. The same list shows in three other places: a few of them on the landing
   page under the doors, each a picture standing on the horizon, with a third way on in the
@@ -307,13 +317,16 @@ src/app/                    routes
   not-found.tsx, robots.ts, sitemap.ts
 src/components/
   site/                     running head, foot, mark, theme toggle, the frame pages sit in
+  prompt/                   the agent quick start: the button that copies a prompt, and a
+                            prompt shown in full for the quick start page
   docs/                     the docs' frame: contents, on this page, notes, prose styles
   audience/                 the audience page template
   projects/                 a project's picture: its screenshot, or a drawing until there is one
   cloud/                    a group drawn as Liftoff's cloud, standing still, in SVG
   LexiconDoc.tsx            one schema as a reference page
   landing/, sky/            the first pass's sections, header, footer and sky
-src/content/                audiences, the docs' order, projects and example groups
+src/content/                audiences, the docs' order, projects, example groups and the
+                            agent quick start's prompts
 src/lib/site.ts             site name, URL, and whether search engines may index it
 src/lib/fonts.ts            Roboto Flex and Roboto Mono
 src/lib/lexicons.ts         loads the schemas for the reference pages
@@ -326,9 +339,10 @@ docs/                       notes for people working on the site
 
 Any `page.mdx` under `src/app/` is a page. Export `metadata` from it to set the title. A
 docs page also goes in `src/content/docs.ts`, which orders the sidebar, the links under
-each page and llms.txt, and says which old page it was adapted from. MDX pages get one
-component, `<Note title="...">`, for asides; code is highlighted at build time by Shiki, in
-a day and a night theme.
+each page and llms.txt, and says which old page it was adapted from. MDX pages get two
+components: `<Note title="...">` for asides, and `<AgentPrompt name="...">`, which shows one
+of the agent quick start's prompts with a button that copies it (llms.txt writes it out as
+a code block). Code is highlighted at build time by Shiki, in a day and a night theme.
 
 The look is Liftoff's, carried through: paper and ink, the sky and the field as flat colors,
 signal orange for the one thing that matters on a screen, the twelve columns drawn as thin

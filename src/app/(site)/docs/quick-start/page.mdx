@@ -1,0 +1,47 @@
+export const metadata = {
+  title: "Quick start with an AI agent",
+  description:
+    "Copy a prompt, paste it into the AI app you use, and the agent reads these docs and helps you start.",
+}
+
+# Quick start with an AI agent
+
+Copy a prompt, paste it into the AI app you use, and the agent reads these docs and helps you start.
+
+Each prompt is short. It says what the standard is, points the agent at the pages it needs and tells it what to ask you first. The rest stays in the docs, so the agent reads the current version of each page rather than a copy pasted into the prompt.
+
+## Pick a prompt
+
+### Getting started
+
+<AgentPrompt name="start" />
+
+### Building an app
+
+<AgentPrompt name="makers" />
+
+### Running a group
+
+<AgentPrompt name="organizers" />
+
+## Paste it into your AI app
+
+Any AI app that can open web pages will do. To build an app, use an agent that works in your project's folder and can run commands, so it can install the packages and try what it writes. To plan a group, a chat is enough.
+
+If your AI app can't open links, download [llms.txt](/llms.txt) and attach it with the prompt.
+
+## What the agent reads
+
+| File | What's in it |
+| --- | --- |
+| [llms.txt](/llms.txt) | Every page of these docs, in one Markdown file |
+| [llms-full.txt](/llms-full.txt) | The same, plus every lexicon schema as published |
+
+Both are made from the same source as these pages each time the site is built, so they say what the pages say.
+
+## Before you start
+
+- **Keep your password to yourself.** Apps sign people in with OAuth, so an agent never needs your password or an app password. If one asks for either, don't give it.
+- **It's a proposal.** Some of it doesn't run yet, and an agent can't always tell. The prompts ask it to check [Status](/docs/status/) before saying something works.
+- **Two names for the same schemas.** These docs call the lexicons `org.atmosphericgroups.*`. The reference host publishes them as `fyi.opensocial.*`, and code has to use those. The prompts tell the agent so.
+- **Ask where it read something.** An agent can sound sure and be wrong. When an answer matters, ask which page it came from and read that page.

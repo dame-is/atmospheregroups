@@ -6,10 +6,11 @@ export const WAY_LINKS = [
   { href: "/organizers/", label: "Organizers" },
 ];
 
+// The lexicons are part of the docs (their pages sit in the docs' frame), so
+// the head links to them only through Docs.
 export const MAIN_LINKS = [
   ...WAY_LINKS,
   { href: "/docs/", label: "Docs" },
-  { href: "/reference/lexicons/", label: "Lexicons" },
   { href: "/projects/", label: "Projects" },
 ];
 

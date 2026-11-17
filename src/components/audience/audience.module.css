@@ -406,6 +406,81 @@
   color: var(--ink-soft);
 }
 
+/* The agent quick start, beside the heading: one tap copies this way in's
+   prompt for someone's AI. Its button is the one thing here in signal
+   orange, and turns to ink once it has copied. */
+.quick {
+  grid-column: 7 / -1;
+  grid-row: 1;
+  align-self: end;
+  margin-bottom: clamp(28px, 4vw, 48px);
+  padding: 18px 20px 20px;
+  background: var(--paper-2);
+}
+
+.quickTitle {
+  margin: 0;
+  font-size: 21px;
+  font-weight: 400;
+  line-height: 1.15;
+  font-variation-settings:
+    "wdth" 112,
+    "wght" 700;
+}
+
+.quickText {
+  margin: 8px 0 18px;
+  max-width: 54ch;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--ink-soft);
+}
+
+.quickDo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 22px;
+}
+
+.quickCopy {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  height: 44px;
+  margin: 0;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 0;
+  background: var(--signal);
+  color: #121211;
+  font: inherit;
+  font-size: 15px;
+  white-space: nowrap;
+  cursor: pointer;
+  font-variation-settings:
+    "wdth" 100,
+    "wght" 560;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease;
+}
+
+.quickCopy[data-state] {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+@media (hover: hover) {
+  .quickCopy:not([data-state]):hover {
+    background: color-mix(in oklab, var(--signal) 82%, #121211);
+  }
+}
+
+.quickRead {
+  font-size: 15px;
+}
+
 /* ---------------------------------------------------- the other door */
 
 .doors {
@@ -491,6 +566,11 @@
   .intro,
   .travelsHead p {
     grid-column: 1 / -1;
+  }
+
+  .quick {
+    grid-column: 1 / -1;
+    grid-row: auto;
   }
 
   .intro,
