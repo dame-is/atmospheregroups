@@ -67,7 +67,7 @@
 }
 
 .frame [data-tone="signal"] {
-  background: color-mix(in oklab, var(--signal, #f4511e) 55%, var(--paper, #f1eee6));
+  background: color-mix(in oklab, var(--signal, #eeb111) 55%, var(--paper, #f1eee6));
 }
 
 .frame [data-tone="paper"] {
@@ -111,7 +111,7 @@
   flex: none;
   width: 0.75em;
   height: 0.75em;
-  background: var(--signal, #f4511e);
+  background: var(--signal, #eeb111);
 }
 
 .groupName {
@@ -248,7 +248,7 @@
 }
 
 .desktop .tile[data-tone="signal"] {
-  background: var(--signal, #f4511e);
+  background: var(--signal, #eeb111);
 }
 
 .disc {
@@ -263,7 +263,7 @@
     circle,
     var(--paper, #f1eee6) 0 13%,
     var(--ink, #121211) 13% 15%,
-    var(--signal, #f4511e) 15% 100%
+    var(--signal, #eeb111) 15% 100%
   );
 }
 

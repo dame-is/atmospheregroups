@@ -30,7 +30,7 @@ projects that use it. Background: https://discourse.atmosphere.community/t/websi
   sky above, green field below, bright and open. The landing page tells the same story as
   the atmosphere.online tour: a group stuck indoors in someone else's app, then out under
   open sky. Liftoff (`src/components/directions/liftoff/`) is the landing page, and the rest
-  of the site carries its look: paper and ink, sky and field as flat colors, signal orange,
+  of the site carries its look: paper and ink, sky and field as flat colors, signal mustard,
   the visible grid, Roboto Flex. Day is paper; night turns the paper to the night sky.
   Colors and type are tokens in `src/app/site.css` (`src/app/globals.css` holds the older
   pages' tokens, kept for the directions and the first pass). Don't copy design, styles or

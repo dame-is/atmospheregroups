@@ -25,7 +25,7 @@
   --tone: var(--field);
 }
 
-/* Friends and family's door is the group's own orange, with ink on it. */
+/* Friends and family's door is the group's own mustard, with ink on it. */
 .sunrise {
   --tone: var(--signal);
   --on: #121211;
@@ -189,7 +189,7 @@
 }
 
 .beats li:nth-child(1) .num {
-  color: var(--signal);
+  color: var(--signal-deep);
 }
 
 .beats h3 {
@@ -365,7 +365,7 @@
   content: counter(step) ".";
   display: inline-block;
   min-width: 1.4em;
-  color: var(--signal);
+  color: var(--signal-deep);
 }
 
 .stepText {
@@ -408,7 +408,7 @@
 
 /* The agent quick start, beside the heading: one tap copies this way in's
    prompt for someone's AI. Its button is the one thing here in signal
-   orange, and turns to ink once it has copied. */
+   mustard, and turns to ink once it has copied. */
 .quick {
   grid-column: 7 / -1;
   grid-row: 1;

@@ -18,7 +18,8 @@ main.root {
   --ink-soft: light-dark(rgb(18 18 17 / 0.62), rgb(238 235 227 / 0.68));
   --sky: light-dark(#2a5cf0, #2550d8);
   --field: light-dark(#14864a, #127a43);
-  --signal: light-dark(#f4511e, #ff6a3d);
+  --signal: #eeb111;
+  --signal-deep: light-dark(#9c6f00, #eeb111);
   --rule: light-dark(rgb(18 18 17 / 0.1), rgb(238 235 227 / 0.07));
   --on-color: #f1eee6;
 }
@@ -569,7 +570,7 @@ main.root {
   background: rgb(6 40 22 / 0.3);
 }
 
-/* Where the group lands, a line of the signal orange. */
+/* Where the group lands, a line of the signal mustard. */
 .host:last-child .plot::before {
   content: "";
   position: absolute;
@@ -854,7 +855,7 @@ main.root {
 
 /* The other two ways on, on the paper under the doors, beside the controls:
    the docs, and the agent quick start, which copies a prompt for someone's
-   AI. The quick start is the one thing on the paper in signal orange. Once
+   AI. The quick start is the one thing on the paper in signal mustard. Once
    it has copied, it turns to ink and says so. */
 .std {
   position: absolute;

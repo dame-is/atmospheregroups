@@ -6,8 +6,9 @@ import { type Lobe, lobesFor, upper } from "@/components/directions/liftoff/clou
 // group is a bigger cloud with more bumps. The shape comes from Liftoff's own
 // (clouds.ts), so the same size and seed give the same cloud.
 //
-// It's drawn by what's behind it, as in Liftoff: ink on paper, paper on the
-// sky and the field, and on the group's own orange. `on` says which.
+// It's drawn by what's behind it, as in Liftoff: ink on paper and on the
+// group's own mustard, which is too light for paper white, and paper on the
+// sky and the field. `on` says which.
 
 type Ground = "paper" | "sky" | "field" | "signal";
 
@@ -25,7 +26,7 @@ const PAPER = "#f1eee6";
 const INK = "#121211";
 const SKY = "#2a5cf0";
 const FIELD = "#14864a";
-const SIGNAL = "#f4511e";
+const SIGNAL = "#eeb111";
 
 function mix(from: string, to: string, t: number) {
   const part = (hex: string, i: number) => Number.parseInt(hex.slice(i, i + 2), 16);
@@ -108,9 +109,8 @@ export function Cloud({
   label?: string;
 }) {
   const o = outline(lobesFor(members, seed));
-  const body = on === "paper" ? INK : PAPER;
+  const body = on === "paper" || on === "signal" ? INK : PAPER;
   const behind = { paper: PAPER, sky: SKY, field: FIELD, signal: SIGNAL }[on];
-  const far = body === PAPER ? behind : PAPER;
   const width = o.hw * 2;
   const front = SHEETS[1];
   const ring = Math.min(0.085, o.hh * front.k * 0.6);
@@ -130,13 +130,13 @@ export function Cloud({
           <path d={path(o)} />
         </clipPath>
       </defs>
-      <path d={path(o)} fill={mix(body, far, FADE[0])} />
+      <path d={path(o)} fill={mix(body, behind, FADE[0])} />
       <g clipPath={`url(#${id})`}>
         {SHEETS.map((sheet, i) => (
           <path
             key={sheet.k}
             d={path(o, sheet.k, sheet.dx * width)}
-            fill={i ? body : mix(body, far, FADE[1])}
+            fill={i ? body : mix(body, behind, FADE[1])}
           />
         ))}
       </g>
@@ -152,7 +152,7 @@ export function Cloud({
         cx={n(front.dx * width)}
         cy={n(o.hh * (1 - front.k))}
         r={n(ring * 0.51)}
-        fill={on === "signal" ? INK : SIGNAL}
+        fill={SIGNAL}
       />
     </svg>
   );

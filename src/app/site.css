@@ -1,16 +1,16 @@
 /*
   The site's own pages: everything but the landing page and the directions,
   which bring their own. Liftoff's look carried through: paper and ink, the
-  sky and the field as flat colors, signal orange for the one thing that
+  sky and the field as flat colors, signal mustard for the one thing that
   matters on a screen, the twelve-column grid drawn as thin rules, and one
   typeface, Roboto Flex, set by moving along its width and weight.
 
   The tokens live on .site rather than :root, because the directions kept for
-  reference read some of the same names from globals.css. Liftoff's own frame
-  (breakout.module.css) uses the same values by day.
+  reference read some of the same names from globals.css. Liftoff sets the
+  same values (liftoff.module.css) over its frame's (breakout.module.css).
 
   By night the paper turns to the night sky and the ink to paper. The sky and
-  the field stay their colors, a little deeper.
+  the field stay their colors, a little deeper, and the signal stays as it is.
 */
 
 .site {
@@ -26,7 +26,11 @@
 
   --sky: light-dark(#2a5cf0, #2550d8);
   --field: light-dark(#14864a, #127a43);
-  --signal: light-dark(#f4511e, #ff6a3d);
+  /* The same mustard by night: it's bright enough on the night sky as it is. */
+  --signal: #eeb111;
+  /* The signal as type, or as a small mark straight on the day paper, where
+     the mustard itself is too light to read. By night they're the same. */
+  --signal-deep: light-dark(#9c6f00, #eeb111);
   /* What's written on the sky and the field. */
   --on-color: #f1eee6;
   --link: light-dark(#1f4fe0, #93adff);
@@ -77,7 +81,7 @@
 }
 
 .site :focus-visible {
-  outline: 2px solid var(--signal);
+  outline: 2px solid var(--signal-deep);
   outline-offset: 3px;
   border-radius: 0;
 }

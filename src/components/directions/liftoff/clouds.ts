@@ -154,19 +154,34 @@ interface Group {
 
 const TAU = Math.PI * 2;
 
-// Breakout's ink, paper and signal, and three more for the groups once
+// Liftoff's ink, paper and signal, and three more for the groups once
 // they're out under the sky. The book club, the group the story follows, is
-// the signal orange of every full stop on the page.
+// the signal mustard of every full stop on the page. The others are paler, so
+// it stands out among them.
 const PAPER = 1;
 const SIGNAL = 2;
-const COLORS = ["#121211", "#f1eee6", "#f4511e", "#ffc83d", "#93e6bb", "#ffa3c9"];
+const COLORS = ["#121211", "#f1eee6", "#eeb111", "#c9b8ff", "#93e6bb", "#ffa3c9"];
 const HUES = [SIGNAL, 3, PAPER, 4, 5, 3, PAPER];
 // Breakout's sky and field. A white cloud's back sheets fade off into them.
 // What's ink, what's paper and how deep the sky and the field are depend on
 // the hour: by night the paper is the night sky and the ink is paper, as in
 // liftoff.module.css. COLORS[PAPER] stays the paper white of anything on a color.
-const DAY = { ink: "#121211", paper: "#f1eee6", sky: "#2a5cf0", field: "#14864a" };
-const NIGHT = { ink: "#eeebe3", paper: "#0c1020", sky: "#2550d8", field: "#127a43" };
+// `mark` is the signal for a small mark straight on the paper: by day the
+// mustard is too light to see there, so it's deeper (--signal-deep).
+const DAY = {
+  ink: "#121211",
+  paper: "#f1eee6",
+  sky: "#2a5cf0",
+  field: "#14864a",
+  mark: "#9c6f00",
+};
+const NIGHT = {
+  ink: "#eeebe3",
+  paper: "#0c1020",
+  sky: "#2550d8",
+  field: "#127a43",
+  mark: "#eeb111",
+};
 let hour = DAY;
 
 /** Day or night. The next frame is drawn in its colors. */
@@ -995,7 +1010,7 @@ export class Clouds {
     c.restore();
 
     // The account. Out in the opening's sky it's a hole in the cloud; after
-    // that it's the orange full stop, ringed in what's behind the cloud.
+    // that it's the mustard full stop, ringed in what's behind the cloud.
     const front = SHEETS[1];
     const x = front.dx * width + g.lean;
     const y = g.hh * g.s * (1 - front.k) + g.sink;
@@ -1133,7 +1148,7 @@ export class Clouds {
     names.forEach((name, k) => {
       if (on[k] < 0.02) return;
       c.globalAlpha = on[k];
-      c.fillStyle = COLORS[SIGNAL];
+      c.fillStyle = hour.mark;
       c.fillRect(lx - 4, ys[k] - 4, 8, 8);
       c.fillStyle = ink;
       c.fillText(name, lx + 12, ys[k] + 0.5);

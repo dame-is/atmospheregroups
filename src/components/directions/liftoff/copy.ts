@@ -37,7 +37,7 @@ export const NOTICES: {
 
 // The fifth part: moving day. The group lifts off one host's plot and lands
 // on another's. The statement is set a line at a time, without its full
-// stops, which are drawn in the signal orange. The hosts are made up, and so
+// stops, which are drawn in the signal mustard. The hosts are made up, and so
 // is their .example domain, so no real host reads as the one being left. What
 // stays behind is what the proposal says doesn't move (docs/what-travels):
 // join requests and the moderation queue. Not every host can move a group
