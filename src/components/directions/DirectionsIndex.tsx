@@ -14,7 +14,7 @@ export function DirectionsIndex() {
   return (
     <main className={s.page}>
       <header className={s.head}>
-        <p>Open Social</p>
+        <p>Atmospheric Groups</p>
         <h1>Landing page directions</h1>
       </header>
       <ol className={s.list}>{picks.map(row)}</ol>

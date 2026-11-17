@@ -9,7 +9,7 @@
 // lexicons.json uses the same format as `lex install` from @atproto/lex
 // (version 1, as atproto.com uses), so the repo can switch to that tool later.
 // It isn't used today because the stable @atproto/lex rejects the spaces
-// alpha's `space-ref` string format, which the Open Social schemas use, and the
+// alpha's `space-ref` string format, which the fyi.opensocial schemas use, and the
 // alpha build only installs with a long list of pinned alpha packages.
 //
 // Resolution follows the lexicon spec: the NSID's authority domain has a

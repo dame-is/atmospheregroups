@@ -11,17 +11,23 @@ The reference sits in the docs' frame, as their last section
 
 ## Names
 
-The proposal names its lexicons `group.opensocial.*`. The opensocial.group domain can't
-publish lexicons yet. The schemas on the network today are the reference host's, published
-as `fyi.opensocial.*` by the account `lexicons.opensocial.fyi`
-(`did:plc:2gqnilpksz2e7faj3bwvo6qc`, on the PDS at `https://opensocial.fyi`).
+The site shows the standard's lexicons as `org.atmosphericgroups.*`, after its own domain,
+since 2026-11-17, when the standard was renamed from Open Social. Nothing is published under
+that name yet. The proposal's drafts still say `group.opensocial.*`, after the old
+opensocial.group domain, which had no lexicons published. The schemas on the network today
+are the reference host's, published as `fyi.opensocial.*` by the account
+`lexicons.opensocial.fyi` (`did:plc:2gqnilpksz2e7faj3bwvo6qc`, on the PDS at
+`https://opensocial.fyi`).
 
-Files and `lexicons.json` keep the published names. The site shows the proposal's names
-by replacing `fyi.opensocial.` with `group.opensocial.` everywhere in a schema, as the old
-site did, and each page says where the schema is actually published. The "Schema as
-published" block on each page is the file as fetched.
+Files and `lexicons.json` keep the published names. The site shows its own names by
+replacing `fyi.opensocial.` with `org.atmosphericgroups.` everywhere in a schema
+(`STANDARD_PREFIX`, set in `src/lib/site.ts` with the site's name and domain), as the old
+site did with the proposal's names, and each page says where the schema is actually
+published. The "Schema as published" block on each page is the file as fetched. The docs
+link to the lexicon pages by the same names, so changing the prefix means changing those
+links too.
 
-Page URLs use hyphens: `/reference/lexicons/group-opensocial-declaration/`. A dot in the
+Page URLs use hyphens: `/reference/lexicons/org-atmosphericgroups-declaration/`. A dot in the
 last part of a URL looks like a file extension to Next's dev server and to some static
 servers.
 
@@ -36,17 +42,17 @@ space where the published set has `inbox`, and the published `access` record has
 published `access` had `readableBy` and `credentialScopes` instead; it had moved toward the
 proposal by 2026-11-13.) The docs say where the two differ, page by page.
 
-So showing the published set under the proposal's names, as this site does, may present
+So showing the published set under the standard's names, as this site does, may present
 the host's API as the standard. That needs settling with Chad before the reference is built
 out. If the proposal's drafts are the answer, they aren't on the network yet, so the script
 would need to read them from the proposal repo instead.
 
 The site's own purpose points one way, though it isn't settled. The site documents the
 standard and lives at the base domain of its NSIDs, as standard.site does, and
-standard.site's lexicons are published by its own account. Once opensocial.group publishes
-the `group.opensocial.*` schemas under a `_lexicon.opensocial.group` record,
-`pnpm lexicons add 'group.opensocial.*'` would fetch them directly and the rename in
-`src/lib/lexicons.ts` could go.
+standard.site's lexicons are published by its own account. Once atmosphericgroups.org
+publishes the `org.atmosphericgroups.*` schemas under a `_lexicon.atmosphericgroups.org`
+record, `pnpm lexicons add 'org.atmosphericgroups.*'` would fetch them directly and the
+rename in `src/lib/lexicons.ts` could go.
 
 ## Adding and updating
 
@@ -70,7 +76,7 @@ The brief suggested `lex install` from `@atproto/lex`, as atproto.com does.
 `lexicons.json` uses the same format (version 1), so switching later should be easy. It
 isn't used yet because, as of 2026-11-04:
 
-- The current release, `@atproto/lex` 0.4.4, refuses the Open Social schemas. They use
+- The current release, `@atproto/lex` 0.4.4, refuses the `fyi.opensocial` schemas. They use
   the `space-ref` string format from the spaces alpha, and 0.4.4 doesn't know it.
 - The spaces alpha build of `@atproto/lex` depends on other alpha packages, and npm
   resolves those to unrelated `0.0.0` releases unless each one is pinned by hand. That's a

@@ -160,6 +160,14 @@
   text-overflow: ellipsis;
 }
 
+/* The name is wider than its two columns from here down, so the line beside
+   it gives way, as it does in the site's own head. */
+@media (max-width: 1240px) {
+  .root .tag {
+    visibility: hidden;
+  }
+}
+
 .nav {
   grid-column: 7 / span 5;
   display: flex;

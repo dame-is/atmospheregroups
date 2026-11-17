@@ -4,14 +4,17 @@ import Link from "next/link";
 import type { CSSProperties } from "react";
 import { Stamp } from "@/components/projects/Screen";
 import { PROJECTS } from "@/content/projects";
+import { STANDARD_PREFIX, site } from "@/lib/site";
 import s from "./ending.module.css";
 import { easeInOut, setVars, span, useScene } from "./useScene";
 
 // The name of the thing, set in outline, filling in from the ground up as you
-// reach the bottom of the page, or by itself once it's in view with `plays`.
-// Each line is sized to the full width: `em` is its width at full stretch, in
-// em. A line with a descender (the p in open) keeps room under it so the next
-// line doesn't run into it.
+// reach the bottom of the page, or by itself once it's in view with `plays`:
+// the first line with the sky and the second with the field. Each line is
+// sized to the full width: `em` is its width at full stretch, in em, measured
+// in a browser, so a change to the name (src/lib/site.ts) means measuring it
+// again. A line with a descender (the p in each word) keeps room under it, so
+// it doesn't run into the line or the rule below.
 
 interface Line {
   text: string;
@@ -19,20 +22,14 @@ interface Line {
   descends?: boolean;
 }
 
-const WIDE: Line[] = [
-  { text: "The open", em: 6.15, descends: true },
-  { text: "social web", em: 7.15 },
-];
-const NARROW: Line[] = [
-  { text: "The", em: 2.5 },
-  { text: "open", em: 3.28, descends: true },
-  { text: "social", em: 3.95 },
-  { text: "web", em: 2.85 },
+const LINES: Line[] = [
+  { text: "Atmospheric", em: 8.6, descends: true },
+  { text: "Groups", em: 4.92, descends: true },
 ];
 
-function Lines({ lines, className }: { lines: Line[]; className: string }) {
+function Lines({ lines }: { lines: Line[] }) {
   return (
-    <span className={className} aria-hidden="true">
+    <span className={s.lines} aria-hidden="true">
       {lines.map((l, i) => (
         <span
           key={l.text}
@@ -70,13 +67,12 @@ export function Ending({
   return (
     <section ref={ref} className={s.end} aria-labelledby="bo-end" data-plays={plays || undefined}>
       <p className={s.lede}>
-        Open Social is a proposed open standard for groups on atproto. Read it and tell us what's
+        {site.name} is a proposed open standard for groups on atproto. Read it and tell us what's
         missing.
       </p>
 
-      <h2 id="bo-end" className={s.type} aria-label="The open social web" data-cue>
-        <Lines lines={WIDE} className={s.wide} />
-        <Lines lines={NARROW} className={s.narrow} />
+      <h2 id="bo-end" className={s.type} aria-label={site.name} data-cue>
+        <Lines lines={LINES} />
       </h2>
 
       <ul className={s.links}>
@@ -91,7 +87,7 @@ export function Ending({
         <li>
           <Link href="/reference/lexicons/">
             <span className={s.label}>Browse the lexicons</span>
-            <span className={s.where}>group.opensocial.*</span>
+            <span className={s.where}>{STANDARD_PREFIX}*</span>
             <span className={s.arrow} aria-hidden="true">
               →
             </span>
@@ -115,7 +111,7 @@ export function Ending({
       </ul>
 
       <footer className={s.foot}>
-        <span>opensocial.group</span>
+        <span>{site.domain}</span>
         <span>A layout sketch. All copy is placeholder.</span>
         <a href="#bo-top">Back to the top ↑</a>
       </footer>

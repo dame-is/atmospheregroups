@@ -1,19 +1,23 @@
 // Loads the lexicon schemas in lexicons/ (fetched by `pnpm lexicons`, pinned
 // in lexicons.json) for the reference pages. Runs at build time only.
 //
-// The proposal names its lexicons group.opensocial.*. The schemas on the
-// network are the reference host's, published as fyi.opensocial.*. Pages show
-// the proposal's name and say where the schema is published, as the old site
-// did. The host's own extensions aren't part of the standard, so they keep
-// their published names (HOST_EXTENSIONS). Whether these are the right
-// schemas to show is open (docs/lexicons.md). The raw JSON on each page is
-// left as published.
+// The site shows the standard's lexicons under its own domain, as
+// org.atmosphericgroups.*. Nothing is published under that name yet: the
+// schemas on the network are the reference host's, published as
+// fyi.opensocial.*, and the proposal's drafts are named group.opensocial.*.
+// Pages show the site's name and say where the schema is published, as the
+// old site did. The host's own extensions aren't part of the standard, so
+// they keep their published names (HOST_EXTENSIONS). Whether these are the
+// right schemas to show is open (docs/lexicons.md). The raw JSON on each page
+// is left as published.
 
 import { readdirSync, readFileSync } from "node:fs";
 import { join, relative, sep } from "node:path";
+import { STANDARD_PREFIX } from "./site";
 
 export const PUBLISHED_PREFIX = "fyi.opensocial.";
-export const PROPOSAL_PREFIX = "group.opensocial.";
+// The name the site shows them under is set with its name and domain.
+export { STANDARD_PREFIX };
 
 // What the reference host serves beyond the proposal that apps need today
 // (/docs/reference/extensions/). Shown under their published names.
@@ -38,11 +42,11 @@ export interface LexiconDoc {
 export interface Lexicon {
   /** The NSID it's published under, e.g. fyi.opensocial.declaration. */
   publishedId: string;
-  /** The NSID the site shows, e.g. group.opensocial.declaration. */
+  /** The NSID the site shows, e.g. org.atmosphericgroups.declaration. */
   id: string;
-  /** The page's URL, e.g. /reference/lexicons/group-opensocial-declaration/. */
+  /** The page's URL, e.g. /reference/lexicons/org-atmosphericgroups-declaration/. */
   href: string;
-  /** The schema with every fyi.opensocial name shown as group.opensocial. */
+  /** The schema with every fyi.opensocial name shown as org.atmosphericgroups. */
   doc: LexiconDoc;
   /** The schema exactly as published. */
   published: LexiconDoc;
@@ -67,11 +71,11 @@ export function lexiconHref(id: string): string {
 
 const PUBLISHED_NAME = /fyi\.opensocial\.([A-Za-z0-9]+)/g;
 
-// fyi.opensocial.role -> group.opensocial.role, anywhere in a string, except
+// fyi.opensocial.role -> org.atmosphericgroups.role, anywhere in a string, except
 // for the host's extensions.
 function renameIn(text: string): string {
   return text.replace(PUBLISHED_NAME, (whole, name: string) =>
-    HOST_EXTENSIONS.has(name) ? whole : PROPOSAL_PREFIX + name,
+    HOST_EXTENSIONS.has(name) ? whole : STANDARD_PREFIX + name,
   );
 }
 
@@ -159,7 +163,7 @@ export function slugOf(lexicon: Lexicon): string {
   return lexicon.id.replaceAll(".", "-");
 }
 
-/** Link target for a ref like "group.opensocial.defs#roleRef", or null if that schema isn't installed. */
+/** Link target for a ref like "org.atmosphericgroups.defs#roleRef", or null if that schema isn't installed. */
 export function refHref(ref: string, fromId: string): string | null {
   const [nsid, def] = ref.split("#");
   const target = nsid || fromId;

@@ -7,7 +7,7 @@ import type { ReactNode } from "react";
 import { Pre } from "@/components/docs/Pre";
 import { Picture } from "@/components/projects/Screen";
 import { projectsUsing, type Use } from "@/content/projects";
-import { isExtension, type LexDef, type Lexicon, refHref } from "@/lib/lexicons";
+import { isExtension, type LexDef, type Lexicon, refHref, STANDARD_PREFIX } from "@/lib/lexicons";
 import s from "./lexicon.module.css";
 import { breakable } from "./Nsid";
 
@@ -61,7 +61,7 @@ function Facts({ lexicon }: { lexicon: Lexicon }) {
         <dt>Kind</dt>
         <dd>{KIND[lexicon.kind] ?? lexicon.kind}</dd>
       </div>
-      {lexicon.id.startsWith("group.opensocial.") || isExtension(lexicon) ? (
+      {lexicon.id.startsWith(STANDARD_PREFIX) || isExtension(lexicon) ? (
         <div>
           <dt>Part of</dt>
           <dd>

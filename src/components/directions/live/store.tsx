@@ -30,7 +30,7 @@ export const WORLD: Record<WorldId, { name: string; kind: string }> = {
   daybreak: { name: "Daybreak", kind: "events" },
   matinee: { name: "Matinee", kind: "films" },
   albedo: { name: "Albedo", kind: "photos" },
-  open: { name: "Open Social", kind: "the standard" },
+  open: { name: "Atmospheric Groups", kind: "the standard" },
 };
 
 export interface Host {
@@ -390,7 +390,7 @@ function join(s: State, name: string): State {
     {
       kind: "record",
       op: "create",
-      nsid: "group.opensocial.membership",
+      nsid: "org.atmosphericgroups.membership",
       detail: `rkey ${did}  roles [member]`,
       by: "the group",
     },
@@ -404,7 +404,7 @@ function join(s: State, name: string): State {
   ];
   entries.unshift({
     kind: "call",
-    nsid: "group.opensocial.createInvite",
+    nsid: "org.atmosphericgroups.createInvite",
     detail: `invitee ${did}`,
     by: "you",
   });
@@ -429,14 +429,14 @@ function reducer(s: State, a: Action): State {
           {
             kind: "record",
             op: "create",
-            nsid: "group.opensocial.declaration",
+            nsid: "org.atmosphericgroups.declaration",
             detail: `rkey self  marks ${GROUP.shortDid} as a group`,
             by: "the group",
           },
           {
             kind: "record",
             op: "create",
-            nsid: "group.opensocial.membership",
+            nsid: "org.atmosphericgroups.membership",
             detail: `× ${memberTotal(s)}  one per member, with roles`,
             by: "the group",
             n: memberTotal(s),
@@ -465,7 +465,7 @@ function reducer(s: State, a: Action): State {
           {
             kind: "record",
             op: "update",
-            nsid: "group.opensocial.membership",
+            nsid: "org.atmosphericgroups.membership",
             detail: `rkey ${fakeDid(p.name)}  roles [${a.role}]`,
             by: "you",
           },

@@ -198,9 +198,11 @@
 /* The name, as wide as the page: sky over field, cut along the horizon.
    EM is its width at full stretch, in em. */
 .word {
-  /* 7.9em at optical size 144, measured in a browser, and a hair to spare.
-     The foot is the container, and cqw is measured inside its padding. */
-  --em: 7.95;
+  /* The name is 13.8em at optical size 144, measured in a browser, and this
+     is a hair to spare. Measure it again when the name changes
+     (src/lib/site.ts). The foot is the container, and cqw is measured inside
+     its padding. */
+  --em: 13.85;
   margin: 0;
   overflow: hidden;
   font-size: calc(100cqw / var(--em));

@@ -10,7 +10,7 @@ A group's profile and rules live in its `meta` space, and an optional public dec
 
 ## The profile
 
-Every group publishes a [`profile`](/reference/lexicons/group-opensocial-profile/) in its `meta` space: display name, description, avatar and banner, an optional link to the group's own site, and its [join policy](/docs/joining-and-invites/#join-policy).
+Every group publishes a [`profile`](/reference/lexicons/org-atmosphericgroups-profile/) in its `meta` space: display name, description, avatar and banner, an optional link to the group's own site, and its [join policy](/docs/joining-and-invites/#join-policy).
 
 Any app that shows or interacts with groups uses this profile to display them. There is one profile, and every app reads the same one.
 
@@ -18,20 +18,20 @@ The published schema adds optional fields of the reference host's own: other pla
 
 ## Rules
 
-The group's rules are [`rule`](/reference/lexicons/group-opensocial-rule/) records in the same space, one record per rule. Each has a stable URI, so a moderation label can cite exactly which rule it enforces.
+The group's rules are [`rule`](/reference/lexicons/org-atmosphericgroups-rule/) records in the same space, one record per rule. Each has a stable URI, so a moderation label can cite exactly which rule it enforces.
 
 ## Public, but still a space
 
-Many groups want their `meta` space public even when the rest of the group is members-only. Even then, the data is still published in a space. The space's [`access`](/reference/lexicons/group-opensocial-access/) record sets `public` to true, which lets anyone signed in read it, member or not. A group can equally keep its profile to members only.
+Many groups want their `meta` space public even when the rest of the group is members-only. Even then, the data is still published in a space. The space's [`access`](/reference/lexicons/org-atmosphericgroups-access/) record sets `public` to true, which lets anyone signed in read it, member or not. A group can equally keep its profile to members only.
 
 ## The declaration
 
-A group that wants to be easy to find also publishes a [`declaration`](/reference/lexicons/group-opensocial-declaration/) to the public broadcast protocol, in its ordinary public repo. The declaration just points at the group's `meta` space.
+A group that wants to be easy to find also publishes a [`declaration`](/reference/lexicons/org-atmosphericgroups-declaration/) to the public broadcast protocol, in its ordinary public repo. The declaration just points at the group's `meta` space.
 
 ```json
 {
-  "$type": "group.opensocial.declaration",
-  "meta": "at://did:plc:7x2k…/space/group.opensocial.meta/self"
+  "$type": "org.atmosphericgroups.declaration",
+  "meta": "at://did:plc:7x2k…/space/org.atmosphericgroups.meta/self"
 }
 ```
 

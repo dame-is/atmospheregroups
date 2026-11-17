@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { ThemeToggle } from "@/components/site/ThemeToggle";
 import { MAIN_LINKS } from "@/lib/nav";
+import { site } from "@/lib/site";
 import s from "./breakout.module.css";
 
 // The frame both versions of Breakout share: the Swiss grid made visible, and
@@ -42,7 +43,7 @@ export function Head({
       </a>
       <Link href={href} className={s.brand}>
         <span className={s.mark} aria-hidden="true" />
-        Open Social
+        {site.name}
       </Link>
       <Link href="/docs/status/" className={s.tag}>
         A proposed standard for groups on atproto

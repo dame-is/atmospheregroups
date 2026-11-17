@@ -43,7 +43,7 @@ export const PROJECTS: Project[] = [
     name: "Grain",
     url: "https://grain.social",
     kind: "App",
-    summary: "Photo sharing on the atmosphere, with Open Social groups.",
+    summary: "Photo sharing on the atmosphere, with atmospheric groups.",
     draft: true,
     landing: true,
     screen: { sketch: "photos", group: BOOK_CLUB },
@@ -92,7 +92,7 @@ export const PROJECTS: Project[] = [
     url: "https://opensocial.fyi",
     kind: "Group host",
     summary:
-      "The reference host for Open Social groups. Start a group and manage its members and roles.",
+      "The reference host for atmospheric groups. Start a group and manage its members and roles.",
     draft: true,
     landing: true,
     screen: { sketch: "host", group: COFFEE_SHOP },

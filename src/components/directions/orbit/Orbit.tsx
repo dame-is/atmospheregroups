@@ -167,7 +167,7 @@ export function Orbit() {
           <header className={s.mast}>
             <Link href="/" className={s.mark}>
               <Mark />
-              <span>Open Social</span>
+              <span>Atmospheric Groups</span>
             </Link>
             <span className={s.tag}>A proposed standard for groups on atproto</span>
             <span className={s.mstat} aria-hidden="true">
@@ -298,7 +298,7 @@ export function Orbit() {
       <footer className={s.foot}>
         <p className={s.footMark}>
           <Mark />
-          Open Social
+          Atmospheric Groups
         </p>
         <nav className={s.footLinks} aria-label="More">
           {HUBS.map((h) => (

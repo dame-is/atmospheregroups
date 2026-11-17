@@ -2,11 +2,12 @@ import type { Metadata } from "next";
 import { Breath } from "@/components/motion/Breath";
 import { PROJECTS } from "@/content/projects";
 import { EXTERNAL } from "@/lib/nav";
+import { site } from "@/lib/site";
 import s from "./projects.module.css";
 
 export const metadata: Metadata = {
   title: "Projects",
-  description: "Apps, group hosts and experiments that use Open Social.",
+  description: "Apps, group hosts and experiments that use Atmospheric Groups.",
 };
 
 // The curated directory, from src/content/projects.ts. One ruled row a
@@ -18,7 +19,7 @@ export default function ProjectsPage() {
     <div className={s.page}>
       <header className={s.head}>
         <h1 className={s.title}>
-          <Breath>Already using Open Social</Breath>
+          <Breath>{`Already using ${site.name}`}</Breath>
         </h1>
         <p className={s.lede}>
           Apps, group hosts and experiments that use the standard, as examples for anyone who wants
@@ -48,7 +49,7 @@ export default function ProjectsPage() {
         </p>
       )}
       <p className={s.note}>
-        Building something with Open Social? Say so on the{" "}
+        Building something with {site.name}? Say so on the{" "}
         <a href={EXTERNAL.forumThread}>community forum</a>.
       </p>
     </div>

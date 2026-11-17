@@ -1,6 +1,6 @@
 {
-  "name": "opensocial-site",
-  "description": "The site for Open Social, a proposed standard for groups on atproto.",
+  "name": "atmosphericgroups-site",
+  "description": "The site for Atmospheric Groups, a proposed standard for groups on atproto.",
   "private": true,
   "type": "module",
   "packageManager": "pnpm@10.28.0",

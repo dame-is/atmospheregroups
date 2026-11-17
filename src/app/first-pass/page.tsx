@@ -15,7 +15,7 @@ import {
 // (src/app/page.tsx). Kept for reference, with its own header and footer
 // (layout.tsx).
 export const metadata: Metadata = {
-  title: { absolute: "Open Social: a home for your group on the atmosphere" },
+  title: { absolute: "Atmospheric Groups: a home for your group on the atmosphere" },
 };
 
 export default function FirstPass() {

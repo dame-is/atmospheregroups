@@ -20,7 +20,7 @@ The post-build step does two things to the finished pages. It runs
 [Pagefind](https://pagefind.app) over the docs and the lexicon reference to write the
 search index, which the docs' search box reads in the browser. And on the launch build
 (`SITE_INDEXABLE=true`) it removes the pages kept for reference, `/directions/` and
-`/first-pass/`, so they stay in the repo and in previews but aren't on opensocial.group.
+`/first-pass/`, so they stay in the repo and in previews but aren't on atmosphericgroups.org.
 A host has to run `pnpm build`, not `next build` on its own, or the site has no search.
 
 Nothing runs on a server at request time. `pnpm preview` serves `out/` locally the way a
@@ -36,12 +36,13 @@ Both are read at build time, so changing one needs a rebuild.
 | `SITE_INDEXABLE` | unset | `true` marks the launch build: it lets search engines in, and leaves out the directions and the first pass. Anything else adds `noindex, nofollow` to every page and makes `robots.txt` disallow everything |
 
 If `SITE_URL` is unset, a build on Vercel uses the project's production domain
-(`VERCEL_PROJECT_PRODUCTION_URL`): the `vercel.app` address until opensocial.group is
-attached, then opensocial.group. Builds anywhere else default to `https://opensocial.group`,
-so set `SITE_URL` on Cloudflare or another host if the site isn't there yet.
+(`VERCEL_PROJECT_PRODUCTION_URL`): the `vercel.app` address until atmosphericgroups.org is
+attached, then atmosphericgroups.org. Builds anywhere else default to the domain in
+`src/lib/site.ts`, now `https://atmosphericgroups.org`, so set `SITE_URL` on Cloudflare or
+another host if the site isn't there yet.
 
 Leave `SITE_INDEXABLE` unset everywhere until launch, then set it to `true` for the
-production build on opensocial.group only. Preview builds should never have it.
+production build on atmosphericgroups.org only. Preview builds should never have it.
 
 ## Vercel (now)
 
@@ -51,7 +52,7 @@ preset deploys its own copy of the build and ignores anything written to `out/`
 afterwards, which would lose the search index and keep the pages the launch build takes
 out. Served this way, Vercel does what any other static host will. Node comes from
 `engines`. Don't set `SITE_INDEXABLE` yet. Previews and demos run on the project's
-`vercel.app` address until opensocial.group is pointed at it.
+`vercel.app` address until atmosphericgroups.org is pointed at it.
 
 `vercel.json` holds only that: no redirects or headers. It's the one file to drop when the
 site moves.
@@ -67,7 +68,7 @@ Either of these should work with no code changes. Neither has been tried yet.
 
 ```jsonc
 {
-  "name": "opensocial-site",
+  "name": "atmosphericgroups-site",
   "compatibility_date": "2026-11-01",
   "assets": {
     "directory": "./out",
@@ -126,16 +127,19 @@ would be a bigger move than anything above, so it's worth deciding on purpose.
 
 ## The domain
 
-opensocial.group points at whichever host serves production. Moving hosts means
-deploying there first, then changing DNS.
+atmosphericgroups.org points at whichever host serves production. Moving hosts means
+deploying there first, then changing DNS. The domain isn't final; the one the site uses is
+set in `src/lib/site.ts`.
 
-The domain already does other jobs, so changing its DNS has to leave them alone. As of
-2026-11-04:
+Publishing the `org.atmosphericgroups.*` lexicons will need a `_lexicon.atmosphericgroups.org`
+TXT record (see `docs/lexicons.md`). Nothing else about the new domain's DNS has been
+checked from this repo.
+
+The old domain, opensocial.group, does other jobs, so anything done with it, such as
+sending it on to the new one, has to leave them alone. As of 2026-11-04:
 
 - `_atproto.opensocial.group` has a TXT record (`did=did:plc:epbi6paber3mxm7237xkwvj5`)
   that makes opensocial.group an atproto handle. Removing it breaks that account's handle.
-- There's no `_lexicon.opensocial.group` record yet. Publishing the `group.opensocial.*`
-  lexicons will need one (see `docs/lexicons.md`).
 - The apex currently points at what looks like the registrar's parking address, with an
   SPF record for the registrar's email forwarding.
 
