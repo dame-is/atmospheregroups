@@ -1,5 +1,6 @@
 import { Icon } from "@/components/Icon";
 import { CopyPrompt } from "./CopyPrompt";
+import { COPY, NAME } from "./words";
 
 // The agent quick start in the phone menu of both running heads (the site's
 // Head.tsx, and Breakout's Frame.tsx, which Liftoff uses): one tap copies the
@@ -10,6 +11,7 @@ export function MenuQuickStart({ prompt, className }: { prompt: string; classNam
     <CopyPrompt
       text={prompt}
       className={className}
+      label={COPY}
       copied={
         <>
           <span data-ai="title">Copied</span>
@@ -18,7 +20,7 @@ export function MenuQuickStart({ prompt, className }: { prompt: string; classNam
         </>
       }
     >
-      <span data-ai="title">Copy agent quick start</span>
+      <span data-ai="title">{NAME}</span>
       <span data-ai="note">A prompt to paste into any AI app</span>
       <Icon name="copy" size={26} />
     </CopyPrompt>

@@ -5,6 +5,7 @@ import type { CSSProperties } from "react";
 import { Icon } from "@/components/Icon";
 import { Stamp } from "@/components/projects/Screen";
 import { CopyPrompt } from "@/components/prompt/CopyPrompt";
+import { COPY, NAME } from "@/components/prompt/words";
 import { PROJECTS } from "@/content/projects";
 import { site } from "@/lib/site";
 import s from "./ending.module.css";
@@ -96,6 +97,7 @@ export function Ending({
           <li>
             <CopyPrompt
               text={prompt}
+              label={COPY}
               copied={
                 <>
                   <span className={s.label}>Copied</span>
@@ -106,7 +108,7 @@ export function Ending({
                 </>
               }
             >
-              <span className={s.label}>Copy agent quick start</span>
+              <span className={s.label}>{NAME}</span>
               <span className={s.where}>A prompt to paste into any AI app</span>
               <span className={s.arrow}>
                 <Icon name="copy" size={20} />

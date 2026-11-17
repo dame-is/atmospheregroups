@@ -5,9 +5,10 @@ import s from "./copy-prompt.module.css";
 
 // A button that copies a prompt for someone's AI (src/content/prompts.ts),
 // in one tap. What it says is up to where it sits: `children` before, and
-// `copied` for a few seconds after. The button carries data-state ("copied"
-// or "failed") while it shows the result, for the place's own styles. A
-// screen reader hears the result either way.
+// `copied` for a few seconds after. Where the words leave the copying to the
+// icon, `label` names the button for screen readers until it has copied. The
+// button carries data-state ("copied" or "failed") while it shows the result,
+// for the place's own styles. A screen reader hears the result either way.
 //
 // The text comes in as a prop, built at build time by a server component,
 // because the prompts' links are made from the site's address.
@@ -29,12 +30,14 @@ export function CopyPrompt({
   children,
   copied,
   failed = "Couldn't copy it",
+  label,
 }: {
   text: string;
   className?: string;
   children: ReactNode;
   copied: ReactNode;
   failed?: ReactNode;
+  label?: string;
 }) {
   const [state, setState] = useState<State>("idle");
   const timer = useRef<number>(undefined);
@@ -56,6 +59,7 @@ export function CopyPrompt({
         type="button"
         className={className}
         onClick={onClick}
+        aria-label={state === "idle" ? label : undefined}
         data-state={state === "idle" ? undefined : state}
       >
         {state === "copied" ? copied : state === "failed" ? failed : children}

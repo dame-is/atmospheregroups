@@ -1,5 +1,6 @@
 import { Icon } from "@/components/Icon";
 import { CopyPrompt } from "./CopyPrompt";
+import { COPY, NAME } from "./words";
 
 // The agent quick start in the running head on a wide screen, in both heads
 // (the site's Head.tsx, and Breakout's Frame.tsx, which Liftoff uses): a
@@ -12,15 +13,16 @@ export function HeadQuickStart({ prompt, className }: { prompt: string; classNam
     <CopyPrompt
       text={prompt}
       className={className}
+      label={COPY}
       copied={
         <>
           <Icon name="check" size={16} />
-          Copied. Now paste it
+          Copied. Paste it
         </>
       }
     >
       <Icon name="copy" size={16} />
-      Copy agent quick start
+      {NAME}
     </CopyPrompt>
   );
 }
