@@ -233,6 +233,39 @@
   animation: drift 70s linear infinite;
 }
 
+/* The name is drawn taller than the face draws it, so the sky and its clouds
+   have room to be seen: set this wide and heavy, the letters are short, and
+   the sky reads as a sliver. A phone gets the most, since that's where the
+   letters are smallest. --stretch is how many times its cap height the name
+   stands. The paragraph holds the space, since a scale takes up none. Only
+   where the name is trimmed to its caps: without the trim, the letters sit
+   lower in a taller box and the stretch would cut them off. */
+@supports (text-box: trim-both cap alphabetic) {
+  .word {
+    --stretch: 2.2;
+    height: calc(var(--stretch) * 1cap);
+  }
+
+  @container (max-width: 640px) {
+    .word {
+      --stretch: 2.8;
+    }
+  }
+
+  /* The clouds are pulled upward with the letters, so each is laid down that
+     many times wider than its height calls for (the drawing is 150 by 84) and
+     comes out the right shape. */
+  .word span {
+    --cloud-w: calc(150 / 84 * var(--stretch) * 1cap);
+    background-size:
+      calc(0.36 * var(--cloud-w)) 36%,
+      calc(0.24 * var(--cloud-w)) 24%,
+      auto;
+    scale: 1 var(--stretch);
+    transform-origin: top;
+  }
+}
+
 /* The second runs behind the first, so they're never side by side. */
 @keyframes drift {
   from {
