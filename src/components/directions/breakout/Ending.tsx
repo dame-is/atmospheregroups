@@ -2,9 +2,12 @@
 
 import Link from "next/link";
 import type { CSSProperties } from "react";
+import { Icon } from "@/components/Icon";
 import { Stamp } from "@/components/projects/Screen";
+import { CopyPrompt } from "@/components/prompt/CopyPrompt";
+import { COPY, NAME } from "@/components/prompt/words";
 import { PROJECTS } from "@/content/projects";
-import { STANDARD_PREFIX, site } from "@/lib/site";
+import { site } from "@/lib/site";
 import s from "./ending.module.css";
 import { easeInOut, setVars, span, useScene } from "./useScene";
 
@@ -44,14 +47,19 @@ function Lines({ lines }: { lines: Line[] }) {
   );
 }
 
-// With `projects` (Liftoff's), a third way on goes to the projects, with a
-// stamp-sized picture for each one the landing page shows.
+// The ways on start with the docs. The lexicons are part of the docs, and are
+// reached through them. With `prompt` (Liftoff's), the next row copies the
+// agent quick start (src/content/prompts.ts) for someone to paste into their
+// AI app. With `projects` (Liftoff's too), the last goes to the projects,
+// with a stamp-sized picture for each one the landing page shows.
 export function Ending({
   plays = false,
   projects = false,
+  prompt,
 }: {
   plays?: boolean;
   projects?: boolean;
+  prompt?: string;
 }) {
   const stamps = PROJECTS.filter((p) => p.landing).slice(0, 3);
   const ref = useScene<HTMLElement>(
@@ -78,21 +86,36 @@ export function Ending({
       <ul className={s.links}>
         <li>
           <Link href="/docs/">
-            <span className={s.label}>Read the spec</span>
+            <span className={s.label}>Read the docs</span>
+            <span className={s.where}>The spec, how to build with it and every lexicon</span>
             <span className={s.arrow} aria-hidden="true">
               →
             </span>
           </Link>
         </li>
-        <li>
-          <Link href="/reference/lexicons/">
-            <span className={s.label}>Browse the lexicons</span>
-            <span className={s.where}>{STANDARD_PREFIX}*</span>
-            <span className={s.arrow} aria-hidden="true">
-              →
-            </span>
-          </Link>
-        </li>
+        {prompt ? (
+          <li>
+            <CopyPrompt
+              text={prompt}
+              label={COPY}
+              copied={
+                <>
+                  <span className={s.label}>Copied</span>
+                  <span className={s.where}>Now paste it into your AI app</span>
+                  <span className={s.arrow}>
+                    <Icon name="check" size={20} />
+                  </span>
+                </>
+              }
+            >
+              <span className={s.label}>{NAME}</span>
+              <span className={s.where}>A prompt to paste into any AI app</span>
+              <span className={s.arrow}>
+                <Icon name="copy" size={20} />
+              </span>
+            </CopyPrompt>
+          </li>
+        ) : null}
         {projects && (
           <li>
             <Link href="/projects/">

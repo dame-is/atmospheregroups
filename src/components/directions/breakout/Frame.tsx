@@ -1,5 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { HeadQuickStart } from "@/components/prompt/HeadQuickStart";
+import { MenuQuickStart } from "@/components/prompt/MenuQuickStart";
 import { Mark } from "@/components/site/Mark";
 import { Menu } from "@/components/site/Menu";
 import { ThemeSwitch, ThemeToggle } from "@/components/site/ThemeToggle";
@@ -30,14 +32,19 @@ export function Grid() {
 // fold into a menu. `toggle` adds the day and night switch, for a page that
 // has a night to switch to: Liftoff does, Breakout doesn't. On a narrow
 // screen the switch goes into the menu too, and the menu unrolls from the
-// head's rule as on the other pages.
+// head's rule as on the other pages. `prompt` adds the agent quick start, as
+// on the other pages (src/content/prompts.ts): at the end of the links on a
+// wide screen, and in the menu on a narrow one. Liftoff has it; the
+// directions kept for reference don't.
 export function Head({
   href,
   toggle,
+  prompt,
   children,
 }: {
   href: string;
   toggle?: boolean;
+  prompt?: string;
   children?: ReactNode;
 }) {
   return (
@@ -55,6 +62,7 @@ export function Head({
             {link.label}
           </Link>
         ))}
+        {prompt ? <HeadQuickStart prompt={prompt} className={s.quick} /> : null}
       </nav>
       {toggle ? (
         <span className={s.theme}>
@@ -74,6 +82,7 @@ export function Head({
               </Link>
             ))}
           </nav>
+          {prompt ? <MenuQuickStart prompt={prompt} className={s.ai} /> : null}
           {toggle ? <ThemeSwitch className={s.switch} /> : null}
         </div>
       </Menu>

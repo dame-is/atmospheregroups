@@ -2,6 +2,8 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { HeadQuickStart } from "@/components/prompt/HeadQuickStart";
+import { MenuQuickStart } from "@/components/prompt/MenuQuickStart";
 import { MAIN_LINKS } from "@/lib/nav";
 import { site } from "@/lib/site";
 import s from "./head.module.css";
@@ -12,14 +14,18 @@ import { ThemeSwitch, ThemeToggle } from "./ThemeToggle";
 // The running head, as on the landing page: a strip of paper over the top of
 // every page, ruled off underneath like a printed manual's. The section
 // you're in is marked by a piece of the rule in signal orange, the way
-// Liftoff's bar fills. On a phone the links fold into a menu, and the day and
-// night switch goes in with them. The menu unrolls from the head's rule and
-// rolls back up into it (Menu.tsx).
-export function Head() {
+// Liftoff's bar fills. Beside the links, a button copies the agent quick start
+// (`prompt`, from src/content/prompts.ts). On a phone the links and the button
+// fold into a menu, and the day and night switch goes in with them. The menu
+// unrolls from the head's rule and rolls back up into it (Menu.tsx).
+export function Head({ prompt }: { prompt: string }) {
   const pathname = usePathname();
 
+  // The lexicon reference is part of the docs, so Docs is marked there too.
   const current = (href: string) =>
-    pathname === href || pathname.startsWith(href) ? ("page" as const) : undefined;
+    pathname.startsWith(href) || (href === "/docs/" && pathname.startsWith("/reference/"))
+      ? ("page" as const)
+      : undefined;
 
   // On the docs and the lexicon reference, the rule under the head fills as
   // the page is read, the way Liftoff's bar fills as its story plays.
@@ -41,6 +47,7 @@ export function Head() {
       </nav>
 
       <div className={s.end}>
+        <HeadQuickStart prompt={prompt} className={s.quick} />
         <ThemeToggle />
         <Menu className={s.menu}>
           <summary>
@@ -58,6 +65,7 @@ export function Head() {
                 </Link>
               ))}
             </nav>
+            <MenuQuickStart prompt={prompt} className={s.ai} />
             <ThemeSwitch className={s.switch} />
           </div>
         </Menu>

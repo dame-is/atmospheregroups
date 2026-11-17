@@ -3,12 +3,13 @@ import { Breath } from "@/components/motion/Breath";
 import { Foot } from "@/components/site/Foot";
 import { Head } from "@/components/site/Head";
 import { SiteFrame } from "@/components/site/SiteFrame";
+import { agentPrompt } from "@/content/prompts";
 import s from "./not-found.module.css";
 
 export default function NotFound() {
   return (
     <SiteFrame>
-      <Head />
+      <Head prompt={agentPrompt("start").text} />
       <main id="content" className={s.page}>
         {/* FriendCorp's box with its lid up and nothing in it, and the group out
             over it. Drawn in not-found.module.css. */}

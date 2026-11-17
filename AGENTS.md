@@ -44,7 +44,9 @@ projects that use it. Background: https://discourse.atmosphere.community/t/websi
   (later the stewards) curates, and so do the landing page, the foot and the lexicon pages.
   Don't add projects on your own; the examples in `src/content/groups.ts` are made up. A
   project's `uses` (which schemas it reads, writes, calls or serves) are claims about a real
-  project, so take them only from something public, like the docs or the project itself.
+  project, so take them only from something public, like the docs or the project itself. The
+  agent quick start's prompts are in `src/content/prompts.ts`; they're public copy too, and
+  every link in them is a page on the site.
 - **Lexicons come from the network.** Don't edit `lexicons/` or `lexicons.json` by hand.
   Use `pnpm lexicons add <nsid>` or `pnpm lexicons update`. Show them as
   `org.atmosphericgroups.*`; they're published as `fyi.opensocial.*`, and the proposal's

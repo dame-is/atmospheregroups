@@ -30,6 +30,7 @@ export const DOCS: DocSection[] = [
     title: "Start here",
     pages: [
       { title: "Introduction", href: "/docs/", from: `${OLD}/introduction` },
+      { title: "Quick start with an AI agent", href: "/docs/quick-start/" },
       { title: "Core concepts", href: "/docs/core-concepts/", from: `${OLD}/core-concepts` },
       { title: "What travels between apps", href: "/docs/what-travels/" },
       { title: "Status", href: "/docs/status/", from: `${OLD}/status` },
