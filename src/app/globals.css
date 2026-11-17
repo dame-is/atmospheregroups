@@ -340,3 +340,12 @@ p {
   background: var(--card);
   color: var(--ink);
 }
+
+/* Day turns to night from the switch (ThemeToggle.tsx): the new theme opens
+   out in a circle from the button, drawn by the script. These keep the
+   browser's own cross-fade out of it while that plays. */
+.theme-turning::view-transition-old(root),
+.theme-turning::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}

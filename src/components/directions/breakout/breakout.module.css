@@ -345,8 +345,31 @@
   border: 0;
 }
 
+/* The group steps out of the box, as on the other pages (mark.module.css). */
+.mark::after {
+  animation: step 0.6s 0.25s cubic-bezier(0.3, 1.45, 0.5, 1) backwards;
+  transition: translate 0.35s cubic-bezier(0.3, 1.45, 0.5, 1);
+}
+
+@keyframes step {
+  from {
+    translate: -8px 0;
+  }
+}
+
+@media (hover: hover) {
+  .brand:hover .mark::after {
+    translate: -8px 0;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .progress {
     display: none;
+  }
+
+  .mark::after {
+    animation: none;
+    transition: none;
   }
 }

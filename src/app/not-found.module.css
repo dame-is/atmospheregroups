@@ -31,3 +31,93 @@
   gap: 8px;
   margin: 0;
 }
+
+/* The box the group left: its lid up, nothing inside, and the group, a cloud
+   in its own orange, out over it. The lid lifts and the cloud leaves once as
+   the page arrives; after that the cloud only bobs. */
+.figure {
+  padding: 96px 0 8px 14px;
+}
+
+.crate {
+  position: relative;
+  width: 150px;
+  height: 120px;
+  border: 14px solid var(--ink);
+  border-top: 0;
+  background: var(--paper-2);
+}
+
+.lid {
+  position: absolute;
+  left: -14px;
+  right: -14px;
+  top: -20px;
+  height: 20px;
+  padding: 0 12px;
+  background: var(--ink);
+  color: var(--paper);
+  font-size: 11px;
+  line-height: 20px;
+  transform-origin: 0 100%;
+  rotate: -16deg;
+  animation: lift 0.5s 0.2s cubic-bezier(0.3, 1.4, 0.5, 1) backwards;
+}
+
+.group {
+  position: absolute;
+  left: 96px;
+  top: -112px;
+  width: 92px;
+  fill: var(--signal);
+  animation:
+    leave 1s 0.3s cubic-bezier(0.2, 0.8, 0.2, 1) backwards,
+    bob 5s 1.3s ease-in-out infinite;
+}
+
+@keyframes lift {
+  from {
+    rotate: 0deg;
+  }
+}
+
+@keyframes leave {
+  from {
+    translate: -64px 112px;
+    scale: 0.3;
+    opacity: 0;
+  }
+}
+
+@keyframes bob {
+  50% {
+    translate: 0 -7px;
+  }
+}
+
+@media (min-width: 861px) {
+  .page {
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 48px;
+  }
+
+  .page > * {
+    grid-column: 1;
+  }
+
+  .figure {
+    grid-column: 2;
+    grid-row: 1 / span 3;
+    align-self: center;
+    padding: 96px 12vw 0 0;
+    scale: 1.5;
+    transform-origin: 100% 50%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lid,
+  .group {
+    animation: none;
+  }
+}

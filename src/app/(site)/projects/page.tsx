@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Breath } from "@/components/motion/Breath";
 import { PROJECTS } from "@/content/projects";
 import { EXTERNAL } from "@/lib/nav";
 import s from "./projects.module.css";
@@ -16,7 +17,9 @@ export default function ProjectsPage() {
   return (
     <div className={s.page}>
       <header className={s.head}>
-        <h1 className={s.title}>Already using Open Social</h1>
+        <h1 className={s.title}>
+          <Breath>Already using Open Social</Breath>
+        </h1>
         <p className={s.lede}>
           Apps, group hosts and experiments that use the standard, as examples for anyone who wants
           to get involved. The team picks what's shown here.

@@ -327,6 +327,30 @@ ink to paper. Liftoff has the same night: its tokens are in
 `src/components/directions/liftoff/liftoff.module.css`, and its clouds, which are drawn on a
 canvas, are told the hour (`setNight` in `clouds.ts`).
 
+### Motion
+
+Off the landing page the site moves in a few small ways, each taken from the landing page's
+story. All of them stand still when the reader has asked for reduced motion, and none needs
+a server.
+
+- **The mark** (`src/components/site/mark.module.css`): the orange square steps out of its
+  box as a page arrives, and slips in and out when you point at the name.
+- **Titles** (`src/components/motion/Breath.tsx`, `.breath` in `src/app/site.css`): a page's
+  title arrives narrow and opens to its width, a word at a time, without moving any line.
+- **Between parts of the site** (`src/components/motion/Horizon.tsx`): the sky opens up and
+  the field opens down over the page, and close on the new one. Not within the docs.
+- **Day and night** (`turn` in `src/components/site/ThemeToggle.tsx`): the new theme opens
+  out in a circle from the switch, where the browser has view transitions.
+- **The foot** (`.word` in `src/components/site/foot.module.css`): two clouds cross the sky,
+  seen through the letters of the name.
+- **The grid** (`src/components/motion/GridLight.tsx`): the column rules nearest the mouse
+  darken a little.
+- **The rule under the head** (`.read` in `src/components/site/head.module.css`): on the
+  docs and the lexicon reference it fills as the page is read, where the browser has scroll
+  timelines.
+- **The page for a missing address** (`src/app/not-found.tsx`): the box with its lid up,
+  and the group out over it.
+
 Copy for the audience pages, the docs' order and the projects directory is in
 `src/content/`.
 
