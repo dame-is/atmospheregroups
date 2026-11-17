@@ -41,13 +41,23 @@ main.root {
 }
 
 /* Each part after the opening is a screen of its own too, in the page's
-   ordinary flow, and its type goes by its own height in the same way. */
+   ordinary flow, and its type goes by its own height in the same way. Like
+   the stage, it has no padding, since cqh and the short-screen rules measure
+   inside it: the slide in it has the padding. */
 .part {
   position: relative;
-  box-sizing: border-box;
   height: max(100svh, 560px);
   overflow: clip;
   container-type: size;
+}
+
+/* What fills a part: its statement and its picture, laid out by its own
+   class (.lasting, .surf, .move, .ways). */
+.slide {
+  position: absolute;
+  inset: 0;
+  box-sizing: border-box;
+  overflow: clip;
 }
 
 /* The clouds' canvas, over the opening and over each of the parts with a

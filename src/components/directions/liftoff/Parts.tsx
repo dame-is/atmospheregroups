@@ -295,7 +295,11 @@ function usePart(spec: Spec) {
   return { rootRef, canvasRef };
 }
 
-// One part: a screen of its own, with the cloud's canvas over it.
+// One part: a screen of its own, with the cloud's canvas over it. The part
+// is the container its type and the short-screen rules go by (cqh, @container
+// in liftoff.module.css), so it has no padding of its own: the slide inside it
+// has the padding, as the opening's does, and the container stays a whole
+// screen.
 function Part({
   id,
   spec,
@@ -311,8 +315,8 @@ function Part({
 }) {
   const { rootRef, canvasRef } = usePart(spec);
   return (
-    <section ref={rootRef} id={id} className={`${s.part} ${className}`} aria-labelledby={`${id}-h`}>
-      {children}
+    <section ref={rootRef} id={id} className={s.part} aria-labelledby={`${id}-h`}>
+      <div className={`${s.slide} ${className}`}>{children}</div>
       <canvas
         ref={canvasRef}
         className={s.clouds}
@@ -464,68 +468,65 @@ export function Ways({ prompt }: { prompt: string }) {
   }, []);
 
   return (
-    <section
-      ref={rootRef}
-      id="lo-ways"
-      className={`${s.part} ${s.ways}`}
-      aria-labelledby="lo-ways-h"
-    >
-      <h2 id="lo-ways-h" className={s.waysTitle}>
-        {WAYS_TITLE}
-      </h2>
-      <ul ref={doorsRef} className={s.doors}>
-        {DOORS.map((d) => (
-          <li key={d.href} className={s[d.tone]}>
-            <Link
-              href={d.href}
-              className={s.door}
-              style={{ "--em": EM, "--wdth": d.wdth, "--wght": d.wght } as CSSProperties}
-              aria-label={`${d.word}. ${d.line}`}
-            >
-              <span className={s.reveal} data-door="line">
-                <span className={s.doorLine}>{d.line}</span>
-                <span className={s.go} aria-hidden="true">
-                  Read more <span className={s.arrow}>→</span>
+    <section ref={rootRef} id="lo-ways" className={s.part} aria-labelledby="lo-ways-h">
+      <div className={`${s.slide} ${s.ways}`}>
+        <h2 id="lo-ways-h" className={s.waysTitle}>
+          {WAYS_TITLE}
+        </h2>
+        <ul ref={doorsRef} className={s.doors}>
+          {DOORS.map((d) => (
+            <li key={d.href} className={s[d.tone]}>
+              <Link
+                href={d.href}
+                className={s.door}
+                style={{ "--em": EM, "--wdth": d.wdth, "--wght": d.wght } as CSSProperties}
+                aria-label={`${d.word}. ${d.line}`}
+              >
+                <span className={s.reveal} data-door="line">
+                  <span className={s.doorLine}>{d.line}</span>
+                  <span className={s.go} aria-hidden="true">
+                    Read more <span className={s.arrow}>→</span>
+                  </span>
                 </span>
-              </span>
-              <span className={s.word} data-door="name">
-                {d.word}
-              </span>
-              {/* On a phone the arrow stands in the door's corner. */}
-              <span className={`${s.arrow} ${s.corner}`} aria-hidden="true">
-                →
-              </span>
-            </Link>
-          </li>
-        ))}
-      </ul>
-      <p className={s.std}>
-        <Link href="/docs/" className={s.docs}>
-          Read the docs
-          <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
-            <path
-              d="M3 8h10M8.8 3.8 13 8l-4.2 4.2"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.4"
-            />
-          </svg>
-        </Link>
-        <CopyPrompt
-          text={prompt}
-          className={s.quick}
-          label={COPY}
-          copied={
-            <>
-              <Icon name="check" size={18} />
-              Copied. Paste it into your AI app
-            </>
-          }
-        >
-          <Icon name="copy" size={18} />
-          {NAME}
-        </CopyPrompt>
-      </p>
+                <span className={s.word} data-door="name">
+                  {d.word}
+                </span>
+                {/* On a phone the arrow stands in the door's corner. */}
+                <span className={`${s.arrow} ${s.corner}`} aria-hidden="true">
+                  →
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+        <p className={s.std}>
+          <Link href="/docs/" className={s.docs}>
+            Read the docs
+            <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+              <path
+                d="M3 8h10M8.8 3.8 13 8l-4.2 4.2"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.4"
+              />
+            </svg>
+          </Link>
+          <CopyPrompt
+            text={prompt}
+            className={s.quick}
+            label={COPY}
+            copied={
+              <>
+                <Icon name="check" size={18} />
+                Copied. Paste it into your AI app
+              </>
+            }
+          >
+            <Icon name="copy" size={18} />
+            {NAME}
+          </CopyPrompt>
+        </p>
+      </div>
     </section>
   );
 }
