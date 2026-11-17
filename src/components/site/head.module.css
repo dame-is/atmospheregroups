@@ -107,6 +107,37 @@
   }
 }
 
+/* The rule fills as the page is read: its length is how far down the page
+   you are. Drawn by the browser from the scroll position, where it can. */
+.read {
+  display: none;
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -2px;
+  height: 3px;
+  background: var(--signal);
+  transform-origin: left;
+  transform: scaleX(0);
+  pointer-events: none;
+}
+
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .read {
+      display: block;
+      animation: read linear both;
+      animation-timeline: scroll(root block);
+    }
+  }
+}
+
+@keyframes read {
+  to {
+    transform: scaleX(1);
+  }
+}
+
 /* The phone menu. */
 .menu {
   display: none;

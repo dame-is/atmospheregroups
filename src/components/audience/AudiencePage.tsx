@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { CSSProperties } from "react";
 import { Cloud } from "@/components/cloud/Cloud";
+import { Breath } from "@/components/motion/Breath";
 import { type Audience, audienceHref, TRAVELS, WAYS_IN } from "@/content/audiences";
 import s from "./audience.module.css";
 
@@ -30,7 +31,9 @@ export function AudiencePage({ audience: a }: { audience: Audience }) {
           {a.word.text}
         </p>
         <div className={s.heroText}>
-          <h1 className={s.title}>{a.hero.title}</h1>
+          <h1 className={s.title}>
+            <Breath>{a.hero.title}</Breath>
+          </h1>
           <p className={s.lede}>{a.hero.lede}</p>
         </div>
         <figure className={s.heroCloud}>

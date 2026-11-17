@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { DocsFrame } from "@/components/docs/DocsFrame";
 import prose from "@/components/docs/prose.module.css";
+import { Breath } from "@/components/motion/Breath";
 import { Nsid } from "@/components/Nsid";
 import { allLexicons, isExtension, type Lexicon, PROPOSAL_PREFIX } from "@/lib/lexicons";
 
@@ -32,7 +33,9 @@ export default function LexiconsIndex() {
 
   return (
     <DocsFrame>
-      <h1>Lexicons</h1>
+      <h1>
+        <Breath>Lexicons</Breath>
+      </h1>
       <p>Every schema behind the standard, one page each, generated from the published records.</p>
       <p>
         The proposal names its lexicons <code>group.opensocial.*</code>. Until that domain can

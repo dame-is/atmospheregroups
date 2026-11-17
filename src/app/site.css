@@ -105,8 +105,14 @@
   padding: 0 var(--m);
 }
 
+/* --gx is where the pointer is, counted in columns (GridLight.tsx), and --d
+   how many columns a rule stands from it. The nearest rules darken a little.
+   With no pointer --gx is far off the sheet, and every rule is at rest. */
 .site-grid span {
-  border-left: 1px solid var(--rule);
+  --d: max(var(--i, 0) - var(--gx, -99), var(--gx, -99) - var(--i, 0));
+  border-left: 1px solid
+    color-mix(in srgb, var(--ink) calc(max(0, 16 - var(--d) * 8) * 1%), var(--rule));
+  transition: border-color 0.5s ease;
 }
 
 .site-grid span:last-child {
@@ -265,4 +271,42 @@
   background: var(--ink);
   color: var(--paper);
   text-decoration: none;
+}
+
+/* ---------------------------------------------------------------- motion */
+
+/* A title lets its breath out (src/components/motion/Breath.tsx): each word
+   arrives narrow and light and opens to the title's own width and weight.
+   The copy in ::before, at rest and with no height, holds the word's place,
+   so no line moves. */
+.breath {
+  display: inline-block;
+  white-space: nowrap;
+}
+
+.breath::before {
+  content: attr(data-word);
+  display: block;
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+}
+
+.breath-live {
+  animation: breath 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation-delay: calc(var(--w, 0) * 60ms);
+}
+
+@keyframes breath {
+  from {
+    font-variation-settings:
+      "wdth" 25,
+      "wght" 480;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .breath-live {
+    animation: none;
+  }
 }

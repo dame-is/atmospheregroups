@@ -1,0 +1,41 @@
+/* The horizon a page changes through (Horizon.tsx). Two bands over
+   everything, shut flat on the line across the middle until a link to another
+   part of the site opens them. */
+
+.horizon {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  pointer-events: none;
+}
+
+.horizon[data-shut] {
+  pointer-events: auto;
+}
+
+.sky,
+.field {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 50%;
+  transform: scaleY(0);
+  transition: transform 0.3s cubic-bezier(0.7, 0, 0.2, 1);
+}
+
+.sky {
+  bottom: 50%;
+  background: light-dark(#2a5cf0, #2550d8);
+  transform-origin: 50% 100%;
+}
+
+.field {
+  top: 50%;
+  background: light-dark(#14864a, #127a43);
+  transform-origin: 50% 0;
+}
+
+.horizon[data-shut] .sky,
+.horizon[data-shut] .field {
+  transform: scaleY(1);
+}

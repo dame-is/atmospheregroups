@@ -32,6 +32,34 @@ function apply(theme: Theme) {
   }
 }
 
+// The new theme opens out in a circle from the switch, where the browser can
+// do it (view transitions) and the reader hasn't asked for less motion.
+// Anywhere else the theme just changes.
+function turn(x: number, y: number, change: () => void) {
+  const root = document.documentElement;
+  const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (still || !("startViewTransition" in document)) {
+    change();
+    return;
+  }
+  const reach = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+  root.classList.add("theme-turning");
+  const transition = document.startViewTransition(change);
+  transition.ready
+    .then(() => {
+      root.animate(
+        { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${reach}px at ${x}px ${y}px)`] },
+        {
+          duration: 650,
+          easing: "cubic-bezier(0.6, 0, 0.2, 1)",
+          pseudoElement: "::view-transition-new(root)",
+        },
+      );
+    })
+    .catch(() => {});
+  transition.finished.finally(() => root.classList.remove("theme-turning"));
+}
+
 function Icon({ theme }: { theme: Theme }) {
   if (theme === "light") {
     return (
@@ -73,9 +101,12 @@ export function ThemeToggle() {
       className="theme-toggle"
       title={`Theme: ${LABEL[theme]}`}
       aria-label={`Theme: ${LABEL[theme]}. Switch to ${LABEL[next]}.`}
-      onClick={() => {
-        apply(next);
-        setTheme(next);
+      onClick={(e) => {
+        const box = e.currentTarget.getBoundingClientRect();
+        turn(box.left + box.width / 2, box.top + box.height / 2, () => {
+          apply(next);
+          setTheme(next);
+        });
       }}
     >
       <Icon theme={theme} />

@@ -25,6 +25,10 @@ export function Head() {
   const current = (href: string) =>
     pathname === href || pathname.startsWith(href) ? ("page" as const) : undefined;
 
+  // On the docs and the lexicon reference, the rule under the head fills as
+  // the page is read, the way Liftoff's bar fills as its story plays.
+  const reading = pathname.startsWith("/docs/") || pathname.startsWith("/reference/");
+
   return (
     <header className={s.head}>
       <Link href="/" className={s.brand}>
@@ -62,6 +66,7 @@ export function Head() {
           </nav>
         </details>
       </div>
+      {reading ? <span className={s.read} aria-hidden="true" /> : null}
     </header>
   );
 }
