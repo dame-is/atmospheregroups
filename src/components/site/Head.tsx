@@ -13,7 +13,7 @@ import { ThemeSwitch, ThemeToggle } from "./ThemeToggle";
 
 // The running head, as on the landing page: a strip of paper over the top of
 // every page, ruled off underneath like a printed manual's. The section
-// you're in is marked by a piece of the rule in signal orange, the way
+// you're in is marked by a piece of the rule in signal mustard, the way
 // Liftoff's bar fills. Beside the links, a button copies the agent quick start
 // (`prompt`, from src/content/prompts.ts). On a phone the links and the button
 // fold into a menu, and the day and night switch goes in with them. The menu

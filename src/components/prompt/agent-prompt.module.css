@@ -1,7 +1,7 @@
 /* A prompt on the quick start page: what it does and the button that copies
    it, over the prompt itself, on the docs' code-block paper. The prompt is
    set in the page's own face, not the code face: it's words to read before
-   pasting, not code. The button is signal orange, and turns to ink once it
+   pasting, not code. The button is signal mustard, and turns to ink once it
    has copied. */
 
 .prompt {

@@ -229,6 +229,6 @@ ul.muted {
 
 @media (hover: hover) {
   .card:hover .cardMore {
-    color: var(--signal);
+    color: var(--signal-deep);
   }
 }

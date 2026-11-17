@@ -82,7 +82,7 @@
 }
 
 /* The agent quick start, beside the links (HeadQuickStart.tsx): the one thing
-   in the head in signal orange. Once it has copied, it turns to ink. */
+   in the head in signal mustard. Once it has copied, it turns to ink. */
 .quick {
   display: inline-flex;
   align-items: center;
@@ -133,7 +133,7 @@
 
 @media (hover: hover) {
   .end :global(.theme-toggle):hover {
-    color: var(--signal);
+    color: var(--signal-deep);
   }
 }
 
@@ -231,11 +231,11 @@
 }
 
 .sheet a[aria-current="page"] {
-  color: var(--signal);
+  color: var(--signal-deep);
 }
 
 /* The agent quick start: one tap copies a prompt to paste into an AI app
-   (MenuQuickStart.tsx). The one thing in the menu in signal orange. Once it
+   (MenuQuickStart.tsx). The one thing in the menu in signal mustard. Once it
    has copied, it turns to ink and says so. */
 .ai {
   display: grid;

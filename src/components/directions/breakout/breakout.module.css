@@ -51,7 +51,7 @@
 }
 
 .root :focus-visible {
-  outline: 2px solid var(--signal);
+  outline: 2px solid var(--signal-deep, var(--signal));
   outline-offset: 3px;
   border-radius: 0;
 }
@@ -170,7 +170,7 @@
 
 @media (hover: hover) {
   .theme :global(.theme-toggle):hover {
-    color: var(--signal);
+    color: var(--signal-deep, var(--signal));
   }
 }
 

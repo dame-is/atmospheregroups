@@ -87,7 +87,7 @@
   width: 6px;
   height: 6px;
   margin-top: -3px;
-  background: var(--signal);
+  background: var(--signal-deep);
   transform: scale(0);
   transition: transform 0.25s ease;
 }
@@ -190,7 +190,7 @@
 
 @media (hover: hover) {
   .hits a:hover .hitTitle {
-    color: var(--signal);
+    color: var(--signal-deep);
   }
 }
 
@@ -239,7 +239,7 @@
 
 .toc a[aria-current="location"] {
   color: var(--ink);
-  border-left-color: var(--signal);
+  border-left-color: var(--signal-deep);
   font-variation-settings:
     "wdth" 100,
     "wght" 600;

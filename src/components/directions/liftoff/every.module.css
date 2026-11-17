@@ -626,8 +626,8 @@
   background: var(--signal);
 }
 
-.photos [data-tone="gold"] {
-  background: #ffc83d;
+.photos [data-tone="lilac"] {
+  background: #c9b8ff;
 }
 
 .photos [data-tone="pale"] {
@@ -688,7 +688,7 @@
 .fill {
   display: block;
   height: 100%;
-  background: var(--signal);
+  background: var(--signal-deep);
   transform-origin: left;
   transform: scaleX(0);
 }
@@ -742,7 +742,7 @@
 
 .pick:focus-visible,
 .toggle:focus-visible {
-  outline: 2px solid var(--signal);
+  outline: 2px solid var(--signal-deep);
   outline-offset: 3px;
 }
 

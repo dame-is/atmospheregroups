@@ -207,7 +207,7 @@ Flight's idea in Liftoff's look. The book club's cloud stays put in the sky, dra
 the same shape as on the canvas (`cloudPaths` in `clouds.ts`), while made-up apps on `.example`
 domains stand on the horizon under it: a reading app, a calendar, a chat app and a photos app.
 Each draws the group its own way, with the same picture, name and 214 members, and a line of
-the signal orange runs from the cloud's account to the group's picture in the app in front.
+the signal mustard runs from the cloud's account to the group's picture in the app in front.
 One app sinks into the field and the next comes up out of it, so nothing crosses the group. It
 plays while it's in view, with a bar under each app's name that fills as it plays; picking an
 app stops it there, and Play starts it again. Then come the projects and Breakout's ending.
@@ -348,8 +348,10 @@ of the agent quick start's prompts with a button that copies it (llms.txt writes
 a code block). Code is highlighted at build time by Shiki, in a day and a night theme.
 
 The look is Liftoff's, carried through: paper and ink, the sky and the field as flat colors,
-signal orange for the one thing that matters on a screen, the twelve columns drawn as thin
-rules behind everything, and a running head ruled off underneath. One typeface, Roboto
+signal mustard for the one thing that matters on a screen, the twelve columns drawn as thin
+rules behind everything, and a running head ruled off underneath. The mustard is a fill, with
+ink on it; type and small marks straight on the day paper use a deeper mustard
+(`--signal-deep`), since the mustard itself is too light to read there. One typeface, Roboto
 Flex, does everything by moving along its width and weight, with Roboto Mono for code
 only. Both are loaded with `next/font` (`src/lib/fonts.ts`), which downloads them at build
 time and serves them from the site. The giant words (each door's name, the name in the

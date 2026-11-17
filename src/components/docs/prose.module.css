@@ -110,7 +110,7 @@
 
 @media (hover: hover) {
   .prose a:hover {
-    color: var(--signal);
+    color: var(--signal-deep);
   }
 }
 
@@ -300,7 +300,7 @@
   flex: none;
   width: 7px;
   height: 7px;
-  background: var(--signal);
+  background: var(--signal-deep);
 }
 
 @media (max-width: 560px) {

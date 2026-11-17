@@ -216,7 +216,7 @@ function Chat() {
   );
 }
 
-const TONES = ["sky", "field", "signal", "gold", "pale", "signal", "sky", "field"] as const;
+const TONES = ["sky", "field", "signal", "lilac", "pale", "signal", "sky", "field"] as const;
 
 function Photos() {
   return (
