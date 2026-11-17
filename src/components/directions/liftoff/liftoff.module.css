@@ -872,6 +872,21 @@ main.root {
   }
 }
 
+/* On a touchscreen with the menu in the head, the bar only shows where you
+   are, and the strip of picture under the head doesn't move the story. A
+   finger aimed at the menu lands a little low as often as not, and it
+   shouldn't jump to the last part or skip ahead. The picture's sides, a
+   swipe, and Back and Next still move it; keyboards still have the bar. */
+@media (max-width: 960px) and (pointer: coarse) {
+  .segs {
+    pointer-events: none;
+  }
+
+  .tap {
+    top: calc(var(--head) + 28px);
+  }
+}
+
 /* Phones. The controls take the bottom row, from edge to edge, and each
    part's words sit above them. */
 @media (max-width: 560px) {

@@ -58,7 +58,10 @@ import { Pressure } from "./pressure";
 // pause. Back, Pause and Next sit in the bottom corner. Back and Next (or
 // the arrow keys) and choosing a part from the bar stop the story where they
 // land, until Play. It stops on the doors. With reduced motion it doesn't
-// play by itself, and nothing moves: the same controls step through.
+// play by itself, and nothing moves: the same controls step through. On a
+// touchscreen with the menu in the head, the bar only shows where you are and
+// the strip under the head takes no taps, so a tap meant for the menu stays
+// there.
 
 // The six parts. `ms` is how long a part is on screen before the story moves
 // on (the last one stays), and `play` how long its own type takes to play.
