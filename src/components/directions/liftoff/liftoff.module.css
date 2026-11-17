@@ -510,12 +510,17 @@ main.root {
   transform: scaleX(var(--land));
 }
 
-/* What stays with the old host, stuck up like FriendCorp's notices. */
+/* What stays with the old host, stuck up like FriendCorp's notices. They
+   keep to its plot: where there isn't the room for both side by side, as on
+   a phone, the second goes under the first, so neither runs onto the plot
+   the group lands on. */
 .left {
   position: absolute;
   left: 6px;
+  right: 0;
   bottom: calc(100% + 1px);
   display: flex;
+  flex-wrap: wrap;
   align-items: flex-end;
   opacity: var(--left);
   transform: translateY(calc((1 - var(--left)) * -10px));
