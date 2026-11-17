@@ -215,7 +215,11 @@ export class Pressure {
   private L = 24;
   private P = 4;
   private dsc = 0;
-  private line = 14;
+  // How far the floor has risen, and how far the oldest lines of small print
+  // have gone out under it, once so many lines have come up: none, one, and
+  // so on to all of them.
+  private rises: number[] = SMALL_PRINT.map(() => 0).concat(0);
+  private sinks: number[] = SMALL_PRINT.map(() => 0).concat(0);
   // How many lines of small print the floor shows at once.
   private keep = SMALL_PRINT.length;
   // Whether the box is too small for all of them.
@@ -283,37 +287,86 @@ export class Pressure {
     this.L = this.lid.offsetHeight;
     this.P = Math.max(0, -this.side.offsetLeft - this.T);
     this.dsc = Math.max(0, this.inside.offsetHeight - this.cap - 2 * this.P);
-    this.line = this.lines[0]?.offsetHeight || 14;
     this.halves = this.notices.map((el) => el.offsetWidth / 2);
+    this.fitPrint();
+    // The box as it is at the burst: the word at its fullest, no small print
+    // counted in the floor.
+    [this.hold, this.deep] = this.posed(
+      [
+        ["--stretch", String(this.full())],
+        ["--press", "1"],
+        ["--rise", "0px"],
+      ],
+      () => [this.word.offsetWidth, this.floor.offsetHeight],
+    );
+    this.breakUp();
+    this.drawn = "";
+  }
+
+  // The box put some way only long enough to measure it, and put back before
+  // anything is painted. The lid and the floor are as wide as the word.
+  private posed<T>(vars: [string, string][], read: () => T): T {
+    const style = this.host.style;
+    const all: [string, string][] = [...vars, ["--hold", "100%"]];
+    const was = all.map(([name]) => style.getPropertyValue(name));
+    for (const [name, value] of all) style.setProperty(name, value);
+    const got = read();
+    all.forEach(([name], i) => {
+      if (was[i]) style.setProperty(name, was[i]);
+      else style.removeProperty(name);
+    });
+    return got;
+  }
+
+  // The small print, fitted to the floor. The floor is as wide as the word,
+  // and the word is narrowest at rest, before the pressure has put weight on
+  // it. On a phone that's narrower than the longer lines. So each line is
+  // set to the room the floor has when it comes up, the word at rest under
+  // the pressure it's under then, and wraps where that's too narrow. The box
+  // only gets wider after that, so a line never runs past the frame and
+  // never has to wrap again.
+  private fitPrint() {
+    // In the order they come up.
+    const lines = [...this.lines].reverse();
+    const more = lines[0]?.parentElement;
+    if (!more) return;
+    lines.forEach((el, k) => {
+      const room = this.posed(
+        [
+          ["--stretch", "0"],
+          ["--press", String(this.pressure(EVENTS[2 * k]))],
+        ],
+        () => more.clientWidth,
+      );
+      el.style.maxWidth = `${room}px`;
+    });
+    const heights = lines.map((el) => el.offsetHeight);
     // Every line lifts the floor by its own height, whatever the size of the
     // box. In a small box, all of them at once would leave the word no room
     // at all. So the floor shows as many as leave the word about half its
     // room, the newest ones, and each one after that pushes the oldest out
-    // under it: all five on a wide screen, three on a phone. Where it can't
-    // show them all the box is tight, and the notices keep off the word too.
-    const room = this.cap + this.dsc + this.P;
-    this.keep = clamp(Math.floor((0.56 * room) / this.line), 2, SMALL_PRINT.length);
-    this.tight = this.keep < SMALL_PRINT.length;
-    // The box as it is at the burst: the word at its fullest, no small print
-    // counted in the floor. It's put that way only long enough to measure,
-    // and put back before anything is painted.
-    const style = this.host.style;
-    const burst: [string, string][] = [
-      ["--stretch", String(this.full())],
-      ["--press", "1"],
-      ["--rise", "0px"],
-      ["--hold", "100%"],
-    ];
-    const was = burst.map(([name]) => style.getPropertyValue(name));
-    for (const [name, value] of burst) style.setProperty(name, value);
-    this.hold = this.word.offsetWidth;
-    this.deep = this.floor.offsetHeight;
-    burst.forEach(([name], i) => {
-      if (was[i]) style.setProperty(name, was[i]);
-      else style.removeProperty(name);
-    });
-    this.breakUp();
-    this.drawn = "";
+    // under it: all five on a wide screen, one or two on a phone, where the
+    // longer ones wrap. Where it can't show them all the box is tight, and
+    // the notices keep off the word too.
+    const most = 0.56 * (this.cap + this.dsc + this.P);
+    this.rises = [0];
+    this.sinks = [0];
+    let all = 0;
+    for (let m = 0; m < lines.length; m++) {
+      all += heights[m];
+      // The newest lines, as many as fit, and always the newest one.
+      let up = 0;
+      let count = 0;
+      for (let j = m; j >= 0; j--) {
+        if (count > 0 && up + heights[j] > most) break;
+        up += heights[j];
+        count++;
+      }
+      this.rises.push(up);
+      this.sinks.push(all - up);
+      this.keep = count;
+    }
+    this.tight = this.keep < lines.length;
   }
 
   // ------------------------------------------------------------ the clock
@@ -473,14 +526,15 @@ export class Pressure {
     this.sky = open;
     this.released = tau >= RELEASE;
 
-    // The small print: each line that has come up lifts the floor, and the
-    // word has that much less room to stand in.
-    let risen = 0;
+    // The small print: each line that has come up lifts the floor, or pushes
+    // the oldest out under it, and the word has that much less room to stand in.
+    let rise = 0;
+    let sunk = 0;
     SMALL_PRINT.forEach((_, k) => {
-      risen += easeOut(span(t, EVENTS[2 * k], EVENTS[2 * k] + 320));
+      const up = easeOut(span(t, EVENTS[2 * k], EVENTS[2 * k] + 320));
+      rise += up * (this.rises[k + 1] - this.rises[k]);
+      sunk += up * (this.sinks[k + 1] - this.sinks[k]);
     });
-    const rise = Math.min(risen, this.keep) * this.line;
-    const sunk = risen * this.line - rise;
     const squash = clamp(1 - rise / (this.cap + this.dsc + this.P), 0.3, 1);
 
     this.put("--stretch", stretch);
@@ -641,7 +695,7 @@ export class Pressure {
   private breakUp() {
     const g = this.shape(
       this.hold,
-      this.keep * this.line,
+      this.rises[SMALL_PRINT.length],
       this.deep,
       this.opts.reduced ? 0 : this.bow(1, this.full()),
     );

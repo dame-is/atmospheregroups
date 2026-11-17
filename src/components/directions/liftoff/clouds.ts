@@ -54,7 +54,7 @@ export interface Beat {
   play: number;
   /** How far through its time on screen the slide is, 0 to 1. */
   story: number;
-  /** Whether the clocks are stopped, by a press held on the picture. */
+  /** Whether the clocks are stopped, by a press held on the picture or by Pause. */
   held: boolean;
   groundAt: (y: number) => Ground;
 }
