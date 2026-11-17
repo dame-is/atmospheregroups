@@ -41,11 +41,10 @@ export const metadata: Metadata = {
   robots: site.indexable ? undefined : { index: false, follow: false },
 };
 
+// The paper by day. The theme switch and its script (ThemeToggle.tsx) change
+// it for night.
 export const viewport: Viewport = {
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f1eee6" },
-    { media: "(prefers-color-scheme: dark)", color: "#0c1020" },
-  ],
+  themeColor: "#f1eee6",
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {

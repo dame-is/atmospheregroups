@@ -18,27 +18,19 @@
     "wght" 480;
 }
 
+/* Everything after the name sits at the far end. */
 .brand {
   display: inline-flex;
   align-items: center;
   gap: 9px;
   height: var(--head);
+  margin-right: auto;
   font-size: 15px;
   text-decoration: none;
   white-space: nowrap;
   font-variation-settings:
     "wdth" 151,
     "wght" 820;
-}
-
-.tag {
-  flex: 1;
-  min-width: 0;
-  color: var(--ink-soft);
-  text-decoration: none;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 
 .nav {
@@ -204,14 +196,48 @@
   color: var(--signal);
 }
 
-@media (max-width: 1180px) {
-  .tag {
-    visibility: hidden;
-  }
+/* Day and night, in the menu. The one you're in is filled with ink. */
+.switch {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  min-inline-size: 0;
+  margin: 28px 0 0;
+  padding: 0;
+  border: 1px solid var(--ink);
 }
 
+.switch button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  height: 56px;
+  padding: 0;
+  border: 0;
+  color: inherit;
+  background: none;
+  font: inherit;
+  font-size: 18px;
+  cursor: pointer;
+  font-variation-settings:
+    "wdth" 100,
+    "wght" 540;
+}
+
+.switch button + button {
+  border-left: 1px solid var(--ink);
+}
+
+.switch button[aria-pressed="true"] {
+  color: var(--paper);
+  background: var(--ink);
+  cursor: default;
+}
+
+/* On a phone the links and the switch go into the menu. */
 @media (max-width: 860px) {
-  .nav {
+  .nav,
+  .end > :global(.theme-toggle) {
     display: none;
   }
 
