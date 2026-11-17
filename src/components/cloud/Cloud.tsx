@@ -1,10 +1,11 @@
-import { type Lobe, lobesFor, upper } from "@/components/directions/liftoff/clouds";
+import { arcsOf, type Lobe, lobesFor, sheetsFor } from "@/components/directions/liftoff/clouds";
 
 // A group, as Liftoff draws it, standing still: a cloud of three sheets of cut
 // paper on one base. The back sheet is the group's members, the middle one its
 // roles, and the front one, with a ringed dot on it, its account. A bigger
-// group is a bigger cloud with more bumps. The shape comes from Liftoff's own
-// (clouds.ts), so the same size and seed give the same cloud.
+// group is a bigger cloud with more bumps. The shape, and where the two front
+// sheets stand on it, come from Liftoff's own (clouds.ts), so the same size and
+// seed give the same cloud.
 //
 // It's drawn by what's behind it, as in Liftoff: ink on paper and on the
 // group's own mustard, which is too light for paper white, and paper on the
@@ -13,13 +14,7 @@ import { type Lobe, lobesFor, upper } from "@/components/directions/liftoff/clou
 type Ground = "paper" | "sky" | "field" | "signal";
 
 const TAU = Math.PI * 2;
-// The two sheets in front of the back one: how big each is beside it and how
-// far across it stands, as a share of the cloud's width; and how far the back
-// two are faded. Liftoff's numbers.
-const SHEETS = [
-  { k: 0.78, dx: -0.09 },
-  { k: 0.52, dx: 0.15 },
-] as const;
+// How far the back two sheets are faded. Liftoff's numbers.
 const FADE = [0.58, 0.3] as const;
 
 const PAPER = "#f1eee6";
@@ -32,14 +27,6 @@ function mix(from: string, to: string, t: number) {
   const part = (hex: string, i: number) => Number.parseInt(hex.slice(i, i + 2), 16);
   const parts = [1, 3, 5].map((i) => Math.round(part(from, i) + (part(to, i) - part(from, i)) * t));
   return `rgb(${parts.join(" ")})`;
-}
-
-interface Arc {
-  x: number;
-  y: number;
-  r: number;
-  a0: number;
-  a1: number;
 }
 
 // The cloud's outline in units where it's about two wide, measured from its
@@ -55,20 +42,7 @@ function outline(lobes: Lobe[]) {
   }
   const cx = (x0 + x1) / 2;
   const cy = top / 2;
-  const circles = lobes.map((l) => ({ x: l.x - cx, y: -l.r * l.lift - cy, r: l.r }));
-  const arcs: Arc[] = [];
-  let start = Math.PI / 2;
-  circles.forEach((c, i) => {
-    let end = Math.PI / 2;
-    let next = 0;
-    if (i < circles.length - 1) {
-      const p = upper(c, circles[i + 1]);
-      end = Math.atan2(p.y - c.y, p.x - c.x);
-      next = Math.atan2(p.y - circles[i + 1].y, p.x - circles[i + 1].x);
-    }
-    arcs.push({ x: c.x, y: c.y, r: c.r, a0: start, a1: end });
-    start = next;
-  });
+  const arcs = arcsOf(lobes.map((l) => ({ x: l.x - cx, y: -l.r * l.lift - cy, r: l.r })));
   return { arcs, base: -cy, hw: (x1 - x0) / 2, hh: -top / 2 };
 }
 
@@ -108,11 +82,13 @@ export function Cloud({
   /** What the picture shows, for anyone who can't see it. Decorative if unset. */
   label?: string;
 }) {
-  const o = outline(lobesFor(members, seed));
+  const lobes = lobesFor(members, seed);
+  const o = outline(lobes);
+  const sheets = sheetsFor(lobes);
   const body = on === "paper" || on === "signal" ? INK : PAPER;
   const behind = { paper: PAPER, sky: SKY, field: FIELD, signal: SIGNAL }[on];
   const width = o.hw * 2;
-  const front = SHEETS[1];
+  const front = sheets[1];
   const ring = Math.min(0.085, o.hh * front.k * 0.6);
   const id = `cloud-${members}-${seed}-${on}`;
   const pad = 0.02;
@@ -132,7 +108,7 @@ export function Cloud({
       </defs>
       <path d={path(o)} fill={mix(body, behind, FADE[0])} />
       <g clipPath={`url(#${id})`}>
-        {SHEETS.map((sheet, i) => (
+        {sheets.map((sheet, i) => (
           <path
             key={sheet.k}
             d={path(o, sheet.k, sheet.dx * width)}
