@@ -11,6 +11,7 @@ import {
 } from "react";
 import { Icon } from "@/components/Icon";
 import { CopyPrompt } from "@/components/prompt/CopyPrompt";
+import { COPY, NAME } from "@/components/prompt/words";
 import { site } from "@/lib/site";
 import bo from "../breakout/breakout.module.css";
 import { BAND, DOORS, EM, ONCE, SURF, SURF_LINE, SURF_NOTE, WAYS_TITLE } from "../breakout/copy";
@@ -778,6 +779,7 @@ export function Liftoff({ prompt }: { prompt: string }) {
             <CopyPrompt
               text={prompt}
               className={s.quick}
+              label={COPY}
               copied={
                 <>
                   <Icon name="check" size={18} />
@@ -786,7 +788,7 @@ export function Liftoff({ prompt }: { prompt: string }) {
               }
             >
               <Icon name="copy" size={18} />
-              Copy agent quick start
+              {NAME}
             </CopyPrompt>
           </p>
         </div>
