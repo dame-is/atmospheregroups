@@ -391,17 +391,19 @@
 }
 
 /* Where the tagline won't fit beside the name, it goes under it, and the
-   mark stands beside the two. */
+   mark stands beside the two, drawn bigger to match. */
 @media (max-width: 560px) {
   .brand {
     display: inline-grid;
     grid-template-columns: auto auto;
     align-content: center;
-    gap: 3px 9px;
+    gap: 3px 11px;
   }
 
   .brand > svg {
     grid-row: 1 / span 2;
+    width: 40px;
+    height: 25.5px;
   }
 
   .tagline {
