@@ -20,6 +20,25 @@ import { NOTICES, SMALL_PRINT } from "./copy";
 export const CUTS = [0.06, 0.16, 0.235, 0.33, 0.45, 0.555, 0.64, 0.73, 0.85, 0.945];
 const CRACKED = [3, 7, 0, 5, 9, 2, 6, 1, 8, 4];
 
+// The way each crack runs across the frame, from its inside to its outside:
+// the three places it turns, as how far across it is and how far it has
+// strayed to one side, and a short fork off its middle turn. Both are parts
+// of the frame's thickness there. Made up once and the same every time, so
+// the frame breaks along the cracks that were seen.
+const rand = (i: number, k: number) => {
+  const x = Math.sin(i * 127.1 + k * 311.7) * 43758.5453;
+  return x - Math.floor(x);
+};
+const FAULTS = CUTS.map((_, i) => {
+  const lean = rand(i, 0) < 0.5 ? -1 : 1;
+  const turns: Point[] = [1, 2, 3].map((k) => [
+    k / 4 + (rand(i, k) - 0.5) * 0.14,
+    lean * (k % 2 ? 1 : -0.7) * (0.1 + 0.12 * rand(i, k + 4)),
+  ]);
+  const fork: Point = [0.78 + 0.08 * rand(i, 8), -lean * (0.2 + 0.08 * rand(i, 9))];
+  return { turns, fork };
+});
+
 // The squeeze is timed for a first part this long, in ms, and stretched to
 // fit whatever it's given. These are when the app does each thing to the box.
 const SPAN = 6500;
@@ -119,6 +138,43 @@ function edgeAt(r: Edge, s: number): Point {
     u * u * a[0] + 2 * u * t * c[0] + t * t * b[0],
     u * u * a[1] + 2 * u * t * c[1] + t * t * b[1],
   ];
+}
+
+// A crack as it runs along a line of points: `w` wide where it started,
+// narrowing to `end` at its tip, which has got `on` of the way along.
+function sliver(line: Point[], on: number, w: number, end: number) {
+  const at = [0];
+  for (let k = 1; k < line.length; k++) {
+    at.push(at[k - 1] + Math.hypot(line[k][0] - line[k - 1][0], line[k][1] - line[k - 1][1]));
+  }
+  const reach = at[at.length - 1] * on;
+  if (reach <= 0) return "";
+  const run: Point[] = [line[0]];
+  const far: number[] = [0];
+  for (let k = 1; k < line.length; k++) {
+    if (at[k] < reach) {
+      run.push(line[k]);
+      far.push(at[k]);
+      continue;
+    }
+    const t = (reach - at[k - 1]) / (at[k] - at[k - 1] || 1);
+    run.push([lerp(line[k - 1][0], line[k][0], t), lerp(line[k - 1][1], line[k][1], t)]);
+    far.push(reach);
+    break;
+  }
+  const left: string[] = [];
+  const right: string[] = [];
+  run.forEach((p, j) => {
+    const a = run[Math.max(0, j - 1)];
+    const b = run[Math.min(run.length - 1, j + 1)];
+    const d = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+    const half = lerp(w, end, far[j] / reach) / 2;
+    const nx = (-(b[1] - a[1]) / d) * half;
+    const ny = ((b[0] - a[0]) / d) * half;
+    left.push(`${n1(p[0] + nx)} ${n1(p[1] + ny)}`);
+    right.push(`${n1(p[0] - nx)} ${n1(p[1] - ny)}`);
+  });
+  return `M${left.join("L")}L${right.reverse().join("L")}Z`;
 }
 
 export class Pressure {
@@ -557,6 +613,29 @@ export class Pressure {
     };
   }
 
+  // How wide things are drawn on the frame, for the size of the picture.
+  private get thin() {
+    return clamp(this.W / 1240, 0.6, 1.1);
+  }
+
+  // The line crack `i` runs along, from `a` on the frame's inside edge to `b`
+  // on its outside one, and the line of its fork. Where the frame is thin, a
+  // crack strays to the side as far as it would where the frame is a little
+  // thicker, so it still reads as a crack and not a cut.
+  private fault(i: number, a: Point, b: Point) {
+    const dx = b[0] - a[0];
+    const dy = b[1] - a[1];
+    const long = Math.hypot(dx, dy) || 1;
+    const wide = Math.max(long, 26 * this.thin) / long;
+    const to = ([along, off]: Point): Point => [
+      a[0] + dx * along - dy * off * wide,
+      a[1] + dy * along + dx * off * wide,
+    ];
+    const { turns, fork } = FAULTS[i];
+    const line = [a, ...turns.map(to), b];
+    return { line, fork: [line[2], to(fork)], long };
+  }
+
   // The frame as it is when it bursts, cut into its pieces. Each knows which
   // way is out, how far it's thrown and how it spins.
   private breakUp() {
@@ -569,8 +648,11 @@ export class Pressure {
     const mx = (g.out.x0 + g.out.x1) / 2;
     const my = (g.out.y0 + g.out.y1) / 2;
     this.burstPane = loop(g.inn);
+    // It breaks where it cracked, so the pieces' ends are the cracks.
+    const cut = CUTS.map((s, i) => this.fault(i, edgeAt(g.inn, s), edgeAt(g.out, s)).line);
     this.broken = CUTS.map((from, i) => {
-      const to = i < CUTS.length - 1 ? CUTS[i + 1] : CUTS[0] + 1;
+      const next = (i + 1) % CUTS.length;
+      const to = next ? CUTS[next] : CUTS[0] + 1;
       const stops = [to];
       for (let s = from; s < to; s += 0.0125) stops.push(s);
       // The corners themselves, so a piece that turns one keeps it sharp.
@@ -578,7 +660,7 @@ export class Pressure {
       stops.sort((a, b) => a - b);
       const outer = stops.map((s) => edgeAt(g.out, s));
       const inner = stops.map((s) => edgeAt(g.inn, s)).reverse();
-      const points = outer.concat(inner);
+      const points = outer.concat(cut[next].slice(1, -1).reverse(), inner, cut[i].slice(1, -1));
       let cx = 0;
       let cy = 0;
       for (const p of points) {
@@ -622,20 +704,25 @@ export class Pressure {
     const g = this.shape(this.word.offsetWidth, rise, deep, this.opts.reduced ? 0 : bow);
     this.rim.setAttribute("d", loop(g.out) + loop(g.inn));
     this.pane.setAttribute("d", loop(g.inn));
-    // In the last surge it cracks, one place after another, from the inside out.
+    // In the last surge it cracks, one place after another, from the inside
+    // out. Each crack shoots across the frame, widest where it started, and
+    // the long ones fork. Held still before it bursts, they open up.
+    const split = span(tau, STOP - 20, BURST);
+    const w = 3.2 * this.thin;
     this.cracks.forEach((el, i) => {
       const from = 30 + CRACKED[i] * 24;
-      const on = tau > 0 ? span(tau, from, from + 90) : 0;
+      const on = tau > 0 ? easeOut(span(tau, from, from + 80)) : 0;
       if (on <= 0) {
         if (el.getAttribute("d")) el.setAttribute("d", "");
         return;
       }
-      const a = edgeAt(g.inn, CUTS[i]);
-      const b = edgeAt(g.out, CUTS[i]);
-      el.setAttribute(
-        "d",
-        `M${n1(a[0])} ${n1(a[1])}L${n1(lerp(a[0], b[0], on))} ${n1(lerp(a[1], b[1], on))}`,
-      );
+      const f = this.fault(i, edgeAt(g.inn, CUTS[i]), edgeAt(g.out, CUTS[i]));
+      const base = w * (0.5 + 0.5 * on) * (1 + split);
+      let d = sliver(f.line, on, base, w * 0.6 * split);
+      if (f.long > 70 * this.thin) {
+        d += sliver(f.fork, span(on, 0.5, 1), base * 0.6, 0);
+      }
+      el.setAttribute("d", d);
     });
   }
 }

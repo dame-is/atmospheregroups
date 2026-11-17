@@ -72,9 +72,7 @@
 }
 
 .cracks path {
-  fill: none;
-  stroke: var(--paper);
-  stroke-width: 1.6;
+  fill: var(--paper);
 }
 
 /* In pieces once it has burst, and whole until then. */
