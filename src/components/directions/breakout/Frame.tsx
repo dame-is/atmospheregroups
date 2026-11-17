@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { ThemeToggle } from "@/components/site/ThemeToggle";
 import { MAIN_LINKS } from "@/lib/nav";
 import s from "./breakout.module.css";
 
@@ -23,8 +24,17 @@ export function Grid() {
 // The running head, with the same ways on as every other page's
 // (src/components/site/Head.tsx). `href` is the version's own address;
 // anything passed in sits along its bottom edge. On a narrow screen the links
-// fold into a menu.
-export function Head({ href, children }: { href: string; children?: ReactNode }) {
+// fold into a menu. `toggle` adds the day and night switch, for a page that
+// has a night to switch to: Liftoff does, Breakout doesn't.
+export function Head({
+  href,
+  toggle,
+  children,
+}: {
+  href: string;
+  toggle?: boolean;
+  children?: ReactNode;
+}) {
   return (
     <header className={s.head}>
       <a className={s.skip} href="#bo-top">
@@ -44,6 +54,11 @@ export function Head({ href, children }: { href: string; children?: ReactNode })
           </Link>
         ))}
       </nav>
+      {toggle ? (
+        <span className={s.theme}>
+          <ThemeToggle />
+        </span>
+      ) : null}
       <details className={s.menu}>
         <summary>
           <span className={s.open}>Menu</span>

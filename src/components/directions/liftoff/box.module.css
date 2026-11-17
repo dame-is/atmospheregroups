@@ -23,7 +23,7 @@
   text-box: trim-both cap alphabetic;
   transform-origin: 50% 0;
   transform: scale(var(--pop, 1), var(--sqy, 1));
-  color: color-mix(in oklab, var(--ink), var(--paper) calc(var(--light, 0) * 100%));
+  color: color-mix(in oklab, var(--ink), var(--on-color) calc(var(--light, 0) * 100%));
 }
 
 @supports not (text-box: trim-both cap alphabetic) {
@@ -100,7 +100,7 @@
   position: absolute;
   z-index: 4;
   background: var(--ink);
-  color: rgb(241 238 230 / 0.78);
+  color: color-mix(in srgb, var(--paper) 78%, transparent);
 }
 
 /* As wide as the box, until it bursts: then they keep the width they had,

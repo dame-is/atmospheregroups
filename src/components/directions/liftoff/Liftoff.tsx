@@ -30,7 +30,7 @@ import { easeInOut, easeOut, prefersReducedMotion, span } from "../breakout/useS
 import { CHAPTERS } from "../orbit/data";
 import { Box } from "./Box";
 import { Built } from "./Built";
-import { Clouds, type Ground, type Places, type Rect } from "./clouds";
+import { Clouds, type Ground, type Places, type Rect, setNight } from "./clouds";
 import s from "./liftoff.module.css";
 import { Pressure } from "./pressure";
 
@@ -271,14 +271,22 @@ export function Liftoff() {
       clouds.resize(W, H);
       pressure.measure(W, H);
       const m = Math.min(36, Math.max(16, W * 0.024));
-      const box = crate.getBoundingClientRect();
-      const top = box.top - st.top;
+      // Where the crate is laid out, which is where the word ends up. Shut,
+      // the box is lifted from there to the middle of the room between the
+      // parts' names and the words under it (.crate in liftoff.module.css).
+      const box = { height: crate.offsetHeight };
+      const top = crate.offsetTop;
       // The crate is as tall as the word's capitals, 0.711 of its size, and
       // shut in at its narrowest the word is 1.36 of its size wide.
       const shut = (box.height / 0.711) * 1.36;
       horizon = top + box.height;
       // Under the head, and the parts' names where they show.
       const skyTop = (W > 960 ? 78 : 60) + (W > 560 ? 4 : 0);
+      // The frame stands out past the crate: the lid over it, and under it
+      // the word's descender and the floor. The words start UNDER px below.
+      const UNDER = 62;
+      const over = top - pressure.above - skyTop;
+      opening.style.setProperty("--lift", `${Math.max(0, (over - UNDER) / 2).toFixed(1)}px`);
       const places: Places = {
         box: { x: W / 2 - shut / 2, y: top, w: shut, h: box.height },
         sky: {
@@ -437,11 +445,27 @@ export function Liftoff() {
       stage.addEventListener("pointerleave", onLeave);
     }
 
+    // Day or night. The page's colors follow the theme by themselves; the
+    // clouds are drawn, so they're told. --night is set on the root element
+    // (globals.css) from the system's setting or the toggle's.
+    const hour = () => {
+      const night = getComputedStyle(document.documentElement).getPropertyValue("--night");
+      setNight(night.trim() === "1");
+      start();
+    };
+    const themed = new MutationObserver(hour);
+    themed.observe(document.documentElement, { attributeFilter: ["data-theme"] });
+    const scheme = window.matchMedia("(prefers-color-scheme: dark)");
+    scheme.addEventListener("change", hour);
+    hour();
+
     measure();
     open(0);
 
     return () => {
       gone = true;
+      themed.disconnect();
+      scheme.removeEventListener("change", hour);
       window.clearTimeout(timer);
       cancelAnimationFrame(raf);
       ro.disconnect();
@@ -517,7 +541,7 @@ export function Liftoff() {
       data-held={held || undefined}
     >
       <Grid />
-      <Head href="/">
+      <Head href="/" toggle>
         <ol className={s.segs} aria-label="The story, in six parts">
           {PARTS.map((p, i) => (
             <li key={p.label}>

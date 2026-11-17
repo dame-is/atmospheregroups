@@ -180,6 +180,11 @@ export class Pressure {
   released = false;
 
   /** Whether it is on its way back to the start, with the burst undone. */
+  /** How far the frame stands over the top of the word: its lid and the gap under it. */
+  get above() {
+    return this.L + this.P;
+  }
+
   get rewinding() {
     return this.back;
   }

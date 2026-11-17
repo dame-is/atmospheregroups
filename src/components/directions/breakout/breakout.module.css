@@ -152,7 +152,7 @@
 }
 
 .root .tag {
-  grid-column: 3 / span 5;
+  grid-column: 3 / span 4;
   padding-left: 8px;
   color: var(--ink-soft);
   white-space: nowrap;
@@ -161,12 +161,42 @@
 }
 
 .nav {
-  grid-column: 8 / span 5;
+  grid-column: 7 / span 5;
   display: flex;
   justify-content: flex-end;
   align-items: center;
   gap: 1em;
   white-space: nowrap;
+}
+
+/* Without the day and night switch the links run to the edge. */
+.nav:not(:has(~ .theme)) {
+  grid-column: 8 / span 5;
+}
+
+.theme {
+  grid-column: 12;
+  justify-self: end;
+  display: flex;
+  margin-right: -13px;
+}
+
+.theme :global(.theme-toggle) {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: var(--head);
+  border: 0;
+  padding: 0;
+  color: inherit;
+  background: none;
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .theme :global(.theme-toggle):hover {
+    color: var(--signal);
+  }
 }
 
 /* Each link is as tall as the head, so it is an easy tap. */
@@ -284,6 +314,11 @@
 
   .nav {
     display: none;
+  }
+
+  .theme {
+    grid-column: -3 / -2;
+    margin-right: 2px;
   }
 
   .menu {
