@@ -18,7 +18,8 @@ There are three, in `src/content/prompts.ts`:
 
 - **Getting started**, which asks whether someone makes apps or runs a community and goes on
   from the page for that. The landing page copies it (beside Read the docs, under the two
-  doors, and again in the ending), and so does the phone menu on every page.
+  doors, and again in the ending), and so does the running head on every page: beside the
+  links on a wide screen, and in the menu on a phone.
 - **Building an app**, copied from the app makers' page, beside Getting started.
 - **Running a group**, copied from the organizers' page, in the same place.
 

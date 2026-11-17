@@ -48,8 +48,9 @@ picked (see below), is the home page at `/`. Behind it:
 - **The agent quick start**: a short Markdown prompt that one tap copies, for someone to
   paste into whatever AI app they use. It says what the standard is, points the agent at
   the pages it needs and tells it what to ask first. The landing page has it beside Read the
-  docs, under the two doors and again in its ending, and the phone menu has it on every
-  page. Each way in has its own version beside its Getting started, and the quick start page
+  docs, under the two doors and again in its ending, and the running head has it on every
+  page, beside the links on a wide screen and in the menu on a phone. Each way in has its
+  own version beside its Getting started, and the quick start page
   (`/docs/quick-start/`) shows all three in full and says what the agent reads. The prompts
   are in `src/content/prompts.ts`; what's still open is in `docs/building-with-agents.md`.
 - **The projects directory** (`/projects/`). The projects listed are placeholders until the

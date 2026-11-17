@@ -139,6 +139,11 @@
   white-space: nowrap;
 }
 
+/* With the agent quick start at their end, the links need more of the row. */
+.nav:has(.quick) {
+  grid-column: 4 / span 8;
+}
+
 /* Without the day and night switch the links run to the edge. */
 .nav:not(:has(~ .theme)) {
   grid-column: 8 / span 5;
@@ -184,11 +189,51 @@
   background-size: 100% 1px;
 }
 
+/* The agent quick start, at the end of the links (HeadQuickStart.tsx): the
+   one thing in the head in signal orange. Once it has copied, it turns to
+   ink. */
+.root .quick {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 30px;
+  /* About as wide as it is before it copies, so the links don't shift. */
+  min-width: 13.9em;
+  margin: 0 0 0 0.4em;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 0;
+  background: var(--signal);
+  color: #121211;
+  font: inherit;
+  font-variation-settings:
+    "wdth" 100,
+    "wght" 560;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease;
+}
+
+.root .quick[data-state] {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+@media (hover: hover) {
+  .root .quick:not([data-state]):hover {
+    background: color-mix(in oklab, var(--signal) 82%, #121211);
+  }
+}
+
 /* The head's own controls sit over anything passed in along its bottom edge,
    such as Liftoff's bar, whose pieces reach up into the head to be easier to
    tap. A tap on the menu or a link is meant for it. */
 .brand,
 .nav a,
+.root .quick,
 .theme,
 .menu {
   position: relative;

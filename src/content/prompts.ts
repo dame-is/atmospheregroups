@@ -3,7 +3,7 @@
 // a sentence or two, points the agent at the pages it needs, and tells it
 // what to ask first. The docs do the rest.
 //
-// "start" is the one the landing page and the phone menu copy. It asks which
+// "start" is the one the landing page and the running head copy. It asks which
 // of the two ways in someone is here for. "makers" and "organizers" are for
 // each way in, and their pages copy them under "Getting started". The quick
 // start page (/docs/quick-start/) shows all three in full, in this order.
@@ -110,7 +110,7 @@ const PROMPTS: Record<PromptName, { build: () => string; blurb: string; anchor: 
   start: {
     build: start,
     blurb:
-      "It points the agent at the docs and asks whether you make apps or run a community. The home page and the phone menu copy this one.",
+      "It points the agent at the docs and asks whether you make apps or run a community. The button at the top of every page copies this one.",
     anchor: "getting-started",
   },
   makers: {

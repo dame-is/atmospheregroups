@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { HeadQuickStart } from "@/components/prompt/HeadQuickStart";
 import { MenuQuickStart } from "@/components/prompt/MenuQuickStart";
 import { MAIN_LINKS } from "@/lib/nav";
 import { site } from "@/lib/site";
@@ -13,10 +14,10 @@ import { ThemeSwitch, ThemeToggle } from "./ThemeToggle";
 // The running head, as on the landing page: a strip of paper over the top of
 // every page, ruled off underneath like a printed manual's. The section
 // you're in is marked by a piece of the rule in signal orange, the way
-// Liftoff's bar fills. On a phone the links fold into a menu, and the day and
-// night switch goes in with them, under the button that copies the agent
-// quick start (`prompt`, from src/content/prompts.ts). The menu unrolls from
-// the head's rule and rolls back up into it (Menu.tsx).
+// Liftoff's bar fills. Beside the links, a button copies the agent quick start
+// (`prompt`, from src/content/prompts.ts). On a phone the links and the button
+// fold into a menu, and the day and night switch goes in with them. The menu
+// unrolls from the head's rule and rolls back up into it (Menu.tsx).
 export function Head({ prompt }: { prompt: string }) {
   const pathname = usePathname();
 
@@ -46,6 +47,7 @@ export function Head({ prompt }: { prompt: string }) {
       </nav>
 
       <div className={s.end}>
+        <HeadQuickStart prompt={prompt} className={s.quick} />
         <ThemeToggle />
         <Menu className={s.menu}>
           <summary>

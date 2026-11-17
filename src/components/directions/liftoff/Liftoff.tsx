@@ -58,7 +58,7 @@ import { Pressure } from "./pressure";
 //
 // Under the two doors are the two other ways on: the docs, and the agent
 // quick start, which copies `prompt` (src/content/prompts.ts) for someone to
-// paste into their AI app. The phone menu and the ending have it too.
+// paste into their AI app. The head and the ending have it too.
 
 // The six parts. `ms` is how long a part is on screen before the story moves
 // on (the last one stays), and `play` how long its own type takes to play
