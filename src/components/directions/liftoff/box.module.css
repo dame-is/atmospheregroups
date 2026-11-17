@@ -3,12 +3,13 @@
    is from what pressure.ts writes there: --stretch, --press, --open and the
    rest. */
 
-/* The word sets the size of the box. Under pressure the whole box shakes,
+/* The word sets the size of the box. Under pressure the whole box rumbles,
    and it takes the knock when it bursts. */
 .box {
   position: relative;
   display: inline-block;
   translate: calc(var(--shake, 0) * 1px) calc(var(--jolt, 0) * 1px);
+  rotate: calc(var(--tilt, 0) * 1deg);
 }
 
 /* Squashed by the small print coming up under it, and run a little over

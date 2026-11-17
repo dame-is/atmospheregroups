@@ -3,11 +3,13 @@
 // While the group is shut in, FriendCorp makes the box worse: a line of small
 // print comes up in the floor, then a notice is stuck over it, and so on,
 // each sooner after the last. The word has less room every time, so it puts
-// on weight and pushes harder and faster. The box is one frame, not four
-// walls, and it swells as one, all four sides bowing out further with every
-// push. When the story moves on it cracks, holds dead still for an instant,
-// and bursts into pieces. Color opens out from the horizon in the same
-// moment, and the clouds rise out of it (clouds.ts).
+// on weight and swells a notch. The box is one frame, not four walls, and it
+// swells as one, all four sides bowing out a little further each time. In
+// between, the pressure boils in it: the box rumbles, and a side bulges here
+// and there, quick to come and go, more often and harder as the pressure
+// builds. When the story moves on it cracks, holds dead still for an
+// instant, and bursts into pieces. Color opens out from the horizon in the
+// same moment, and the clouds rise out of it (clouds.ts).
 //
 // Everything here is worked out from one clock, so the page can run it
 // forward, hold it, wind it back, or start it just after the burst for a
@@ -63,13 +65,16 @@ const UNSQUEEZE = 14;
 
 type Point = [number, number];
 
-// One edge of the frame: where it runs, and how far its sides bow out.
+// One edge of the frame: where it runs, how far each of its sides bows out
+// (top, right, bottom, left), and where along the side its bulge is, from
+// -1 (towards where the side starts, going round from the top left) to 1.
 interface Edge {
   x0: number;
   x1: number;
   y0: number;
   y1: number;
-  bow: number;
+  bow: number[];
+  lean: number[];
 }
 
 interface Shard {
@@ -97,32 +102,42 @@ const outExpo = (t: number) => (t >= 1 ? 1 : 1 - 2 ** (-10 * t));
 const outBack = (t: number, more: number) => 1 + (more + 1) * (t - 1) ** 3 + more * (t - 1) ** 2;
 const n1 = (v: number) => v.toFixed(1);
 
+// A wobble through made-up values, one at each whole x, eased from one to the
+// next: -1 to 1, and the same every time, so the clock can run it either way.
+// `k` picks one of many.
+function noise(x: number, k: number) {
+  const i = Math.floor(x);
+  const f = x - i;
+  return 2 * lerp(rand(i, k), rand(i + 1, k), f * f * (3 - 2 * f)) - 1;
+}
+
 // Each side of an edge is a curve from corner to corner, pulled out at its
-// middle. The top and the bottom are longer, and bow less.
+// middle, or some way along from it where it leans. The top and the bottom
+// are longer, and bow less.
 function sides(r: Edge): [Point, Point, Point][] {
-  const mx = (r.x0 + r.x1) / 2;
-  const my = (r.y0 + r.y1) / 2;
-  const flat = r.bow * 0.55;
+  const { x0, x1, y0, y1, bow, lean } = r;
+  const along = (a: number, b: number, k: number) => lerp(a, b, 0.5 + 0.3 * lean[k]);
+  const flat = 0.55;
   return [
     [
-      [r.x0, r.y0],
-      [mx, r.y0 - 2 * flat],
-      [r.x1, r.y0],
+      [x0, y0],
+      [along(x0, x1, 0), y0 - 2 * flat * bow[0]],
+      [x1, y0],
     ],
     [
-      [r.x1, r.y0],
-      [r.x1 + 2 * r.bow, my],
-      [r.x1, r.y1],
+      [x1, y0],
+      [x1 + 2 * bow[1], along(y0, y1, 1)],
+      [x1, y1],
     ],
     [
-      [r.x1, r.y1],
-      [mx, r.y1 + 2 * flat],
-      [r.x0, r.y1],
+      [x1, y1],
+      [along(x1, x0, 2), y1 + 2 * flat * bow[2]],
+      [x0, y1],
     ],
     [
-      [r.x0, r.y1],
-      [r.x0 - 2 * r.bow, my],
-      [r.x0, r.y0],
+      [x0, y1],
+      [x0 - 2 * bow[3], along(y1, y0, 3)],
+      [x0, y0],
     ],
   ];
 }
@@ -205,7 +220,7 @@ export class Pressure {
   private at = 0;
   private over = 0;
   private back = false;
-  // How hard the word was pushing when the story moved on.
+  // How far the word had swollen when the story moved on.
   private from = 0;
   private drawn = "";
   private written = new Map<string, string>();
@@ -437,31 +452,50 @@ export class Pressure {
     return p / EVENTS.length;
   }
 
-  // How many pushes the word has made by a time: slow at first, about two a
-  // second by the end, and that pace kept up for as long as it's held shut.
-  private pushes(t: number) {
-    const s = Math.min(t, SPAN) / 1000;
-    const late = Math.max(0, t - SPAN) / 1000;
-    return 0.6 * s + 0.11 * s * s + late * (0.6 + 0.22 * (SPAN / 1000));
+  // A small box has less room to show it in, so the word swells further.
+  private get gain() {
+    return this.small ? 1.48 : 1;
   }
 
-  // How hard the word is pushing: harder and faster as its room runs out.
-  private push(t: number, press: number) {
-    const gain = this.small ? 1.48 : 1;
-    return (0.07 + 0.13 * press) * gain * Math.sin(Math.PI * this.pushes(t)) ** 2;
+  // How big the frame's bulges are, for the size of the picture.
+  private get big() {
+    return clamp(this.W / 1240, 0.5, 1.15);
+  }
+
+  // How far the word has swollen under the pressure: a notch more with each
+  // thing the app does to the box, and held there.
+  private swell(press: number) {
+    return 0.13 * press ** 1.4 * this.gain;
   }
 
   // How far the word has pushed out in the last surge, at its fullest.
   private full() {
-    return Math.max(0.3 * (this.small ? 1.48 : 1), this.push(SPAN, 1));
+    return 0.3 * this.gain;
   }
 
   // How far the frame's sides bow out: more as the pressure builds, and more
-  // again with each push.
-  private bow(press: number, pushing: number) {
-    return (
-      (7 * press ** 2 + 70 * pushing * (0.25 + 0.75 * press)) * clamp(this.W / 1240, 0.5, 1.15)
-    );
+  // again as the word swells against them.
+  private bow(press: number, stretch: number) {
+    return (7 * press ** 2 + 70 * stretch * (0.25 + 0.75 * press)) * this.big;
+  }
+
+  // The pressure boiling in the box, 0 to 1, at a time on the clock in ms.
+  // Now and then it surges, quick to come and go: seldom and gently at
+  // first, then more often and harder as the pressure builds. Each side of
+  // the frame (`k` 0 to 3, from the top round) boils on its own, and so does
+  // the word (4).
+  private boil(ms: number, k: number, press: number) {
+    const calm = lerp(0.72, 0.2, press);
+    return clamp((noise(ms / 95, 20 + k) - calm) / (1 - calm)) ** 2;
+  }
+
+  // The rumble: the whole box trembling, never the same way twice, harder as
+  // the pressure builds and as it boils. Across and up in px, and a turn in
+  // degrees.
+  private rumble(ms: number, press: number, boil: number): [number, number, number] {
+    const hard = (0.3 + 2 * press ** 2) * (0.7 + 0.6 * boil);
+    const tremble = (k: number) => 0.7 * noise(ms / 42, k) + 0.3 * noise(ms / 17, k + 1);
+    return [hard * tremble(30), 0.6 * hard * tremble(32), 0.08 * press * hard * tremble(34)];
   }
 
   // ----------------------------------------------------------------- draw
@@ -483,10 +517,10 @@ export class Pressure {
     const full = this.full();
     const burst = tau >= BURST;
 
-    let pushing = 0;
     let stretch = 0;
     let shake = 0;
     let jolt = 0;
+    let tilt = 0;
     let pop = 1;
     let light = 0;
     let open = 0;
@@ -496,14 +530,18 @@ export class Pressure {
     // How far what's thrown has got, and how much of the squeeze has let go.
     let shed = 0;
     let snap = 0;
+    // How much the boiling shows: all of it while the box is shut, and none
+    // by the time it's held still to burst, so it bursts as it was drawn.
+    let boiling = 1;
+    const ms = this.at + this.over;
 
     if (tau <= 0) {
-      // Shut, and pushing. Held at its fullest it goes on pushing.
-      const clock = t + this.over;
-      pushing = still ? 0 : this.push(clock, press);
-      stretch = pushing;
-      this.from = pushing;
-      shake = still ? 0 : Math.sin((this.at + this.over) * 0.31) * (0.15 + 1.7 * press ** 2);
+      // Shut, and under pressure, swollen as far as it has built. It boils
+      // and rumbles, and held at its fullest it goes on boiling.
+      const boil = still ? 0 : this.boil(ms, 4, press);
+      stretch = still ? 0 : this.swell(press) + 0.03 * press * this.gain * boil;
+      this.from = stretch;
+      if (!still) [shake, jolt, tilt] = this.rumble(ms, press, boil);
       // Each notice lands with a knock, and each line with a smaller one.
       if (!still && !this.over) {
         EVENTS.forEach((at, k) => {
@@ -514,14 +552,13 @@ export class Pressure {
       }
     } else {
       // One last surge, an instant held dead still at its fullest, and then
-      // everything goes outward at once.
+      // everything goes outward at once. In the surge the boiling gives way
+      // to one even swell, and the rumble is at its worst until it stops.
       if (tau < STOP) stretch = lerp(this.from, full, easeOut(span(tau, 0, STOP)));
       else if (tau < BURST) stretch = full;
       else stretch = lerp(full, 1, outExpo(span(tau, BURST, 900)));
-      pushing = Math.min(stretch, full);
-      if (tau < STOP) {
-        shake = Math.sin(tau * 0.33) * 2.8 * span(tau, 0, 200) + Math.sin(this.at * 0.31) * 1.85;
-      }
+      boiling = 1 - easeOut(span(tau, 0, STOP));
+      if (tau < STOP) [shake, jolt, tilt] = this.rumble(ms, 1, 1 + span(tau, 0, 200));
       // The picture takes the knock, and the word runs a little over and settles.
       const since = tau - BURST;
       if (since > 0) jolt = 8 * Math.exp(-since / 80) * Math.cos(since / 21);
@@ -559,6 +596,7 @@ export class Pressure {
     this.put("--sunk", `${sunk.toFixed(2)}px`);
     this.put("--shake", shake);
     this.put("--jolt", jolt);
+    this.put("--tilt", tilt);
     this.put("--pop", pop);
     this.put("--light", light);
     this.put("--open", open);
@@ -570,9 +608,17 @@ export class Pressure {
     if (burst) this.box.dataset.burst = "";
     else delete this.box.dataset.burst;
 
+    // Each side of the frame bows in its middle with the pressure, and
+    // further for as long as it boils there, where it boils pushing out at
+    // some place along it.
+    const bow = still ? 0 : this.bow(press, Math.min(stretch, full));
+    const boils = [0, 1, 2, 3].map((k) => (still ? 0 : boiling * this.boil(ms, k, press)));
+    const bows = boils.map((b) => bow + (1.5 + 6 * press) * this.big * b);
+    const lean = boils.map((b, k) => clamp(3 * b) * noise(ms / 380, 40 + k));
+
     this.drawNotices(t, tau, shed, burst);
     this.drawPrint(tau, shed, burst);
-    this.drawFrame(tau, shed, burst, rise, this.bow(press, pushing));
+    this.drawFrame(tau, shed, burst, rise, bow, bows, lean);
     // From here the frame is drawn as one piece, in place of the four
     // planks that stand in for it until the script has drawn it once.
     this.box.dataset.live = "";
@@ -668,17 +714,28 @@ export class Pressure {
   }
 
   // The frame's outer and inner edges, for a word so wide, with so much small
-  // print come up in its floor.
-  private shape(wide: number, rise: number, deep: number, bow: number) {
+  // print come up in its floor. `bow` is how far it bows all round, and
+  // `bows` and `lean` each side's own bulge, where it boils. Without them,
+  // every side bows the same, in its middle.
+  private shape(
+    wide: number,
+    rise: number,
+    deep: number,
+    bow: number,
+    bows = [bow, bow, bow, bow],
+    lean = [0, 0, 0, 0],
+  ): { out: Edge; inn: Edge } {
     const { T, L, P, dsc, cap } = this;
-    const within = bow * 0.8;
-    // The window's bottom edge bows down in its middle (see `sides`). It
-    // starts that much higher, so the frame is still behind the top line of
-    // small print there.
-    const lift = within * 0.55;
+    // The window bows a little less than the frame round it. Its bottom edge
+    // only bows with the pressure, not where it boils, so it keeps off the
+    // small print. It bows down in its middle (see `sides`), and starts that
+    // much higher, so the frame is still behind the top line of small print
+    // there.
+    const within = bows.map((b, k) => 0.8 * (k === 2 ? bow : b));
+    const lift = within[2] * 0.55;
     return {
-      out: { x0: -P - T, x1: wide + P + T, y0: -P - L, y1: cap + P + dsc + deep, bow },
-      inn: { x0: -P, x1: wide + P, y0: -P, y1: cap + P + dsc - rise - lift, bow: within },
+      out: { x0: -P - T, x1: wide + P + T, y0: -P - L, y1: cap + P + dsc + deep, bow: bows, lean },
+      inn: { x0: -P, x1: wide + P, y0: -P, y1: cap + P + dsc - rise - lift, bow: within, lean },
     };
   }
 
@@ -752,9 +809,17 @@ export class Pressure {
     });
   }
 
-  // The frame: one piece while it holds, swelling with the pressure, cracked
-  // in its last surge, and in pieces once it has burst.
-  private drawFrame(tau: number, shed: number, burst: boolean, rise: number, bow: number) {
+  // The frame: one piece while it holds, swelling and boiling with the
+  // pressure, cracked in its last surge, and in pieces once it has burst.
+  private drawFrame(
+    tau: number,
+    shed: number,
+    burst: boolean,
+    rise: number,
+    bow: number,
+    bows: number[],
+    lean: number[],
+  ) {
     if (burst) {
       this.pane.setAttribute("d", this.burstPane);
       this.broken.forEach((sh, i) => {
@@ -770,7 +835,7 @@ export class Pressure {
       return;
     }
     const deep = Math.max(0, this.floor.offsetHeight - rise);
-    const g = this.shape(this.word.offsetWidth, rise, deep, this.opts.reduced ? 0 : bow);
+    const g = this.shape(this.word.offsetWidth, rise, deep, bow, bows, lean);
     this.rim.setAttribute("d", loop(g.out) + loop(g.inn));
     this.pane.setAttribute("d", loop(g.inn));
     // In the last surge it cracks, one place after another, from the inside

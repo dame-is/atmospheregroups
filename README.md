@@ -180,8 +180,10 @@ First they're shut in the box with the word, out of sight. Liftoff's box is its 
 run by `pressure.ts`), and where Breakout's is opened, this one bursts. While the first part
 plays, FriendCorp makes the box worse: a line of small print comes up in its floor, then a
 notice is stuck over it, and so on, sooner each time. The word has less room with each one, so
-it puts on weight and pushes harder and faster, and the box swells. The frame is one drawing,
-not four walls, so all four sides bow out together. A small box, as on a phone or a tablet,
+it puts on weight and swells a notch, and the box swells with it. The frame is one drawing,
+not four walls, so all four sides bow out together. In between, the pressure boils: the box
+rumbles, never the same way twice, and a side bulges here or there for a moment, more often
+and harder as the pressure builds. A small box, as on a phone or a tablet,
 hasn't the room for all of it: its floor shows only the newest lines, one or two on a phone,
 each new one pushing the oldest out under it, and the notices go round the edges of the box, so
 the word can still be read (`edge` in `liftoff/copy.ts`). When the first part is over, the frame

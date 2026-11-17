@@ -25,12 +25,23 @@
   gap: 9px;
   height: var(--head);
   margin-right: auto;
-  font-size: 15px;
   text-decoration: none;
   white-space: nowrap;
+}
+
+.name {
+  font-size: 15px;
   font-variation-settings:
     "wdth" 151,
     "wght" 820;
+}
+
+/* The tagline, set off from the name by a short rule, in the links' own
+   weight and a softer ink. */
+.tagline {
+  padding-left: 10px;
+  border-left: 1px solid var(--line);
+  color: var(--ink-soft);
 }
 
 .nav {
@@ -79,44 +90,6 @@
   display: flex;
   align-items: center;
   margin-right: -10px;
-}
-
-/* The agent quick start, beside the links (HeadQuickStart.tsx): the one thing
-   in the head in signal mustard. Once it has copied, it turns to ink. */
-.quick {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  height: 30px;
-  /* About as wide as it is before it copies, so the links don't shift. */
-  min-width: 11.4em;
-  margin: 0 4px 0 6px;
-  padding: 0 12px;
-  border: 0;
-  border-radius: 0;
-  background: var(--signal);
-  color: #121211;
-  font: inherit;
-  white-space: nowrap;
-  cursor: pointer;
-  font-variation-settings:
-    "wdth" 100,
-    "wght" 560;
-  transition:
-    background-color 0.2s ease,
-    color 0.2s ease;
-}
-
-.quick[data-state] {
-  background: var(--ink);
-  color: var(--paper);
-}
-
-@media (hover: hover) {
-  .quick:not([data-state]):hover {
-    background: color-mix(in oklab, var(--signal) 82%, #121211);
-  }
 }
 
 .end :global(.theme-toggle) {
@@ -408,12 +381,35 @@
 /* On a phone the links and the switch go into the menu. */
 @media (max-width: 860px) {
   .nav,
-  .quick,
   .end > :global(.theme-toggle) {
     display: none;
   }
 
   .menu {
     display: block;
+  }
+}
+
+/* Where the tagline won't fit beside the name, it goes under it, and the
+   mark stands beside the two, drawn bigger to match. */
+@media (max-width: 560px) {
+  .brand {
+    display: inline-grid;
+    grid-template-columns: auto auto;
+    align-content: center;
+    gap: 3px 11px;
+  }
+
+  .brand > svg {
+    grid-row: 1 / span 2;
+    width: 40px;
+    height: 25.5px;
+  }
+
+  .tagline {
+    grid-column: 2;
+    padding-left: 0;
+    border-left: 0;
+    font-size: 11.5px;
   }
 }

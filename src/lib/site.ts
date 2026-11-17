@@ -2,7 +2,8 @@
 //
 // The name and the domain are each set here once. Neither is final, so
 // anything the site says its own name or address with should read these
-// rather than spell them out.
+// rather than spell them out. The tagline is the line that sits beside the
+// name in the running head.
 //
 // SITE_URL      the canonical origin. If unset on Vercel, the project's
 //               production domain (VERCEL_PROJECT_PRODUCTION_URL, which
@@ -22,6 +23,7 @@ export const STANDARD_PREFIX = "org.atmosphericgroups.";
 
 export const site = {
   name: "Atmospheric Groups",
+  tagline: "An open standard",
   domain,
   description:
     "Atmospheric Groups gives a group a home of its own on the atmosphere, so it keeps its name, members and roles in every app that supports the standard.",
