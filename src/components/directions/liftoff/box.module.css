@@ -153,10 +153,12 @@
   overflow: clip;
 }
 
+/* Each line is set to the room the floor has when it comes up (pressure.ts),
+   and wraps where that's too narrow, as on a phone. */
 .more p {
   margin: 0;
   color: var(--paper);
-  white-space: nowrap;
+  text-wrap: balance;
   font-variation-settings:
     "wdth" 100,
     "wght" 560;

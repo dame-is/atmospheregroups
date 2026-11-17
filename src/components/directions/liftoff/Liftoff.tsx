@@ -46,9 +46,10 @@ import { Pressure } from "./pressure";
 //
 // The controls are Orbit's. Tap or click the right side of the picture to
 // skip ahead and the left to go back while it keeps playing, or hold to
-// pause. Back, Pause and Next sit in the bottom corner. Back and Next (or
-// the arrow keys) and choosing a part from the bar stop the story where they
-// land, until Play. It stops on the doors. With reduced motion it doesn't
+// pause. Back, Pause and Next sit in the bottom corner. Pause stops the
+// picture where it is, as a hold does, until Play. Back and Next (or the
+// arrow keys) and choosing a part from the bar stop the story where they
+// land, until Play, but the part they land on plays out. It stops on the doors. With reduced motion it doesn't
 // play by itself, and nothing moves: the same controls step through. On a
 // touchscreen with the menu in the head, the bar only shows where you are and
 // the strip under the head takes no taps, so a tap meant for the menu stays
@@ -161,6 +162,8 @@ export function Liftoff() {
   const storyRef = useRef(0); // ms the current part has been on screen
   const animRef = useRef(0); // ms its own type has been playing
   const heldRef = useRef(false);
+  // Whether Pause has stopped the picture, and not only the story.
+  const frozenRef = useRef(false);
   const playingRef = useRef(false);
   const kick = useRef(() => {});
   const press = useRef<{ at: number; x: number; y: number; dir: number } | null>(null);
@@ -168,15 +171,27 @@ export function Liftoff() {
   const playing = !reduced && !paused && part < LAST;
   playingRef.current = playing;
 
-  // Open a part and start its clock from the beginning.
+  // Open a part and start its clock from the beginning. The part plays out
+  // even if the story was paused, so the box still bursts on the way to the
+  // second part; the story stays on it until Play.
   const open = useCallback((i: number) => {
     const next = Math.max(0, Math.min(LAST, i));
     partRef.current = next;
     storyRef.current = 0;
     animRef.current = 0;
+    frozenRef.current = false;
     setPart(next);
     kick.current();
   }, []);
+
+  // Pause stops everything in the picture where it is, as a held press does:
+  // the box, the clouds and the type, as well as the story. Play starts it all
+  // again from there.
+  const toggle = () => {
+    const next = !paused;
+    frozenRef.current = next;
+    setPaused(next);
+  };
 
   const step = useCallback((dir: number) => open(partRef.current + dir), [open]);
 
@@ -323,7 +338,8 @@ export function Liftoff() {
 
     const tick = (dt: number) => {
       const now = partRef.current;
-      const isHeld = heldRef.current;
+      // The clocks stop for a press held on the picture, and for Pause.
+      const isHeld = heldRef.current || frozenRef.current;
       if (!isHeld) animRef.current += dt;
       const advancing = ready && playingRef.current && !isReduced && !isHeld && half && pageVisible;
       // Back at the start, the first part's time begins once the box is whole again.
@@ -451,7 +467,13 @@ export function Liftoff() {
       start();
     };
     const timer = window.setTimeout(begin, 1200);
-    document.fonts?.ready.then(begin);
+    document.fonts?.ready.then(() => {
+      if (gone) return;
+      // Come late, the typeface throws out what was measured without it,
+      // such as where the box's small print has to wrap.
+      if (ready) measure();
+      else begin();
+    });
 
     // Where a mouse is over the picture: the clouds' sheets lean a little
     // toward it. A finger isn't over the picture until it taps, so not there.
@@ -788,7 +810,7 @@ export function Liftoff() {
             <button
               type="button"
               className={s.btn}
-              onClick={() => setPaused((p) => !p)}
+              onClick={toggle}
               aria-label={paused ? "Play" : "Pause"}
             >
               <Sign kind={paused ? "play" : "pause"} />

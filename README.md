@@ -142,8 +142,9 @@ and the two doors. From Orbit it takes the way the page is read and who is in th
 on its own like a set of stories, in six parts. The head's bottom rule is cut into six
 pieces that fill as each part plays, with each part's name under its piece on wide screens.
 Tap or click the right of the picture to skip ahead and the left to go back, or hold to
-pause; Back, Pause and Next sit in the bottom corner, and they, the arrow keys and the bar
-stop the story where they land, until Play. On a touchscreen with the menu in the head, the
+pause; Back, Pause and Next sit in the bottom corner. Pause stops everything in the picture
+where it is, as a hold does, until Play. Back and Next, the arrow keys and the bar stop the
+story where they land, until Play, but let the part they land on play out. On a touchscreen with the menu in the head, the
 bar only shows where you are and the strip under the head takes no taps, so a tap meant for
 the menu doesn't move the story. Each part after the second comes up from the
 bottom over the one before, the way the next screen of Breakout would if the page scrolled
@@ -161,7 +162,7 @@ plays, FriendCorp makes the box worse: a line of small print comes up in its flo
 notice is stuck over it, and so on, sooner each time. The word has less room with each one, so
 it puts on weight and pushes harder and faster, and the box swells. The frame is one drawing,
 not four walls, so all four sides bow out together. A small box, as on a phone or a tablet,
-hasn't the room for all of it: its floor shows only the newest lines, three of them on a phone,
+hasn't the room for all of it: its floor shows only the newest lines, one or two on a phone,
 each new one pushing the oldest out under it, and the notices go round the edges of the box, so
 the word can still be read (`edge` in `liftoff/copy.ts`). When the story moves on, the frame
 cracks, holds still for an instant and bursts into ten pieces, which are thrown off the screen
