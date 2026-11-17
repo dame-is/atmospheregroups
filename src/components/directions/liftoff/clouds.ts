@@ -728,7 +728,9 @@ export class Clouds {
     if (!released) this.since = 0;
     else if (!b.held) this.since += dt;
 
-    const ease = (cur: number, to: number, rate = 3.2) => (snap ? to : approach(cur, to, rate, dt));
+    // Held, the fades from one part to the next stop where they are too.
+    const ease = (cur: number, to: number, rate = 3.2) =>
+      snap ? to : b.held ? cur : approach(cur, to, rate, dt);
     const v = this.v;
     v.sky = ease(v.sky, scene === 1 && (snap || this.since > NAMED) ? 1 : 0, 3);
     this.toward = ease(this.toward, this.pointer, 3.5);

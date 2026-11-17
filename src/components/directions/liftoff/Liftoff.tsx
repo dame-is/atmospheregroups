@@ -48,12 +48,14 @@ import { Pressure } from "./pressure";
 // skip ahead and the left to go back while it keeps playing, or hold to
 // pause. Back, Pause and Next sit in the bottom corner. Pause stops the
 // picture where it is, as a hold does, until Play. Back and Next (or the
-// arrow keys) and choosing a part from the bar stop the story where they
-// land, until Play, but the part they land on plays out. It stops on the doors. With reduced motion it doesn't
-// play by itself, and nothing moves: the same controls step through. On a
-// touchscreen with the menu in the head, the bar only shows where you are and
-// the strip under the head takes no taps, so a tap meant for the menu stays
-// there.
+// arrow keys) and choosing a part from the bar play the part they land on
+// and stop the story at its end, until Play. The button shows Pause while
+// anything moves and Play once it's still, so it turns to Play by itself
+// when a part stops at its end. It stops on the doors. With reduced motion
+// it doesn't play by itself, and nothing moves: the same controls step
+// through. On a touchscreen with the menu in the head, the bar only shows
+// where you are and the strip under the head takes no taps, so a tap meant
+// for the menu stays there.
 
 // The six parts. `ms` is how long a part is on screen before the story moves
 // on (the last one stays), and `play` how long its own type takes to play
@@ -134,6 +136,13 @@ function makeWriter() {
 // A layer after the first starts below the stage.
 const BELOW = { "--in": 0 } as CSSProperties;
 
+// Whether the story plays on from part to part, plays the part it's on and
+// stops at its end (once the reader has taken the controls), or is paused,
+// with everything in the picture stopped where it is. The button and the
+// picture both go by this, so the button can't say one thing while the
+// picture does another.
+type Mode = "play" | "once" | "pause";
+
 export function Liftoff() {
   const rootRef = useRef<HTMLElement>(null);
   const stageRef = useRef<HTMLElement>(null);
@@ -150,7 +159,7 @@ export function Liftoff() {
   const doorsRef = useRef<HTMLUListElement>(null);
 
   const [part, setPart] = useState(0);
-  const [paused, setPaused] = useState(false);
+  const [mode, setModeState] = useState<Mode>("play");
   const [held, setHeld] = useState(false);
   const [reduced, setReduced] = useState(false);
   // Whether the script is running. Until it is, every layer can be reached:
@@ -162,51 +171,57 @@ export function Liftoff() {
   const storyRef = useRef(0); // ms the current part has been on screen
   const animRef = useRef(0); // ms its own type has been playing
   const heldRef = useRef(false);
-  // Whether Pause has stopped the picture, and not only the story.
-  const frozenRef = useRef(false);
-  const playingRef = useRef(false);
+  const modeRef = useRef<Mode>("play");
   const kick = useRef(() => {});
   const press = useRef<{ at: number; x: number; y: number; dir: number } | null>(null);
 
-  const playing = !reduced && !paused && part < LAST;
-  playingRef.current = playing;
+  const playing = !reduced && mode === "play" && part < LAST;
 
-  // Open a part and start its clock from the beginning. The part plays out
-  // even if the story was paused, so the box still bursts on the way to the
-  // second part; the story stays on it until Play.
+  // The loop reads the mode as soon as it changes, not at the next render.
+  const setMode = useCallback((next: Mode) => {
+    modeRef.current = next;
+    setModeState(next);
+  }, []);
+
+  // Open a part and start its clock from the beginning.
   const open = useCallback((i: number) => {
     const next = Math.max(0, Math.min(LAST, i));
     partRef.current = next;
     storyRef.current = 0;
     animRef.current = 0;
-    frozenRef.current = false;
     setPart(next);
     kick.current();
   }, []);
 
   // Pause stops everything in the picture where it is, as a held press does:
   // the box, the clouds and the type, as well as the story. Play starts it all
-  // again from there.
-  const toggle = () => {
-    const next = !paused;
-    frozenRef.current = next;
-    setPaused(next);
-  };
+  // again from there, and moves on if the part had played to its end. It goes
+  // by the mode the button showed when it was pressed.
+  const toggle = () => setMode(mode === "pause" ? "play" : "pause");
 
-  const step = useCallback((dir: number) => open(partRef.current + dir), [open]);
+  // Taps on the picture keep it playing, as in stories. Paused, the part a
+  // tap lands on plays and the story stops at its end, as for Next, since a
+  // part held still from its first frame would show half of the one before.
+  const step = useCallback(
+    (dir: number) => {
+      if (modeRef.current === "pause") setMode("once");
+      open(partRef.current + dir);
+    },
+    [open, setMode],
+  );
 
-  // Taking the controls stops the story where it lands, until Play. Taps on
-  // the picture keep it playing, as in stories.
+  // Taking the controls plays the part they land on, so the box still bursts
+  // on the way to the second part, and stops the story at its end, until Play.
   const jump = useCallback(
     (i: number) => {
-      setPaused(true);
+      setMode("once");
       open(i);
     },
-    [open],
+    [open, setMode],
   );
 
   // The picture and the clock, set up once.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: set up once; open is stable
+  // biome-ignore lint/correctness/useExhaustiveDependencies: set up once; open and setMode are stable
   useEffect(() => {
     const root = rootRef.current;
     const stage = stageRef.current;
@@ -338,10 +353,11 @@ export function Liftoff() {
 
     const tick = (dt: number) => {
       const now = partRef.current;
+      const mode = modeRef.current;
       // The clocks stop for a press held on the picture, and for Pause.
-      const isHeld = heldRef.current || frozenRef.current;
+      const isHeld = heldRef.current || mode === "pause";
       if (!isHeld) animRef.current += dt;
-      const advancing = ready && playingRef.current && !isReduced && !isHeld && half && pageVisible;
+      const advancing = ready && !isReduced && !isHeld && now < LAST && half && pageVisible;
       // Back at the start, the first part's time begins once the box is whole again.
       if (advancing && !(now === 0 && pressure.rewinding)) storyRef.current += dt;
 
@@ -350,12 +366,13 @@ export function Liftoff() {
       pressure.step(dt, now >= 1, isHeld || !ready);
       sky = pressure.sky;
 
-      // The layers come up, or go back down.
+      // The layers come up, or go back down, and stop where they are while
+      // the clocks do.
       const layer = PARTS[now].layer;
       for (let l = 1; l <= LAYERS; l++) {
         const to = layer >= l ? 1 : 0;
         if (isReduced) ins[l] = to;
-        else if (ins[l] !== to) {
+        else if (!isHeld && ins[l] !== to) {
           const d = dt / WIPE_MS;
           ins[l] = to ? Math.min(1, ins[l] + d) : Math.max(0, ins[l] - d);
         }
@@ -417,7 +434,12 @@ export function Liftoff() {
         groundAt,
       });
 
-      if (advancing && ms && fill >= 1 && now < LAST) open(now + 1);
+      // At the end of a part the story moves on, or, once the reader has
+      // taken the controls, stops there until Play.
+      if (advancing && ms && fill >= 1) {
+        if (mode === "play") open(now + 1);
+        else setMode("pause");
+      }
     };
 
     // One loop drives everything. With reduced motion it draws a frame when
@@ -565,7 +587,7 @@ export function Liftoff() {
   };
 
   const replay = () => {
-    setPaused(false);
+    setMode("play");
     open(0);
   };
 
@@ -811,9 +833,9 @@ export function Liftoff() {
               type="button"
               className={s.btn}
               onClick={toggle}
-              aria-label={paused ? "Play" : "Pause"}
+              aria-label={mode === "pause" ? "Play" : "Pause"}
             >
-              <Sign kind={paused ? "play" : "pause"} />
+              <Sign kind={mode === "pause" ? "play" : "pause"} />
             </button>
           )}
           {part === LAST ? (
