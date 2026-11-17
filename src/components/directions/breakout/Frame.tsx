@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { Mark } from "@/components/site/Mark";
+import { Menu } from "@/components/site/Menu";
 import { ThemeSwitch, ThemeToggle } from "@/components/site/ThemeToggle";
 import { MAIN_LINKS } from "@/lib/nav";
 import { site } from "@/lib/site";
@@ -28,7 +29,8 @@ export function Grid() {
 // anything passed in sits along its bottom edge. On a narrow screen the links
 // fold into a menu. `toggle` adds the day and night switch, for a page that
 // has a night to switch to: Liftoff does, Breakout doesn't. On a narrow
-// screen the switch goes into the menu too.
+// screen the switch goes into the menu too, and the menu unrolls from the
+// head's rule as on the other pages.
 export function Head({
   href,
   toggle,
@@ -59,7 +61,7 @@ export function Head({
           <ThemeToggle />
         </span>
       ) : null}
-      <details className={s.menu}>
+      <Menu className={s.menu}>
         <summary>
           <span className={s.open}>Menu</span>
           <span className={s.shut}>Close</span>
@@ -74,7 +76,7 @@ export function Head({
           </nav>
           {toggle ? <ThemeSwitch className={s.switch} /> : null}
         </div>
-      </details>
+      </Menu>
       {children}
     </header>
   );

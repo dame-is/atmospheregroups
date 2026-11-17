@@ -2,27 +2,21 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef } from "react";
 import { MAIN_LINKS } from "@/lib/nav";
 import { site } from "@/lib/site";
 import s from "./head.module.css";
 import { Mark } from "./Mark";
+import { Menu } from "./Menu";
 import { ThemeSwitch, ThemeToggle } from "./ThemeToggle";
 
 // The running head, as on the landing page: a strip of paper over the top of
 // every page, ruled off underneath like a printed manual's. The section
 // you're in is marked by a piece of the rule in signal orange, the way
 // Liftoff's bar fills. On a phone the links fold into a menu, and the day and
-// night switch goes in with them.
+// night switch goes in with them. The menu unrolls from the head's rule and
+// rolls back up into it (Menu.tsx).
 export function Head() {
   const pathname = usePathname();
-  const menu = useRef<HTMLDetailsElement>(null);
-
-  // Close the phone menu after navigating.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: runs on route change
-  useEffect(() => {
-    if (menu.current) menu.current.open = false;
-  }, [pathname]);
 
   const current = (href: string) =>
     pathname === href || pathname.startsWith(href) ? ("page" as const) : undefined;
@@ -48,7 +42,7 @@ export function Head() {
 
       <div className={s.end}>
         <ThemeToggle />
-        <details className={s.menu} ref={menu}>
+        <Menu className={s.menu}>
           <summary>
             <span className={s.open}>Menu</span>
             <span className={s.shut}>Close</span>
@@ -66,7 +60,7 @@ export function Head() {
             </nav>
             <ThemeSwitch className={s.switch} />
           </div>
-        </details>
+        </Menu>
       </div>
       {reading ? <span className={s.read} aria-hidden="true" /> : null}
     </header>
