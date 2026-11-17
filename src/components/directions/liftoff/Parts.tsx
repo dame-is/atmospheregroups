@@ -411,7 +411,6 @@ export function Move() {
             </span>
             <span className={s.hostName}>{host.name}</span>
             <span className={s.hostAt}>{host.at}</span>
-            <span className={s.hostNote}>{host.note}</span>
           </div>
         ))}
       </div>

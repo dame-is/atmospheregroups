@@ -549,31 +549,18 @@ main.root {
     "wght" 700;
 }
 
-.hostAt,
-.hostNote {
+.hostAt {
   color: color-mix(in srgb, var(--on-color) 80%, transparent);
 }
 
-.hostNote {
-  margin-top: 6px;
-  max-width: 30ch;
-  text-wrap: pretty;
-}
-
-.host:first-child .hostNote {
-  opacity: var(--left);
-}
-
-.host:last-child .hostNote {
-  opacity: var(--land);
-}
-
+/* The statement, and the note beside it on a wide screen, stand well clear
+   of the hosts' names. */
 .moveType {
   /* "Keep everyone." is the wide line, 10.27em at full stretch. */
   --fs: min(calc((100cqw - 2 * var(--m)) * 8 / 12 / 10.4), 13cqh);
   grid-column: 1 / span 8;
   grid-row: 2;
-  margin: 0;
+  margin: clamp(14px, 3cqh, 30px) 0 0;
   /* Room for the y of everyone, which hangs below the line. */
   padding-bottom: 0.2em;
   display: grid;
@@ -607,6 +594,7 @@ main.root {
   grid-row: 2;
   align-self: start;
   max-width: 30ch;
+  margin-top: clamp(14px, 3cqh, 30px);
 }
 
 /* ------------------------------------------------ part six: the doors */
@@ -893,6 +881,7 @@ main.root {
   .move .note {
     grid-column: 1 / span 4;
     grid-row: 3;
+    margin-top: 0;
   }
 
   .reveal {
@@ -1126,7 +1115,6 @@ main.root {
     .sub,
     .note,
     .move .note,
-    .hostNote,
     .reveal {
       display: none;
     }

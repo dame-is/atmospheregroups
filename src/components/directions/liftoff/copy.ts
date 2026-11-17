@@ -46,12 +46,8 @@ export const MOVE = {
   lines: ["Change hosts", "Keep everyone"],
   note: "A host is the service that keeps a group online. A group can move to another one and take its members, roles and rules. Not every host supports moving yet.",
   hosts: [
-    {
-      name: "Host A",
-      at: "host-a.example",
-      note: "Join requests and the moderation queue stay here.",
-    },
-    { name: "Host B", at: "host-b.example", note: "Its members, roles and rules arrive with it." },
+    { name: "Host A", at: "host-a.example" },
+    { name: "Host B", at: "host-b.example" },
   ],
   // Left on the first host's plot once the group has gone.
   left: ["Join requests", "Moderation queue"],
