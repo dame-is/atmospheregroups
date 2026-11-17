@@ -335,8 +335,9 @@ Off the landing page the site moves in a few small ways, each taken from the lan
 story. All of them stand still when the reader has asked for reduced motion, and none needs
 a server.
 
-- **The mark** (`src/components/site/mark.module.css`): the orange square steps out of its
-  box as a page arrives, and slips in and out when you point at the name.
+- **The mark** (`src/components/site/mark.module.css`): the cloud's three sheets rise into
+  place one after another as a page arrives, and lift apart a little when you point at the
+  name.
 - **Titles** (`src/components/motion/Breath.tsx`, `.breath` in `src/app/site.css`): a page's
   title arrives narrow and opens to its width, a word at a time, without moving any line.
 - **Between parts of the site** (`src/components/motion/Horizon.tsx`): the sky opens up and

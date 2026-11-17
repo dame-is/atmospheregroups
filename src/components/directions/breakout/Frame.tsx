@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { Mark } from "@/components/site/Mark";
 import { ThemeToggle } from "@/components/site/ThemeToggle";
 import { MAIN_LINKS } from "@/lib/nav";
 import { site } from "@/lib/site";
@@ -42,7 +43,7 @@ export function Head({
         Skip to content
       </a>
       <Link href={href} className={s.brand}>
-        <span className={s.mark} aria-hidden="true" />
+        <Mark />
         {site.name}
       </Link>
       <Link href="/docs/status/" className={s.tag}>

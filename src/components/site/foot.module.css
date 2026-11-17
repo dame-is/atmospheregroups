@@ -42,6 +42,8 @@
 }
 
 .about .brand {
+  /* The mark's sheets are mixed into the foot's ink, not the paper. */
+  --mark-ground: var(--foot-ink);
   display: inline-flex;
   align-items: center;
   gap: 9px;

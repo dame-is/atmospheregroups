@@ -1,9 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="-1.5 -3.5 20 20">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-0.32 -4.32 24.64 24.64">
   <title>Atmospheric Groups</title>
   <style>
-    .box { fill: #121211 }
-    @media (prefers-color-scheme: dark) { .box { fill: #eeebe3 } }
+    .i{fill:#121211}.k{fill:#2a5cf0}.t1{fill:#93928d}.t2{fill:#555451}
+    @media (prefers-color-scheme: dark) { .i{fill:#eeebe3}.k{fill:#2550d8}.t1{fill:#6b6c72}.t2{fill:#aaa9a8} }
   </style>
-  <path class="box" d="M0 0H13L10 3H3V10H10L13 13H0Z"/>
-  <path fill="#f4511e" d="M12 4h5v5h-5z"/>
+  <circle class="t1" cx="5" cy="11" r="4"/><circle class="t1" cx="11" cy="7" r="6"/><circle class="t1" cx="18" cy="10" r="5"/><rect class="t1" x="5" y="11" width="13" height="4"/><circle class="t2" cx="5.22" cy="12.04" r="2.96"/><circle class="t2" cx="9.66" cy="9.08" r="4.44"/><circle class="t2" cx="14.84" cy="11.3" r="3.7"/><rect class="t2" x="5.22" y="12.04" width="9.62" height="2.96"/><circle class="i" cx="11.9" cy="13" r="2"/><circle class="i" cx="14.9" cy="11" r="3"/><circle class="i" cx="18.4" cy="12.5" r="2.5"/><rect class="i" x="11.9" y="13" width="6.5" height="2"/><circle class="k" cx="14.9" cy="11.4" r="1.5"/>
 </svg>
