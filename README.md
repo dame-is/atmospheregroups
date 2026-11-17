@@ -174,25 +174,40 @@ through what's left of the squeeze first.
 After that the other groups step back and Overdue Book Club carries on alone: held still
 under "No more starting over.", with a note on each thing its account holds pointing at the
 sheet that stands for it, and a dashed line round the cloud for its rules; riding along the
-band of app names in "Surf the web, together."; and beside the numbers, with the apps going
-round it as they do in Orbit. A sheet swells a little as its note comes on, and again as its
-number lands. A cloud is drawn by what's behind it: ink on paper, its group's color on the
-opening's sky, and paper on the sky and the field of the later parts. So as one part comes
-up over another a cloud changes where the edge crosses it, and so do the controls and the
-parts' names. The story stops on the two doors, with the standard's links and the controls
-on the paper under them, and the page goes on to Breakout's ending.
+band of app names in "Surf the web, together."; and in the fifth part, "Change hosts. Keep
+everyone.", moving to another host, as in Orbit's fourth chapter. Two made-up hosts' plots of
+ground stand on one line. The cloud stands on the first, lifts off, goes up before it goes
+across, and lands on the second with a little hop, its shadow on the ground under it. What
+the proposal says stays with the old host, join requests and the moderation queue, is left on
+its plot as two notices like FriendCorp's, and the statement comes in a line at a time, the
+first as the group leaves and the second as it lands. A sheet swells a little as its note
+comes on, and all three as the cloud lands. A cloud is drawn by what's behind it: ink on
+paper, its group's color on the opening's sky, and paper on the sky and the field of the
+later parts. So as one part comes up over another a cloud changes where the edge crosses it,
+and so do the controls and the parts' names. The story stops on the two doors, with the
+standard's links and the controls on the paper under them.
+
+Under the story the page goes on to the same group in one app after another (`Every.tsx`),
+Flight's idea in Liftoff's look. The book club's cloud stays put in the sky, drawn as SVG from
+the same shape as on the canvas (`cloudPaths` in `clouds.ts`), while made-up apps on `.example`
+domains stand on the horizon under it: a reading app, a calendar, a chat app and a photos app.
+Each draws the group its own way, with the same picture, name and 214 members, and a line of
+the signal orange runs from the cloud's account to the group's picture in the app in front.
+One app sinks into the field and the next comes up out of it, so nothing crosses the group. It
+plays while it's in view, with a bar under each app's name that fills as it plays; picking an
+app stops it there, and Play starts it again. Then come the projects and Breakout's ending.
 
 A cloud's sheets aren't stuck together. The two in front sway a little, trail behind when
 the cloud moves and lean toward a mouse over the picture, and each sheet gets a touch bigger
 and smaller in its own time, so a cloud has some depth to it.
 
 Most of Liftoff's wording is borrowed. Its first two parts say what Orbit's first two chapters
-say, its statements and doors are Breakout's, and the note under the numbers is the title of
-Orbit's third chapter, so a line changed in `breakout/copy.ts` or `orbit/data.ts` changes here
-too. The names on the box and its own small print are Breakout's as well (`BOX` in
-`breakout/copy.ts`). What Liftoff adds is what FriendCorp does to the box: the lines of small
-print and the notices in `liftoff/copy.ts`, which are drafts. It also uses Breakout's frame and
-typeface, and Orbit's groups and app icons (`orbit/glyph.ts`). On a phone each door has an
+say, and its statements and doors are Breakout's, so a line changed in `breakout/copy.ts` or
+`orbit/data.ts` changes here too. The names on the box and its own small print are Breakout's
+as well (`BOX` in `breakout/copy.ts`). What Liftoff adds is what FriendCorp does to the box (the
+lines of small print and the notices), the fifth part's statement, hosts and note, and the
+wording of the section on apps under the story, all in `liftoff/copy.ts` and all drafts. It
+also uses Breakout's frame and typeface, and Orbit's groups. On a phone each door has an
 arrow in its corner in place of "Read more", with its line over its name. On a touch screen
 that line is always showing, so the page measures whether each door has the room for it, and
 where one hasn't, both doors are down to their names. On a short phone the sentence under each

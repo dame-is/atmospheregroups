@@ -5,7 +5,8 @@
 // the middle one its roles, and the front one, with a ringed dot on it, its
 // account. Here they act out Breakout's statements. When the box bursts they
 // rise out of it, one after another, and float in the sky. Then the book club
-// holds still, rides along the band of apps, and has the apps go round it.
+// holds still, rides along the band of apps, and moves from one host's plot of
+// ground to another's.
 //
 // The sheets are not stuck together. The two in front sway a little on their
 // own, trail behind when the cloud moves, and lean toward a mouse over the
@@ -14,8 +15,7 @@
 // No libraries. The page runs the clock and calls step(); this only knows
 // where every cloud should be and draws it.
 
-import { APPS, GROUPS } from "../orbit/data";
-import { glyph } from "../orbit/glyph";
+import { GROUPS } from "../orbit/data";
 
 export interface Rect {
   x: number;
@@ -34,9 +34,15 @@ export interface Places {
   hold: Rect;
   /** The room over the band of apps, which the book club rides along. */
   ride: Rect;
-  /** Where the book club sits while the apps go round it. */
-  orbit: Rect;
+  /** Moving day: the room the book club travels through, and the two hosts'
+   *  plots it stands on, the one it leaves and the one it lands on. */
+  move: { room: Rect; from: Rect; to: Rect };
 }
+
+// Moving day, as shares of the part's own play: when the book club leaves
+// the first plot and how long the trip takes. Liftoff.tsx times what's left
+// behind and the landing by them too.
+export const TRIP = { start: 0.16, length: 0.5 } as const;
 
 // What is behind a point of the picture, which says how a cloud there is
 // drawn. Paper takes ink. The opening's sky and field take the groups' own
@@ -146,16 +152,6 @@ interface Group {
   sy: number;
 }
 
-interface Sat {
-  name: string;
-  kind: (typeof APPS)[number]["glyph"];
-  th: number;
-  tilt: number;
-  x: number;
-  y: number;
-  arr: number;
-}
-
 const TAU = Math.PI * 2;
 
 // Breakout's ink, paper and signal, and three more for the groups once
@@ -199,11 +195,10 @@ const SHEETS = [
 const FADE = [0.58, 0.3] as const;
 // How much of a cloud's lean each of the two takes: the front one all of it.
 const LEAN = [0.45, 1] as const;
-// How much a sheet swells as its note or its number lands, and a cloud at rest.
+// How much a sheet swells as its note lands, or as the cloud lands on its new
+// host, and a cloud at rest.
 const SWELL = 0.07;
 const REST = [0, 0, 0];
-// How far out from a cloud the nearest app goes round, in half its width.
-const REACH = 1.15;
 
 const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
@@ -366,6 +361,60 @@ function shapeOf(pick: number): Shape {
   return shape;
 }
 
+// One of the clouds as SVG, for a picture drawn outside the canvas (the
+// landing page's section on apps, Every.tsx): its three sheets, back to
+// front, as paths round the middle of the cloud in a box `w` by `h`, and
+// where its account is, with the radius of the ring round it. Drawn still,
+// with no breathing and no lean.
+export function cloudPaths(pick = 0) {
+  const shape = shapeOf(pick);
+  const unit = 100;
+  const { lobes, cx, cy } = shape;
+  const circles = lobes.map((l) => ({
+    x: (l.x - cx) * unit,
+    y: (-l.r * l.lift - cy) * unit,
+    r: l.r * unit,
+  }));
+  const arcs: Arc[] = [];
+  let start = Math.PI / 2;
+  circles.forEach((c, i) => {
+    let end = Math.PI / 2;
+    let next = 0;
+    if (i < circles.length - 1) {
+      const p = upper(c, circles[i + 1]);
+      end = Math.atan2(p.y - c.y, p.x - c.x);
+      next = Math.atan2(p.y - circles[i + 1].y, p.x - circles[i + 1].x);
+    }
+    arcs.push({ x: c.x, y: c.y, r: c.r, a0: start, a1: end });
+    start = next;
+  });
+  const base = -cy * unit;
+  const w = shape.hw * 2 * unit;
+  const h = shape.hh * 2 * unit;
+  const n = (v: number) => v.toFixed(2);
+  // As trace() draws it: shrunk by `k` toward the base and moved `dx` across.
+  const path = (k: number, dx: number) => {
+    const dy = base * (1 - k);
+    let d = `M${n(arcs[0].x * k + dx)} ${n(base)}`;
+    for (const q of arcs) {
+      const x = q.x * k + dx;
+      const y = q.y * k + dy;
+      const r = q.r * k;
+      const sweep = (q.a1 <= q.a0 ? q.a1 + TAU : q.a1) - q.a0;
+      d += `L${n(x + r * Math.cos(q.a0))} ${n(y + r * Math.sin(q.a0))}`;
+      d += `A${n(r)} ${n(r)} 0 ${sweep > Math.PI ? 1 : 0} 1 ${n(x + r * Math.cos(q.a1))} ${n(y + r * Math.sin(q.a1))}`;
+    }
+    return `${d}Z`;
+  };
+  const front = SHEETS[1];
+  return {
+    w,
+    h,
+    sheets: [path(1, 0), path(SHEETS[0].k, SHEETS[0].dx * w), path(front.k, front.dx * w)] as const,
+    account: { x: front.dx * w, y: (h / 2) * (1 - front.k), r: w * 0.045 },
+  };
+}
+
 // A cloud's outline at a scale, measured from the middle of the cloud: the
 // arc of each lobe between where it crosses its neighbors, pushed out by
 // `pad`. The lobes breathe a little with the time.
@@ -432,7 +481,6 @@ export class Clouds {
   private big = 1;
   private built = "";
   private groups: Group[] = [];
-  private sats: Sat[] = [];
   private P: Places | null = null;
   // How big the clouds are drawn in the sky, to make use of its room, and
   // whether there's the room for all their names or only the book club's.
@@ -442,8 +490,8 @@ export class Clouds {
   // Seconds since the clouds started to leave the box.
   private since = 0;
   // How much of each scene's own drawing shows: the names in the sky, the
-  // notes on the account, the line down to the band, the apps going round.
-  private v = { sky: 0, hold: 0, ride: 0, orbit: 0 };
+  // notes on the account, the line down to the band, the shadow on the ground.
+  private v = { sky: 0, hold: 0, ride: 0, move: 0 };
   // How far each sheet of the book club's cloud is swollen: the back one for
   // its members, the middle one for its roles, the front one for its account.
   private swell = [0, 0, 0];
@@ -533,15 +581,6 @@ export class Clouds {
         sy: 0,
       };
     });
-    this.sats = APPS.filter((a) => !a.late).map((a, i) => ({
-      name: a.name,
-      kind: a.glyph,
-      th: 0.5 + (i * TAU) / 5,
-      tilt: -0.42 + i * 0.2,
-      x: 0,
-      y: 0,
-      arr: 0,
-    }));
   }
 
   // ----------------------------------------------------------------- layout
@@ -633,28 +672,6 @@ export class Clouds {
     return { fits, at: at.map((p, i) => ({ x: p.x, y: p.y - boxes[i].drop })) };
   }
 
-  // How far out the apps go round the book club: each orbit a little wider
-  // than the last, the nearest clear of the cloud.
-  private orbitOf(i: number, reach: number) {
-    const ra = reach * (1.3 + i * 0.3);
-    return { ra, rb: ra * (0.64 + i * 0.045) };
-  }
-
-  private reach(g: Group) {
-    return g.hw * g.s * REACH + (this.small ? 8 : 14);
-  }
-
-  // The book club with the apps going round it: as big as its room allows.
-  // The widest orbit reaches 2.44 of `reach` to either side and 2.12 up and
-  // down, and the apps and their names need room beyond that.
-  private orbitFit(room: Rect) {
-    const g = this.groups[0];
-    const chip = this.small ? 11 : 15 * Math.min(this.big, 1.3);
-    const names = this.small ? 4 : 92 * Math.min(this.big, 1.25);
-    const most = Math.min((room.w / 2 - names - chip) / 2.44, (room.h / 2 - chip - 4) / 2.12);
-    return clamp((most - (this.small ? 8 : 14)) / (g.hw * REACH), 0.5, this.small ? 1.6 : 1.75);
-  }
-
   // Where the account is on a cloud: in the middle of its front sheet,
   // wherever that has leaned to.
   private account(g: Group) {
@@ -679,6 +696,16 @@ export class Clouds {
     return lerp(0.1, 0.9, smooth(0, 1, story));
   }
 
+  // How far along its trip to the new host the book club is, 0 to 1, and how
+  // far through the hop it gives as it lands.
+  private tripAt(play: number) {
+    return clamp((play - TRIP.start) / TRIP.length);
+  }
+
+  private hopAt(play: number) {
+    return clamp((play - TRIP.start - TRIP.length) / 0.09);
+  }
+
   step(dt: number, b: Beat) {
     const P = this.P;
     if (!P || !this.W || !this.groups.length) return;
@@ -697,22 +724,14 @@ export class Clouds {
     this.toward = ease(this.toward, this.pointer, 3.5);
     v.hold = ease(v.hold, scene === 2 ? 1 : 0, 4);
     v.ride = ease(v.ride, scene === 3 ? 1 : 0, 4);
-    v.orbit = ease(v.orbit, scene === 4 ? 1 : 0, 4);
+    v.move = ease(v.move, scene === 4 ? 1 : 0, 4);
 
     // Each sheet of the book club's cloud swells a little as the note that
-    // names it comes on, and again as its number lands.
-    this.swell[0] = Math.max(
-      v.hold * bump(this.tick(1, b.play)),
-      v.orbit * bump(this.row(2, b.play)),
-    );
-    this.swell[1] = Math.max(
-      v.hold * bump(this.tick(2, b.play)),
-      v.orbit * bump(this.row(1, b.play)),
-    );
-    this.swell[2] = Math.max(
-      v.hold * bump(this.tick(0, b.play)),
-      v.orbit * bump(this.row(0, b.play)),
-    );
+    // names it comes on, and all three as it lands on its new host.
+    const landed = v.move * bump(this.hopAt(b.play));
+    this.swell[0] = Math.max(v.hold * bump(this.tick(1, b.play)), landed);
+    this.swell[1] = Math.max(v.hold * bump(this.tick(2, b.play)), landed);
+    this.swell[2] = Math.max(v.hold * bump(this.tick(0, b.play)), landed);
 
     // Clouds. Shut in, they wait in the upper part of the box.
     const boxX = P.box.x + P.box.w / 2;
@@ -744,9 +763,22 @@ export class Clouds {
           tx = lerp(P.ride.x + g.hw * s + 6, P.ride.x + P.ride.w - g.hw * s - 6, u);
           ty = P.ride.y + P.ride.h - tether - g.hh * s + bob;
         } else {
-          s = this.orbitFit(P.orbit);
-          tx = P.orbit.x + P.orbit.w / 2 - (this.small ? 0 : 30);
-          ty = P.orbit.y + P.orbit.h / 2;
+          // Moving day: standing on the first host's plot, then up, across
+          // and down onto the second's. It goes up before it goes across and
+          // comes down after, and gives a little hop as it lands.
+          const { room, from, to } = P.move;
+          const wide = (Math.min(from.w, to.w) * (this.small ? 0.84 : 0.6)) / (g.hw * 2);
+          const high = (room.h * 0.4) / (g.hh * 2);
+          s = clamp(Math.min(wide, high), 0.5, this.small ? 1.8 : 2.1);
+          const u = snap ? 1 : this.tripAt(b.play);
+          const across = smooth(0.12, 0.88, u);
+          const ground = lerp(from.y, to.y, across);
+          // As high as the room over the plots allows, up to a few heights.
+          const peak = clamp(ground - room.y - g.hh * s * 2 - 8, 0, g.hh * s * 4.5);
+          const up = Math.sin(Math.PI * u) ** 0.6 * peak;
+          const hop = snap ? 0 : bump(this.hopAt(b.play)) * g.hh * s * 0.14;
+          tx = lerp(from.x + from.w / 2, to.x + to.w / 2, across);
+          ty = ground - g.hh * s - up - hop;
         }
       }
       const should = snap ? scene >= 1 : released && this.since >= g.delay;
@@ -802,7 +834,9 @@ export class Clouds {
           g.a = approach(g.a, a, 6, dt);
         }
       } else {
-        const rate = scene === 3 ? 5 : 2.8;
+        // On its trip to the new host it keeps close to its path.
+        const trip = scene === 4 && b.play > TRIP.start;
+        const rate = scene === 3 ? 5 : trip ? 9 : 2.8;
         g.age = LIFT;
         g.x = approach(g.x, tx, rate, dt);
         g.y = approach(g.y, ty, rate, dt);
@@ -825,24 +859,6 @@ export class Clouds {
       g.sink = clamp(-g.uy * 0.03, 0, g.hh * g.s * 0.18);
     });
 
-    // Apps: they arrive one by one once the last of the numbers lands.
-    const last = clamp((b.play - 0.66) / 0.3);
-    const g0 = this.groups[0];
-    const reach = this.reach(g0);
-    this.sats.forEach((sat, i) => {
-      const on = scene === 4 && (snap || last > i / this.sats.length + 0.02);
-      sat.arr = ease(sat.arr, on ? 1 : 0, 3);
-      if (!snap && !b.held) sat.th += 0.11 * dt;
-      const { ra, rb } = this.orbitOf(i, reach);
-      const far = sat.arr < 0.02 && !on ? 2.6 : 1;
-      const c = Math.cos(sat.th) * ra * far;
-      const d = Math.sin(sat.th) * rb * far;
-      const tx = g0.x + c * Math.cos(sat.tilt) - d * Math.sin(sat.tilt);
-      const ty = g0.y + c * Math.sin(sat.tilt) + d * Math.cos(sat.tilt);
-      sat.x = snap ? tx : approach(sat.x, tx, sat.arr > 0.6 ? 6 : 2.4, dt);
-      sat.y = snap ? ty : approach(sat.y, ty, sat.arr > 0.6 ? 6 : 2.4, dt);
-    });
-
     this.draw(b);
   }
 
@@ -860,28 +876,16 @@ export class Clouds {
     return clamp((w - 0.5 - k * 0.1) / 0.12);
   }
 
-  // How far each of the numbers has landed, as in the table beside it.
-  private row(k: number, play: number) {
-    const n = clamp((play - 0.04) / 0.86);
-    return clamp((n - k * 0.22) / 0.3);
-  }
-
   private draw(b: Beat) {
     const c = this.ctx;
     c.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
     c.clearRect(0, 0, this.W, this.H);
-    const g0 = this.groups[0];
-    const fg0 = this.inkAt(g0.y, b);
     // Whatever runs to the account goes in first, so it comes out from
-    // behind the cloud.
-    if (this.v.orbit > 0.01) {
-      this.drawOrbits(fg0);
-      this.drawLinks(fg0);
-    }
+    // behind the cloud, and the shadow goes under it.
     if (this.v.ride > 0.01) this.drawLine(b);
+    if (this.v.move > 0.01) this.drawShadow();
     // The book club last, over the others on their way out of the box.
     for (let i = this.groups.length - 1; i >= 0; i--) this.drawCloud(i, b);
-    if (this.v.orbit > 0.01) this.drawChips(fg0);
     if (this.v.sky > 0.01) this.drawNames();
     if (this.v.hold > 0.01) this.drawNotes(b);
     c.globalAlpha = 1;
@@ -1158,75 +1162,20 @@ export class Clouds {
     c.fill();
   }
 
-  private drawOrbits(fg: string) {
-    const c = this.ctx;
+  // Moving day: the book club's shadow on the ground, smaller and fainter
+  // the higher it goes. Both plots stand on one line.
+  private drawShadow() {
+    const P = this.P;
+    if (!P) return;
     const g = this.groups[0];
-    const reach = this.reach(g);
-    c.lineWidth = 1;
-    c.strokeStyle = fg;
-    this.sats.forEach((sat, i) => {
-      if (sat.arr < 0.02) return;
-      const { ra, rb } = this.orbitOf(i, reach);
-      c.globalAlpha = 0.3 * this.v.orbit * sat.arr;
-      c.setLineDash(i % 2 ? [2, 4] : []);
-      c.beginPath();
-      c.ellipse(g.x, g.y, ra, rb, sat.tilt, 0, TAU);
-      c.stroke();
-    });
-    c.setLineDash([]);
-  }
-
-  // Each app linked to the account, and the group's color running along the
-  // link both ways.
-  private drawLinks(fg: string) {
+    const ground = P.move.from.y;
+    const above = Math.max(0, ground - (g.y + g.hh * g.s));
+    const near = clamp(1 - above / (g.hh * g.s * 4));
     const c = this.ctx;
-    const hub = this.account(this.groups[0]);
-    this.sats.forEach((sat, i) => {
-      const a = sat.arr * this.v.orbit;
-      if (a < 0.02) return;
-      c.globalAlpha = 0.55 * a;
-      c.strokeStyle = fg;
-      c.lineWidth = 1;
-      c.beginPath();
-      c.moveTo(hub.x, hub.y);
-      c.lineTo(sat.x, sat.y);
-      c.stroke();
-      c.globalAlpha = a;
-      c.fillStyle = COLORS[SIGNAL];
-      c.beginPath();
-      for (let k = 0; k < 2; k++) {
-        let u = (this.t * 0.42 + i * 0.23 + k * 0.5) % 1;
-        if (k === 1) u = 1 - u;
-        const px = lerp(hub.x, sat.x, u);
-        const py = lerp(hub.y, sat.y, u);
-        c.moveTo(px + 2.4, py);
-        c.arc(px, py, 2.4, 0, TAU);
-      }
-      c.fill();
-    });
-  }
-
-  // The apps, drawn the way Orbit draws them.
-  private drawChips(fg: string) {
-    const c = this.ctx;
-    const g = this.groups[0];
-    const r = this.small ? 11 : 15 * Math.min(this.big, 1.3);
-    for (const sat of this.sats) {
-      const a = sat.arr * this.v.orbit;
-      if (a < 0.02) continue;
-      c.globalAlpha = a;
-      c.fillStyle = COLORS[PAPER];
-      c.beginPath();
-      c.arc(sat.x, sat.y, r, 0, TAU);
-      c.fill();
-      glyph(c, sat.kind, sat.x, sat.y, r);
-      if (this.small) continue;
-      this.font(13 * Math.min(this.big, 1.25), 520);
-      c.fillStyle = fg;
-      c.textBaseline = "middle";
-      const right = sat.x >= g.x;
-      c.textAlign = right ? "left" : "right";
-      c.fillText(sat.name, sat.x + (right ? r + 7 : -r - 7), sat.y + 0.5);
-    }
+    c.globalAlpha = this.v.move * g.a * (0.08 + 0.14 * near);
+    c.fillStyle = "#000";
+    c.beginPath();
+    c.ellipse(g.x, ground + 1, g.hw * g.s * (0.4 + 0.42 * near), this.small ? 3.5 : 5, 0, 0, TAU);
+    c.fill();
   }
 }
