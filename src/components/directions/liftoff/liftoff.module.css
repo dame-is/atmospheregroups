@@ -1,17 +1,18 @@
-/* Liftoff: Breakout's poster, playing like Orbit's stories. The tokens, the
-   grid and the running head are Breakout's (breakout.module.css). This file
-   lays out the one screen the story plays on: six parts on five layers, each
-   layer coming up over the one before, the clouds on a canvas over them all,
-   and the controls in the bottom corner. */
+/* Liftoff: Breakout's poster, opening like one of Orbit's stories. The
+   tokens, the grid and the running head are Breakout's (breakout.module.css).
+   This file lays out the opening, one screen with the box and what it opens
+   onto, the clouds on a canvas over it and the controls in the bottom corner,
+   and then the parts the page scrolls on to, a screen each (Parts.tsx). */
 
 /* By night the paper turns to the night sky and the ink to paper, as on the
    rest of the site (src/app/site.css). The sky and the field stay their
    colors, a little deeper, and what's written on them stays paper white.
    clouds.ts draws in the same colors. */
 main.root {
-  --fill: 0;
-  --on: 0;
-  --on-top: 0;
+  /* Where the controls sit, up from the bottom, and where the parts after
+     the opening leave room under their words: as far as the margin at the
+     sides, and never closer than 24px. */
+  --deck: max(var(--m), 24px);
   --paper: light-dark(#f1eee6, #0c1020);
   --paper-2: light-dark(#dcdad3, #1f2539);
   --ink: light-dark(#121211, #eeebe3);
@@ -24,124 +25,33 @@ main.root {
   --on-color: #f1eee6;
 }
 
-/* ----------------------------------------------------- the bar in the head */
-
-/* The head's bottom rule, cut into six. Each piece fills as its part plays. */
-.segs {
-  position: absolute;
-  left: var(--m);
-  right: var(--m);
-  bottom: -2px;
-  display: flex;
-  gap: 4px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  transition: opacity 0.25s ease;
-}
-
-.segs li {
-  flex: 1;
-  min-width: 0;
-}
-
-/* Taller than it looks, so it's an easy tap. */
-.seg {
-  all: unset;
-  position: relative;
-  display: block;
-  width: 100%;
-  padding-top: 14px;
-  cursor: pointer;
-}
-
-.track {
-  display: block;
-  height: 3px;
-  overflow: hidden;
-  background: var(--ink);
-}
-
-.fill {
-  display: block;
-  height: 100%;
-  background: var(--signal);
-  transform-origin: left;
-  transform: scaleX(0);
-}
-
-.seg[data-state="done"] .fill {
-  transform: scaleX(1);
-}
-
-.seg[data-state="now"] .fill {
-  transform: scaleX(var(--fill));
-}
-
-/* Each part's name hangs under its piece of the bar, over the picture: ink
-   on paper, paper on a color. */
-.segLabel {
-  position: absolute;
-  top: 100%;
-  left: 0;
-  right: 0;
-  padding: 9px 0 10px 1px;
-  overflow: hidden;
-  font-size: 12.5px;
-  line-height: 1;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-  color: color-mix(in oklab, var(--ink), var(--on-color) calc(var(--on-top) * 100%));
-  opacity: 0.7;
-  transition: opacity 0.2s ease;
-}
-
-.seg[data-state="now"] .segLabel {
-  opacity: 1;
-}
-
-@media (hover: hover) {
-  .seg:hover .segLabel {
-    opacity: 1;
-  }
-}
-
-.root .seg:focus-visible {
-  outline-offset: 4px;
-}
-
-/* While a hold pauses the story, the bar steps back. */
-.root[data-held] .segs {
-  opacity: 0.45;
-}
-
 /* ---------------------------------------------------------------- the stage */
 
-/* One screen. Its own height is what the type and the short-screen rules
-   below go by (cqh): a phone browser's bars come and go, and a very short
-   window gets a stage taller than itself. */
+/* The opening: one screen. Its own height is what the type and the
+   short-screen rules below go by (cqh): a phone browser's bars come and go,
+   and a very short window gets a stage taller than itself. --on is how far
+   the controls are on a color, which the script writes. */
 .stage {
-  /* Where the controls sit, up from the bottom: as far as the margin at the
-     sides, and never closer than 24px. */
-  --deck: max(var(--m), 24px);
+  --on: 0;
   position: relative;
   height: max(100svh, 560px);
   overflow: clip;
   container-type: size;
   background: var(--paper);
-  touch-action: pan-y;
 }
 
-/* A layer. --in is how far up it has come: the first is always there, and
-   each of the rest starts below the stage. */
-.slide {
-  position: absolute;
-  inset: 0;
+/* Each part after the opening is a screen of its own too, in the page's
+   ordinary flow, and its type goes by its own height in the same way. */
+.part {
+  position: relative;
   box-sizing: border-box;
+  height: max(100svh, 560px);
   overflow: clip;
-  transform: translateY(calc((1 - var(--in, 1)) * 100%));
+  container-type: size;
 }
 
+/* The clouds' canvas, over the opening and over each of the parts with a
+   cloud in it. */
 .clouds {
   position: absolute;
   z-index: 3;
@@ -149,23 +59,6 @@ main.root {
   width: 100%;
   height: 100%;
   pointer-events: none;
-}
-
-/* Tapping the picture moves the story: the left third back, the rest on. */
-.tap {
-  position: absolute;
-  z-index: 4;
-  inset: var(--head) 0 0;
-  display: grid;
-  grid-template-columns: 35% 65%;
-}
-
-.zone {
-  cursor: pointer;
-  user-select: none;
-  -webkit-user-select: none;
-  -webkit-touch-callout: none;
-  -webkit-tap-highlight-color: transparent;
 }
 
 /* ------------------------------------------------------------ the controls */
@@ -254,6 +147,10 @@ main.root {
 
   /* The sky takes what room is left over the box. The words go under it, in
      the ordinary flow, so the box always stands clear of them. */
+  position: absolute;
+  inset: 0;
+  box-sizing: border-box;
+  overflow: clip;
   display: grid;
   grid-template-rows: minmax(0, 1fr) auto auto;
   justify-items: center;
@@ -261,8 +158,29 @@ main.root {
   background: var(--paper);
 }
 
-/* Shut, the box stands in the middle of the room over the words, --lift up
-   from where the word will stand (the script measures it). As it bursts it
+/* For a reader who has seen the box burst before (seen.ts), the opening
+   shows the sky and the field with the box already gone until the script
+   takes over, and the words under the word come on once it has. */
+:global(html[data-liftoff-seen]) .open {
+  --stretch: 1;
+  --open: 1;
+  --light: 1;
+  --before: 0;
+  --inside: 0;
+}
+
+:global(html[data-liftoff-seen]) .stage {
+  --on: 1;
+}
+
+/* Its controls wait for the script too, which knows they're Play it again
+   and not Next. */
+:global(html[data-liftoff-seen]) .stage:not([data-live]) .deck {
+  visibility: hidden;
+}
+
+/* Shut, the box stands in the middle of the room between the head and the
+   words, --lift up from where the word will stand (the script measures it). As it bursts it
    comes down with the sky opening, and the word lands on the horizon. */
 .crate {
   grid-row: 2;
@@ -423,7 +341,7 @@ main.root {
   --b: 1;
   display: grid;
   grid-template-rows: minmax(0, 1fr);
-  /* Room under "together." for the controls, and the note beside them. */
+  /* Room under "together." for the note. */
   padding: calc(var(--head) + 52px) 0 calc(var(--deck) + 64px);
   background: var(--sky);
   color: var(--on-color);
@@ -684,7 +602,7 @@ main.root {
 /* ------------------------------------------------ part six: the doors */
 
 /* Breakout's two doors, the sky over the field. Under them, on paper, the
-   standard itself and the controls. */
+   standard itself. */
 .ways {
   display: flex;
   flex-direction: column;
@@ -694,7 +612,6 @@ main.root {
 
 .waysTitle {
   margin: 0;
-  /* Under the parts' names, where they show. */
   padding: clamp(34px, 5cqh, 46px) var(--m) clamp(12px, 2cqh, 18px);
   padding-left: calc(var(--m) + 6px);
   font-size: clamp(24px, 2.6cqw, 40px);
@@ -853,14 +770,14 @@ main.root {
   display: none;
 }
 
-/* The other two ways on, on the paper under the doors, beside the controls:
-   the docs, and the agent quick start, which copies a prompt for someone's
-   AI. The quick start is the one thing on the paper in signal mustard. Once
-   it has copied, it turns to ink and says so. */
+/* The other two ways on, on the paper under the doors: the docs, and the
+   agent quick start, which copies a prompt for someone's AI. The quick start
+   is the one thing on the paper in signal mustard. Once it has copied, it
+   turns to ink and says so. */
 .std {
   position: absolute;
   left: var(--m);
-  right: calc(var(--m) + 210px);
+  right: var(--m);
   bottom: var(--deck);
   display: flex;
   flex-wrap: wrap;
@@ -923,12 +840,7 @@ main.root {
 
 /* ----------------------------------------------------- narrower screens */
 
-/* The parts' names need the room. Below this the bar says where you are. */
 @media (max-width: 960px) {
-  .segLabel {
-    display: none;
-  }
-
   .title {
     grid-column: 1 / -1;
     font-size: clamp(26px, min(4.6cqw, 5.6cqh), 46px);
@@ -971,8 +883,6 @@ main.root {
   .move .note {
     grid-column: 1 / span 4;
     grid-row: 3;
-    /* As tall as the controls beside it. */
-    min-height: 44px;
   }
 
   .reveal {
@@ -980,23 +890,8 @@ main.root {
   }
 }
 
-/* On a touchscreen with the menu in the head, the bar only shows where you
-   are, and the strip of picture under the head doesn't move the story. A
-   finger aimed at the menu lands a little low as often as not, and it
-   shouldn't jump to the last part or skip ahead. The picture's sides, a
-   swipe, and Back and Next still move it; keyboards still have the bar. */
-@media (max-width: 960px) and (pointer: coarse) {
-  .segs {
-    pointer-events: none;
-  }
-
-  .tap {
-    top: calc(var(--head) + 28px);
-  }
-}
-
-/* Phones. The controls take the bottom row, from edge to edge, and each
-   part's words sit above them. */
+/* Phones. The opening's controls take the bottom row, from edge to edge,
+   and its words sit above them. */
 @media (max-width: 560px) {
   .stage {
     /* The row of controls and the gap over it. */
@@ -1007,7 +902,7 @@ main.root {
     left: var(--m);
   }
 
-  /* Back and Pause on the left, Next on the right. */
+  /* Pause and Next on the left, the way down on the right. */
   .deck > :last-child {
     margin-left: auto;
   }
@@ -1040,7 +935,6 @@ main.root {
   .lasting {
     grid-template-rows: auto minmax(0, 1fr);
     padding-top: calc(var(--head) + 30px);
-    padding-bottom: calc(var(--deck) + var(--row));
   }
 
   .lastingType {
@@ -1079,7 +973,7 @@ main.root {
 
   .surf {
     padding-top: calc(var(--head) + 30px);
-    padding-bottom: calc(var(--deck) + var(--row));
+    padding-bottom: var(--deck);
     grid-template-rows: minmax(0, 1fr) auto;
     row-gap: 18px;
   }
@@ -1114,7 +1008,6 @@ main.root {
 
   .move {
     padding-top: calc(var(--head) + 24px);
-    padding-bottom: calc(var(--deck) + var(--row));
     row-gap: 14px;
   }
 
@@ -1143,12 +1036,7 @@ main.root {
 
   .move .note {
     grid-column: 1 / -1;
-    min-height: 0;
     font-size: 16px;
-  }
-
-  .ways {
-    padding-bottom: calc(var(--deck) + var(--row) + 44px);
   }
 
   .waysTitle {
@@ -1199,11 +1087,9 @@ main.root {
     line-height: 0.86;
   }
 
-  /* The other ways on go over the controls, side by side across the
-     width, a little smaller so they keep to one line. */
+  /* The other ways on go side by side across the width, a little smaller
+     so they keep to one line. */
   .std {
-    right: var(--m);
-    bottom: calc(var(--deck) + var(--row) - 6px);
     flex-wrap: nowrap;
     font-size: 14px;
   }
@@ -1249,24 +1135,10 @@ main.root {
 
 /* --------------------------------------------- without scripts or motion */
 
-/* Without scripts nothing can play or be stepped through. So the layers
-   stand in the ordinary flow, a screen each, with the group already out. The
-   stage is as tall as they come to, so the type goes by the screen's height
-   in place of the stage's. */
+/* Without scripts the box can't burst, so the opening shows the group
+   already out, and the parts after it show their type played, without the
+   cloud. */
 @media (scripting: none) {
-  .stage {
-    height: auto;
-    overflow: visible;
-    container-type: inline-size;
-  }
-
-  .stage .slide {
-    position: relative;
-    inset: auto;
-    min-height: max(100svh, 560px);
-    transform: none;
-  }
-
   .open {
     --stretch: 1;
     --open: 1;
@@ -1275,17 +1147,13 @@ main.root {
     --cap: 1;
   }
 
-  .segs,
   .deck,
-  .tap,
   .clouds {
     display: none;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .segs,
-  .segLabel,
   .btn,
   .doors li,
   .word,

@@ -10,7 +10,8 @@
 // moment, and the clouds rise out of it (clouds.ts).
 //
 // Everything here is worked out from one clock, so the page can run it
-// forward, hold it, or wind it back. Box.tsx is the box itself, and
+// forward, hold it, wind it back, or start it just after the burst for a
+// reader who has seen it before (skip). Box.tsx is the box itself, and
 // box.module.css how it reads what this writes.
 
 import { NOTICES, SMALL_PRINT } from "./copy";
@@ -49,6 +50,10 @@ const STOP = 300;
 const BURST = 370;
 const RELEASE = 620;
 const END = 2500;
+// By then everything the burst threw is out of sight (`thrown`), the sky and
+// the field are open, and the words under the word haven't come on yet.
+// skip() starts here.
+const GONE = BURST + 720;
 // How fast the clock runs when it isn't keeping time: through what's left of
 // the squeeze when the story is moved on early, and back through the burst
 // and the squeeze when the story goes back to the start.
@@ -370,6 +375,16 @@ export class Pressure {
   }
 
   // ------------------------------------------------------------ the clock
+
+  // For a reader who has seen the box burst before (seen.ts): the clock set
+  // to just after the burst, with the box gone, the sky and the field open,
+  // and the clouds leaving. The page steps it on from there, opened.
+  skip() {
+    this.at = this.opts.shut + GONE;
+    this.over = 0;
+    this.back = false;
+    this.drawn = "";
+  }
 
   // Moves the opening on and draws it. `opened` is whether the story is past
   // its first part, and `held` whether the clocks are stopped.

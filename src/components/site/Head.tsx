@@ -13,11 +13,11 @@ import { ThemeSwitch, ThemeToggle } from "./ThemeToggle";
 
 // The running head, as on the landing page: a strip of paper over the top of
 // every page, ruled off underneath like a printed manual's. The section
-// you're in is marked by a piece of the rule in signal mustard, the way
-// Liftoff's bar fills. Beside the links, a button copies the agent quick start
-// (`prompt`, from src/content/prompts.ts). On a phone the links and the button
-// fold into a menu, and the day and night switch goes in with them. The menu
-// unrolls from the head's rule and rolls back up into it (Menu.tsx).
+// you're in is marked by a piece of the rule in signal mustard. Beside the
+// links, a button copies the agent quick start (`prompt`, from
+// src/content/prompts.ts). On a phone the links and the button fold into a
+// menu, and the day and night switch goes in with them. The menu unrolls from
+// the head's rule and rolls back up into it (Menu.tsx).
 export function Head({ prompt }: { prompt: string }) {
   const pathname = usePathname();
 
@@ -28,7 +28,7 @@ export function Head({ prompt }: { prompt: string }) {
       : undefined;
 
   // On the docs and the lexicon reference, the rule under the head fills as
-  // the page is read, the way Liftoff's bar fills as its story plays.
+  // the page is read.
   const reading = pathname.startsWith("/docs/") || pathname.startsWith("/reference/");
 
   return (

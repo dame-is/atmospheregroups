@@ -58,7 +58,7 @@ export const MOVE = {
 };
 export const MOVE_LINE = MOVE.lines.map((line) => `${line}.`).join(" ");
 
-// Under the story, before the projects: the same group in one app after
+// Under the doors, before the projects: the same group in one app after
 // another, while its cloud stays put over them (Every.tsx). The apps are made
 // up, each on its own .example domain, and so is everything in them. `says`
 // is what each one shows, read out for anyone who can't see it.

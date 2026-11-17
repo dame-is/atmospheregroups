@@ -7,14 +7,15 @@ import { cloudPaths } from "./clouds";
 import { EVERY } from "./copy";
 import e from "./every.module.css";
 
-// Under the story, before the projects: the same group in one app after
+// Under the doors, before the projects: the same group in one app after
 // another. It's Flight's idea (direction 3) in Liftoff's look. The book
-// club's cloud, the one the story follows, stays put in the sky, while the
+// club's cloud, the one the page follows, stays put in the sky, while the
 // apps change on the ground under it, each one standing on the horizon the
 // way the projects' pictures do. A line runs from the cloud's account to
 // wherever the app in front shows the group, as the line down to the band
-// does in the story's fourth part. Each app draws the group its own way, and
-// what doesn't change is the group: its picture, its name, its 214 members.
+// does in "Surf the web, together." (Parts.tsx). Each app draws the group its
+// own way, and what doesn't change is the group: its picture, its name, its
+// 214 members.
 //
 // It plays on its own while it's in view, an app every few seconds, with a
 // bar under each app's name that fills as it plays. Picking an app stops it
@@ -58,7 +59,7 @@ function rectIn(el: HTMLElement, root: HTMLElement) {
   return { x, y, w: el.offsetWidth, h: el.offsetHeight };
 }
 
-// The book club's cloud, as the story draws it: three sheets, the two in
+// The book club's cloud, as the parts above draw it: three sheets, the two in
 // front cut off where the back one ends, and its account.
 function Cloud() {
   const clip = useId();

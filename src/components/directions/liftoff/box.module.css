@@ -287,6 +287,14 @@
   }
 }
 
+/* For a reader who has seen the box burst before (seen.ts), the box is
+   already gone until the script has drawn it once (liftoff.module.css opens
+   the sky). After that the script has the box as it is, which lets Play it
+   again shut the group back in. */
+:global(html[data-liftoff-seen]) .box:not([data-live]) :is(.inside, .lid, .floor, .side) {
+  visibility: hidden;
+}
+
 /* Without scripts the box can't burst: the group is shown already out. */
 @media (scripting: none) {
   .inside,
