@@ -57,6 +57,16 @@ out. Served this way, Vercel does what any other static host will. Node comes fr
 `vercel.json` holds only that: no redirects or headers. It's the one file to drop when the
 site moves.
 
+Vercel sets `NEXT_DEPLOYMENT_ID` for its builds, and `next.config.ts` deletes it before
+Next reads it. With a deployment ID, Next expects an `x-nextjs-deployment-id` header on each
+page's data, which only a Next server sends. Served as static files, every link inside the
+site would then load a whole new page, and the change between parts of the site
+(`src/components/motion/Horizon.tsx`) would never get to open on the new page. Without it,
+Next compares the build ID written into the data, which still sends a tab left open across
+a deploy to the new build. A build with the ID left in has `?dpl=` on its script and
+stylesheet addresses, so that's the thing to look for if links start loading whole pages
+again.
+
 The build downloads the fonts from Google Fonts, so it needs network access. Vercel and
 Cloudflare builds have it.
 
