@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono, Instrument_Serif } from "next/font/google";
 import type { ReactNode } from "react";
+import { seenScript } from "@/components/directions/liftoff/seen";
 import { Horizon } from "@/components/motion/Horizon";
 import { themeScript } from "@/components/site/ThemeToggle";
 import { code, flex } from "@/lib/fonts";
@@ -57,6 +58,11 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       <head>
         {/* biome-ignore lint/security/noDangerouslySetInnerHtml: a fixed script with no user input */}
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+        {/* Before the first paint too: whether the landing page's box has burst
+            for this browser before (liftoff/seen.ts). Its own tag, since
+            themeScript comes from a client module and can only be passed on. */}
+        {/* biome-ignore lint/security/noDangerouslySetInnerHtml: a fixed script with no user input */}
+        <script dangerouslySetInnerHTML={{ __html: seenScript }} />
       </head>
       <body>
         {children}

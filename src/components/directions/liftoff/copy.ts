@@ -46,19 +46,15 @@ export const MOVE = {
   lines: ["Change hosts", "Keep everyone"],
   note: "A host is the service that keeps a group online. A group can move to another one and take its members, roles and rules. Not every host supports moving yet.",
   hosts: [
-    {
-      name: "Host A",
-      at: "host-a.example",
-      note: "Join requests and the moderation queue stay here.",
-    },
-    { name: "Host B", at: "host-b.example", note: "Its members, roles and rules arrive with it." },
+    { name: "Host A", at: "host-a.example" },
+    { name: "Host B", at: "host-b.example" },
   ],
   // Left on the first host's plot once the group has gone.
   left: ["Join requests", "Moderation queue"],
 };
 export const MOVE_LINE = MOVE.lines.map((line) => `${line}.`).join(" ");
 
-// Under the story, before the projects: the same group in one app after
+// Under the doors, before the projects: the same group in one app after
 // another, while its cloud stays put over them (Every.tsx). The apps are made
 // up, each on its own .example domain, and so is everything in them. `says`
 // is what each one shows, read out for anyone who can't see it.

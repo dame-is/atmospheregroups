@@ -145,25 +145,33 @@ groups. The friends and family page is still in `AUDIENCES`, and the first pass,
 Thread, Commons and Daylight still offer all three.
 
 Liftoff (`/`, and `/directions/liftoff/` among the directions;
-`src/components/directions/liftoff/`) is Breakout and Orbit as one page. It's the landing page,
-and its controls sit as far up from the bottom as the margin is in from the sides, since
-there's no switcher under them. From Breakout it takes the poster: FriendCorp's box with sky and field behind
+`src/components/directions/liftoff/`) is Breakout and Orbit as one page. It's the landing page.
+From Breakout it takes the poster: FriendCorp's box with sky and field behind
 it, one big statement to a screen, the grid, the type that moves along its width and weight,
-and the two doors. From Orbit it takes the way the page is read and who is in the picture. It plays
-on its own like a set of stories, in six parts. The head's bottom rule is cut into six
-pieces that fill as each part plays, with each part's name under its piece on wide screens.
-Tap or click the right of the picture to skip ahead and the left to go back, or hold to
-pause; Back, Pause and Next sit in the bottom corner. Pause stops everything in the picture
-where it is, as a hold does, until Play. Back and Next, the arrow keys and the bar play the
-part they land on and stop the story at its end, until Play. The button shows Pause while
-anything moves and Play once it's still. On a touchscreen with the menu in the head, the
-bar only shows where you are and the strip under the head takes no taps, so a tap meant for
-the menu doesn't move the story. Each part after the second comes up from the
-bottom over the one before, the way the next screen of Breakout would if the page scrolled
-itself.
+and the two doors. From Orbit it takes its opening, which plays on its own, and who is in the
+picture.
 
-The groups are in it, as clouds on one canvas over all six parts (`clouds.ts`), so they
-carry on from one statement to the next. Nobody is drawn one by one. Each cloud is three
+Only the opening plays on its own: one screen in two parts, the group shut in the box and
+then set free (`Liftoff.tsx`). It plays once and stays on the sky. Below it the page scrolls
+like any other, with nothing taking over the scroll: the four parts after the opening are
+sections in the page's ordinary flow, a screen each (`Parts.tsx`). Each of the first three
+plays once when most of it has scrolled into view, keeps moving for as long as the part was
+on screen when the whole page played as a set of stories, then slows to a stop. Its clock
+only runs while it's on screen, so it waits for anyone who scrolls away part way through, and
+a part that's already on screen or above it when the page loads is shown played. Pause, Next
+and a way down the page sit in the opening's bottom corner, as far up from the bottom as the
+margin is in from the sides. Pause stops everything in the picture where it is, until Play.
+Next bursts the box straight away; once it has burst, Next gives way to Play it again, which
+shuts the group back in and plays the opening from the start.
+
+The first time a browser comes to the page it opens on the box. Once it has seen the box burst
+it's remembered in localStorage (`liftoff/seen.ts`), and every visit after that opens on the
+sky and the field, with the box already gone and the clouds rising out of where it was. The
+root layout's inline script reads it before the first paint, so the shut box never shows
+for a moment first. Play it again still plays the whole opening.
+
+The groups are in it, as clouds drawn on a canvas (`clouds.ts`): all of them on one over the
+opening, and the book club alone on one over each of the parts after it. Nobody is drawn one by one. Each cloud is three
 sheets of cut paper standing on one base: the back sheet is the group's members, the middle
 one its roles, and the front one, with a ringed dot on it, its account. A bigger group is a
 bigger cloud.
@@ -178,17 +186,18 @@ rumbles, never the same way twice, and a side bulges here or there for a moment,
 and harder as the pressure builds. A small box, as on a phone or a tablet,
 hasn't the room for all of it: its floor shows only the newest lines, one or two on a phone,
 each new one pushing the oldest out under it, and the notices go round the edges of the box, so
-the word can still be read (`edge` in `liftoff/copy.ts`). When the story moves on, the frame
+the word can still be read (`edge` in `liftoff/copy.ts`). When the first part is over, the frame
 cracks, holds still for an instant and bursts into ten pieces, which are thrown off the screen
 with the small print and the notices. The sky and the field open out from the horizon in the
 same moment, which is where the page goes from black and white to color, and the word runs out
 to its full width. Then the clouds rise out of where the box was, one after another, in their
 groups' own colors, and float in the sky, each with its name under it (seven of them on a wide
-screen, five on a phone). All of it is worked out from one clock, so going back to the first
-part runs the burst backward and shuts the group in again, and skipping ahead early runs
-through what's left of the squeeze first.
+screen, five on a phone). All of it is worked out from one clock, so Play it again runs the
+burst backward and shuts the group in again, Next runs through what's left of the squeeze
+first, and a return visit starts the clock just after the burst.
 
-After that the other groups step back and Overdue Book Club carries on alone: held still
+In the parts after that Overdue Book Club carries on alone, coming down into its place as each
+one comes into view: held still
 under "No more starting over.", with a note on each thing its account holds pointing at the
 sheet that stands for it, and a dashed line round the cloud for its rules; riding along the
 band of app names in "Surf the web, together."; and in the fifth part, "Change hosts. Keep
@@ -200,11 +209,11 @@ its plot as two notices like FriendCorp's, and the statement comes in a line at 
 first as the group leaves and the second as it lands. A sheet swells a little as its note
 comes on, and all three as the cloud lands. A cloud is drawn by what's behind it: ink on
 paper, its group's color on the opening's sky, and paper on the sky and the field of the
-later parts. So as one part comes up over another a cloud changes where the edge crosses it,
-and so do the controls and the parts' names. The story stops on the two doors, with the
-standard's links and the controls on the paper under them.
+later parts. The controls in the opening go from ink to paper as the sky and the field open
+out under them. The last part is the two doors, with the standard's links on the paper
+under them.
 
-Under the story the page goes on to the same group in one app after another (`Every.tsx`),
+Under the doors the page goes on to the same group in one app after another (`Every.tsx`),
 Flight's idea in Liftoff's look. The book club's cloud stays put in the sky, drawn as SVG from
 the same shape as on the canvas (`cloudPaths` in `clouds.ts`), while made-up apps on `.example`
 domains stand on the horizon under it: a reading app, a calendar, a chat app and a photos app.
@@ -223,15 +232,16 @@ say, and its statements and doors are Breakout's, so a line changed in `breakout
 `orbit/data.ts` changes here too. The names on the box and its own small print are Breakout's
 as well (`BOX` in `breakout/copy.ts`). What Liftoff adds is what FriendCorp does to the box (the
 lines of small print and the notices), the fifth part's statement, hosts and note, and the
-wording of the section on apps under the story, all in `liftoff/copy.ts` and all drafts. It
+wording of the section on apps under the doors, all in `liftoff/copy.ts` and all drafts. It
 also uses Breakout's frame and typeface, and Orbit's groups. On a phone each door has an
 arrow in its corner in place of "Read more", with its line over its name. On a touch screen
 that line is always showing, so the page measures whether each door has the room for it, and
 where one hasn't, both doors are down to their names. On a short phone the sentence under each
-statement gives way too, so the picture keeps its room. With reduced motion it doesn't play by
-itself and nothing moves: the same controls step through six still pictures, the first of them
-the box at its worst, with all its small print and notices on it. Without scripts the six parts
-stand in the page one after another, with the group already out.
+statement gives way too, so the picture keeps its room. With reduced motion nothing plays by
+itself and nothing moves: the opening is the box at its worst, with all its small print and
+notices on it, until Next shows the group out, and each part after it is shown played and
+still. Without scripts the opening shows the group already out, and the parts after it their
+type, without the clouds.
 
 The directions follow one made-up group, Overdue Book Club (`src/content/groups.ts` says
 how to rename it). In Flight it has its own picture, a library book with a clock on it,

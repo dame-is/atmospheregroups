@@ -1,12 +1,13 @@
-// Liftoff's groups: clouds on one canvas laid over all the slides, so they
-// carry on from one statement to the next. They are Orbit's made-up groups,
-// and its apps. Nobody is drawn one by one. A group is a cloud of three
-// sheets of cut paper standing on one base: the back sheet is its members,
-// the middle one its roles, and the front one, with a ringed dot on it, its
-// account. Here they act out Breakout's statements. When the box bursts they
-// rise out of it, one after another, and float in the sky. Then the book club
-// holds still, rides along the band of apps, and moves from one host's plot of
-// ground to another's.
+// Liftoff's groups: clouds drawn on a canvas over the picture. They are
+// Orbit's made-up groups, and its apps. Nobody is drawn one by one. A group
+// is a cloud of three sheets of cut paper standing on one base: the back
+// sheet is its members, the middle one its roles, and the front one, with a
+// ringed dot on it, its account. Here they act out Breakout's statements. In
+// the opening, all of them on one canvas, they rise out of the box when it
+// bursts, one after another, and float in the sky. In each of the parts the
+// page scrolls on to (Parts.tsx) the book club is on its own canvas, alone:
+// it holds still, rides along the band of apps, and moves from one host's
+// plot of ground to another's.
 //
 // The sheets are not stuck together. The two in front sway a little on their
 // own, trail behind when the cloud moves, and lean toward a mouse over the
@@ -24,24 +25,26 @@ export interface Rect {
   h: number;
 }
 
-// Where things are on the stage, measured from the page.
+// Where things are on the canvas, measured from the page. Each canvas has
+// the places for the scenes it shows: the opening its box and sky, and each
+// part after it its own room.
 export interface Places {
   /** The box while it's shut. The clouds start inside it. */
-  box: Rect;
+  box?: Rect;
   /** The open sky over the word, once the groups are out. */
-  sky: Rect;
+  sky?: Rect;
   /** Where the book club sits under "No more starting over." */
-  hold: Rect;
+  hold?: Rect;
   /** The room over the band of apps, which the book club rides along. */
-  ride: Rect;
+  ride?: Rect;
   /** Moving day: the room the book club travels through, and the two hosts'
    *  plots it stands on, the one it leaves and the one it lands on. */
-  move: { room: Rect; from: Rect; to: Rect };
+  move?: { room: Rect; from: Rect; to: Rect };
 }
 
 // Moving day, as shares of the part's own play: when the book club leaves
-// the first plot and how long it takes to get to the second. Liftoff.tsx
-// times what's left behind and the landing by them too.
+// the first plot and how long it takes to get to the second. Parts.tsx times
+// what's left behind and the landing by them too.
 export const TRAVEL = { start: 0.16, length: 0.5 } as const;
 
 // What is behind a point of the picture, which says how a cloud there is
@@ -52,16 +55,20 @@ export const TRAVEL = { start: 0.16, length: 0.5 } as const;
 export type Ground = "paper" | "open" | "sky" | "field" | "none";
 
 export interface Beat {
-  /** The slide showing, from 0. */
+  /** The scene: 0 and 1 are the opening, shut and set free, and 2 to 4 the
+   *  parts after it, the book club held still, riding the band, and moving. */
   scene: number;
   /** Whether the box has burst and the clouds are out. */
   released: boolean;
-  /** How far the slide's own animation has run, 0 to 1. */
+  /** How far the scene's own animation has run, 0 to 1. */
   play: number;
-  /** How far through its time on screen the slide is, 0 to 1. */
+  /** How far through its time moving the scene is, 0 to 1. */
   story: number;
-  /** Whether the clocks are stopped, by a press held on the picture or by Pause. */
+  /** Whether the clocks are stopped, by Pause. */
   held: boolean;
+  /** How fast the clouds sway, breathe and bob, 1 at full speed. A part slows
+   *  it to 0 as it comes to rest. */
+  pace?: number;
   groundAt: (y: number) => Ground;
 }
 
@@ -69,7 +76,9 @@ interface Options {
   font: string;
   reduced: boolean;
   /** The four things the group's account holds, for the notes on it. */
-  notes: readonly string[];
+  notes?: readonly string[];
+  /** Only the book club, for a part of its own. */
+  single?: boolean;
 }
 
 // One bump of a cloud: where it is across, how big, and how high it rides.
@@ -621,6 +630,8 @@ export class Clouds {
   // 0.5, and how far the sheets have leaned toward it.
   private pointer = 0;
   private toward = 0;
+  // Whether the next step puts every cloud straight in its place (settle).
+  private jump = false;
 
   constructor(canvas: HTMLCanvasElement, opts: Options) {
     const ctx = canvas.getContext("2d");
@@ -659,12 +670,19 @@ export class Clouds {
     this.pointer = clamp(x, -0.5, 0.5);
   }
 
+  // The next step puts every cloud straight where it should be, with no
+  // trip there: for a part that's already played, or one that has come to
+  // rest and then been resized.
+  settle() {
+    this.jump = true;
+  }
+
   // ------------------------------------------------------------------ build
 
   private build(tier: string) {
     this.built = tier;
     const r = rng(23);
-    const picks = this.small ? NARROW : WIDE;
+    const picks = this.opts.single ? [0] : this.small ? NARROW : WIDE;
     const scale = this.small ? 0.62 : 1;
     const sp = this.small ? 7.2 : 9;
     this.groups = picks.map((pick, i) => {
@@ -710,7 +728,7 @@ export class Clouds {
   // The clouds' places in the sky, as big as it has the room for.
   private layout() {
     const P = this.P;
-    if (!P || !this.groups.length) return;
+    if (!P?.sky || !this.groups.length) return;
     const tall = P.sky.h > (this.small ? 190 : 210);
     this.named = tall || !this.small;
     let scale = this.small ? 1.5 : 1.4;
@@ -831,8 +849,12 @@ export class Clouds {
   step(dt: number, b: Beat) {
     const P = this.P;
     if (!P || !this.W || !this.groups.length) return;
-    const snap = this.opts.reduced;
-    if (!snap && !b.held) this.t += dt;
+    // With reduced motion nothing moves. Settled, the clouds go straight to
+    // their places this once.
+    const still = this.opts.reduced;
+    const snap = still || this.jump;
+    this.jump = false;
+    if (!snap && !b.held) this.t += dt * (b.pace ?? 1);
     const scene = b.scene;
 
     // The clouds leave the box once it has burst.
@@ -858,8 +880,9 @@ export class Clouds {
     this.swell[2] = Math.max(v.hold * bump(this.tick(0, b.play)), landed);
 
     // Clouds. Shut in, they wait in the upper part of the box.
-    const boxX = P.box.x + P.box.w / 2;
-    const boxY = P.box.y + P.box.h * 0.35;
+    const box = P.box ?? { x: this.W / 2, y: this.H / 2, w: 0, h: 0 };
+    const boxX = box.x + box.w / 2;
+    const boxY = box.y + box.h * 0.35;
     this.groups.forEach((g, i) => {
       let tx = g.sx;
       let ty = g.sy;
@@ -867,7 +890,7 @@ export class Clouds {
       let a = scene === 1 ? 1 : 0;
       if (i === 0 && scene >= 2) {
         a = scene < 5 ? 1 : 0;
-        if (scene === 2) {
+        if (scene === 2 && P.hold) {
           // The figure, the cloud and its notes, sits in the middle of its room.
           const notes = this.small ? 108 : 160;
           const pad = this.small ? 14 : 24;
@@ -876,17 +899,17 @@ export class Clouds {
           s = clamp(Math.min(wide, high), 0.5, this.small ? 2 : 2.1);
           tx = P.hold.x + Math.max(g.hw * s + pad, (P.hold.w - notes) / 2);
           ty = P.hold.y + P.hold.h / 2;
-        } else if (scene === 3) {
+        } else if (scene === 3 && P.ride) {
           // Over the band, with room under it for the line down to the app.
           const tether = TETHER[this.small ? 0 : 1];
           const high = (P.ride.h - tether - 12) / (g.hh * 2);
           const wide = (P.ride.w * 0.44) / (g.hw * 2);
           s = clamp(Math.min(wide, high), 0.5, 2.1);
-          const u = snap ? 0.5 : this.rideAt(b.story);
-          const bob = snap ? 0 : Math.sin(this.t * 1.7) * BOB;
+          const u = still ? 0.5 : this.rideAt(b.story);
+          const bob = still ? 0 : Math.sin(this.t * 1.7) * BOB;
           tx = lerp(P.ride.x + g.hw * s + 6, P.ride.x + P.ride.w - g.hw * s - 6, u);
           ty = P.ride.y + P.ride.h - tether - g.hh * s + bob;
-        } else {
+        } else if (scene === 4 && P.move) {
           // Moving day: standing on the first host's plot, then up, across
           // and down onto the second's. It goes up before it goes across and
           // comes down after, and gives a little hop as it lands.
@@ -894,13 +917,13 @@ export class Clouds {
           const wide = (Math.min(from.w, to.w) * (this.small ? 0.84 : 0.6)) / (g.hw * 2);
           const high = (room.h * 0.4) / (g.hh * 2);
           s = clamp(Math.min(wide, high), 0.5, this.small ? 1.8 : 2.1);
-          const u = snap ? 1 : this.tripAt(b.play);
+          const u = still ? 1 : this.tripAt(b.play);
           const across = smooth(0.12, 0.88, u);
           const ground = lerp(from.y, to.y, across);
           // As high as the room over the plots allows, up to a few heights.
           const peak = clamp(ground - room.y - g.hh * s * 2 - 8, 0, g.hh * s * 4.5);
           const up = Math.sin(Math.PI * u) ** 0.6 * peak;
-          const hop = snap ? 0 : bump(this.hopAt(b.play)) * g.hh * s * 0.14;
+          const hop = still ? 0 : bump(this.hopAt(b.play)) * g.hh * s * 0.14;
           tx = lerp(from.x + from.w / 2, to.x + to.w / 2, across);
           ty = ground - g.hh * s - up - hop;
         }
@@ -912,17 +935,33 @@ export class Clouds {
         g.y = ty;
         g.s = s;
         g.a = should ? a : 0;
+        g.age = LIFT;
+        g.lx = tx;
+        g.ly = ty;
+        g.ux = 0;
+        g.uy = 0;
         g.lean = 0;
         g.sink = 0;
         return;
       }
       if (b.held) return;
-      if (should && !g.out) {
+      if (should && !g.out && scene >= 2) {
+        // A part of its own: the book club comes down into its place from a
+        // little above it, as it comes into view.
+        g.out = true;
+        g.age = LIFT;
+        g.x = tx;
+        g.y = ty - g.hh * s * 0.5;
+        g.lx = g.x;
+        g.ly = g.y;
+        g.s = s * 0.9;
+        g.a = 0;
+      } else if (should && !g.out) {
         // Out of the burst box: small, from behind the top of the word.
         g.out = true;
         g.age = 0;
         g.fx = boxX + (g.sx - boxX) * 0.34;
-        g.fy = P.box.y + P.box.h * 0.22;
+        g.fy = box.y + box.h * 0.22;
         g.x = g.fx;
         g.y = g.fy;
         g.lx = g.x;
@@ -1147,7 +1186,7 @@ export class Clouds {
   private drawNotes(b: Beat) {
     const c = this.ctx;
     const g = this.groups[0];
-    const names = this.opts.notes;
+    const names = this.opts.notes ?? [];
     const width = g.hw * 2 * g.s;
     const back = outline(g, g.s, 0, this.t);
     const pad = (this.small ? 9 : 13) * (1 + (g.s - 1) * 0.4);
@@ -1264,7 +1303,7 @@ export class Clouds {
   private drawLine(b: Beat) {
     const c = this.ctx;
     const P = this.P;
-    if (!P) return;
+    if (!P?.ride) return;
     const g = this.groups[0];
     const a = this.v.ride * g.a;
     const x = this.account(g).x;
@@ -1312,7 +1351,7 @@ export class Clouds {
   // the higher it goes. Both plots stand on one line.
   private drawShadow() {
     const P = this.P;
-    if (!P) return;
+    if (!P?.move) return;
     const g = this.groups[0];
     const ground = P.move.from.y;
     const above = Math.max(0, ground - (g.y + g.hh * g.s));

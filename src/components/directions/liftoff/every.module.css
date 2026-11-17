@@ -78,7 +78,7 @@
   overflow: visible;
 }
 
-/* The cloud's sheets on the sky, as the story draws them: white, the back
+/* The cloud's sheets on the sky, as the parts above draw them: white, the back
    ones going off into the blue. */
 .back {
   fill: color-mix(in srgb, var(--on-color), var(--sky) 58%);
@@ -636,8 +636,8 @@
 
 /* ---------------------------------------------------- the row of apps */
 
-/* Each app's name over a bar that fills while it's up, as the story's parts
-   do, and the button that plays or pauses it. */
+/* Each app's name over a bar that fills while it's up, and the button that
+   plays or pauses it. */
 .switch {
   grid-column: 1 / -1;
   min-width: 0;
