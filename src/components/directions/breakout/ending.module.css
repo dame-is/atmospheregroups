@@ -97,7 +97,8 @@
   border-bottom: 1px solid var(--ink);
 }
 
-.links a {
+.links a,
+.links button {
   display: grid;
   grid-template-columns: repeat(var(--cols), 1fr);
   align-items: center;
@@ -105,6 +106,21 @@
   transition:
     background-color 0.25s ease,
     color 0.25s ease;
+}
+
+/* The agent quick start's row is a button that copies, laid out like the
+   links around it. */
+.links button {
+  box-sizing: border-box;
+  width: 100%;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
 }
 
 .label {
@@ -148,14 +164,27 @@
   transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
+/* The quick start's square is signal orange where the others' are drawn in
+   ink. */
+.links button .arrow {
+  border-color: var(--signal);
+  background: var(--signal);
+  color: #121211;
+}
+
 .links a:hover,
-.links a:focus-visible {
+.links a:focus-visible,
+.links button:hover,
+.links button:focus-visible,
+.links button[data-state] {
   background: var(--ink);
   color: var(--paper);
 }
 
 .links a:hover .label,
-.links a:focus-visible .label {
+.links a:focus-visible .label,
+.links button:hover .label,
+.links button:focus-visible .label {
   font-variation-settings:
     "wdth" 151,
     "wght" 820;
@@ -205,7 +234,8 @@
 }
 
 @media (max-width: 560px) {
-  .links a {
+  .links a,
+  .links button {
     grid-template-columns: 1fr auto;
     row-gap: 6px;
   }
@@ -238,7 +268,8 @@
 
   .label,
   .arrow,
-  .links a {
+  .links a,
+  .links button {
     transition: none;
   }
 }

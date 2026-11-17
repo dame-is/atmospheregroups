@@ -81,6 +81,44 @@
   margin-right: -10px;
 }
 
+/* The agent quick start, beside the links (HeadQuickStart.tsx): the one thing
+   in the head in signal orange. Once it has copied, it turns to ink. */
+.quick {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 30px;
+  /* About as wide as it is before it copies, so the links don't shift. */
+  min-width: 13.9em;
+  margin: 0 4px 0 6px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 0;
+  background: var(--signal);
+  color: #121211;
+  font: inherit;
+  white-space: nowrap;
+  cursor: pointer;
+  font-variation-settings:
+    "wdth" 100,
+    "wght" 560;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease;
+}
+
+.quick[data-state] {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+@media (hover: hover) {
+  .quick:not([data-state]):hover {
+    background: color-mix(in oklab, var(--signal) 82%, #121211);
+  }
+}
+
 .end :global(.theme-toggle) {
   display: inline-grid;
   place-items: center;
@@ -196,6 +234,55 @@
   color: var(--signal);
 }
 
+/* The agent quick start: one tap copies a prompt to paste into an AI app
+   (MenuQuickStart.tsx). The one thing in the menu in signal orange. Once it
+   has copied, it turns to ink and says so. */
+.ai {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 4px 16px;
+  margin: 28px 0 0;
+  padding: 16px 18px 17px;
+  border: 0;
+  border-radius: 0;
+  background: var(--signal);
+  color: #121211;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background-color 0.25s ease,
+    color 0.25s ease;
+}
+
+.ai [data-ai="title"] {
+  font-size: 24px;
+  line-height: 1.05;
+  font-variation-settings:
+    "wdth" 112,
+    "wght" 700;
+}
+
+.ai [data-ai="note"] {
+  grid-row: 2;
+  font-size: 15px;
+  line-height: 1.3;
+  font-variation-settings:
+    "wdth" 100,
+    "wght" 480;
+}
+
+.ai svg {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+}
+
+.ai[data-state] {
+  background: var(--ink);
+  color: var(--paper);
+}
+
 /* Day and night, in the menu. The one you're in is filled with ink. */
 .switch {
   display: grid;
@@ -266,6 +353,10 @@
   --n: 5;
 }
 
+.ai {
+  --n: 5;
+}
+
 .switch {
   --n: 6;
 }
@@ -276,6 +367,7 @@
   }
 
   .menu[open] .sheet a,
+  .menu[open] .ai,
   .menu[open] .switch {
     animation: rise 0.42s cubic-bezier(0.2, 0.8, 0.2, 1) both;
     animation-delay: calc(60ms + var(--n, 0) * 35ms);
@@ -316,6 +408,7 @@
 /* On a phone the links and the switch go into the menu. */
 @media (max-width: 860px) {
   .nav,
+  .quick,
   .end > :global(.theme-toggle) {
     display: none;
   }

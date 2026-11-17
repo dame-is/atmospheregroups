@@ -5,6 +5,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { DOCS } from "@/content/docs";
+import { agentPrompt, isPromptName } from "@/content/prompts";
 import { allLexicons } from "./lexicons";
 import { site } from "./site";
 
@@ -17,9 +18,20 @@ function sourceOf(href: string): string | null {
   return join(DOCS_DIR, rest, "page.mdx");
 }
 
+// One of the agent quick start's prompts (<AgentPrompt name="..." />, on
+// /docs/quick-start/): what it does, then the prompt as a code block.
+function promptMarkdown(name: string): string {
+  if (!isPromptName(name)) {
+    throw new Error(`No agent prompt named "${name}" (src/content/prompts.ts)`);
+  }
+  const p = agentPrompt(name);
+  return `${p.blurb}\n\n\`\`\`markdown\n${p.text.trim()}\n\`\`\``;
+}
+
 // MDX to plain Markdown: drop the metadata export and the page's own title,
 // turn each <Note> into a paragraph led by its title, push headings down a level so each
-// page sits under its own, and make the site's links absolute.
+// page sits under its own, make the site's links absolute, and write each
+// agent prompt out in full.
 function toMarkdown(mdx: string): string {
   return mdx
     .replace(/^export const metadata = \{[\s\S]*?\n\}\n/m, "")
@@ -29,6 +41,7 @@ function toMarkdown(mdx: string): string {
     .replace(/\s*<\/Note>/g, "")
     .replace(/^(#{2,5}) /gm, "#$1 ")
     .replace(/\]\((\/[^)]*)\)/g, (_, path: string) => `](${site.url}${path})`)
+    .replace(/<AgentPrompt name="(\w+)" \/>/g, (_, name: string) => promptMarkdown(name))
     .replace(/\n{3,}/g, "\n\n")
     .trim();
 }

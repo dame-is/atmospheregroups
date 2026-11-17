@@ -852,27 +852,72 @@ main.root {
   display: none;
 }
 
-/* The standard itself, on the paper under the doors, beside the controls. */
+/* The other two ways on, on the paper under the doors, beside the controls:
+   the docs, and the agent quick start, which copies a prompt for someone's
+   AI. The quick start is the one thing on the paper in signal orange. Once
+   it has copied, it turns to ink and says so. */
 .std {
   position: absolute;
-  left: calc(var(--m) + 6px);
+  left: var(--m);
+  right: calc(var(--m) + 210px);
   bottom: var(--deck);
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px 28px;
+  gap: 8px;
   min-height: 44px;
   margin: 0;
   font-size: 15px;
   line-height: 1;
   font-variation-settings:
     "wdth" 100,
-    "wght" 520;
+    "wght" 560;
 }
 
-.root .std a {
-  padding: 6px 0;
-  background: linear-gradient(var(--ink), var(--ink)) left bottom / 100% 1px no-repeat;
+.root .std .docs,
+.root .std .quick {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  height: 44px;
+  margin: 0;
+  padding: 0 16px;
+  border: 1px solid var(--ink);
+  border-radius: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-variation-settings: inherit;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease;
+}
+
+.root .std .quick {
+  border-color: var(--signal);
+  background: var(--signal);
+  color: #121211;
+}
+
+.root .std .quick[data-state] {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--paper);
+}
+
+@media (hover: hover) {
+  .root .std .docs:hover {
+    background: var(--ink);
+    color: var(--paper);
+  }
+
+  .root .std .quick:not([data-state]):hover {
+    background: color-mix(in oklab, var(--signal) 82%, #121211);
+  }
 }
 
 /* ----------------------------------------------------- narrower screens */
@@ -1153,9 +1198,28 @@ main.root {
     line-height: 0.86;
   }
 
-  /* The standard's links go over the controls. */
+  /* The other ways on go over the controls, side by side across the
+     width, a little smaller so they keep to one line. */
   .std {
+    right: var(--m);
     bottom: calc(var(--deck) + var(--row) - 6px);
+    flex-wrap: nowrap;
+    font-size: 14px;
+  }
+
+  .root .std .docs,
+  .root .std .quick {
+    flex: 1 1 auto;
+    justify-content: center;
+    min-width: 0;
+    gap: 8px;
+    padding: 0 10px;
+    line-height: 1.1;
+    white-space: normal;
+  }
+
+  .root .std svg {
+    flex: none;
   }
 
   /* Short phones, where a browser's bars leave little height: the sentence

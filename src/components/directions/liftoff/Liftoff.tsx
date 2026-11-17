@@ -9,6 +9,8 @@ import {
   useRef,
   useState,
 } from "react";
+import { Icon } from "@/components/Icon";
+import { CopyPrompt } from "@/components/prompt/CopyPrompt";
 import { site } from "@/lib/site";
 import bo from "../breakout/breakout.module.css";
 import { BAND, DOORS, EM, ONCE, SURF, SURF_LINE, SURF_NOTE, WAYS_TITLE } from "../breakout/copy";
@@ -54,6 +56,10 @@ import { Pressure } from "./pressure";
 // touchscreen with the menu in the head, the bar only shows where you are and
 // the strip under the head takes no taps, so a tap meant for the menu stays
 // there.
+//
+// Under the two doors are the two other ways on: the docs, and the agent
+// quick start, which copies `prompt` (src/content/prompts.ts) for someone to
+// paste into their AI app. The head and the ending have it too.
 
 // The six parts. `ms` is how long a part is on screen before the story moves
 // on (the last one stays), and `play` how long its own type takes to play
@@ -134,7 +140,7 @@ function makeWriter() {
 // A layer after the first starts below the stage.
 const BELOW = { "--in": 0 } as CSSProperties;
 
-export function Liftoff() {
+export function Liftoff({ prompt }: { prompt: string }) {
   const rootRef = useRef<HTMLElement>(null);
   const stageRef = useRef<HTMLElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -581,7 +587,7 @@ export function Liftoff() {
       data-held={held || undefined}
     >
       <Grid />
-      <Head href="/" toggle>
+      <Head href="/" toggle prompt={prompt}>
         <ol className={s.segs} aria-label="The story, in six parts">
           {PARTS.map((p, i) => (
             <li key={p.label}>
@@ -765,8 +771,23 @@ export function Liftoff() {
             ))}
           </ul>
           <p className={s.std}>
-            <Link href="/docs/">Read the spec</Link>
-            <Link href="/reference/lexicons/">Browse the lexicons</Link>
+            <Link href="/docs/" className={s.docs}>
+              Read the docs
+              <Arrow to="right" />
+            </Link>
+            <CopyPrompt
+              text={prompt}
+              className={s.quick}
+              copied={
+                <>
+                  <Icon name="check" size={18} />
+                  Copied. Paste it into your AI app
+                </>
+              }
+            >
+              <Icon name="copy" size={18} />
+              Copy agent quick start
+            </CopyPrompt>
           </p>
         </div>
 
@@ -841,7 +862,7 @@ export function Liftoff() {
       <div id="lo-more">
         <Every />
         <Built />
-        <Ending plays projects />
+        <Ending plays projects prompt={prompt} />
       </div>
     </main>
   );
