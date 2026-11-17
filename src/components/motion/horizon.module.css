@@ -1,6 +1,7 @@
 /* The horizon a page changes through (Horizon.tsx). Two bands over
-   everything, shut flat on the line across the middle until a link to another
-   part of the site opens them. */
+   everything, flat on the line across the middle until a link to another
+   part of the site opens them. The script moves them; while they're shut, or
+   shutting, the cover takes the clicks. */
 
 .horizon {
   position: fixed;
@@ -20,7 +21,6 @@
   right: 0;
   height: 50%;
   transform: scaleY(0);
-  transition: transform 0.3s cubic-bezier(0.7, 0, 0.2, 1);
 }
 
 .sky {
@@ -33,9 +33,4 @@
   top: 50%;
   background: light-dark(#14864a, #127a43);
   transform-origin: 50% 0;
-}
-
-.horizon[data-shut] .sky,
-.horizon[data-shut] .field {
-  transform: scaleY(1);
 }
