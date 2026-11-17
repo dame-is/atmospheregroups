@@ -1,32 +1,44 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useSyncExternalStore } from "react";
 
-// Cycles auto, day, night. "auto" clears the choice so the page follows the
-// OS again. The inline script in the root layout applies a saved choice
-// before first paint; this button only changes it.
+// Day or night. Day is the default; night is a choice the reader makes, kept
+// in localStorage. The inline script in the root layout applies a saved
+// choice before first paint; these switches only change it.
+//
+// Two forms: an icon button for the running head, and a pair of buttons for
+// the phone menu, where the head has no room for it.
 
-type Theme = "system" | "light" | "dark";
-const ORDER: Theme[] = ["system", "light", "dark"];
+type Theme = "light" | "dark";
 const KEY = "theme";
-const LABEL: Record<Theme, string> = { system: "Auto", light: "Day", dark: "Night" };
+const LABEL: Record<Theme, string> = { light: "Day", dark: "Night" };
 
-function read(): Theme {
-  try {
-    const saved = localStorage.getItem(KEY);
-    return saved === "light" || saved === "dark" ? saved : "system";
-  } catch {
-    return "system";
-  }
+// What the browser's own bars are tinted, by day and by night: the paper.
+const BAR: Record<Theme, string> = { light: "#f1eee6", dark: "#0c1020" };
+
+// The theme is read off <html>, so every switch on the page shows the same
+// one, whichever of them was pressed.
+function subscribe(change: () => void) {
+  const watch = new MutationObserver(change);
+  watch.observe(document.documentElement, { attributeFilter: ["data-theme"] });
+  return () => watch.disconnect();
+}
+
+function current(): Theme {
+  return document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light";
+}
+
+// Null on the server and in the first paint, so the switch can hold its space
+// without guessing.
+function useTheme(): Theme | null {
+  return useSyncExternalStore(subscribe, current, () => null);
 }
 
 function apply(theme: Theme) {
-  const root = document.documentElement;
-  if (theme === "system") root.removeAttribute("data-theme");
-  else root.setAttribute("data-theme", theme);
+  document.documentElement.setAttribute("data-theme", theme);
+  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", BAR[theme]);
   try {
-    if (theme === "system") localStorage.removeItem(KEY);
-    else localStorage.setItem(KEY, theme);
+    localStorage.setItem(KEY, theme);
   } catch {
     // Storage can be blocked. The choice still holds for this page view.
   }
@@ -35,7 +47,11 @@ function apply(theme: Theme) {
 // The new theme opens out in a circle from the switch, where the browser can
 // do it (view transitions) and the reader hasn't asked for less motion.
 // Anywhere else the theme just changes.
-function turn(x: number, y: number, change: () => void) {
+function turn(from: Element, theme: Theme) {
+  const box = from.getBoundingClientRect();
+  const x = box.left + box.width / 2;
+  const y = box.top + box.height / 2;
+  const change = () => apply(theme);
   const root = document.documentElement;
   const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   if (still || !("startViewTransition" in document)) {
@@ -71,48 +87,56 @@ function Icon({ theme }: { theme: Theme }) {
       </svg>
     );
   }
-  if (theme === "dark") {
-    return (
-      <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true">
-        <path d="M15.8 12.6A6.6 6.6 0 0 1 7.4 4.2a6.6 6.6 0 1 0 8.4 8.4Z" fill="currentColor" />
-      </svg>
-    );
-  }
   return (
     <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true">
-      <circle cx="10" cy="10" r="6.4" fill="none" stroke="currentColor" strokeWidth="1.6" />
-      <path d="M10 3.6a6.4 6.4 0 0 1 0 12.8Z" fill="currentColor" />
+      <path d="M15.8 12.6A6.6 6.6 0 0 1 7.4 4.2a6.6 6.6 0 1 0 8.4 8.4Z" fill="currentColor" />
     </svg>
   );
 }
 
+// The icon button in the running head. It shows the theme you're in.
 export function ThemeToggle() {
-  const [theme, setTheme] = useState<Theme | null>(null);
-
-  useEffect(() => setTheme(read()), []);
+  const theme = useTheme();
 
   // Hold the space on the server, so the header doesn't shift on load.
   if (theme === null) return <span className="theme-toggle" aria-hidden="true" />;
 
-  const next = ORDER[(ORDER.indexOf(theme) + 1) % ORDER.length];
+  const next: Theme = theme === "light" ? "dark" : "light";
   return (
     <button
       type="button"
       className="theme-toggle"
       title={`Theme: ${LABEL[theme]}`}
       aria-label={`Theme: ${LABEL[theme]}. Switch to ${LABEL[next]}.`}
-      onClick={(e) => {
-        const box = e.currentTarget.getBoundingClientRect();
-        turn(box.left + box.width / 2, box.top + box.height / 2, () => {
-          apply(next);
-          setTheme(next);
-        });
-      }}
+      onClick={(e) => turn(e.currentTarget, next)}
     >
       <Icon theme={theme} />
     </button>
   );
 }
 
-// Runs in <head> before the body paints, so a saved theme never flashes.
-export const themeScript = `try{var t=localStorage.getItem("${KEY}");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}`;
+// Day and night side by side, for the phone menu. The one you're in is
+// pressed in.
+export function ThemeSwitch({ className }: { className?: string }) {
+  const theme = useTheme();
+  return (
+    <fieldset className={className} aria-label="Theme">
+      {(["light", "dark"] as const).map((t) => (
+        <button
+          key={t}
+          type="button"
+          aria-pressed={theme === t}
+          onClick={(e) => {
+            if (theme !== t) turn(e.currentTarget, t);
+          }}
+        >
+          <Icon theme={t} />
+          {LABEL[t]}
+        </button>
+      ))}
+    </fieldset>
+  );
+}
+
+// Runs in <head> before the body paints, so a saved night never flashes.
+export const themeScript = `try{if(localStorage.getItem("${KEY}")==="dark"){document.documentElement.setAttribute("data-theme","dark");var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content","${BAR.dark}")}}catch(e){}`;
