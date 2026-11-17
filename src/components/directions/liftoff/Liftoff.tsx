@@ -20,7 +20,7 @@ import { easeInOut, easeOut, prefersReducedMotion, span } from "../breakout/useS
 import { CHAPTERS } from "../orbit/data";
 import { Box } from "./Box";
 import { Built } from "./Built";
-import { Clouds, type Ground, type Places, type Rect, setNight, TRIP } from "./clouds";
+import { Clouds, type Ground, type Places, type Rect, setNight, TRAVEL } from "./clouds";
 import { MOVE, MOVE_LINE } from "./copy";
 import { Every } from "./Every";
 import s from "./liftoff.module.css";
@@ -49,7 +49,10 @@ import { Pressure } from "./pressure";
 // pause. Back, Pause and Next sit in the bottom corner. Back and Next (or
 // the arrow keys) and choosing a part from the bar stop the story where they
 // land, until Play. It stops on the doors. With reduced motion it doesn't
-// play by itself, and nothing moves: the same controls step through.
+// play by itself, and nothing moves: the same controls step through. On a
+// touchscreen with the menu in the head, the bar only shows where you are and
+// the strip under the head takes no taps, so a tap meant for the menu stays
+// there.
 
 // The six parts. `ms` is how long a part is on screen before the story moves
 // on (the last one stays), and `play` how long its own type takes to play
@@ -369,9 +372,9 @@ export function Liftoff() {
         // The first line as the group leaves, what it leaves behind as it
         // goes, and the second line as it lands.
         const p = played(4);
-        const lands = TRIP.start + TRIP.length;
-        write(move, "--t1", easeOut(span(p, 0.02, TRIP.start + 0.12)));
-        write(move, "--left", easeOut(span(p, TRIP.start + 0.08, TRIP.start + 0.2)));
+        const lands = TRAVEL.start + TRAVEL.length;
+        write(move, "--t1", easeOut(span(p, 0.02, TRAVEL.start + 0.12)));
+        write(move, "--left", easeOut(span(p, TRAVEL.start + 0.08, TRAVEL.start + 0.2)));
         write(move, "--land", easeOut(span(p, lands - 0.02, lands + 0.08)));
         write(move, "--t2", easeOut(span(p, lands, lands + 0.22)));
       }

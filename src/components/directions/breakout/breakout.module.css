@@ -184,6 +184,17 @@
   background-size: 100% 1px;
 }
 
+/* The head's own controls sit over anything passed in along its bottom edge,
+   such as Liftoff's bar, whose pieces reach up into the head to be easier to
+   tap. A tap on the menu or a link is meant for it. */
+.brand,
+.nav a,
+.theme,
+.menu {
+  position: relative;
+  z-index: 1;
+}
+
 /* A way past the head, for keyboards. */
 .root .skip {
   position: absolute;

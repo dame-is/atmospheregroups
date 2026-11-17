@@ -143,7 +143,9 @@ on its own like a set of stories, in six parts. The head's bottom rule is cut in
 pieces that fill as each part plays, with each part's name under its piece on wide screens.
 Tap or click the right of the picture to skip ahead and the left to go back, or hold to
 pause; Back, Pause and Next sit in the bottom corner, and they, the arrow keys and the bar
-stop the story where they land, until Play. Each part after the second comes up from the
+stop the story where they land, until Play. On a touchscreen with the menu in the head, the
+bar only shows where you are and the strip under the head takes no taps, so a tap meant for
+the menu doesn't move the story. Each part after the second comes up from the
 bottom over the one before, the way the next screen of Breakout would if the page scrolled
 itself.
 
