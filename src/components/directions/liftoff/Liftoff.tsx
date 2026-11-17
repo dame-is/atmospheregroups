@@ -11,18 +11,7 @@ import {
 } from "react";
 import { site } from "@/lib/site";
 import bo from "../breakout/breakout.module.css";
-import {
-  BAND,
-  DOORS,
-  EM,
-  ONCE,
-  ROWS,
-  ROWS_LINE,
-  SURF,
-  SURF_LINE,
-  SURF_NOTE,
-  WAYS_TITLE,
-} from "../breakout/copy";
+import { BAND, DOORS, EM, ONCE, SURF, SURF_LINE, SURF_NOTE, WAYS_TITLE } from "../breakout/copy";
 import { Ending } from "../breakout/Ending";
 import { Grid, Head } from "../breakout/Frame";
 import { flex } from "../breakout/fonts";
@@ -31,7 +20,9 @@ import { easeInOut, easeOut, prefersReducedMotion, span } from "../breakout/useS
 import { CHAPTERS } from "../orbit/data";
 import { Box } from "./Box";
 import { Built } from "./Built";
-import { Clouds, type Ground, type Places, type Rect, setNight } from "./clouds";
+import { Clouds, type Ground, type Places, type Rect, setNight, TRAVEL } from "./clouds";
+import { MOVE, MOVE_LINE } from "./copy";
+import { Every } from "./Every";
 import s from "./liftoff.module.css";
 import { Pressure } from "./pressure";
 
@@ -46,12 +37,12 @@ import { Pressure } from "./pressure";
 // The box is its own (Box.tsx). Breakout's is opened. This one is made worse
 // while the group is in it, until the pressure bursts it (pressure.ts).
 //
-// Nearly all its wording is borrowed. The two parts of the opening say what
-// Orbit's first two chapters say, the statements and the doors are
-// Breakout's (its copy.ts), and the note under the numbers is the title of
-// Orbit's third chapter. Its own are the small print and the notices
-// FriendCorp adds to the box (copy.ts). All of it is a draft for Dame to
-// rewrite.
+// Most of its wording is borrowed. The two parts of the opening say what
+// Orbit's first two chapters say, and the statements and the doors are
+// Breakout's (its copy.ts). Its own are the small print and the notices
+// FriendCorp adds to the box, and the fifth part, where the group moves to
+// another host, as in Orbit's fourth chapter (copy.ts). All of it is a draft
+// for Dame to rewrite.
 //
 // The controls are Orbit's. Tap or click the right side of the picture to
 // skip ahead and the left to go back while it keeps playing, or hold to
@@ -64,7 +55,8 @@ import { Pressure } from "./pressure";
 // there.
 
 // The six parts. `ms` is how long a part is on screen before the story moves
-// on (the last one stays), and `play` how long its own type takes to play.
+// on (the last one stays), and `play` how long its own type takes to play
+// (in the fifth part, the group's trip to its new host as well).
 // The first two share a layer, the box and what it opens onto; each of the
 // rest is a layer that comes up over the one before.
 const PARTS = [
@@ -72,7 +64,7 @@ const PARTS = [
   { label: "Set free", ms: 9000, play: 0, layer: 0 },
   { label: "Built to last", ms: 8500, play: 2400, layer: 1 },
   { label: "Every app", ms: 9500, play: 2600, layer: 2 },
-  { label: "One group", ms: 10500, play: 3800, layer: 3 },
+  { label: "Free to move", ms: 11000, play: 5200, layer: 3 },
   { label: "Two ways in", ms: 0, play: 0, layer: 4 },
 ] as const;
 const LAST = PARTS.length - 1;
@@ -84,7 +76,7 @@ const SAYS = [
   CHAPTERS[1].title,
   ONCE.line,
   SURF_LINE,
-  ROWS_LINE,
+  MOVE_LINE,
   WAYS_TITLE,
 ] as const;
 
@@ -95,7 +87,7 @@ const FIGURES = [
   "The box has burst. The groups have risen out of it as clouds and float in the sky, each in its own color with its name under it.",
   "Overdue Book Club up close, a cloud made of three sheets: the back one is its members, the middle one its roles, and the front one, with a dot on it, its account. A dashed line round the cloud is its rules.",
   "Overdue Book Club's cloud rides along a band of app names, linked to the app under it.",
-  "Five apps go round Overdue Book Club's cloud, each linked to its account.",
+  "Overdue Book Club's cloud stands on Host A's plot of ground, lifts off and lands on Host B's. Two notes are left behind on Host A's plot: join requests and the moderation queue.",
   "The clouds have gone from the two doors.",
 ] as const;
 
@@ -150,7 +142,9 @@ export function Liftoff() {
   const layerRefs = useRef<(HTMLDivElement | null)[]>([]);
   const holdRef = useRef<HTMLDivElement>(null);
   const rideRef = useRef<HTMLSpanElement>(null);
-  const orbitRef = useRef<HTMLDivElement>(null);
+  const yardRef = useRef<HTMLDivElement>(null);
+  const fromRef = useRef<HTMLSpanElement>(null);
+  const toRef = useRef<HTMLSpanElement>(null);
   const deckRef = useRef<HTMLDivElement>(null);
   const doorsRef = useRef<HTMLUListElement>(null);
 
@@ -206,11 +200,25 @@ export function Liftoff() {
     const crate = crateRef.current;
     const hold = holdRef.current;
     const ride = rideRef.current;
-    const orbit = orbitRef.current;
+    const yard = yardRef.current;
+    const from = fromRef.current;
+    const to = toRef.current;
     const deck = deckRef.current;
     const doors = doorsRef.current;
     const layers = layerRefs.current;
-    if (!root || !stage || !canvas || !opening || !crate || !hold || !ride || !orbit || !deck) {
+    if (
+      !root ||
+      !stage ||
+      !canvas ||
+      !opening ||
+      !crate ||
+      !hold ||
+      !ride ||
+      !yard ||
+      !from ||
+      !to ||
+      !deck
+    ) {
       return;
     }
 
@@ -301,7 +309,7 @@ export function Liftoff() {
         },
         hold: rectIn(hold, stage),
         ride: rectIn(ride, stage),
-        orbit: rectIn(orbit, stage),
+        move: { room: rectIn(yard, stage), from: rectIn(from, stage), to: rectIn(to, stage) },
       };
       clouds.place(places);
       const d = rectIn(deck, stage);
@@ -347,7 +355,7 @@ export function Liftoff() {
       };
       const ms = PARTS[now].ms;
       const fill = isReduced || !ms ? 1 : Math.min(1, storyRef.current / ms);
-      const [, lasting, surf, one] = layers;
+      const [, lasting, surf, move] = layers;
       if (lasting) {
         const p = played(2);
         write(lasting, "--w", span(p, 0.08, 0.78));
@@ -360,7 +368,16 @@ export function Liftoff() {
         // The band coasts in, then keeps drifting under the group riding it.
         write(surf, "--b", easeOut(p) + (now === 3 ? fill * 0.5 : now > 3 ? 0.5 : 0));
       }
-      if (one) write(one, "--n", span(played(4), 0.04, 0.9));
+      if (move) {
+        // The first line as the group leaves, what it leaves behind as it
+        // goes, and the second line as it lands.
+        const p = played(4);
+        const lands = TRAVEL.start + TRAVEL.length;
+        write(move, "--t1", easeOut(span(p, 0.02, TRAVEL.start + 0.12)));
+        write(move, "--left", easeOut(span(p, TRAVEL.start + 0.08, TRAVEL.start + 0.2)));
+        write(move, "--land", easeOut(span(p, lands - 0.02, lands + 0.08)));
+        write(move, "--t2", easeOut(span(p, lands, lands + 0.22)));
+      }
 
       // The bar, and whether the controls and the parts' names are on a
       // color or on paper.
@@ -653,27 +670,42 @@ export function Liftoff() {
           <p className={s.note}>{SURF_NOTE}</p>
         </div>
 
-        {/* Part five: the numbers, and the apps going round the group. */}
+        {/* Part five: moving day. The group moves to another host. */}
         <div
           ref={setLayer(3)}
-          className={`${s.slide} ${s.one}`}
+          className={`${s.slide} ${s.move}`}
           style={BELOW}
           inert={live && part !== 4}
         >
-          <h2 className={bo.srOnly}>{ROWS_LINE}</h2>
-          <div ref={orbitRef} className={s.figure} aria-hidden="true" />
-          <ol className={s.table} aria-hidden="true">
-            {ROWS.map((row, k) => (
-              <li key={row.unit} style={{ "--k": k } as CSSProperties}>
-                <span className={s.num}>{row.n}</span>
-                <span className={s.what}>
-                  <span className={s.unit}>{row.unit}.</span>
-                  <span className={s.rowNote}>{row.note}</span>
+          <div ref={yardRef} className={s.yard} aria-hidden="true">
+            {MOVE.hosts.map((host, k) => (
+              <div key={host.at} className={s.host}>
+                <span ref={k ? toRef : fromRef} className={s.plot}>
+                  {k ? null : (
+                    <span className={s.left}>
+                      {MOVE.left.map((thing) => (
+                        <span key={thing} className={s.leftNote}>
+                          {thing}
+                        </span>
+                      ))}
+                    </span>
+                  )}
                 </span>
-              </li>
+                <span className={s.hostName}>{host.name}</span>
+                <span className={s.hostAt}>{host.at}</span>
+                <span className={s.hostNote}>{host.note}</span>
+              </div>
             ))}
-          </ol>
-          <p className={s.note}>{CHAPTERS[2].title}</p>
+          </div>
+          <h2 className={s.moveType} aria-label={MOVE_LINE}>
+            {MOVE.lines.map((line) => (
+              <span key={line} className={s.moveLine} aria-hidden="true">
+                {line}
+                <span className={s.moveStop}>.</span>
+              </span>
+            ))}
+          </h2>
+          <p className={s.note}>{MOVE.note}</p>
         </div>
 
         {/* Part six: the two doors, the sky over the field. */}
@@ -785,6 +817,7 @@ export function Liftoff() {
       </section>
 
       <div id="lo-more">
+        <Every />
         <Built />
         <Ending plays projects />
       </div>

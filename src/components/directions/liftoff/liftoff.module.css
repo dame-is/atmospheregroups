@@ -514,102 +514,169 @@ main.root {
   max-width: min(30ch, 100cqw - 2 * var(--m));
 }
 
-/* ----------------------------------------------- part five: the numbers */
+/* ------------------------------------------------ part five: moving day */
 
-/* Breakout's numbers, each widening into its row as it lands, beside the
-   group with the apps going round it, as in Orbit. */
-.one {
-  --n: 1;
+/* The group moves to another host. Two hosts' plots of ground stand on one
+   line, with the room over them for the cloud's trip (clouds.ts). The
+   statement comes in a line at a time, widening along its width and weight
+   as Breakout's numbers did: the first as the group leaves, the second as it
+   lands. What the old host keeps is left on its plot. The script writes how
+   far along each is. */
+.move {
+  --t1: 1;
+  --t2: 1;
+  --left: 1;
+  --land: 1;
   display: grid;
   grid-template-columns: repeat(var(--cols), 1fr);
   grid-template-rows: minmax(0, 1fr) auto;
+  row-gap: clamp(18px, 3cqh, 34px);
   padding: calc(var(--head) + 44px) var(--m) var(--deck);
   background: var(--field);
   color: var(--on-color);
 }
 
-.figure {
-  grid-column: 1 / span 6;
+.yard {
+  grid-column: 1 / -1;
   grid-row: 1;
-}
-
-.table {
-  grid-column: 7 / span 6;
-  grid-row: 1;
-  list-style: none;
-  margin: 0;
-  padding: 0;
+  min-height: 0;
   display: grid;
-  grid-template-rows: repeat(4, 1fr);
-}
-
-.table li {
-  --r: clamp(0, calc((var(--n) - var(--k) * 0.22) / 0.3), 1);
-  position: relative;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) clamp(150px, 15cqw, 230px);
+  grid-template-columns: repeat(var(--cols), 1fr);
   align-items: end;
-  padding-bottom: clamp(8px, 1.6cqh, 16px);
 }
 
-.table li::before {
+.host {
+  display: grid;
+  gap: 3px;
+  font-size: clamp(13px, 1.05cqw, 16px);
+  line-height: 1.3;
+}
+
+.host:first-child {
+  grid-column: 1 / span 4;
+}
+
+.host:last-child {
+  grid-column: 9 / span 4;
+}
+
+.plot {
+  position: relative;
+  display: block;
+  height: clamp(16px, 2.4cqh, 26px);
+  margin-bottom: 10px;
+  border-top: 1.5px solid var(--on-color);
+  background: rgb(6 40 22 / 0.3);
+}
+
+/* Where the group lands, a line of the signal orange. */
+.host:last-child .plot::before {
   content: "";
   position: absolute;
-  top: 0;
   left: 0;
   right: 0;
-  height: 1px;
-  background: var(--on-color);
-  transform-origin: left;
-  transform: scaleX(var(--r));
+  top: -3px;
+  height: 4.5px;
+  background: var(--signal);
+  transform: scaleX(var(--land));
 }
 
-.num {
-  padding-left: 4px;
-  font-size: min(calc((100cqh - var(--head) - 300px) / 4 / 0.8), 7.6cqw);
+/* What stays with the old host, stuck up like FriendCorp's notices. */
+.left {
+  position: absolute;
+  left: 6px;
+  bottom: calc(100% + 1px);
+  display: flex;
+  align-items: flex-end;
+  opacity: var(--left);
+  transform: translateY(calc((1 - var(--left)) * -10px));
+}
+
+.leftNote {
+  padding: 0.45em 0.65em 0.5em;
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: 0 0 0 1.5px var(--ink);
+  font-size: clamp(11px, 1cqw, 14px);
+  line-height: 1.05;
+  font-variation-settings:
+    "wdth" 100,
+    "wght" 660;
+  white-space: nowrap;
+  rotate: -5deg;
+}
+
+.leftNote + .leftNote {
+  margin-left: -2px;
+  translate: 0 3px;
+  rotate: 3deg;
+}
+
+.hostName {
+  font-size: clamp(16px, 1.5cqw, 22px);
+  line-height: 1.15;
+  font-variation-settings:
+    "wdth" 112,
+    "wght" 700;
+}
+
+.hostAt,
+.hostNote {
+  color: color-mix(in srgb, var(--on-color) 80%, transparent);
+}
+
+.hostNote {
+  margin-top: 6px;
+  max-width: 30ch;
+  text-wrap: pretty;
+}
+
+.host:first-child .hostNote {
+  opacity: var(--left);
+}
+
+.host:last-child .hostNote {
+  opacity: var(--land);
+}
+
+.moveType {
+  /* "Keep everyone." is the wide line, 10.27em at full stretch. */
+  --fs: min(calc((100cqw - 2 * var(--m)) * 8 / 12 / 10.4), 13cqh);
+  grid-column: 1 / span 8;
+  grid-row: 2;
+  margin: 0;
+  /* Room for the y of everyone, which hangs below the line. */
+  padding-bottom: 0.2em;
+  display: grid;
+  gap: calc(var(--fs) * 0.16);
+  font-size: var(--fs);
+  font-weight: 400;
   line-height: 1;
+}
+
+.moveLine {
+  --r: var(--t1);
+  display: block;
   white-space: nowrap;
   text-box: trim-both cap alphabetic;
-  font-variant-numeric: tabular-nums;
   font-variation-settings:
     "wdth" calc(25 + 126 * var(--r)),
     "wght" calc(200 + 800 * var(--r));
   color: color-mix(in oklab, var(--on-color) calc(22% + 78% * var(--r)), transparent);
 }
 
-.what {
-  display: grid;
-  gap: 6px;
-  padding-left: 10px;
-  opacity: var(--r);
-  transform: translateY(calc((1 - var(--r)) * 0.4em));
+.moveLine + .moveLine {
+  --r: var(--t2);
 }
 
-.unit {
-  font-size: clamp(20px, 2.1cqw, 32px);
-  line-height: 1;
-  font-variation-settings:
-    "wdth" 100,
-    "wght" 440;
+.moveStop {
+  color: color-mix(in oklab, var(--signal) calc(22% + 78% * var(--r)), transparent);
 }
 
-.rowNote {
-  font-size: 14px;
-  line-height: 1.25;
-  font-variation-settings:
-    "wdth" 100,
-    "wght" 440;
-  color: color-mix(in srgb, var(--on-color) 78%, transparent);
-}
-
-.one .note {
-  grid-column: 1 / span 5;
+.move .note {
+  grid-column: 9 / span 4;
   grid-row: 2;
-  align-self: end;
-  /* As tall as the controls beside it, so the numbers end above them. */
-  min-height: 60px;
-  display: grid;
-  align-content: end;
+  align-self: start;
   max-width: 30ch;
 }
 
@@ -838,33 +905,28 @@ main.root {
     grid-column: 4 / span 3;
   }
 
-  .one {
+  .move {
     grid-template-rows: minmax(0, 1fr) auto auto;
-    row-gap: 18px;
   }
 
-  .figure {
+  .host:first-child {
+    grid-column: 1 / span 2;
+  }
+
+  .host:last-child {
+    grid-column: 5 / span 2;
+  }
+
+  .moveType {
+    --fs: min(calc((100cqw - 2 * var(--m)) / 10.4), 9cqh);
     grid-column: 1 / -1;
   }
 
-  .table {
-    grid-column: 1 / -1;
-    grid-row: 2;
-    grid-template-rows: none;
-    grid-auto-rows: auto;
-  }
-
-  .table li {
-    padding-top: 12px;
-  }
-
-  .num {
-    font-size: min(11cqw, 6.4cqh);
-  }
-
-  .one .note {
+  .move .note {
     grid-column: 1 / span 4;
     grid-row: 3;
+    /* As tall as the controls beside it. */
+    min-height: 44px;
   }
 
   .reveal {
@@ -1004,35 +1066,36 @@ main.root {
     max-width: min(34ch, 100cqw - var(--m));
   }
 
-  .one {
+  .move {
     padding-top: calc(var(--head) + 24px);
     padding-bottom: calc(var(--deck) + var(--row));
-    row-gap: 12px;
+    row-gap: 14px;
   }
 
-  .table li {
-    grid-template-columns: minmax(0, 1fr) 46%;
-    padding-top: 9px;
-    padding-bottom: 9px;
+  /* Side by side, a column each, with a gap down the middle. */
+  .host:first-child {
+    grid-column: 1 / span 2;
+    margin-right: 5px;
   }
 
-  .num {
-    font-size: min(13cqw, 5.6cqh);
+  .host:last-child {
+    grid-column: 3 / span 2;
+    margin-left: 5px;
   }
 
-  .what {
-    gap: 3px;
+  .host {
+    font-size: 13px;
   }
 
-  .unit {
-    font-size: 18px;
+  .hostName {
+    font-size: 16px;
   }
 
-  .rowNote {
-    font-size: 12.5px;
+  .moveType {
+    --fs: min(calc((100cqw - 2 * var(--m)) / 10.4), 7cqh);
   }
 
-  .one .note {
+  .move .note {
     grid-column: 1 / -1;
     min-height: 0;
     font-size: 16px;
@@ -1101,14 +1164,10 @@ main.root {
   @container (max-height: 640px) {
     .sub,
     .note,
-    .one .note,
-    .rowNote,
+    .move .note,
+    .hostNote,
     .reveal {
       display: none;
-    }
-
-    .table li {
-      align-items: center;
     }
   }
 }
