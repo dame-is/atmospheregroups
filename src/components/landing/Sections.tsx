@@ -21,9 +21,9 @@ export function Hero() {
           Your group belongs <em>out in the open.</em>
         </h1>
         <p className={s.heroLede}>
-          Open Social gives your group a home of its own on the atmosphere, the open network Bluesky
-          runs on. The group keeps its name, its members and their roles in every app that supports
-          the standard.
+          Atmospheric Groups gives your group a home of its own on the atmosphere, the open network
+          Bluesky runs on. The group keeps its name, its members and their roles in every app that
+          supports the standard.
         </p>
         <div className={s.heroActions}>
           <a className="button button-primary" href="#doors">
@@ -183,9 +183,9 @@ export function HowItWorks() {
             <li>
               <h3>Apps come to the group</h3>
               <p>
-                An app that supports Open Social can show the group, its members and their roles.
-                Start in one app and the group is already there in the next. Posts and photos show
-                up in any app that reads that kind of content.
+                An app that supports Atmospheric Groups can show the group, its members and their
+                roles. Start in one app and the group is already there in the next. Posts and photos
+                show up in any app that reads that kind of content.
               </p>
             </li>
           </ol>
@@ -265,7 +265,7 @@ export function ProjectsPreview() {
       <div className="wrap">
         <div className={`${s.sectionHead} ${s.sectionHeadRow} reveal`}>
           <div>
-            <h2 className={`display ${s.h2}`}>Already using Open Social</h2>
+            <h2 className={`display ${s.h2}`}>Already using Atmospheric Groups</h2>
           </div>
           <Link href="/projects/" className="button button-outline">
             All projects <Icon name="arrow" size={18} />
@@ -287,11 +287,11 @@ export function ProjectsPreview() {
 }
 
 const LEXICONS = [
-  ["group.opensocial.declaration", "Marks an account as a group"],
-  ["group.opensocial.members", "The space for roles and who holds them"],
-  ["group.opensocial.membership", "Gives a member their roles"],
-  ["group.opensocial.role", "Declares that a role exists"],
-  ["group.opensocial.access", "Who may read a space"],
+  ["org.atmosphericgroups.declaration", "Marks an account as a group"],
+  ["org.atmosphericgroups.members", "The space for roles and who holds them"],
+  ["org.atmosphericgroups.membership", "Gives a member their roles"],
+  ["org.atmosphericgroups.role", "Declares that a role exists"],
+  ["org.atmosphericgroups.access", "Who may read a space"],
 ];
 
 export function Standard() {
@@ -301,9 +301,9 @@ export function Standard() {
         <div className="reveal">
           <h2 className={`display ${s.h2}`}>A proposal anyone can build on.</h2>
           <p>
-            Open Social is a proposed standard for groups on atproto, the protocol behind Bluesky.
-            It describes a group's account, its members and roles, and the spaces only members can
-            read. Any app can support it, and anyone can run a host.
+            Atmospheric Groups is a proposed standard for groups on atproto, the protocol behind
+            Bluesky. It describes a group's account, its members and roles, and the spaces only
+            members can read. Any app can support it, and anyone can run a host.
           </p>
           <div className={s.standardLinks}>
             <Link className="button button-ink" href="/docs/">

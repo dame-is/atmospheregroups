@@ -31,8 +31,8 @@ export function Poster() {
       </div>
       <div className={a.posterFoot}>
         <p>
-          On Open Social a group has its own account and its own home on the open network. Its
-          members and roles come along to any app.
+          With Atmospheric Groups, a group has its own account and its own home on the open network.
+          Its members and roles come along to any app.
         </p>
         <Link href="/docs/" className={a.posterLink} draggable={false}>
           Read the standard <Arrow />
@@ -163,7 +163,7 @@ export function SpecSheet() {
     <article className={a.spec}>
       <Pin color="blue" style={{ left: "12%" }} />
       <Pin color="blue" style={{ left: "88%" }} />
-      <h2 className={a.specTitle}>Open Social</h2>
+      <h2 className={a.specTitle}>Atmospheric Groups</h2>
       <p className={a.specLede}>A proposed open standard for groups on atproto.</p>
       <dl className={a.specTable}>
         <div>
@@ -173,7 +173,7 @@ export function SpecSheet() {
         <div>
           <dt>Namespace</dt>
           <dd>
-            <code>group.opensocial.*</code>
+            <code>org.atmosphericgroups.*</code>
           </dd>
         </div>
         <div>

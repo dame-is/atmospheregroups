@@ -1,11 +1,13 @@
-# Open Social site
+# Atmospheric Groups site
 
-The site for Open Social, a proposed standard for groups on atproto. It will live at
-[opensocial.group](https://opensocial.group).
+The site for Atmospheric Groups, a proposed standard for groups on atproto. It will live at
+[atmosphericgroups.org](https://atmosphericgroups.org). It was called Open Social, at
+opensocial.group, until 2026-11-17. The name, the domain and the prefix the lexicons are
+shown under are each set once, in `src/lib/site.ts`, since none of them is final.
 
 ## What the site is for
 
-opensocial.group is the home of the Open Social standard, at the base domain of its
+atmosphericgroups.org is the home of the Atmospheric Groups standard, at the base domain of its
 lexicons. The idea comes from Bryan Newbold's
 [proposal on the atmosphere community forum](https://discourse.atmosphere.community/t/website-for-opensocial-group/1308)
 (2026-10-02), with [standard.site](https://standard.site) as the model: docs and
@@ -333,8 +335,9 @@ Off the landing page the site moves in a few small ways, each taken from the lan
 story. All of them stand still when the reader has asked for reduced motion, and none needs
 a server.
 
-- **The mark** (`src/components/site/mark.module.css`): the orange square steps out of its
-  box as a page arrives, and slips in and out when you point at the name.
+- **The mark** (`src/components/site/mark.module.css`): the cloud's three sheets rise into
+  place one after another as a page arrives, and lift apart a little when you point at the
+  name.
 - **Titles** (`src/components/motion/Breath.tsx`, `.breath` in `src/app/site.css`): a page's
   title arrives narrow and opens to its width, a word at a time, without moving any line.
 - **Between parts of the site** (`src/components/motion/Horizon.tsx`): the sky opens up and
@@ -363,7 +366,7 @@ static build rules out, in [docs/hosting.md](docs/hosting.md).
 ## Lexicons
 
 The reference pages are generated from the published `fyi.opensocial.*` schemas, shown
-under the proposal's `group.opensocial.*` names. To add one:
+under the site's own `org.atmosphericgroups.*` names. To add one:
 
 ```sh
 pnpm lexicons add fyi.opensocial.invite

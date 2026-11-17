@@ -1,6 +1,6 @@
 # BUSY Bar: Create apps with AI
 
-Saved on 2026-11-06 as a reference for one thing we want on opensocial.group: a clear
+Saved on 2026-11-06 as a reference for one thing we want on atmosphericgroups.org: a clear
 path for someone to start making things with groups by asking an AI agent to do it.
 
 - The page: <https://docs.busy.app/bar/dev/js-apps/create-with-ai> (it says "Updated 05 Nov
@@ -57,7 +57,7 @@ About 160 lines, addressed to the agent. It has:
 - **One prompt, one line to change.** The person only says what they want. The other lines
   point the agent at the instructions and say where the result should end up.
 - **A short link on our own domain.** The docs page stays short and the agent instructions
-  can change behind the link. For us that link would sit on opensocial.group, the home of the
+  can change behind the link. For us that link would sit on atmosphericgroups.org, the home of the
   standard, rather than on a host's site. The site is a static export, so it would be a file
   or a page the site serves rather than a server redirect, unless the host's config adds
   one (see `docs/hosting.md`).
@@ -71,5 +71,5 @@ About 160 lines, addressed to the agent. It has:
 
 ## What it leaves open for us
 
-The questions it raises for Open Social are in
+The questions it raises for Atmospheric Groups are in
 [building-with-agents.md](../building-with-agents.md), to answer when we build that path.

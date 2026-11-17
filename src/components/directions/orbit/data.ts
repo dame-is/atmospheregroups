@@ -205,7 +205,7 @@ export const CHAPTERS: {
   {
     kicker: "Breakout",
     title: "Your groups, set free.",
-    body: "With Open Social, a group has its own account on an open network. Its data, members, and roles are owned by the people.",
+    body: "With Atmospheric Groups, a group has its own account on an open network. Its data, members, and roles are owned by the people.",
     scene: 2,
     big: true,
     readout: [
@@ -239,7 +239,7 @@ export const CHAPTERS: {
   {
     kicker: "One network",
     title: "Groups controlled by people, not platforms.",
-    body: "Open Social is a proposed standard, open to anyone who wants to build on it.",
+    body: "Atmospheric Groups is a proposed standard, open to anyone who wants to build on it.",
     scene: 5,
     readout: [
       ["Groups", "12"],

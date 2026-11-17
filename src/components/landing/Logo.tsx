@@ -27,7 +27,7 @@ export function Logo() {
   return (
     <span className="logo">
       <LogoMark />
-      <span>Open Social</span>
+      <span>Atmospheric Groups</span>
     </span>
   );
 }

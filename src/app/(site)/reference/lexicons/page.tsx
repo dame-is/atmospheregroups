@@ -4,12 +4,12 @@ import { DocsFrame } from "@/components/docs/DocsFrame";
 import prose from "@/components/docs/prose.module.css";
 import { Breath } from "@/components/motion/Breath";
 import { Nsid } from "@/components/Nsid";
-import { allLexicons, isExtension, type Lexicon, PROPOSAL_PREFIX } from "@/lib/lexicons";
+import { allLexicons, isExtension, type Lexicon, STANDARD_PREFIX } from "@/lib/lexicons";
 
 export const metadata: Metadata = {
   title: "Lexicons",
   description:
-    "Every schema behind Open Social, one page each, generated from the published lexicons.",
+    "Every schema behind Atmospheric Groups, one page each, generated from the published lexicons.",
 };
 
 // The reference sits in the docs' frame, as their last section.
@@ -26,9 +26,9 @@ const KINDS = [
 
 export default function LexiconsIndex() {
   const all = allLexicons();
-  const standard = all.filter((l) => l.id.startsWith(PROPOSAL_PREFIX));
+  const standard = all.filter((l) => l.id.startsWith(STANDARD_PREFIX));
   const extensions = all.filter(isExtension);
-  const others = all.filter((l) => !l.id.startsWith(PROPOSAL_PREFIX) && !isExtension(l));
+  const others = all.filter((l) => !l.id.startsWith(STANDARD_PREFIX) && !isExtension(l));
   const placed = new Set(KINDS.flatMap((k) => k.kinds));
 
   return (
@@ -38,10 +38,10 @@ export default function LexiconsIndex() {
       </h1>
       <p>Every schema behind the standard, one page each, generated from the published records.</p>
       <p>
-        The proposal names its lexicons <code>group.opensocial.*</code>. Until that domain can
-        publish them, the reference host publishes the same schemas as <code>fyi.opensocial.*</code>
-        , and that's the name to use when you call a real host. These pages show the proposal's
-        names, and each says where its schema is published.
+        These pages name the standard's lexicons <code>{STANDARD_PREFIX}*</code>, after this site's
+        domain. Nothing is published under that name yet. The reference host publishes the same
+        schemas as <code>fyi.opensocial.*</code>, and that's the name to use when you call a real
+        host. Each page says where its schema is published.
       </p>
       <p>
         The proposal's own drafts differ from these in places. Which set this reference shows is

@@ -50,8 +50,9 @@ function Copy({
       </Title>
       <div className={h.side}>
         <p className={h.lede}>
-          Open Social is a proposed standard for groups on atproto. A group gets an account of its
-          own, so its members, roles and rules go with it into any app that supports the standard.
+          Atmospheric Groups is a proposed standard for groups on atproto. A group gets an account
+          of its own, so its members, roles and rules go with it into any app that supports the
+          standard.
         </p>
         <p className={h.go}>
           {real ? (
@@ -206,7 +207,7 @@ export function Hero() {
         <header className={h.nav}>
           <Link href="/directions/daylight/" className={h.brand}>
             <span className={h.sun} aria-hidden="true" />
-            Open Social
+            Atmospheric Groups
           </Link>
           <nav aria-label="The standard">
             <Link href="/docs/">Docs</Link>

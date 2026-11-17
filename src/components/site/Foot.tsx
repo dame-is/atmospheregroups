@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { PROJECTS } from "@/content/projects";
 import { EXTERNAL } from "@/lib/nav";
+import { site } from "@/lib/site";
 import s from "./foot.module.css";
 import { Mark } from "./Mark";
 
@@ -43,7 +44,7 @@ export function Foot() {
         <div className={s.about}>
           <p className={s.brand}>
             <Mark />
-            Open Social
+            {site.name}
           </p>
           <p>A proposed open standard for groups on atproto.</p>
           <p className={s.draft}>A draft. The design and the words are still being written.</p>
@@ -86,11 +87,11 @@ export function Foot() {
       </nav>
 
       <p className={s.word} aria-hidden="true">
-        <span>Open Social</span>
+        <span>{site.name}</span>
       </p>
 
       <div className={s.bottom}>
-        <span>opensocial.group</span>
+        <span>{site.domain}</span>
         <a href="#top">Back to the top ↑</a>
       </div>
     </footer>

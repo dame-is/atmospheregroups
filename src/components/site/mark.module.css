@@ -1,45 +1,73 @@
+/* The front sheet takes the color of the name beside it, and the two behind
+   are that color mixed into what the mark sits on (--mark-ground, the paper
+   unless a place says otherwise, as the foot does), so the cloud is right by
+   day, by night and on the foot's ink without a version for each. */
 .mark {
-  position: relative;
+  --ground: var(--mark-ground, var(--paper));
   flex: none;
-  width: 13px;
-  height: 13px;
-  box-sizing: border-box;
-  border: 3px solid currentColor;
-  border-right-color: transparent;
+  width: 22px;
+  height: 14px;
+  overflow: visible;
 }
 
-.mark::after {
-  content: "";
-  position: absolute;
-  right: -7px;
-  top: 50%;
-  width: 5px;
-  height: 5px;
-  margin-top: -2.5px;
-  background: var(--signal, #f4511e);
+.back {
+  fill: color-mix(in srgb, currentColor 42%, var(--ground));
 }
 
-/* The group steps out of the box: once as the page arrives, and again when
-   you point at the name, where it slips back in and out. */
-.mark::after {
-  animation: step 0.6s 0.25s cubic-bezier(0.3, 1.45, 0.5, 1) backwards;
+.middle {
+  fill: color-mix(in srgb, currentColor 70%, var(--ground));
+}
+
+.front {
+  fill: currentColor;
+}
+
+.dot {
+  fill: var(--sky, #2a5cf0);
+}
+
+/* The sheets rise into place one after another as the page arrives, the way
+   the clouds rise out of the box on the landing page, and lift apart a
+   little when you point at the name. */
+.back,
+.middle,
+.front {
+  animation: rise 0.6s cubic-bezier(0.3, 1.45, 0.5, 1) backwards;
   transition: translate 0.35s cubic-bezier(0.3, 1.45, 0.5, 1);
 }
 
-@keyframes step {
+.back {
+  animation-delay: 0.2s;
+}
+
+.middle {
+  animation-delay: 0.3s;
+}
+
+.front {
+  animation-delay: 0.4s;
+}
+
+@keyframes rise {
   from {
-    translate: -8px 0;
+    translate: 0 5px;
   }
 }
 
 @media (hover: hover) {
-  :global(a):hover > .mark::after {
-    translate: -8px 0;
+  :global(a):hover > .mark .middle {
+    translate: 0 -0.8px;
+  }
+
+  :global(a):hover > .mark .front {
+    translate: 0 -1.8px;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .mark::after {
+  .back,
+  .middle,
+  .front {
     animation: none;
     transition: none;
   }

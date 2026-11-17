@@ -9,6 +9,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { site } from "@/lib/site";
 import bo from "../breakout/breakout.module.css";
 import {
   BAND,
@@ -566,7 +567,7 @@ export function Liftoff() {
         {/* Parts one and two: the box, and what it opens onto. */}
         <div ref={openRef} className={`${s.slide} ${s.open}`} inert={live && part > 1}>
           <h1 className={bo.srOnly}>
-            Open Social. Groups, out of someone else's app and onto the open network.
+            {site.name}: groups out of someone else's app and onto the open network.
           </h1>
           <div ref={crateRef} className={s.crate}>
             <Box />

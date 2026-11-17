@@ -17,7 +17,7 @@ export const BOX = {
 // it's used; this is what sits under it.
 export const ONCE = {
   line: "No more starting over.",
-  note: "When you make a group with Open Social, it's built to last. The group gets an account of its own that's controlled by its people, not by a platform.",
+  note: "When you make an atmospheric group, it's built to last. The group gets an account of its own that's controlled by its people, not by a platform.",
   // What the group's account holds.
   made: ["Account", "Members", "Roles", "Rules"],
 };

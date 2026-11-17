@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
 import { MAIN_LINKS } from "@/lib/nav";
+import { site } from "@/lib/site";
 import s from "./head.module.css";
 import { Mark } from "./Mark";
 import { ThemeSwitch, ThemeToggle } from "./ThemeToggle";
@@ -34,7 +35,7 @@ export function Head() {
     <header className={s.head}>
       <Link href="/" className={s.brand}>
         <Mark />
-        Open Social
+        {site.name}
       </Link>
 
       <nav className={s.nav} aria-label="Main">

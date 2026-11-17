@@ -13,10 +13,6 @@ Short answers to the questions that come up first.
 
 No. It's a proposed standard that any atproto app can support. Bluesky's own plans for groups are its own to announce.
 
-### Is this the same as Google's OpenSocial?
-
-No. Google's OpenSocial, from 2007, was a set of APIs for apps that ran inside social networks. This is a proposed standard for groups on atproto. Only the name is shared.
-
 ### Does this replace the permissioned data protocol?
 
 No. It builds on it. Spaces, space credentials and permissioned records all come from that protocol. This standard adds only what a group needs on top: membership, roles, presence and moderation.
@@ -47,8 +43,8 @@ The reference host can migrate a group to another host of the same kind, and ste
 
 Only as far as it wants to. Read access to every space is enforced by the group's host. An app that writes into its own modality space can express rules like "only moderators may pin" with the group's roles in its own lexicon, or ignore roles entirely.
 
-### Why does the prototype use `fyi.opensocial` instead of `group.opensocial`?
+### Why does the prototype use `fyi.opensocial` instead of `org.atmosphericgroups`?
 
-Lexicon names resolve through DNS, and the opensocial.group domain can't publish them yet. The published schemas follow the proposal, with the differences listed on [Status](/docs/status/#namespace). Renaming is mechanical: the reference host already carries the migration.
+Lexicon names resolve through DNS, and atmosphericgroups.org doesn't publish them yet. The published schemas follow the proposal, with the differences listed on [Status](/docs/status/#namespace). The proposal's own drafts use `group.opensocial`, from its earlier name. Renaming is mechanical: the reference host already carries a migration to the proposal's names.
 
 Something missing? Open an issue on [the proposal](https://tangled.org/opensocial.group/proposal).

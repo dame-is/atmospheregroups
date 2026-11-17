@@ -37,14 +37,9 @@
   font-weight: 400;
 }
 
-.wide,
-.narrow {
+.lines {
   display: grid;
   gap: clamp(10px, 1.5cqw, 22px);
-}
-
-.narrow {
-  display: none;
 }
 
 .row {
@@ -55,9 +50,12 @@
   font-size: calc((100cqw - 2 * var(--m)) / var(--em));
   line-height: 1;
   white-space: nowrap;
+  /* At optical size 144 whatever the size, as the foot's name is, so a line
+     measures the same on a phone as on a desktop. */
   font-variation-settings:
     "wdth" 151,
-    "wght" 1000;
+    "wght" 1000,
+    "opsz" 144;
 }
 
 .descends {
@@ -84,8 +82,7 @@
   clip-path: inset(calc((1 - var(--lf)) * 112% - 6%) -2% -6% -2%);
 }
 
-.wide .row:first-child .fill,
-.narrow .row:nth-child(-n + 2) .fill {
+.row:first-child .fill {
   color: var(--sky);
 }
 
@@ -208,14 +205,6 @@
 }
 
 @media (max-width: 560px) {
-  .wide {
-    display: none;
-  }
-
-  .narrow {
-    display: grid;
-  }
-
   .links a {
     grid-template-columns: 1fr auto;
     row-gap: 6px;

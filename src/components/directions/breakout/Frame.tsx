@@ -1,7 +1,9 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { Mark } from "@/components/site/Mark";
 import { ThemeSwitch, ThemeToggle } from "@/components/site/ThemeToggle";
 import { MAIN_LINKS } from "@/lib/nav";
+import { site } from "@/lib/site";
 import s from "./breakout.module.css";
 
 // The frame both versions of Breakout share: the Swiss grid made visible, and
@@ -42,8 +44,8 @@ export function Head({
         Skip to content
       </a>
       <Link href={href} className={s.brand}>
-        <span className={s.mark} aria-hidden="true" />
-        Open Social
+        <Mark />
+        {site.name}
       </Link>
       <nav className={s.nav} aria-label="Main">
         {MAIN_LINKS.map((link) => (

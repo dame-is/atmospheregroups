@@ -457,7 +457,7 @@ function Stage() {
   return (
     <CueProvider value={step?.cue ?? null}>
       <div ref={root} className={`${s.root} ${fontVars}`} onPointerDownCapture={onPointerDown}>
-        <h1 className={s.sr}>Open Social: one group, open in every app</h1>
+        <h1 className={s.sr}>Atmospheric Groups: one group, open in every app</h1>
         {/* biome-ignore lint/a11y/noStaticElementInteractions: the click and the wheel are only listened for, to pause the tour and to show what works */}
         {/* biome-ignore lint/a11y/useKeyWithClickEvents: every live control in the stage is already a button, a link or a field */}
         <div

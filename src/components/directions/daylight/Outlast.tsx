@@ -6,7 +6,7 @@ import u from "./outlast.module.css";
 import { Chapter, Icon, type IconName, Mark } from "./parts";
 
 // The same bad day, twice. Pick what goes wrong and see what it does to the
-// group on FriendCorp, and to the group on Open Social. On a platform the app,
+// group on FriendCorp, and to the same group outside. On a platform the app,
 // the host and the member list are one company's, so one bad day reaches all
 // of it. Outside, an app is only one of the places the group shows up, and
 // the host can be changed. Copy is draft.
@@ -143,7 +143,7 @@ function Open({ day }: { day: Day }) {
   const hit = HIT[day];
   return (
     <div className={u.open}>
-      <p className={u.where}>On Open Social</p>
+      <p className={u.where}>On Atmospheric Groups</p>
       <div className={u.account}>
         <Mark className={u.markBig} />
         <span>

@@ -1,12 +1,13 @@
-# Working on the Open Social site
+# Working on the Atmospheric Groups site
 
-The site for Open Social, a proposed standard for groups on atproto, at opensocial.group.
+The site for Atmospheric Groups, a proposed standard for groups on atproto, at
+atmosphericgroups.org. It was called Open Social, at opensocial.group, until 2026-11-17.
 Dame (dame-is) owns it and sets the design, layout and content. The README covers the
 stack and commands.
 
 ## What the site is
 
-The home of the Open Social standard, at the base domain of its lexicons, modeled on
+The home of the Atmospheric Groups standard, at the base domain of its lexicons, modeled on
 standard.site. It documents the standard. It isn't an app or a host, so any one host,
 including the reference host at opensocial.fyi, shows up as one implementation among
 others, not as the standard. Three parts: the standard (spec, lexicons, how to build),
@@ -46,7 +47,13 @@ projects that use it. Background: https://discourse.atmosphere.community/t/websi
   project, so take them only from something public, like the docs or the project itself.
 - **Lexicons come from the network.** Don't edit `lexicons/` or `lexicons.json` by hand.
   Use `pnpm lexicons add <nsid>` or `pnpm lexicons update`. Show them as
-  `group.opensocial.*`; they're published as `fyi.opensocial.*`. See `docs/lexicons.md`.
+  `org.atmosphericgroups.*`; they're published as `fyi.opensocial.*`, and the proposal's
+  drafts still say `group.opensocial.*`. See `docs/lexicons.md`.
+- **The name.** The site's name, domain and lexicon prefix are each set once, in
+  `src/lib/site.ts`, because none of them is final. Read them from there rather than
+  spelling them out in components. The old name stays where it belongs to someone else:
+  the reference host at opensocial.fyi, its `fyi.opensocial.*` schemas, Chad's docs at
+  docs.opensocial.fyi, and the proposal on tangled under `opensocial.group`.
 - **Writing on the site.** Public copy must not read as AI-written: no em dashes, no stock
   phrases, no hype words, plain sentences that end on something concrete. Anything you
   write is a draft for Dame to rewrite, so mark it as one. Check claims against the

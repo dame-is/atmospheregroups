@@ -9,35 +9,35 @@ The calls an app makes to a group's host, and the action each one requires.
 
 Every method is served by the group's host and authorized against that group's roles. Each takes the group's DID as `group`. On the reference host, the caller authenticates as themselves, with service auth from their own PDS, so the host knows who is asking without holding any of their credentials.
 
-All names are under `group.opensocial`. They're published as `fyi.opensocial.*`, and an app calling a real host uses those.
+All names are under `org.atmosphericgroups`. They're published as `fyi.opensocial.*`, and an app calling a real host uses those.
 
 | Name | Requires | Purpose |
 | --- | --- | --- |
-| [`group.opensocial.updateProfile`](/reference/lexicons/group-opensocial-updateProfile/) | `group.configure` | Replace the profile. |
-| [`group.opensocial.uploadImage`](/reference/lexicons/group-opensocial-uploadImage/) | `group.configure` | Upload an avatar or banner image. |
-| [`group.opensocial.putRule`](/reference/lexicons/group-opensocial-putRule/) | `group.configure` | Create or update a rule. |
-| [`group.opensocial.deleteRule`](/reference/lexicons/group-opensocial-deleteRule/) | `group.configure` | Remove a rule. |
-| [`group.opensocial.putRole`](/reference/lexicons/group-opensocial-putRole/) | `group.configure` | Create or update a role and its grant. |
-| [`group.opensocial.deleteRole`](/reference/lexicons/group-opensocial-deleteRole/) | `group.configure` | Remove a role. Fails while any member holds it. |
-| [`group.opensocial.createSpace`](/reference/lexicons/group-opensocial-createSpace/) | `space.create` | Add a space, with its `access` record and an index entry. |
-| [`group.opensocial.updateSpace`](/reference/lexicons/group-opensocial-updateSpace/) | `space.configure` | Change a space's name in the index, or replace its `access` record. |
-| [`group.opensocial.deleteSpace`](/reference/lexicons/group-opensocial-deleteSpace/) | `space.delete` | Remove a space and its index entry. Refuses the two well-known spaces. |
-| [`group.opensocial.assignRoles`](/reference/lexicons/group-opensocial-assignRoles/) | `role.assign` | Set a member's full role set. |
-| [`group.opensocial.ejectMember`](/reference/lexicons/group-opensocial-ejectMember/) | `eject` | Remove a member and their access. |
-| [`group.opensocial.createInvite`](/reference/lexicons/group-opensocial-createInvite/) | `invite` | Write an invite into someone's own invites space. |
-| [`group.opensocial.listInvites`](/reference/lexicons/group-opensocial-listInvites/) | `invite` | Outstanding invites. |
-| [`group.opensocial.revokeInvite`](/reference/lexicons/group-opensocial-revokeInvite/) | `invite` | Retract an outstanding invite. |
-| [`group.opensocial.requestJoin`](/reference/lexicons/group-opensocial-requestJoin/) | none | Ask to join, or redeem an invite. |
-| [`group.opensocial.cancelJoinRequest`](/reference/lexicons/group-opensocial-cancelJoinRequest/) | none | Withdraw a pending join request. |
-| [`group.opensocial.leaveGroup`](/reference/lexicons/group-opensocial-leaveGroup/) | none | Leave the group. |
-| [`group.opensocial.listJoinRequests`](/reference/lexicons/group-opensocial-listJoinRequests/) | `admit` | The pending-requests queue. |
-| [`group.opensocial.admitMember`](/reference/lexicons/group-opensocial-admitMember/) | `admit` | Approve a join request. |
-| [`group.opensocial.denyJoinRequest`](/reference/lexicons/group-opensocial-denyJoinRequest/) | `admit` | Deny a join request. |
-| [`group.opensocial.listSubjects`](/reference/lexicons/group-opensocial-listSubjects/) | `mod.read` | The moderation queue. |
-| [`group.opensocial.getSubjectHistory`](/reference/lexicons/group-opensocial-getSubjectHistory/) | `mod.read` | Every event on one subject. |
-| [`group.opensocial.resolveSubject`](/reference/lexicons/group-opensocial-resolveSubject/) | `mod.resolve` | Resolve or escalate a subject, optionally with a note. |
-| [`group.opensocial.applyLabel`](/reference/lexicons/group-opensocial-applyLabel/) | `label` or `takedown` | Write a label into the subject's space. |
-| [`group.opensocial.negateLabel`](/reference/lexicons/group-opensocial-negateLabel/) | `label` or `takedown` | Negate a previously applied label. |
+| [`org.atmosphericgroups.updateProfile`](/reference/lexicons/org-atmosphericgroups-updateProfile/) | `group.configure` | Replace the profile. |
+| [`org.atmosphericgroups.uploadImage`](/reference/lexicons/org-atmosphericgroups-uploadImage/) | `group.configure` | Upload an avatar or banner image. |
+| [`org.atmosphericgroups.putRule`](/reference/lexicons/org-atmosphericgroups-putRule/) | `group.configure` | Create or update a rule. |
+| [`org.atmosphericgroups.deleteRule`](/reference/lexicons/org-atmosphericgroups-deleteRule/) | `group.configure` | Remove a rule. |
+| [`org.atmosphericgroups.putRole`](/reference/lexicons/org-atmosphericgroups-putRole/) | `group.configure` | Create or update a role and its grant. |
+| [`org.atmosphericgroups.deleteRole`](/reference/lexicons/org-atmosphericgroups-deleteRole/) | `group.configure` | Remove a role. Fails while any member holds it. |
+| [`org.atmosphericgroups.createSpace`](/reference/lexicons/org-atmosphericgroups-createSpace/) | `space.create` | Add a space, with its `access` record and an index entry. |
+| [`org.atmosphericgroups.updateSpace`](/reference/lexicons/org-atmosphericgroups-updateSpace/) | `space.configure` | Change a space's name in the index, or replace its `access` record. |
+| [`org.atmosphericgroups.deleteSpace`](/reference/lexicons/org-atmosphericgroups-deleteSpace/) | `space.delete` | Remove a space and its index entry. Refuses the two well-known spaces. |
+| [`org.atmosphericgroups.assignRoles`](/reference/lexicons/org-atmosphericgroups-assignRoles/) | `role.assign` | Set a member's full role set. |
+| [`org.atmosphericgroups.ejectMember`](/reference/lexicons/org-atmosphericgroups-ejectMember/) | `eject` | Remove a member and their access. |
+| [`org.atmosphericgroups.createInvite`](/reference/lexicons/org-atmosphericgroups-createInvite/) | `invite` | Write an invite into someone's own invites space. |
+| [`org.atmosphericgroups.listInvites`](/reference/lexicons/org-atmosphericgroups-listInvites/) | `invite` | Outstanding invites. |
+| [`org.atmosphericgroups.revokeInvite`](/reference/lexicons/org-atmosphericgroups-revokeInvite/) | `invite` | Retract an outstanding invite. |
+| [`org.atmosphericgroups.requestJoin`](/reference/lexicons/org-atmosphericgroups-requestJoin/) | none | Ask to join, or redeem an invite. |
+| [`org.atmosphericgroups.cancelJoinRequest`](/reference/lexicons/org-atmosphericgroups-cancelJoinRequest/) | none | Withdraw a pending join request. |
+| [`org.atmosphericgroups.leaveGroup`](/reference/lexicons/org-atmosphericgroups-leaveGroup/) | none | Leave the group. |
+| [`org.atmosphericgroups.listJoinRequests`](/reference/lexicons/org-atmosphericgroups-listJoinRequests/) | `admit` | The pending-requests queue. |
+| [`org.atmosphericgroups.admitMember`](/reference/lexicons/org-atmosphericgroups-admitMember/) | `admit` | Approve a join request. |
+| [`org.atmosphericgroups.denyJoinRequest`](/reference/lexicons/org-atmosphericgroups-denyJoinRequest/) | `admit` | Deny a join request. |
+| [`org.atmosphericgroups.listSubjects`](/reference/lexicons/org-atmosphericgroups-listSubjects/) | `mod.read` | The moderation queue. |
+| [`org.atmosphericgroups.getSubjectHistory`](/reference/lexicons/org-atmosphericgroups-getSubjectHistory/) | `mod.read` | Every event on one subject. |
+| [`org.atmosphericgroups.resolveSubject`](/reference/lexicons/org-atmosphericgroups-resolveSubject/) | `mod.resolve` | Resolve or escalate a subject, optionally with a note. |
+| [`org.atmosphericgroups.applyLabel`](/reference/lexicons/org-atmosphericgroups-applyLabel/) | `label` or `takedown` | Write a label into the subject's space. |
+| [`org.atmosphericgroups.negateLabel`](/reference/lexicons/org-atmosphericgroups-negateLabel/) | `label` or `takedown` | Negate a previously applied label. |
 
 `takedown` is needed for the labels `!hide` and `!takedown`; `label` covers the rest. Actions are explained in [Actions](/docs/reference/actions/).
 
