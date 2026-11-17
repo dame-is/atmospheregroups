@@ -311,6 +311,85 @@
   cursor: default;
 }
 
+/* The menu unrolls from the head's rule like a blind, and its rows come up
+   into place one after another. Closing rolls it back up into the head, a
+   little quicker, and the button reads Menu again as it goes. Menu.tsx
+   keeps the menu open while that plays. */
+.menu[data-closing] .open {
+  display: inline;
+}
+
+.menu[data-closing] .shut {
+  display: none;
+}
+
+.sheet a:nth-child(2) {
+  --n: 1;
+}
+
+.sheet a:nth-child(3) {
+  --n: 2;
+}
+
+.sheet a:nth-child(4) {
+  --n: 3;
+}
+
+.sheet a:nth-child(5) {
+  --n: 4;
+}
+
+.sheet a:nth-child(n + 6) {
+  --n: 5;
+}
+
+.root .switch {
+  --n: 6;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .menu[open] .sheet {
+    animation: unroll 0.42s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+
+  .menu[open] .sheet a,
+  .menu[open] .switch {
+    animation: rise 0.42s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+    animation-delay: calc(60ms + var(--n, 0) * 35ms);
+  }
+
+  .menu[data-closing] .sheet {
+    animation: roll-up 0.24s cubic-bezier(0.5, 0, 0.75, 0) both;
+  }
+}
+
+@keyframes unroll {
+  from {
+    clip-path: inset(0 0 100% 0);
+  }
+
+  to {
+    clip-path: inset(0);
+  }
+}
+
+@keyframes roll-up {
+  from {
+    clip-path: inset(0);
+  }
+
+  to {
+    clip-path: inset(0 0 100% 0);
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
 .progress {
   position: absolute;
   left: 0;
