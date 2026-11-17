@@ -80,9 +80,16 @@ export interface Lobe {
   lift: number;
 }
 
+// One of the two sheets in front of the back one: how big it is beside the
+// back one, and how far across it stands, as a share of the cloud's width.
+export interface Sheet {
+  k: number;
+  dx: number;
+}
+
 // A cloud's shape, in units where its base is at 0 and it is about two wide:
-// its lobes, the middle of the box round it, half that box each way, and how
-// much it covers.
+// its lobes, the middle of the box round it, half that box each way, how
+// much it covers, and where its two front sheets stand.
 interface Shape {
   lobes: Lobe[];
   cx: number;
@@ -90,6 +97,7 @@ interface Shape {
   hw: number;
   hh: number;
   area: number;
+  sheets: readonly Sheet[];
 }
 
 interface Circle {
@@ -186,7 +194,8 @@ const LIFT = 1.4;
 const NAMED = 1.7;
 
 // The two sheets in front of the back one: how big each is beside it, and
-// how far across it stands, as a share of the cloud's width. And how far the
+// how far across it stands, as a share of the cloud's width, if the cloud
+// has room for it there (sheetsFor fits them to each cloud). And how far the
 // back sheet and the middle one are faded.
 const SHEETS = [
   { k: 0.78, dx: -0.09 },
@@ -264,6 +273,26 @@ export function upper(a: Circle, b: Circle) {
   };
 }
 
+// A cloud's outline over a chain of lobes, left to right: the arc of each
+// between where it crosses its neighbors, from the foot of the first to the
+// foot of the last. Angles are clockwise, as on a canvas.
+export function arcsOf(circles: Circle[]): Arc[] {
+  const arcs: Arc[] = [];
+  let start = Math.PI / 2;
+  circles.forEach((c, i) => {
+    let end = Math.PI / 2;
+    let next = 0;
+    if (i < circles.length - 1) {
+      const p = upper(c, circles[i + 1]);
+      end = Math.atan2(p.y - c.y, p.x - c.x);
+      next = Math.atan2(p.y - circles[i + 1].y, p.x - circles[i + 1].x);
+    }
+    arcs.push({ x: c.x, y: c.y, r: c.r, a0: start, a1: end });
+    start = next;
+  });
+  return arcs;
+}
+
 // Whether a chain of lobes makes a cloud: each crosses the next above the
 // base, and none is buried by its neighbors. `pad` tries it grown by that
 // much, as the line round it is drawn.
@@ -323,6 +352,97 @@ export function lobesFor(dots: number, seed: number): Lobe[] {
   ];
 }
 
+// The two sheets in front, fitted to one cloud. Each is as big as SHEETS
+// has it, and stands as far across as SHEETS asks if the back sheet has room
+// for it there. Where it doesn't, the back sheet would cut the front one off
+// along its own edge and leave a bite out of it, at a foot or in the notch
+// under a high bump. So a sheet that would stick out stands less far across,
+// just far enough in to keep a rim of the back sheet round it. The rim thins
+// to nothing at the base, where all three sheets stand.
+const RIM = 0.02;
+const RIM_RISE = 0.25;
+
+export function sheetsFor(lobes: Lobe[]): Sheet[] {
+  let x0 = Number.POSITIVE_INFINITY;
+  let x1 = Number.NEGATIVE_INFINITY;
+  for (const l of lobes) {
+    x0 = Math.min(x0, l.x - l.r);
+    x1 = Math.max(x1, l.x + l.r);
+  }
+  const mid = (x0 + x1) / 2;
+  const width = x1 - x0;
+  const back = edge(arcsOf(lobes.map((l) => ({ x: l.x, y: -l.r * l.lift, r: l.r }))), 32);
+  // How much room is left round a sheet standing `dx` across: the least, over
+  // its edge, of how far in from the back sheet's edge it is, less the rim.
+  // Below 0, it sticks out.
+  const room = (k: number, dx: number) => {
+    const circles = lobes.map((l) => ({
+      x: mid + (l.x - mid) * k + dx * width,
+      y: -l.r * l.lift * k,
+      r: l.r * k,
+    }));
+    let least = Number.POSITIVE_INFINITY;
+    for (const p of edge(arcsOf(circles), 16)) {
+      const rim = RIM * clamp(-p.y / RIM_RISE);
+      const far = apart(back, p);
+      least = Math.min(least, (inside(back, p) ? far : -far) - rim);
+    }
+    return least;
+  };
+  return SHEETS.map(({ k, dx }) => {
+    if (room(k, dx) >= 0) return { k, dx };
+    // Halve the way between where it sticks out and where it fits.
+    let out = 0;
+    let fits = 1;
+    for (let i = 0; i < 10; i++) {
+      const t = (out + fits) / 2;
+      if (room(k, dx * (1 - t)) >= 0) fits = t;
+      else out = t;
+    }
+    return { k, dx: dx * (1 - fits) };
+  });
+}
+
+// Points along an outline's arcs, `steps` to each.
+function edge(arcs: Arc[], steps: number) {
+  const points: { x: number; y: number }[] = [];
+  for (const q of arcs) {
+    const sweep = (q.a1 <= q.a0 ? q.a1 + TAU : q.a1) - q.a0;
+    for (let i = 0; i <= steps; i++) {
+      const a = q.a0 + (sweep * i) / steps;
+      points.push({ x: q.x + q.r * Math.cos(a), y: q.y + q.r * Math.sin(a) });
+    }
+  }
+  return points;
+}
+
+// Whether a point is inside an outline closed along its base, a hair above
+// the base so a point on it counts by which side of the feet it's on.
+function inside(points: { x: number; y: number }[], p: { x: number; y: number }) {
+  const y = p.y - 1e-9;
+  let odd = false;
+  for (let i = 0, j = points.length - 1; i < points.length; j = i++) {
+    const a = points[i];
+    const b = points[j];
+    if (a.y > y !== b.y > y && p.x < ((b.x - a.x) * (y - a.y)) / (b.y - a.y) + a.x) odd = !odd;
+  }
+  return odd;
+}
+
+// How far a point is from an outline's arcs, leaving out the base.
+function apart(points: { x: number; y: number }[], p: { x: number; y: number }) {
+  let least = Number.POSITIVE_INFINITY;
+  for (let i = 0; i < points.length - 1; i++) {
+    const a = points[i];
+    const b = points[i + 1];
+    const dx = b.x - a.x;
+    const dy = b.y - a.y;
+    const t = clamp(((p.x - a.x) * dx + (p.y - a.y) * dy) / (dx * dx + dy * dy || 1));
+    least = Math.min(least, Math.hypot(p.x - a.x - t * dx, p.y - a.y - t * dy));
+  }
+  return least;
+}
+
 // Whether a point is in a cloud: in one of its lobes, or under them and over
 // the base.
 function within(lobes: Lobe[], x: number, y: number) {
@@ -366,6 +486,7 @@ function shapeOf(pick: number): Shape {
     hw: (x1 - x0) / 2,
     hh: -top / 2,
     area: count * step * step,
+    sheets: sheetsFor(lobes),
   };
   shapes.set(pick, shape);
   return shape;
@@ -380,24 +501,13 @@ export function cloudPaths(pick = 0) {
   const shape = shapeOf(pick);
   const unit = 100;
   const { lobes, cx, cy } = shape;
-  const circles = lobes.map((l) => ({
-    x: (l.x - cx) * unit,
-    y: (-l.r * l.lift - cy) * unit,
-    r: l.r * unit,
-  }));
-  const arcs: Arc[] = [];
-  let start = Math.PI / 2;
-  circles.forEach((c, i) => {
-    let end = Math.PI / 2;
-    let next = 0;
-    if (i < circles.length - 1) {
-      const p = upper(c, circles[i + 1]);
-      end = Math.atan2(p.y - c.y, p.x - c.x);
-      next = Math.atan2(p.y - circles[i + 1].y, p.x - circles[i + 1].x);
-    }
-    arcs.push({ x: c.x, y: c.y, r: c.r, a0: start, a1: end });
-    start = next;
-  });
+  const arcs = arcsOf(
+    lobes.map((l) => ({
+      x: (l.x - cx) * unit,
+      y: (-l.r * l.lift - cy) * unit,
+      r: l.r * unit,
+    })),
+  );
   const base = -cy * unit;
   const w = shape.hw * 2 * unit;
   const h = shape.hh * 2 * unit;
@@ -416,11 +526,11 @@ export function cloudPaths(pick = 0) {
     }
     return `${d}Z`;
   };
-  const front = SHEETS[1];
+  const [middle, front] = shape.sheets;
   return {
     w,
     h,
-    sheets: [path(1, 0), path(SHEETS[0].k, SHEETS[0].dx * w), path(front.k, front.dx * w)] as const,
+    sheets: [path(1, 0), path(middle.k, middle.dx * w), path(front.k, front.dx * w)] as const,
     account: { x: front.dx * w, y: (h / 2) * (1 - front.k), r: w * 0.045 },
   };
 }
@@ -435,20 +545,7 @@ function outline(g: Group, s: number, pad: number, t: number): Outline {
     const r = l.r * (1 + 0.03 * Math.sin(t * 0.55 + i * 1.9 + g.seed));
     return { x: (l.x - cx) * unit, y: (-r * l.lift - cy) * unit, r: r * unit + pad };
   });
-  const arcs: Arc[] = [];
-  let start = Math.PI / 2;
-  circles.forEach((c, i) => {
-    let end = Math.PI / 2;
-    let next = 0;
-    if (i < circles.length - 1) {
-      const p = upper(c, circles[i + 1]);
-      end = Math.atan2(p.y - c.y, p.x - c.x);
-      next = Math.atan2(p.y - circles[i + 1].y, p.x - circles[i + 1].x);
-    }
-    arcs.push({ x: c.x, y: c.y, r: c.r, a0: start, a1: end });
-    start = next;
-  });
-  return { arcs, base: -cy * unit + pad };
+  return { arcs: arcsOf(circles), base: -cy * unit + pad };
 }
 
 // Adds an outline to the path: as it is, or shrunk by `k` toward its base,
@@ -685,7 +782,7 @@ export class Clouds {
   // Where the account is on a cloud: in the middle of its front sheet,
   // wherever that has leaned to.
   private account(g: Group) {
-    const front = SHEETS[1];
+    const front = g.shape.sheets[1];
     return {
       x: g.x + front.dx * g.hw * 2 * g.s + g.lean,
       y: g.y + g.hh * g.s * (1 - front.k) + g.sink,
@@ -977,7 +1074,7 @@ export class Clouds {
     // The two in front are cut off where the back one ends.
     c.save();
     c.clip();
-    SHEETS.forEach((sheet, n) => {
+    g.shape.sheets.forEach((sheet, n) => {
       const o = outline(g, g.s, 0, this.t + (n + 1) * 2.3);
       // Each a touch bigger and smaller in its own time, as if breathing.
       const breath = 1 + 0.012 * Math.sin(this.t * 0.5 + n * 2.1 + g.seed);
@@ -996,7 +1093,7 @@ export class Clouds {
 
     // The account. Out in the opening's sky it's a hole in the cloud; after
     // that it's the orange full stop, ringed in what's behind the cloud.
-    const front = SHEETS[1];
+    const front = g.shape.sheets[1];
     const x = front.dx * width + g.lean;
     const y = g.hh * g.s * (1 - front.k) + g.sink;
     const r = this.ring(g) * (1 + 0.25 * swell[2]);
@@ -1046,7 +1143,7 @@ export class Clouds {
     let tallest = back.arcs[0];
     for (const q of back.arcs) if (q.y - q.r < tallest.y - tallest.r) tallest = q;
     const shoulder = back.arcs[1];
-    const middle = SHEETS[0];
+    const middle = g.shape.sheets[0];
     const corner = round.arcs[round.arcs.length - 1];
     const points = [
       this.account(g),
@@ -1118,7 +1215,7 @@ export class Clouds {
     c.save();
     c.translate(g.x, g.y);
     c.beginPath();
-    SHEETS.forEach((sheet, n) => {
+    g.shape.sheets.forEach((sheet, n) => {
       const o = outline(g, g.s, 0, this.t + (n + 1) * 2.3);
       trace(c, o, sheet.k, sheet.dx * width + LEAN[n] * g.lean, LEAN[n] * g.sink);
     });
