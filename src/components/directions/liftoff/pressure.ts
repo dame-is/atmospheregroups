@@ -43,9 +43,25 @@ const FAULTS = CUTS.map((_, i) => {
 });
 
 // The squeeze is timed for a first part this long, in ms, and stretched to
-// fit whatever it's given. These are when the app does each thing to the box.
+// fit whatever it's given. These are the times the app can do something to
+// the box, closer together as it goes on.
 const SPAN = 6500;
 const EVENTS = [700, 1650, 2500, 3260, 3940, 4540, 5060, 5510, 5900, 6240];
+
+// What it does at them: a line of small print comes up, then a notice goes
+// on, taking turns for as long as there are both (copy.ts). Each takes the
+// next time, so there's a time for each line and each notice, and BEATS is
+// all of them in order.
+const LINE_AT: number[] = [];
+const NOTICE_AT: number[] = [];
+for (let k = 0, e = 0; k < Math.max(SMALL_PRINT.length, NOTICES.length); k++) {
+  if (k < SMALL_PRINT.length) LINE_AT.push(EVENTS[e++]);
+  if (k < NOTICES.length) NOTICE_AT.push(EVENTS[e++]);
+}
+const BEATS = [...LINE_AT, ...NOTICE_AT].sort((a, b) => a - b);
+if (BEATS.length > EVENTS.length) {
+  throw new Error("More small print and notices than EVENTS has times for: add times to it");
+}
 // The burst, in ms after the story moves on: one last surge until STOP, held
 // still until BURST, and everything over by END. The clouds leave at RELEASE.
 const STOP = 300;
@@ -98,8 +114,10 @@ const span = (v: number, a: number, b: number) => clamp((v - a) / (b - a));
 const easeOut = (t: number) => 1 - (1 - t) ** 3;
 const outQuart = (t: number) => 1 - (1 - t) ** 4;
 const outExpo = (t: number) => (t >= 1 ? 1 : 1 - 2 ** (-10 * t));
-// Past its mark and back, like something slapped down.
-const outBack = (t: number, more: number) => 1 + (more + 1) * (t - 1) ** 3 + more * (t - 1) ** 2;
+// Past its mark and back, like something slapped down. Part five's notices
+// (Parts.tsx) are slapped on with it too.
+export const outBack = (t: number, more: number) =>
+  1 + (more + 1) * (t - 1) ** 3 + more * (t - 1) ** 2;
 const n1 = (v: number) => v.toFixed(1);
 
 // A wobble through made-up values, one at each whole x, eased from one to the
@@ -205,7 +223,6 @@ export class Pressure {
   private inside: HTMLElement;
   private lid: HTMLElement;
   private floor: HTMLElement;
-  private own: HTMLElement;
   private side: HTMLElement;
   private pane: SVGPathElement;
   private rim: SVGPathElement;
@@ -285,7 +302,6 @@ export class Pressure {
     this.inside = one("inside");
     this.lid = one("lid");
     this.floor = one("floor");
-    this.own = one("own");
     this.side = one("side");
     this.pane = one("pane");
     this.rim = one("rim");
@@ -354,7 +370,7 @@ export class Pressure {
       const room = this.posed(
         [
           ["--stretch", "0"],
-          ["--press", String(this.pressure(EVENTS[2 * k]))],
+          ["--press", String(this.pressure(LINE_AT[k]))],
         ],
         () => more.clientWidth,
       );
@@ -444,12 +460,12 @@ export class Pressure {
     return ms / this.scale;
   }
 
-  // How much pressure the box is under, 0 to 1: a tenth more with each thing
-  // the app does to it.
+  // How much pressure the box is under, 0 to 1: the same share more with
+  // each thing the app does to it.
   private pressure(t: number) {
     let p = 0;
-    for (const at of EVENTS) p += easeOut(span(t, at, at + 350));
-    return p / EVENTS.length;
+    for (const at of BEATS) p += easeOut(span(t, at, at + 350));
+    return p / BEATS.length;
   }
 
   // A small box has less room to show it in, so the word swells further.
@@ -544,11 +560,16 @@ export class Pressure {
       if (!still) [shake, jolt, tilt] = this.rumble(ms, press, boil);
       // Each notice lands with a knock, and each line with a smaller one.
       if (!still && !this.over) {
-        EVENTS.forEach((at, k) => {
-          const since = t - at;
-          if (since <= 0 || since >= 200) return;
-          shake += Math.sin(since * 0.2) * (k % 2 ? 2.2 : 1.2) * (1 - since / 200);
-        });
+        for (const [times, knock] of [
+          [NOTICE_AT, 2.2],
+          [LINE_AT, 1.2],
+        ] as const) {
+          for (const at of times) {
+            const since = t - at;
+            if (since <= 0 || since >= 200) continue;
+            shake += Math.sin(since * 0.2) * knock * (1 - since / 200);
+          }
+        }
       }
     } else {
       // One last surge, an instant held dead still at its fullest, and then
@@ -583,7 +604,7 @@ export class Pressure {
     let rise = 0;
     let sunk = 0;
     SMALL_PRINT.forEach((_, k) => {
-      const up = easeOut(span(t, EVENTS[2 * k], EVENTS[2 * k] + 320));
+      const up = easeOut(span(t, LINE_AT[k], LINE_AT[k] + 320));
       rise += up * (this.rises[k + 1] - this.rises[k]);
       sunk += up * (this.sinks[k + 1] - this.sinks[k]);
     });
@@ -644,7 +665,7 @@ export class Pressure {
     const high = this.cap * 1.23;
     this.notices.forEach((el, k) => {
       const n = NOTICES[k];
-      const at = EVENTS[2 * k + 1];
+      const at = NOTICE_AT[k];
       const on = this.opts.reduced ? (t >= at ? 1 : 0) : span(t, at, at + 170);
       if (!n || on <= 0) {
         if (el.style.opacity !== "0") el.style.opacity = "0";
@@ -680,8 +701,7 @@ export class Pressure {
   }
 
   // The small print and what's written on the lid. When the box bursts each
-  // line and each name is thrown as a strip of its own, and the floor's own
-  // lines go with the floor.
+  // line and each name is thrown as a strip of its own.
   private drawPrint(tau: number, shed: number, burst: boolean) {
     this.lines.forEach((el, k) => {
       if (!burst) {
@@ -710,7 +730,6 @@ export class Pressure {
       el.style.transform = `translate(${n1(went.dx)}px, ${n1(went.dy)}px) rotate(${n1((right ? 55 : -70) * shed)}deg)`;
       el.style.opacity = String(went.alpha);
     });
-    this.own.style.opacity = burst ? String(1 - span(tau, BURST, BURST + 80)) : "";
   }
 
   // The frame's outer and inner edges, for a word so wide, with so much small

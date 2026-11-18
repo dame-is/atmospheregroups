@@ -1,14 +1,14 @@
 // What FriendCorp does to its box while the group is shut in it, in Liftoff's
 // first part: the lines of small print that come up in the floor, and the
-// notices stuck over the box. They take turns, a line and then a notice, and
-// come faster each time. Then the wording of the fifth part, where the group
-// moves to another host. The rest of Liftoff's wording is Breakout's and
-// Orbit's. All of it is a draft for Dame to rewrite.
+// notices stuck over the box. They take turns, a line and then a notice, for
+// as long as there are both, and come faster each time (pressure.ts). Then
+// the wording of the fifth part, where the group moves to another host. The
+// rest of Liftoff's wording is Breakout's and Orbit's. All of it is a draft
+// for Dame to rewrite.
 
 // The small print, in the order it comes up. Each new line goes in over the
 // last, so the first ends up at the bottom.
 export const SMALL_PRINT = [
-  "Posts reach 1 member in 10. Pay for more.",
   "Photos may be used to train our models.",
   "Groups over 50 members need a Pro plan.",
   "Member lists can't be exported.",
@@ -38,10 +38,11 @@ export const NOTICES: {
 // The fifth part: moving day. The group lifts off one host's plot and lands
 // on another's. The statement is set a line at a time, without its full
 // stops, which are drawn in the signal mustard. The hosts are made up, and so
-// is their .example domain, so no real host reads as the one being left. What
-// stays behind is what the proposal says doesn't move (docs/what-travels):
-// join requests and the moderation queue. Not every host can move a group
-// yet, and the note says so.
+// is their .example domain, so no real host reads as the one being left.
+// While the group stands on the first host's plot, notices go up on it one
+// after the other, the way FriendCorp's go up on its box: why a group would
+// want to leave. The group goes, and the notices stay. Not every host can
+// move a group yet, and the note says so.
 export const MOVE = {
   lines: ["Change hosts", "Keep everyone"],
   note: "A host is the service that keeps a group online. A group can move to another one and take its members, roles and rules. Not every host supports moving yet.",
@@ -49,8 +50,8 @@ export const MOVE = {
     { name: "Host A", at: "host-a.example" },
     { name: "Host B", at: "host-b.example" },
   ],
-  // Left on the first host's plot once the group has gone.
-  left: ["Join requests", "Moderation queue"],
+  // Stuck up on the first host's plot before the group leaves, in this order.
+  why: ["Prices going up.", "Closing in March."],
 };
 export const MOVE_LINE = MOVE.lines.map((line) => `${line}.`).join(" ");
 

@@ -49,9 +49,10 @@ export interface Places {
 }
 
 // Moving day, as shares of the part's own play: when the book club leaves
-// the first plot and how long it takes to get to the second. Parts.tsx times
-// what's left behind and the landing by them too.
-export const TRAVEL = { start: 0.16, length: 0.5 } as const;
+// the first plot, how long it takes to get to the second, and how long its
+// hop as it lands lasts. Parts.tsx times the notices it leaves, the type and
+// the landing by them too.
+export const TRAVEL = { start: 0.3, length: 0.43, hop: 0.078 } as const;
 
 // What is behind a point of the picture, which says how a cloud there is
 // drawn. Paper takes ink. The opening's sky and field take the groups' own
@@ -932,7 +933,7 @@ export class Clouds {
   }
 
   private hopAt(play: number) {
-    return clamp((play - TRAVEL.start - TRAVEL.length) / 0.09);
+    return clamp((play - TRAVEL.start - TRAVEL.length) / TRAVEL.hop);
   }
 
   step(dt: number, b: Beat) {
@@ -1012,11 +1013,13 @@ export class Clouds {
           tx = lerp(P.ride.x + g.hw * s + 6, P.ride.x + P.ride.w - g.hw * s - 6, u);
           ty = P.ride.y + P.ride.h - tether - g.hh * s + bob;
         } else if (scene === 4 && P.move) {
-          // Moving day: standing on the first host's plot, then up, across
-          // and down onto the second's. It goes up before it goes across and
-          // comes down after, and gives a little hop as it lands.
+          // Moving day: standing at the far end of the first host's plot,
+          // the near end left to the notices stuck up there (Parts.tsx), then
+          // up, across and down into the middle of the second's. It goes up
+          // before it goes across and comes down after, and gives a little
+          // hop as it lands.
           const { room, from, to } = P.move;
-          const wide = (Math.min(from.w, to.w) * (this.small ? 0.84 : 0.6)) / (g.hw * 2);
+          const wide = (Math.min(from.w, to.w) * (this.small ? 0.76 : 0.6)) / (g.hw * 2);
           const high = (room.h * 0.4) / (g.hh * 2);
           s = clamp(Math.min(wide, high), 0.5, this.small ? 1.8 : 2.1);
           const u = still ? 1 : this.tripAt(b.play);
@@ -1026,7 +1029,7 @@ export class Clouds {
           const peak = clamp(ground - room.y - g.hh * s * 2 - 8, 0, g.hh * s * 4.5);
           const up = Math.sin(Math.PI * u) ** 0.6 * peak;
           const hop = still ? 0 : bump(this.hopAt(b.play)) * g.hh * s * 0.14;
-          tx = lerp(from.x + from.w / 2, to.x + to.w / 2, across);
+          tx = lerp(from.x + from.w - g.hw * s, to.x + to.w / 2, across);
           ty = ground - g.hh * s - up - hop;
         }
       }
