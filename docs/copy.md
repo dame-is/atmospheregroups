@@ -39,22 +39,19 @@ planning the story and rewriting the copy.
 ### Opening: boxed in
 
 > Ground: indoor
-> On screen: the word "Groups" shut in FriendCorp's box, with the groups out of sight. FriendCorp keeps making the box worse. Small print comes up in its floor and notices get stuck over it, faster each time, until the box bursts after about six and a half seconds. Pause and Next sit in the corner.
+> On screen: the word "Groups" shut in FriendCorp's box, with the groups out of sight. FriendCorp keeps making the box worse. Lines of small print come up in its floor and notices get stuck over it, faster each time, until the box bursts after about six and a half seconds. Pause and Next sit in the corner.
 > Lives in: `src/components/directions/orbit/data.ts` (the first of CHAPTERS), `src/components/directions/breakout/copy.ts` (BOX), `src/components/directions/liftoff/copy.ts` (SMALL_PRINT, NOTICES)
 
-**Headline:** Your group is trapped in a corporation's app.
+**Headline:** Hanging out with your people online keeps getting more and more frustrating.
 
-**Body:** FriendCorp doesn't want your group to leave or use other apps. They want you in their walled garden forever.
+**Body:** The big tech platforms don't want you to leave, use other apps, or express yourself in your own unique way. They want you in their walled garden forever, doing things their way.
 
 **On the lid:** FriendCorp · Overdue Book Club
 
 **Inside the box:** Groups
 
-**Small print on the floor:** © FriendCorp Inc. All rights reserved. Members may not leave. Posts, photos and member lists belong to FriendCorp. Export is not available.
-
 **Small print that comes up, in order:**
 
-- Posts reach 1 member in 10. Pay for more.
 - Photos may be used to train our models.
 - Groups over 50 members need a Pro plan.
 - Member lists can't be exported.
@@ -71,27 +68,35 @@ planning the story and rewriting the copy.
 ### Opening: set free
 
 > Ground: sky
-> On screen: the box has burst. The sky and the field open out from the horizon, and the groups rise out of where the box was as clouds, each in its own color with its name under it. It stays there. The corner now says Play it again.
+> On screen: the box has burst. The sky and the field open out from the horizon, and the groups rise out of where the box was as clouds, each in its own color with its name under it. It stays there. The corner now says Rewind.
 > Lives in: `src/components/directions/orbit/data.ts` (the second of CHAPTERS); the groups are GROUPS in the same file
+> The headline is also the line on the picture a shared link shows (Every page, "Search and link previews").
 
-**Headline:** Your groups, set free.
+**Headline:** Owned and controlled by their people, not by their apps and platforms.
 
-**Body:** With Atmospheric Groups, a group has its own account on an open network. Its data, members, and roles are owned by the people.
+**Body:** With Atmospheric Groups, a group has its own account on an open network. Its data, membership, and roles are owned by the people in it.
 
-**Names under the clouds:** Overdue Book Club · Matchbox · ATX Run Club · Maple Ave · Parents · Choir · Game Night · Synth Club · Swim Crew
+**Names under the clouds:** Overdue Book Club · Matchbox Coffee · ATX Run Club · Maple St · Parents Night Out · Choir · Game Night · Synth Meetup · Swim Crew
 
 > On a phone only the first name shows.
 
 ### No more starting over
 
-> On screen: Overdue Book Club up close and holding still. Its cloud is three sheets, members at the back, roles in the middle and its account in front with a dot on it, and a dashed line round it is its rules. A label points at each.
-> Lives in: `src/components/directions/breakout/copy.ts` (ONCE)
+> On screen: Overdue Book Club up close, hovering. Its cloud is three sheets, members at the back, roles in the middle and its account in front with a dot on it, and a dashed line round it is its rules. Beside it the four are named, and each name is a button. Pointing at one picks out its part of the cloud, and picking it opens a card: what it is, how it looks in the book club, and a link to the docs.
+> Lives in: `src/components/directions/breakout/copy.ts` (ONCE); the cards are HOLDS in `src/components/directions/liftoff/copy.ts`
 
 **Headline:** No more starting over.
 
 **Body:** When you make an atmospheric group, it's built to last. The group gets an account of its own that's controlled by its people, not by a platform.
 
-**Labels on the cloud:** Account · Members · Roles · Rules
+**Names beside the cloud, in order:** Members · Roles · Account · Rules
+
+**Cards:**
+
+- **Members** Who's in the group. Joining takes two records: the group writes one to let someone in, and they write one of their own to say they belong. Example: 214 members. Each of them joined once, and is a member in every app the club is in. Link: How membership works → /docs/membership/
+- **Roles** Names for what people can do, like owner or moderator. A member can hold more than one, and can do whatever any of their roles allows. Example: Owner 2, Moderator 5, Member 214. Two owners, so the club never depends on one person's account. Link: How roles work → /docs/roles-and-access/
+- **Account** The group has an account of its own on the network, with a handle and an ID that lasts, like a person's. It isn't kept inside any one app. Example: Overdue Book Club, @overduebooks.example. The same handle in every app that supports the standard. Link: How the account works → /docs/core-concepts/#the-group-is-an-account
+- **Rules** Kept with the group's profile, where every app can read them. Each rule is a record of its own, so a moderator's label can point to the exact rule. Example: Spoilers go behind a warning. Be kind about other people's taste. You don't have to finish the book to come. Every app the club is in reads the same three. Link: How rules work → /docs/presence-and-discovery/#rules
 
 ### Surf the web, together
 
@@ -457,7 +462,7 @@ planning the story and rewriting the copy.
 ## Every page
 
 > The head and the foot, on every page but the home page, which has its own head with the same links and its ending in place of the foot.
-> Lives in: `src/components/site/Head.tsx`, `src/components/site/Foot.tsx`, `src/lib/nav.ts`; the name and tagline are `src/lib/site.ts`
+> Lives in: `src/components/site/Head.tsx`, `src/components/site/Foot.tsx`, `src/lib/nav.ts`; the name, the tagline and the line under the name in the foot are `src/lib/site.ts`
 
 ### Head
 
@@ -487,9 +492,14 @@ planning the story and rewriting the copy.
 
 ### Search and link previews
 
+> The share picture is drawn at build time from three lines kept elsewhere: the name, the headline of "Opening: set free" on the home page, and the line under the name in the foot. Change those and the picture changes with them.
+> Lives in: `src/lib/share.ts`, `src/app/share.png/route.tsx`
+
 **Title pattern:** Page title · Atmospheric Groups
 
 **Site description:** Atmospheric Groups gives a group a home of its own on the atmosphere, so it keeps its name, members and roles in every app that supports the standard.
+
+**Share picture:** Atmospheric Groups · Owned and controlled by their people, not by their apps and platforms. · A proposed open standard for groups on atproto.
 
 ## Not found
 
