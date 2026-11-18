@@ -69,10 +69,19 @@ picked (see below), is the home page at `/`. Behind it:
   `next build` (`scripts/postbuild.mjs`), and the browser reads it, so it needs no server.
   It isn't there under `pnpm dev`; use `pnpm build && pnpm preview` to try it.
 - **What a shared link looks like**: the icon (`src/app/icon.svg`, the mark), the
-  home-screen icon (`src/app/apple-icon.png`) and the share image
-  (`src/app/opengraph-image.png`, with its words in `opengraph-image.alt.txt`). The share
-  image is a draft, drawn in the site's type and colors. Replace the file to change it; it
-  stays 1200 by 630.
+  home-screen icon (`src/app/apple-icon.png`) and the share picture, at `/share.png`. The
+  picture is drawn at build time from the copy it repeats, so it can't fall out of step with
+  the site: the name, the landing page's headline once the group is set free (Orbit's second
+  chapter, in `orbit/data.ts`) and the line under the name in the foot (`site.about`), on a
+  band of sky over a strip of field. Its alt text is made from the same words
+  (`src/lib/share.ts`). Each line is fitted to its space using the fonts' own character
+  widths, and the build stops, saying which line, if one can't fit or uses a character the
+  fonts don't have. Its type is Roboto Flex fixed at three settings, since the renderer can't
+  move a variable font's axes; the files are in `assets/share/`, made by
+  `scripts/share-fonts.py`, which only needs running again if the picture's type changes.
+  The layout is in `src/app/share.png/route.tsx`. It's a route there, not Next's
+  `opengraph-image` convention, because that writes a file with no extension, which static
+  hosts can't serve as a picture.
 
 All the copy is a draft for Dame to rewrite. The first pass at a landing page is at
 `/first-pass/`, with the header and footer it had, and the other directions are at
@@ -161,14 +170,14 @@ only runs while it's on screen, so it waits for anyone who scrolls away part way
 a part that's already on screen or above it when the page loads is shown played. Pause, Next
 and a way down the page sit in the opening's bottom corner, as far up from the bottom as the
 margin is in from the sides. Pause stops everything in the picture where it is, until Play.
-Next bursts the box straight away; once it has burst, Next gives way to Play it again, which
+Next bursts the box straight away; once it has burst, Next gives way to Rewind, which
 shuts the group back in and plays the opening from the start.
 
 The first time a browser comes to the page it opens on the box. Once it has seen the box burst
 it's remembered in localStorage (`liftoff/seen.ts`), and every visit after that opens on the
 sky and the field, with the box already gone and the clouds rising out of where it was. The
 root layout's inline script reads it before the first paint, so the shut box never shows
-for a moment first. Play it again still plays the whole opening.
+for a moment first. Rewind still plays the whole opening.
 
 The groups are in it, as clouds drawn on a canvas (`clouds.ts`): all of them on one over the
 opening, and the book club alone on one over each of the parts after it. Nobody is drawn one by one. Each cloud is three
@@ -192,7 +201,7 @@ with the small print and the notices. The sky and the field open out from the ho
 same moment, which is where the page goes from black and white to color, and the word runs out
 to its full width. Then the clouds rise out of where the box was, one after another, in their
 groups' own colors, and float in the sky, each with its name under it (seven of them on a wide
-screen, five on a phone). All of it is worked out from one clock, so Play it again runs the
+screen, five on a phone). All of it is worked out from one clock, so Rewind runs the
 burst backward and shuts the group in again, Next runs through what's left of the squeeze
 first, and a return visit starts the clock just after the burst.
 
@@ -230,8 +239,8 @@ and smaller in its own time, so a cloud has some depth to it.
 
 Most of Liftoff's wording is borrowed. Its first two parts say what Orbit's first two chapters
 say, and its statements and doors are Breakout's, so a line changed in `breakout/copy.ts` or
-`orbit/data.ts` changes here too. The names on the box and its own small print are Breakout's
-as well (`BOX` in `breakout/copy.ts`). What Liftoff adds is what FriendCorp does to the box (the
+`orbit/data.ts` changes here too. The names on the box are Breakout's as well (`BOX` in
+`breakout/copy.ts`). What Liftoff adds is what FriendCorp does to the box (the
 lines of small print and the notices), the fifth part's statement, hosts and note, and the
 wording of the section on apps under the doors, all in `liftoff/copy.ts` and all drafts. It
 also uses Breakout's frame and typeface, and Orbit's groups. On a phone each door has an
@@ -347,9 +356,11 @@ src/lib/site.ts             site name, URL, and whether search engines may index
 src/lib/fonts.ts            Roboto Flex and Roboto Mono
 src/lib/lexicons.ts         loads the schemas for the reference pages
 src/lib/llms.ts             makes llms.txt and llms-full.txt from the docs' MDX
+src/lib/share.ts            the share picture's words, from the copy, and how they fit
 src/mdx-components.tsx      components every MDX page gets
 lexicons.json, lexicons/    pinned lexicon schemas (see docs/lexicons.md)
 scripts/lexicons.mjs        fetches them from the network
+assets/share/               the share picture's fonts (scripts/share-fonts.py makes them)
 docs/                       notes for people working on the site
 ```
 

@@ -79,9 +79,7 @@ export function Crate() {
         <span>{BOX.app}</span>
         <span className={s.group}>{BOX.group}</span>
       </div>
-      <div className={s.bottom}>
-        <p>{BOX.small}</p>
-      </div>
+      <div className={s.bottom} aria-hidden="true" />
       <div className={`${s.side} ${s.left}`} aria-hidden="true" />
       <div className={`${s.side} ${s.right}`} aria-hidden="true" />
     </div>
