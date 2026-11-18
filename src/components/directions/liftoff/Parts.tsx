@@ -1,15 +1,24 @@
 "use client";
 
 import Link from "next/link";
-import { type CSSProperties, type ReactNode, useEffect, useRef } from "react";
+import {
+  type CSSProperties,
+  type ReactNode,
+  useCallback,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+} from "react";
 import { Icon } from "@/components/Icon";
 import { CopyPrompt } from "@/components/prompt/CopyPrompt";
 import { COPY, NAME } from "@/components/prompt/words";
+import { BOOK_CLUB } from "@/content/groups";
 import { BAND, DOORS, EM, ONCE, SURF, SURF_LINE, SURF_NOTE, WAYS_TITLE } from "../breakout/copy";
 import { Letters } from "../breakout/Letters";
 import { easeOut, prefersReducedMotion, span } from "../breakout/useScene";
 import { Clouds, type Ground, type Places, type Rect, setNight, TRAVEL } from "./clouds";
-import { MOVE, MOVE_LINE } from "./copy";
+import { HOLDS, type HoldExample, MOVE, MOVE_LINE } from "./copy";
 import s from "./liftoff.module.css";
 
 // Liftoff's parts after the opening (Liftoff.tsx), one statement to a screen
@@ -27,6 +36,9 @@ import s from "./liftoff.module.css";
 // as long as the part was on screen when the landing page played as a set of
 // stories, then slows to a stop and stays still. Its clock only runs while
 // it's on screen, so it waits for anyone who scrolls away part way through.
+// Part three is the one that doesn't stop: held still, the book club hovers
+// in place for as long as it's on screen, and each of the four things its
+// account holds can be picked out, with a card that says what it is.
 // A part that's already on screen or above it when the page loads, as after
 // a reload half way down, is shown played and at rest. With reduced motion
 // every part is shown that way and nothing moves. Without scripts the CSS
@@ -101,6 +113,9 @@ interface Spec {
   ms: number;
   /** Where the cloud goes, measured from the part. */
   place: (root: HTMLElement) => Places;
+  /** Whether it keeps moving while it's on screen, at full speed, instead of
+   *  slowing to a stop once its time is up. */
+  idle?: boolean;
   /** The part's own custom properties, for how far its type has played (`p`)
    *  and how far through its time it is (`fill`), each 0 to 1. They go on
    *  its slide, which is where its class gives them their values without
@@ -114,7 +129,19 @@ const LASTING: Spec = {
   ground: "paper",
   play: 2400,
   ms: 8500,
-  place: (root) => ({ hold: room(root, "hold") }),
+  idle: true,
+  // On a phone the card on one of the four comes up over the bottom of the
+  // cloud's room, and the cloud makes way for it, above it.
+  place: (root) => {
+    const hold = room(root, "hold");
+    const card = root.querySelector("[data-card]");
+    if (card) {
+      const at = rectIn(card, root);
+      const over = at.x < hold.x + hold.w / 2 && at.y > hold.y && at.y < hold.y + hold.h;
+      if (over) hold.h = Math.max(96, at.y - hold.y - 8);
+    }
+    return { hold };
+  },
   write: (slide, put, p) => {
     put(slide, "--w", span(p, 0.08, 0.78));
     put(slide, "--note", easeOut(span(p, 0.7, 0.9)));
@@ -156,8 +183,17 @@ const MOVING: Spec = {
   },
 };
 
+/** What a part adds to its cloud: `start` wires it up once the cloud is set
+ *  up, with a way to ask for a fresh picture (after placing the cloud again,
+ *  if `placeAgain`), and returns what undoes it; `drawn` is told each time a
+ *  picture is drawn. */
+interface Hooks {
+  start?: (clouds: Clouds, root: HTMLElement, again: (placeAgain?: boolean) => void) => () => void;
+  drawn?: (clouds: Clouds) => void;
+}
+
 // A part's clocks and its cloud, set up once.
-function usePart(spec: Spec) {
+function usePart(spec: Spec, hooks?: Hooks) {
   const rootRef = useRef<HTMLElement>(null);
   const slideRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -167,7 +203,7 @@ function usePart(spec: Spec) {
     const slide = slideRef.current;
     const canvas = canvasRef.current;
     if (!root || !slide || !canvas) return;
-    const { scene, ground, play, ms, place, write } = spec;
+    const { scene, ground, play, ms, place, write, idle } = spec;
     const reduced = prefersReducedMotion();
     const family = getComputedStyle(root).getPropertyValue("--font-flex").trim();
     const clouds = new Clouds(canvas, {
@@ -210,13 +246,14 @@ function usePart(spec: Spec) {
         play: p,
         story: fill,
         held: false,
-        pace: 1 - span(t, ms, ms + SLOW),
+        pace: idle ? 1 : 1 - span(t, ms, ms + SLOW),
         groundAt,
       });
+      hooks?.drawn?.(clouds);
     };
 
     const running = () =>
-      !reduced && !gone && inView && pageVisible && elapsed !== null && elapsed < done;
+      !reduced && !gone && inView && pageVisible && elapsed !== null && (idle || elapsed < done);
     let raf = 0;
     let last = 0;
     const frame = (now: number) => {
@@ -285,16 +322,21 @@ function usePart(spec: Spec) {
     measure();
     if (elapsed === null) write(slide, put, 0, 0);
     hour();
+    const unhook = hooks?.start?.(clouds, root, (placeAgain) => {
+      if (placeAgain) clouds.place(place(root));
+      redraw();
+    });
 
     return () => {
       gone = true;
+      unhook?.();
       cancelAnimationFrame(raf);
       io.disconnect();
       ro.disconnect();
       themed.disconnect();
       document.removeEventListener("visibilitychange", onVisibility);
     };
-  }, [spec]);
+  }, [spec, hooks]);
 
   return { rootRef, slideRef, canvasRef };
 }
@@ -309,15 +351,17 @@ function Part({
   spec,
   className,
   figure,
+  hooks,
   children,
 }: {
   id: string;
   spec: Spec;
   className: string;
   figure: string;
+  hooks?: Hooks;
   children: ReactNode;
 }) {
-  const { rootRef, slideRef, canvasRef } = usePart(spec);
+  const { rootRef, slideRef, canvasRef } = usePart(spec, hooks);
   return (
     <section ref={rootRef} id={id} className={s.part} aria-labelledby={`${id}-h`}>
       <div ref={slideRef} className={`${s.slide} ${className}`}>
@@ -333,10 +377,146 @@ function Part({
   );
 }
 
-// Part three: no more starting over.
+// Part three: no more starting over. The four things the group's account
+// holds are named beside its cloud, and each name is a button. Pointing at a
+// name, or at the part of the cloud it names, picks that part out on the
+// cloud; picking it, or tapping the part, opens a card on it: what it is, how
+// it looks in the book club and where the docs say more. Esc, the card's own
+// button or a tap anywhere else closes it.
+//
+// The names are in the order of the cloud, back to front, and then the line
+// round it. Each is its place in ONCE.made, which is the order of the notes.
+const KEYS = [1, 2, 0, 3] as const;
+
 export function Lasting() {
+  const [open, setOpen] = useState<number | null>(null);
+  const base = useId();
+  const keysRef = useRef<HTMLDivElement>(null);
+  const cardRef = useRef<HTMLDivElement>(null);
+  // What the cloud goes by, for its handlers: the part under the pointer, the
+  // one whose name has the keyboard and the one whose card is open, in that
+  // order. `show` tells the cloud.
+  const now = useRef({
+    hover: null as number | null,
+    keyed: null as number | null,
+    open: null as number | null,
+    show: (_placeAgain?: boolean) => {},
+  });
+
+  const [hooks] = useState<Hooks>(() => {
+    const put = makeWriter();
+    return {
+      start: (clouds, root, again) => {
+        const state = now.current;
+        state.show = (placeAgain = false) => {
+          clouds.focus(state.hover ?? state.keyed ?? state.open);
+          again(placeAgain);
+        };
+        const leans = !prefersReducedMotion();
+        const at = (e: MouseEvent) => {
+          const r = root.getBoundingClientRect();
+          return { x: e.clientX - r.left, y: e.clientY - r.top, w: r.width };
+        };
+        const under = (e: MouseEvent) => {
+          const t = e.target instanceof Element ? e.target : null;
+          if (t?.closest("[data-card]")) return null;
+          const key = t?.closest<HTMLElement>("[data-key]");
+          if (key) return Number(key.dataset.key);
+          const p = at(e);
+          return clouds.hit(p.x, p.y);
+        };
+        // A mouse picks out what it's over, and the sheets lean toward it. A
+        // finger isn't over anything until it taps.
+        const onMove = (e: PointerEvent) => {
+          if (e.pointerType === "touch") return;
+          const k = under(e);
+          root.toggleAttribute("data-point", k !== null);
+          if (leans) {
+            const p = at(e);
+            clouds.point(p.x / p.w - 0.5);
+          }
+          if (k !== state.hover) {
+            state.hover = k;
+            state.show();
+          }
+        };
+        const onLeave = () => {
+          state.hover = null;
+          clouds.point(0);
+          root.removeAttribute("data-point");
+          state.show();
+        };
+        // A click or a tap on the cloud opens that part's card, or closes it
+        // if it's open. Anywhere else, it closes the card. The names and the
+        // card see to their own.
+        const onClick = (e: MouseEvent) => {
+          const t = e.target instanceof Element ? e.target : null;
+          if (t?.closest("[data-card], [data-key], a, button")) return;
+          const p = at(e);
+          const k = clouds.hit(p.x, p.y);
+          setOpen((was) => (k === null || k === was ? null : k));
+        };
+        root.addEventListener("pointermove", onMove);
+        root.addEventListener("pointerleave", onLeave);
+        root.addEventListener("click", onClick);
+        state.show();
+        return () => {
+          root.removeEventListener("pointermove", onMove);
+          root.removeEventListener("pointerleave", onLeave);
+          root.removeEventListener("click", onClick);
+          state.show = () => {};
+        };
+      },
+      // The names go where the cloud puts its notes, and come on with them.
+      drawn: (clouds) => {
+        const keys = keysRef.current;
+        if (!keys) return;
+        const { at, size } = clouds.notes();
+        put(keys, "--fs", size);
+        for (const el of keys.children) {
+          if (!(el instanceof HTMLElement)) continue;
+          const n = at[Number(el.dataset.key)];
+          if (!n) continue;
+          put(el, "--x", n.x);
+          put(el, "--y", n.y);
+          put(el, "--on", n.on);
+          put(el, "--lit", n.lit);
+          put(el, "--dim", n.dim);
+          el.toggleAttribute("data-on", n.on > 0.5);
+        }
+      },
+    };
+  });
+
+  // The cloud keeps the open card's part picked out, and on a phone makes way
+  // for the card. The card takes the keyboard as it opens, so its link and
+  // its button come next.
+  useEffect(() => {
+    now.current.open = open;
+    now.current.show(true);
+    if (open !== null) cardRef.current?.focus({ preventScroll: true });
+  }, [open]);
+
+  // Closing from the card, or with Esc, gives the keyboard back to the name.
+  const close = useCallback(() => {
+    const k = now.current.open;
+    setOpen(null);
+    if (k !== null) keysRef.current?.querySelector<HTMLElement>(`[data-key="${k}"]`)?.focus();
+  }, []);
+  useEffect(() => {
+    if (open === null) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") close();
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [open, close]);
+
+  const name = open === null ? null : ONCE.made[open];
+  const hold = name ? HOLDS[name] : null;
+
   return (
-    <Part id="lo-last" spec={LASTING} className={s.lasting} figure={FIGURES.lasting}>
+    <Part id="lo-last" spec={LASTING} className={s.lasting} figure={FIGURES.lasting} hooks={hooks}>
       <h2 id="lo-last-h" className={s.lastingType} aria-label={ONCE.line}>
         <span className={s.line} aria-hidden="true">
           <span className={s.wd}>
@@ -361,8 +541,135 @@ export function Lasting() {
       <div className={s.under}>
         <p className={s.note}>{ONCE.note}</p>
         <div className={s.hold} data-room="hold" aria-hidden="true" />
+        {name && hold ? (
+          <div
+            key={name}
+            ref={cardRef}
+            id={`${base}-card`}
+            className={s.card}
+            role="dialog"
+            aria-labelledby={`${base}-title`}
+            tabIndex={-1}
+            data-card=""
+          >
+            <div className={s.cardHead}>
+              <h3 id={`${base}-title`} className={s.cardTitle}>
+                <i className={s.keyMark} aria-hidden="true" />
+                {name}
+              </h3>
+              <button type="button" className={s.cardClose} onClick={close} aria-label="Close">
+                <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+                  <path
+                    d="m3.5 3.5 9 9m0-9-9 9"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.4"
+                  />
+                </svg>
+              </button>
+            </div>
+            <p className={s.cardText}>{hold.text}</p>
+            <Example example={hold.example} />
+            <Link href={hold.more.href} className={s.cardMore}>
+              {hold.more.label}
+              <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+                <path
+                  d="M3 8h10M8.8 3.8 13 8l-4.2 4.2"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.4"
+                />
+              </svg>
+            </Link>
+          </div>
+        ) : null}
+      </div>
+      <div ref={keysRef} className={s.keys}>
+        {KEYS.map((k) => (
+          <button
+            key={k}
+            type="button"
+            className={s.key}
+            data-key={k}
+            aria-haspopup="dialog"
+            aria-expanded={open === k}
+            aria-controls={open === k ? `${base}-card` : undefined}
+            onClick={() => setOpen((was) => (was === k ? null : k))}
+            onFocus={(e) => {
+              if (!e.currentTarget.matches(":focus-visible")) return;
+              now.current.keyed = k;
+              now.current.show();
+            }}
+            onBlur={() => {
+              now.current.keyed = null;
+              now.current.show();
+            }}
+          >
+            <i className={s.keyMark} aria-hidden="true" />
+            {ONCE.made[k]}
+          </button>
+        ))}
       </div>
     </Part>
+  );
+}
+
+// What one of the four looks like in the book club, which is made up.
+function Example({ example }: { example: HoldExample }) {
+  let body: ReactNode;
+  if (example.kind === "handle") {
+    body = (
+      <span className={s.exWho}>
+        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" className={s.exDot}>
+          <circle cx="12" cy="12" r="10.5" fill="none" stroke="currentColor" strokeWidth="1" />
+          <circle cx="12" cy="12" r="5.4" />
+        </svg>
+        <span className={s.exWhoText}>
+          <b>{BOOK_CLUB.name}</b>
+          <span>{example.handle}</span>
+        </span>
+      </span>
+    );
+  } else if (example.kind === "people") {
+    body = (
+      <span className={s.exPeople}>
+        <span className={s.exFaces} aria-hidden="true">
+          {BOOK_CLUB.people.map((p) => (
+            <i key={p.initial + p.color} style={{ background: p.color }} />
+          ))}
+        </span>
+        <span>
+          <b>{example.count}</b> members
+        </span>
+      </span>
+    );
+  } else if (example.kind === "roles") {
+    body = (
+      <ul className={s.exRows}>
+        {example.rows.map(([role, n]) => (
+          <li key={role}>
+            <span>{role}</span>
+            <span>
+              {n} {n === 1 ? "person" : "people"}
+            </span>
+          </li>
+        ))}
+      </ul>
+    );
+  } else {
+    body = (
+      <ol className={s.exRules}>
+        {example.rows.map((rule) => (
+          <li key={rule}>{rule}</li>
+        ))}
+      </ol>
+    );
+  }
+  return (
+    <div className={s.ex}>
+      {body}
+      <p className={s.exNote}>{example.note}</p>
+    </div>
   );
 }
 

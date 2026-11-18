@@ -13,6 +13,12 @@
 // own, trail behind when the cloud moves, and lean toward a mouse over the
 // picture, the front one most, so a cloud has some depth to it.
 //
+// Held still under "No more starting over.", the book club hovers in place,
+// and each of the four things its account holds can be picked out: a sheet,
+// the dot or the line round it. The page asks which one is under a point
+// (hit) and says which one to pick out (focus). The names of the four are the
+// page's own buttons, laid over the canvas where notes() says.
+//
 // No libraries. The page runs the clock and calls step(); this only knows
 // where every cloud should be and draws it.
 
@@ -126,6 +132,27 @@ interface Outline {
   base: number;
 }
 
+/** Where one of the notes on the account goes, measured from the canvas:
+ *  `x` where its mark is, `y` its middle, `on` how far it has come on, `lit`
+ *  how far it's picked out and `dim` how far another one is. */
+export interface Note {
+  x: number;
+  y: number;
+  on: number;
+  lit: number;
+  dim: number;
+}
+
+// What the page can point at on the book club held still, measured from its
+// middle: its three sheets, the line round it, and its account.
+interface Hits {
+  x: number;
+  y: number;
+  sheets: [Path2D, Path2D, Path2D];
+  round: Path2D;
+  dot: { x: number; y: number; r: number };
+}
+
 interface Band {
   y0: number;
   y1: number;
@@ -232,6 +259,18 @@ const LEAN = [0.45, 1] as const;
 // host, and a cloud at rest.
 const SWELL = 0.07;
 const REST = [0, 0, 0];
+// Held still, the book club hovers: how far up and down it goes, as a share
+// of its height, and how fast, in radians a second.
+const HOVER = 0.045;
+const HOVER_RATE = 0.8;
+// Picking out one of the four things the account holds: how far the others
+// fade toward the paper, how much darker the one picked out gets, and how
+// much its sheet swells.
+const BACK_OFF = 0.72;
+const DEEPEN = 0.6;
+const LIFT_OUT = 0.55;
+// Nothing picked out.
+const NONE = [0, 0, 0, 0];
 // Riding the band: how far the book club bobs up and down, in px, and how
 // long under it the line down to the band is, on a phone and wider.
 const BOB = 4;
@@ -281,6 +320,10 @@ function mix(from: string, to: string, t: number) {
   }
   return made;
 }
+
+// A share rounded to a fiftieth, so a fade that moves doesn't fill mix's
+// cache with colors a hair apart.
+const step50 = (t: number) => Math.round(clamp(t) * 50) / 50;
 
 // ------------------------------------------------------------------- shapes
 
@@ -561,12 +604,12 @@ export function cloudPaths(pick = 0) {
 
 // A cloud's outline at a scale, measured from the middle of the cloud: the
 // arc of each lobe between where it crosses its neighbors, pushed out by
-// `pad`. The lobes breathe a little with the time.
-function outline(g: Group, s: number, pad: number, t: number): Outline {
+// `pad`. The lobes breathe a little with the time, unless `breath` is 0.
+function outline(g: Group, s: number, pad: number, t: number, breath = 1): Outline {
   const unit = g.unit * s;
   const { lobes, cx, cy } = g.shape;
   const circles = lobes.map((l, i) => {
-    const r = l.r * (1 + 0.03 * Math.sin(t * 0.55 + i * 1.9 + g.seed));
+    const r = l.r * (1 + 0.03 * breath * Math.sin(t * 0.55 + i * 1.9 + g.seed));
     return { x: (l.x - cx) * unit, y: (-r * l.lift - cy) * unit, r: r * unit + pad };
   });
   return { arcs: arcsOf(circles), base: -cy * unit + pad };
@@ -575,7 +618,7 @@ function outline(g: Group, s: number, pad: number, t: number): Outline {
 // Adds an outline to the path: as it is, or shrunk by `k` toward its base,
 // moved `dx` across and `sink` down, which is how the smaller sheets stand
 // in front.
-function trace(c: CanvasRenderingContext2D, o: Outline, k = 1, dx = 0, sink = 0) {
+function trace(c: CanvasPath, o: Outline, k = 1, dx = 0, sink = 0) {
   const dy = o.base * (1 - k) + sink;
   c.moveTo(o.arcs[0].x * k + dx, o.base + sink);
   for (const q of o.arcs) c.arc(q.x * k + dx, q.y * k + dy, q.r * k, q.a0, q.a1);
@@ -632,6 +675,18 @@ export class Clouds {
   private toward = 0;
   // Whether the next step puts every cloud straight in its place (settle).
   private jump = false;
+  // The four things the book club's account holds, in the order of the notes:
+  // which one the page has picked out, and how far each one is picked out.
+  private picked: number | null = null;
+  private lit = [0, 0, 0, 0];
+  // Where the book club rests, held still, before it hovers: the notes stay
+  // put by it while the cloud hovers.
+  private rest = Number.NaN;
+  // Where the notes go, how big their names are, and what can be pointed at,
+  // as last drawn.
+  private noteAt: Note[] = [];
+  private noteSize = 14.5;
+  private hits: Hits | null = null;
 
   constructor(canvas: HTMLCanvasElement, opts: Options) {
     const ctx = canvas.getContext("2d");
@@ -675,6 +730,40 @@ export class Clouds {
   // rest and then been resized.
   settle() {
     this.jump = true;
+  }
+
+  // Picks out one of the four things the book club's account holds, by its
+  // place in the notes, or none.
+  focus(k: number | null) {
+    this.picked = k;
+  }
+
+  // Which of the four is under a point of the canvas, if any: the account's
+  // dot or its sheet, the roles' sheet, the members' sheet, or the line round
+  // them for the rules. Only once its note is on.
+  hit(x: number, y: number): number | null {
+    const h = this.hits;
+    if (!h) return null;
+    const on = (k: number) => (this.noteAt[k]?.on ?? 0) > 0.5;
+    const px = x - h.x;
+    const py = y - h.y;
+    if (on(0) && Math.hypot(px - h.dot.x, py - h.dot.y) <= h.dot.r) return 0;
+    const c = this.ctx;
+    c.save();
+    c.setTransform(1, 0, 0, 1, 0, 0);
+    const inside = (p: Path2D) => c.isPointInPath(p, px, py);
+    let found: number | null = null;
+    if (on(0) && inside(h.sheets[2])) found = 0;
+    else if (on(2) && inside(h.sheets[1])) found = 2;
+    else if (on(1) && inside(h.sheets[0])) found = 1;
+    else if (on(3) && inside(h.round)) found = 3;
+    c.restore();
+    return found;
+  }
+
+  // Where the notes go, as last drawn, and how big their names are set.
+  notes(): { at: readonly Note[]; size: number } {
+    return { at: this.noteAt, size: this.noteSize };
   }
 
   // ------------------------------------------------------------------ build
@@ -872,12 +961,21 @@ export class Clouds {
     v.ride = ease(v.ride, scene === 3 ? 1 : 0, 4);
     v.move = ease(v.move, scene === 4 ? 1 : 0, 4);
 
+    // Held still, one of the four things the account holds can be picked
+    // out, quickly. Without motion it's picked out at once.
+    for (let k = 0; k < 4; k++) {
+      const to = scene === 2 && this.picked === k ? 1 : 0;
+      this.lit[k] = still ? to : approach(this.lit[k], to, 10, dt);
+    }
+    const lit = this.lit;
+
     // Each sheet of the book club's cloud swells a little as the note that
-    // names it comes on, and all three as it lands on its new host.
+    // names it comes on, and all three as it lands on its new host. A sheet
+    // picked out stands a little bigger too.
     const landed = v.move * bump(this.hopAt(b.play));
-    this.swell[0] = Math.max(v.hold * bump(this.tick(1, b.play)), landed);
-    this.swell[1] = Math.max(v.hold * bump(this.tick(2, b.play)), landed);
-    this.swell[2] = Math.max(v.hold * bump(this.tick(0, b.play)), landed);
+    this.swell[0] = Math.max(v.hold * bump(this.tick(1, b.play)), landed, lit[1] * LIFT_OUT);
+    this.swell[1] = Math.max(v.hold * bump(this.tick(2, b.play)), landed, lit[2] * LIFT_OUT);
+    this.swell[2] = Math.max(v.hold * bump(this.tick(0, b.play)), landed, lit[0] * LIFT_OUT);
 
     // Clouds. Shut in, they wait in the upper part of the box.
     const box = P.box ?? { x: this.W / 2, y: this.H / 2, w: 0, h: 0 };
@@ -899,6 +997,10 @@ export class Clouds {
           s = clamp(Math.min(wide, high), 0.5, this.small ? 2 : 2.1);
           tx = P.hold.x + Math.max(g.hw * s + pad, (P.hold.w - notes) / 2);
           ty = P.hold.y + P.hold.h / 2;
+          // It hovers a little, slowly up and down, round where it rests. If
+          // where it rests moves, the notes glide there along with it.
+          this.rest = snap || !Number.isFinite(this.rest) ? ty : approach(this.rest, ty, 2.8, dt);
+          if (!still) ty += Math.sin(this.t * HOVER_RATE + 0.6) * g.hh * s * HOVER;
         } else if (scene === 3 && P.ride) {
           // Over the band, with room under it for the line down to the app.
           const tether = TETHER[this.small ? 0 : 1];
@@ -1122,29 +1224,23 @@ export class Clouds {
     const far = ground === "paper" ? hour.paper : body === COLORS[PAPER] ? behind : COLORS[PAPER];
     const width = g.hw * 2 * g.s;
     const swell = i === 0 ? this.swell : REST;
+    const lit = i === 0 ? this.lit : NONE;
+    const any = Math.max(...lit);
+    const tones = this.tones(i);
 
     c.beginPath();
-    trace(c, outline(g, g.s, 0, this.t), 1 + SWELL * swell[0]);
-    c.fillStyle = mix(body, far, FADE[0]);
+    this.sheet(c, g, 0, swell);
+    c.fillStyle = mix(body, far, tones[0]);
     c.fill();
     // The two in front are cut off where the back one ends.
     c.save();
     c.clip();
-    g.shape.sheets.forEach((sheet, n) => {
-      const o = outline(g, g.s, 0, this.t + (n + 1) * 2.3);
-      // Each a touch bigger and smaller in its own time, as if breathing.
-      const breath = 1 + 0.012 * Math.sin(this.t * 0.5 + n * 2.1 + g.seed);
+    for (const n of [1, 2]) {
       c.beginPath();
-      trace(
-        c,
-        o,
-        sheet.k * breath * (1 + SWELL * swell[n + 1]),
-        sheet.dx * width + LEAN[n] * g.lean,
-        LEAN[n] * g.sink,
-      );
-      c.fillStyle = n ? body : mix(body, far, FADE[1]);
+      this.sheet(c, g, n, swell);
+      c.fillStyle = mix(body, far, tones[n]);
       c.fill();
-    });
+    }
     c.restore();
 
     // The account. Out in the opening's sky it's a hole in the cloud; after
@@ -1156,6 +1252,8 @@ export class Clouds {
     let dot = COLORS[SIGNAL];
     if (ground === "open") dot = behind;
     else if (ground === "paper" && i > 0) dot = COLORS[g.hue];
+    const alpha = c.globalAlpha;
+    c.globalAlpha = alpha * (1 - 0.55 * (any - lit[0]));
     c.strokeStyle = behind;
     c.lineWidth = 1;
     c.beginPath();
@@ -1165,6 +1263,42 @@ export class Clouds {
     c.beginPath();
     c.arc(x, y, r * 0.51, 0, TAU);
     c.fill();
+    c.globalAlpha = alpha;
+  }
+
+  // How far each of cloud `i`'s sheets is faded off, back to front. On the
+  // book club's, with one of the four things its account holds picked out,
+  // that one's sheet goes darker and the others fade back toward the paper.
+  private tones(i: number) {
+    const lit = i === 0 ? this.lit : NONE;
+    const any = Math.max(...lit);
+    // The back sheet is the members, the middle one the roles, and the front
+    // one the account: the notes' 1, 2 and 0.
+    return ([FADE[0], FADE[1], 0] as const).map((base, n) => {
+      const k = [1, 2, 0][n];
+      return step50(base + (1 - base) * BACK_OFF * (any - lit[k]) - base * DEEPEN * lit[k]);
+    });
+  }
+
+  // Adds one of a cloud's sheets to a path, as it stands now, round the
+  // middle of the cloud: 0 is the back one, 1 and 2 the two in front.
+  private sheet(p: CanvasPath, g: Group, n: number, swell: readonly number[]) {
+    if (n === 0) {
+      trace(p, outline(g, g.s, 0, this.t), 1 + SWELL * swell[0]);
+      return;
+    }
+    const m = n - 1;
+    const sheet = g.shape.sheets[m];
+    const o = outline(g, g.s, 0, this.t + n * 2.3);
+    // Each a touch bigger and smaller in its own time, as if breathing.
+    const breath = 1 + 0.012 * Math.sin(this.t * 0.5 + m * 2.1 + g.seed);
+    trace(
+      p,
+      o,
+      sheet.k * breath * (1 + SWELL * swell[n]),
+      sheet.dx * g.hw * 2 * g.s + LEAN[m] * g.lean,
+      LEAN[m] * g.sink,
+    );
   }
 
   private drawNames() {
@@ -1182,62 +1316,75 @@ export class Clouds {
   // What the group's account holds, as notes on the figure: the account on
   // the front sheet, the members as the back sheet, the roles as the middle
   // one, and the rules as the line round the cloud. Each has a leader out to
-  // its name on the right, at its own height, so no two cross.
+  // its name on the right, at its own height, so no two cross. The names are
+  // the page's own buttons, put where notes() says; this draws the leaders
+  // and the line. The names stay where the cloud rests, and the leaders
+  // follow it as it hovers.
   private drawNotes(b: Beat) {
     const c = this.ctx;
     const g = this.groups[0];
     const names = this.opts.notes ?? [];
     const width = g.hw * 2 * g.s;
-    const back = outline(g, g.s, 0, this.t);
     const pad = (this.small ? 9 : 13) * (1 + (g.s - 1) * 0.4);
     const round = outline(g, g.s, pad, this.t);
     const ink = hour.ink;
+    const lit = this.lit;
+    const any = Math.max(...lit);
+    const middle = g.shape.sheets[0];
+    const front = g.shape.sheets[1];
 
     // Where each note points, in the order of the list: the account's dot,
     // high on the back sheet where nothing stands in front of it, the middle
     // sheet's left shoulder, and the line round the cloud at its lower right.
-    let tallest = back.arcs[0];
-    for (const q of back.arcs) if (q.y - q.r < tallest.y - tallest.r) tallest = q;
-    const shoulder = back.arcs[1];
-    const middle = g.shape.sheets[0];
-    const corner = round.arcs[round.arcs.length - 1];
-    const points = [
-      this.account(g),
-      { x: g.x + tallest.x + tallest.r * 0.35, y: g.y + tallest.y - tallest.r * 0.55 },
-      {
-        x: g.x + (shoulder.x - shoulder.r * 0.2) * middle.k + middle.dx * width + LEAN[0] * g.lean,
-        y:
-          g.y +
-          (shoulder.y - shoulder.r * 0.25) * middle.k +
-          back.base * (1 - middle.k) +
-          LEAN[0] * g.sink,
-      },
-      {
-        x: g.x + corner.x + Math.cos(0.85) * corner.r,
-        y: g.y + corner.y + Math.sin(0.85) * corner.r,
-      },
-    ];
+    const pointsAt = (back: Outline, line: Outline, lean: number, sink: number, y: number) => {
+      let tallest = back.arcs[0];
+      for (const q of back.arcs) if (q.y - q.r < tallest.y - tallest.r) tallest = q;
+      const shoulder = back.arcs[1];
+      const corner = line.arcs[line.arcs.length - 1];
+      return [
+        { x: g.x + front.dx * width + lean, y: y + g.hh * g.s * (1 - front.k) + sink },
+        { x: g.x + tallest.x + tallest.r * 0.35, y: y + tallest.y - tallest.r * 0.55 },
+        {
+          x: g.x + (shoulder.x - shoulder.r * 0.2) * middle.k + middle.dx * width + LEAN[0] * lean,
+          y:
+            y +
+            (shoulder.y - shoulder.r * 0.25) * middle.k +
+            back.base * (1 - middle.k) +
+            LEAN[0] * sink,
+        },
+        {
+          x: g.x + corner.x + Math.cos(0.85) * corner.r,
+          y: y + corner.y + Math.sin(0.85) * corner.r,
+        },
+      ];
+    };
+    const points = pointsAt(outline(g, g.s, 0, this.t), round, g.lean, g.sink, g.y);
+    // The names go by the cloud at rest: not hovering, breathing or leaning.
+    const rest = Number.isFinite(this.rest) ? this.rest : g.y;
+    const line = outline(g, g.s, pad, 0, 0);
+    const resting = pointsAt(outline(g, g.s, 0, 0, 0), line, 0, 0, rest);
     // The names keep the order of what they point at, top to bottom.
     const gap = this.small ? 22 : 30;
-    const order = [0, 1, 2, 3].sort((p, q) => points[p].y - points[q].y);
+    const order = [0, 1, 2, 3].sort((p, q) => resting[p].y - resting[q].y);
     const ys: number[] = [];
     order.forEach((k, n) => {
-      ys[k] = n ? Math.max(points[k].y, ys[order[n - 1]] + gap) : points[k].y;
+      ys[k] = n ? Math.max(resting[k].y, ys[order[n - 1]] + gap) : resting[k].y;
     });
     // If the last was pushed down past the line round the cloud, all move up.
-    const over = ys[order[3]] - (g.y + round.base);
+    const over = ys[order[3]] - (rest + line.base);
     if (over > 0) for (const k of order) ys[k] -= over;
     const lx = g.x + g.hw * g.s + pad + (this.small ? 20 : 38);
 
-    // The rules: a line round the cloud.
+    // The rules: a line round the cloud, creeping slowly round it.
     const ruleOn = this.tick(3, b.play) * this.v.hold;
     if (ruleOn > 0.01) {
       c.save();
       c.translate(g.x, g.y);
-      c.globalAlpha = 0.7 * ruleOn;
+      c.globalAlpha = (0.7 + 0.3 * lit[3]) * ruleOn * (1 - 0.6 * (any - lit[3]));
       c.strokeStyle = ink;
-      c.lineWidth = 1;
+      c.lineWidth = 1 + 0.5 * lit[3];
       c.setLineDash([3, 4]);
+      c.lineDashOffset = -this.t * 2.5;
       c.beginPath();
       partway(c, round, ruleOn);
       c.stroke();
@@ -1254,43 +1401,61 @@ export class Clouds {
         const pt = points[k];
         const ex = lx - 10;
         // Out of the account's own ring, round a spot on a sheet, or off the line.
-        const from = k === 0 ? ring + 1 : k === 3 ? 0 : 5;
+        const from = k === 0 ? ring + 1 : k === 3 ? 0 : 5 + 2 * lit[k];
         const dx = ex - pt.x;
         const dy = ys[k] - pt.y;
         const d = Math.hypot(dx, dy) || 1;
-        c.globalAlpha = on[k];
+        c.globalAlpha = on[k] * (1 - 0.7 * (any - lit[k]));
         c.beginPath();
-        if (k === 1 || k === 2) c.arc(pt.x, pt.y, 5, 0, TAU);
+        if (k === 1 || k === 2) c.arc(pt.x, pt.y, 5 + 2 * lit[k], 0, TAU);
         c.moveTo(pt.x + (dx / d) * from, pt.y + (dy / d) * from);
         c.lineTo(ex, ys[k]);
         c.stroke();
       });
     };
     leaders(ink);
-    // Over the two darker sheets a leader is drawn in paper, to show.
-    c.save();
-    c.translate(g.x, g.y);
-    c.beginPath();
-    g.shape.sheets.forEach((sheet, n) => {
-      const o = outline(g, g.s, 0, this.t + (n + 1) * 2.3);
-      trace(c, o, sheet.k, sheet.dx * width + LEAN[n] * g.lean, LEAN[n] * g.sink);
-    });
-    c.clip();
-    c.translate(-g.x, -g.y);
-    leaders(hour.paper);
-    c.restore();
+    // Over a dark sheet a leader is drawn in paper, to show. Back to front, so
+    // each sheet's own color wins where it stands in front.
+    const tones = this.tones(0);
+    for (let n = 0; n < 3; n++) {
+      if (tones[n] > 0.5 && n === 0) continue;
+      c.save();
+      c.translate(g.x, g.y);
+      c.beginPath();
+      this.sheet(c, g, n, this.swell);
+      c.clip();
+      c.translate(-g.x, -g.y);
+      leaders(tones[n] > 0.5 ? ink : hour.paper);
+      c.restore();
+    }
 
-    this.font(this.small ? 12.5 : 14.5 * Math.min(this.big, 1.25), 500);
-    c.textAlign = "left";
-    c.textBaseline = "middle";
-    names.forEach((name, k) => {
-      if (on[k] < 0.02) return;
-      c.globalAlpha = on[k];
-      c.fillStyle = hour.mark;
-      c.fillRect(lx - 4, ys[k] - 4, 8, 8);
-      c.fillStyle = ink;
-      c.fillText(name, lx + 12, ys[k] + 0.5);
-    });
+    // What the page can point at, and where it puts the names.
+    if (g.a > 0.5) {
+      const sheets = [0, 1, 2].map((n) => {
+        const p = new Path2D();
+        this.sheet(p, g, n, this.swell);
+        return p;
+      }) as Hits["sheets"];
+      const around = new Path2D();
+      trace(around, outline(g, g.s, pad + (this.small ? 10 : 8), this.t));
+      this.hits = {
+        x: g.x,
+        y: g.y,
+        sheets,
+        round: around,
+        dot: { x: points[0].x - g.x, y: points[0].y - g.y, r: Math.max(ring * 1.8, 14) },
+      };
+    } else {
+      this.hits = null;
+    }
+    this.noteSize = this.small ? 12.5 : 14.5 * Math.min(this.big, 1.25);
+    this.noteAt = names.map((_, k) => ({
+      x: lx,
+      y: ys[k],
+      on: on[k],
+      lit: lit[k],
+      dim: any - lit[k],
+    }));
   }
 
   // Riding the band: a line from under the account down into the app under
