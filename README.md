@@ -165,7 +165,8 @@ then set free (`Liftoff.tsx`). It plays once and stays on the sky. Below it the 
 like any other, with nothing taking over the scroll: the four parts after the opening are
 sections in the page's ordinary flow, a screen each (`Parts.tsx`). Each of the first three
 plays once when most of it has scrolled into view, keeps moving for as long as the part was
-on screen when the whole page played as a set of stories, then slows to a stop. Its clock
+on screen when the whole page played as a set of stories, then slows to a stop (except "No
+more starting over.", whose cloud keeps hovering in place while it's on screen). Its clock
 only runs while it's on screen, so it waits for anyone who scrolls away part way through, and
 a part that's already on screen or above it when the page loads is shown played. Pause, Next
 and a way down the page sit in the opening's bottom corner, as far up from the bottom as the
@@ -208,9 +209,15 @@ first, and a return visit starts the clock just after the burst.
 In the parts after that Overdue Book Club carries on alone, coming down into its place as each
 one comes into view: held still
 under "No more starting over.", with a note on each thing its account holds pointing at the
-sheet that stands for it, and a dashed line round the cloud for its rules; riding along the
-band of app names in "Surf the web, together."; and in the fifth part, "Change hosts. Keep
-everyone.", moving to another host, as in Orbit's fourth chapter. Two made-up hosts' plots of
+sheet that stands for it, and a dashed line round the cloud for its rules. There it hovers
+slowly in place while the names of the notes stay put, and the dashed line creeps round it.
+Each name is a button: pointing at a name or at the part of the cloud it names picks that part
+out (its sheet darkens and swells, the rest fade back), and picking it opens a card on it,
+with what it is, how it looks in the book club and a link to the docs page on it. The cards'
+wording is in `liftoff/copy.ts` (`HOLDS`). On a phone the card comes up along the bottom and
+the cloud moves up to make room. In the next part it rides along the band of app names in
+"Surf the web, together.", and in the fifth, "Change hosts. Keep everyone.", it moves to
+another host, as in Orbit's fourth chapter. Two made-up hosts' plots of
 ground stand on one line. The cloud stands at the far end of the first while two notices like
 FriendCorp's are slapped on the near end, one after the other, saying why a group would leave:
 prices going up, and closing in March. Then it lifts off, goes up before it goes across, and
