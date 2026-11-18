@@ -71,6 +71,9 @@ projects that use it. Background: https://discourse.atmosphere.community/t/websi
   what fits and what doesn't
 - `docs/building-with-agents.md`: open questions for a path that helps people build with
   groups using an AI agent, to answer when we start on it
+- `docs/copy.md`: the copy deck, every word on the marketing pages by page and section, for
+  Dame to plan the story and rewrite the copy. The site doesn't read it: each section names
+  the files its words live in, so a round of edits there gets carried into those files
 
 A change that alters what one of those says updates it in the same change.
 
