@@ -102,8 +102,10 @@ interface Spec {
   /** Where the cloud goes, measured from the part. */
   place: (root: HTMLElement) => Places;
   /** The part's own custom properties, for how far its type has played (`p`)
-   *  and how far through its time it is (`fill`), each 0 to 1. */
-  write: (root: HTMLElement, put: Put, p: number, fill: number) => void;
+   *  and how far through its time it is (`fill`), each 0 to 1. They go on
+   *  its slide, which is where its class gives them their values without
+   *  scripts: written on the part, the slide's own would win. */
+  write: (slide: HTMLElement, put: Put, p: number, fill: number) => void;
 }
 
 // No more starting over: a wave of weight through the type, then the notes.
@@ -113,9 +115,9 @@ const LASTING: Spec = {
   play: 2400,
   ms: 8500,
   place: (root) => ({ hold: room(root, "hold") }),
-  write: (root, put, p) => {
-    put(root, "--w", span(p, 0.08, 0.78));
-    put(root, "--note", easeOut(span(p, 0.7, 0.9)));
+  write: (slide, put, p) => {
+    put(slide, "--w", span(p, 0.08, 0.78));
+    put(slide, "--note", easeOut(span(p, 0.7, 0.9)));
   },
 };
 
@@ -128,10 +130,10 @@ const SURFING: Spec = {
   play: 2600,
   ms: 9500,
   place: (root) => ({ ride: room(root, "ride") }),
-  write: (root, put, p, fill) => {
-    put(root, "--a", easeOut(span(p, 0, 0.55)));
-    put(root, "--a2", easeOut(span(p, 0.2, 0.8)));
-    put(root, "--b", easeOut(p) + smooth(fill) * 0.5);
+  write: (slide, put, p, fill) => {
+    put(slide, "--a", easeOut(span(p, 0, 0.55)));
+    put(slide, "--a2", easeOut(span(p, 0.2, 0.8)));
+    put(slide, "--b", easeOut(p) + smooth(fill) * 0.5);
   },
 };
 
@@ -145,24 +147,26 @@ const MOVING: Spec = {
   place: (root) => ({
     move: { room: room(root, "yard"), from: room(root, "from"), to: room(root, "to") },
   }),
-  write: (root, put, p) => {
+  write: (slide, put, p) => {
     const lands = TRAVEL.start + TRAVEL.length;
-    put(root, "--t1", easeOut(span(p, 0.02, TRAVEL.start + 0.12)));
-    put(root, "--left", easeOut(span(p, TRAVEL.start + 0.08, TRAVEL.start + 0.2)));
-    put(root, "--land", easeOut(span(p, lands - 0.02, lands + 0.08)));
-    put(root, "--t2", easeOut(span(p, lands, lands + 0.22)));
+    put(slide, "--t1", easeOut(span(p, 0.02, TRAVEL.start + 0.12)));
+    put(slide, "--left", easeOut(span(p, TRAVEL.start + 0.08, TRAVEL.start + 0.2)));
+    put(slide, "--land", easeOut(span(p, lands - 0.02, lands + 0.08)));
+    put(slide, "--t2", easeOut(span(p, lands, lands + 0.22)));
   },
 };
 
 // A part's clocks and its cloud, set up once.
 function usePart(spec: Spec) {
   const rootRef = useRef<HTMLElement>(null);
+  const slideRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
     const root = rootRef.current;
+    const slide = slideRef.current;
     const canvas = canvasRef.current;
-    if (!root || !canvas) return;
+    if (!root || !slide || !canvas) return;
     const { scene, ground, play, ms, place, write } = spec;
     const reduced = prefersReducedMotion();
     const family = getComputedStyle(root).getPropertyValue("--font-flex").trim();
@@ -198,7 +202,7 @@ function usePart(spec: Spec) {
       const t = elapsed ?? 0;
       const p = clamp01(t / play);
       const fill = clamp01(t / ms);
-      write(root, put, p, fill);
+      write(slide, put, p, fill);
       if (elapsed === null) return;
       clouds.step(dt / 1000, {
         scene,
@@ -279,7 +283,7 @@ function usePart(spec: Spec) {
     themed.observe(document.documentElement, { attributeFilter: ["data-theme"] });
 
     measure();
-    if (elapsed === null) write(root, put, 0, 0);
+    if (elapsed === null) write(slide, put, 0, 0);
     hour();
 
     return () => {
@@ -292,7 +296,7 @@ function usePart(spec: Spec) {
     };
   }, [spec]);
 
-  return { rootRef, canvasRef };
+  return { rootRef, slideRef, canvasRef };
 }
 
 // One part: a screen of its own, with the cloud's canvas over it. The part
@@ -313,10 +317,12 @@ function Part({
   figure: string;
   children: ReactNode;
 }) {
-  const { rootRef, canvasRef } = usePart(spec);
+  const { rootRef, slideRef, canvasRef } = usePart(spec);
   return (
     <section ref={rootRef} id={id} className={s.part} aria-labelledby={`${id}-h`}>
-      <div className={`${s.slide} ${className}`}>{children}</div>
+      <div ref={slideRef} className={`${s.slide} ${className}`}>
+        {children}
+      </div>
       <canvas
         ref={canvasRef}
         className={s.clouds}
