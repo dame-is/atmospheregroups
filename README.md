@@ -202,11 +202,12 @@ under "No more starting over.", with a note on each thing its account holds poin
 sheet that stands for it, and a dashed line round the cloud for its rules; riding along the
 band of app names in "Surf the web, together."; and in the fifth part, "Change hosts. Keep
 everyone.", moving to another host, as in Orbit's fourth chapter. Two made-up hosts' plots of
-ground stand on one line. The cloud stands on the first, lifts off, goes up before it goes
-across, and lands on the second with a little hop, its shadow on the ground under it. What
-the proposal says stays with the old host, join requests and the moderation queue, is left on
-its plot as two notices like FriendCorp's, and the statement comes in a line at a time, the
-first as the group leaves and the second as it lands. A sheet swells a little as its note
+ground stand on one line. The cloud stands at the far end of the first while two notices like
+FriendCorp's are slapped on the near end, one after the other, saying why a group would leave:
+prices going up, and closing in March. Then it lifts off, goes up before it goes across, and
+lands in the middle of the second with a little hop, its shadow on the ground under it. The
+notices stay behind. The statement comes in a line at a time, the first as the group leaves
+and the second as it lands. A sheet swells a little as its note
 comes on, and all three as the cloud lands. A cloud is drawn by what's behind it: ink on
 paper, its group's color on the opening's sky, and paper on the sky and the field of the
 later parts. The controls in the opening go from ink to paper as the sky and the field open
