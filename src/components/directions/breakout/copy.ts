@@ -5,12 +5,10 @@
 // All of it is a draft for Dame to rewrite.
 
 // What's written on FriendCorp's box: the app's name and the group's on the
-// lid, and the small print on the floor. Liftoff's box carries them too.
+// lid. Liftoff's box carries them too.
 export const BOX = {
   app: "FriendCorp",
   group: "Overdue Book Club",
-  small:
-    "© FriendCorp Inc. All rights reserved. Members may not leave. Posts, photos and member lists belong to FriendCorp. Export is not available.",
 };
 
 // No more starting over. The statement itself is set letter by letter where

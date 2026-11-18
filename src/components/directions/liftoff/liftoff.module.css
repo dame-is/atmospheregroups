@@ -183,8 +183,8 @@ main.root {
   --on: 1;
 }
 
-/* Its controls wait for the script too, which knows they're Play it again
-   and not Next. */
+/* Its controls wait for the script too, which knows they're Rewind and not
+   Next. */
 :global(html[data-liftoff-seen]) .stage:not([data-live]) .deck {
   visibility: hidden;
 }
@@ -339,6 +339,314 @@ main.root {
   grid-column: 5 / span 5;
   /* Clear of the g of starting, which hangs under the line. */
   margin-top: calc(var(--fs, 0px) * 0.1 + 8px);
+}
+
+/* Over the cloud, a pointer means something can be picked. */
+.part[data-point] {
+  cursor: pointer;
+}
+
+/* The names of the four things the account holds, as buttons over the
+   canvas, each where the cloud puts its note (--x, --y, in px). They come on
+   with the notes (--on). The one picked out (--lit) is set heavier, and the
+   others fade back while it is (--dim). The mark starts where the leader
+   ends, and the name 12px after it. */
+.keys {
+  --fs: 14.5;
+  position: absolute;
+  z-index: 4;
+  inset: 0;
+  pointer-events: none;
+}
+
+.key {
+  position: absolute;
+  left: calc(var(--x, 0) * 1px - 14px);
+  top: calc(var(--y, 0) * 1px);
+  translate: 0 -50%;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 30px;
+  margin: 0;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-size: calc(var(--fs) * 1px);
+  line-height: 1;
+  white-space: nowrap;
+  font-variation-settings:
+    "wdth" 100,
+    "wght" calc(500 + 260 * var(--lit, 0));
+  opacity: calc(var(--on, 0) * (1 - 0.6 * var(--dim, 0)));
+  visibility: hidden;
+  cursor: pointer;
+}
+
+.key[data-on] {
+  visibility: visible;
+  pointer-events: auto;
+}
+
+.keyMark {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  background: var(--signal-deep);
+  scale: calc(1 + 0.4 * var(--lit, 0));
+}
+
+/* The card on one of the four: what it is, how it looks in the book club and
+   where the docs say more. On a wide screen it stands in the last three
+   columns, beside the names, on the line the note stands on. Where the room
+   is short it goes up past the room, over the statement, rather than be cut
+   off. */
+.under {
+  position: relative;
+}
+
+.card {
+  position: absolute;
+  z-index: 5;
+  grid-column: 10 / -1;
+  grid-row: 1;
+  right: 0;
+  bottom: 0;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: max(100%, 270px);
+  max-height: calc(100cqh - var(--head) - 2 * var(--deck));
+  overflow-y: auto;
+  padding: 16px 16px 16px 18px;
+  border: 1px solid var(--ink);
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 15.5px;
+  line-height: 1.38;
+  font-variation-settings:
+    "wdth" 100,
+    "wght" 440;
+  animation: card-in 0.32s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.card:focus {
+  outline: none;
+}
+
+@keyframes card-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+.cardHead {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.cardTitle {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  padding-top: 4px;
+  font-size: clamp(22px, 1.9vw, 30px);
+  font-weight: 400;
+  line-height: 1;
+  font-variation-settings:
+    "wdth" 116,
+    "wght" 760;
+}
+
+.cardTitle .keyMark {
+  width: 10px;
+  height: 10px;
+}
+
+.cardClose {
+  appearance: none;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  margin: 0;
+  padding: 0;
+  border: 1px solid currentColor;
+  border-radius: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.cardText {
+  margin: 0;
+  text-wrap: pretty;
+}
+
+/* The book club's own, under a rule. */
+.ex {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 14px;
+  border-top: 1px solid color-mix(in oklab, var(--ink) 18%, transparent);
+}
+
+.exNote {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.35;
+  color: var(--ink-soft);
+  text-wrap: pretty;
+}
+
+.exWho {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.exDot {
+  flex: none;
+  fill: var(--signal);
+  color: var(--ink);
+}
+
+.exWhoText {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.exWhoText b,
+.exPeople b {
+  font-weight: inherit;
+  font-variation-settings:
+    "wdth" 100,
+    "wght" 680;
+}
+
+.exPeople {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.exFaces {
+  display: flex;
+}
+
+.exFaces i {
+  width: 24px;
+  height: 24px;
+  margin-right: -7px;
+  border: 2px solid var(--paper);
+  border-radius: 50%;
+}
+
+.exPeople b {
+  font-size: 22px;
+}
+
+.exRows,
+.exRules {
+  margin: 0;
+  padding: 0;
+}
+
+.exRows {
+  list-style: none;
+}
+
+.exRows li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 5px 0;
+  border-bottom: 1px solid color-mix(in oklab, var(--ink) 10%, transparent);
+}
+
+.exRows li span:first-child {
+  font-variation-settings:
+    "wdth" 100,
+    "wght" 600;
+}
+
+.exRows li span:last-child {
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+}
+
+.exRules {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-left: 1.4em;
+}
+
+.exRules li::marker {
+  color: var(--signal-deep);
+  font-variation-settings:
+    "wdth" 100,
+    "wght" 680;
+}
+
+.root .cardMore {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--ink);
+  color: inherit;
+  font-size: 15px;
+  line-height: 1.1;
+  text-decoration: none;
+  font-variation-settings:
+    "wdth" 100,
+    "wght" 560;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease;
+}
+
+.cardMore svg {
+  flex: none;
+}
+
+@media (hover: hover) {
+  .cardClose:hover {
+    background: color-mix(in oklab, currentColor 14%, transparent);
+  }
+
+  .root .cardMore:hover {
+    background: var(--ink);
+    color: var(--paper);
+  }
+}
+
+.cardClose:active {
+  background: color-mix(in oklab, currentColor 24%, transparent);
+}
+
+/* On a phone the canvas is small and its notes closer together. */
+@container (width < 760px) {
+  .key {
+    height: 22px;
+  }
 }
 
 /* ------------------------------ part four: surf the web, together */
@@ -979,6 +1287,51 @@ main.root {
     grid-row: 1;
   }
 
+  /* The card comes up along the bottom of the cloud's room, over the note,
+     and leaves the cloud at least a third of the room above it. */
+  .card {
+    grid-column: 1;
+    grid-row: 1 / -1;
+    left: 0;
+    width: auto;
+    max-height: 66%;
+    gap: 12px;
+    padding: 14px 14px 14px 16px;
+    font-size: 15px;
+  }
+
+  /* On a short phone the card is tighter, without the line under the
+     example. */
+  @container (max-height: 720px) {
+    .card {
+      gap: 10px;
+      padding: 12px 12px 12px 14px;
+      font-size: 14.5px;
+      line-height: 1.34;
+    }
+
+    .cardTitle {
+      font-size: 21px;
+    }
+
+    .cardClose {
+      width: 32px;
+      height: 32px;
+    }
+
+    .ex {
+      padding-top: 10px;
+    }
+
+    .exNote {
+      display: none;
+    }
+
+    .root .cardMore {
+      min-height: 40px;
+    }
+  }
+
   .surf {
     padding-top: calc(var(--head) + 30px);
     padding-bottom: var(--deck);
@@ -1164,7 +1517,8 @@ main.root {
   }
 
   .deck,
-  .clouds {
+  .clouds,
+  .keys {
     display: none;
   }
 }
@@ -1174,7 +1528,13 @@ main.root {
   .doors li,
   .word,
   .reveal,
-  .arrow {
+  .arrow,
+  .cardClose,
+  .root .cardMore {
     transition: none;
+  }
+
+  .card {
+    animation: none;
   }
 }

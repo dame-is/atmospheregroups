@@ -46,7 +46,7 @@ export function Foot() {
             <Mark />
             {site.name}
           </p>
-          <p>A proposed open standard for groups on atproto.</p>
+          <p>{site.about}</p>
           <p className={s.draft}>A draft. The design and the words are still being written.</p>
         </div>
         {COLUMNS.map((col) => (

@@ -5,6 +5,7 @@ import { seenScript } from "@/components/directions/liftoff/seen";
 import { Horizon } from "@/components/motion/Horizon";
 import { themeScript } from "@/components/site/ThemeToggle";
 import { code, flex } from "@/lib/fonts";
+import { SHARE_ALT, SHARE_SIZE, SHARE_URL } from "@/lib/share";
 import { site } from "@/lib/site";
 import "./globals.css";
 import "./site.css";
@@ -30,13 +31,15 @@ export const metadata: Metadata = {
   // Each page's own address, so a link shared with a query string or from
   // another host's copy still names one page.
   alternates: { canonical: "./" },
-  // What a link to the site looks like when it's shared. The picture is
-  // src/app/opengraph-image.png, and every page uses it until it has its own.
+  // What a link to the site looks like when it's shared. The picture is drawn
+  // from the copy at build time (src/app/share.png), and every page uses it
+  // until it has its own.
   openGraph: {
     type: "website",
     siteName: site.name,
     locale: "en",
     url: "./",
+    images: [{ url: SHARE_URL, ...SHARE_SIZE, alt: SHARE_ALT, type: "image/png" }],
   },
   twitter: { card: "summary_large_image" },
   robots: site.indexable ? undefined : { index: false, follow: false },
