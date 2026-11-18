@@ -39,7 +39,7 @@ export const GROUPS: GroupDef[] = [
   },
   {
     name: "Matchbox Coffee Shop",
-    short: "Matchbox",
+    short: "Matchbox Coffee",
     members: 52,
     dots: 30,
     accent: "field",
@@ -55,7 +55,7 @@ export const GROUPS: GroupDef[] = [
   },
   {
     name: "Maple Ave Tenants",
-    short: "Maple Ave",
+    short: "Maple St",
     members: 140,
     dots: 36,
     accent: "gold",
@@ -63,7 +63,7 @@ export const GROUPS: GroupDef[] = [
   },
   {
     name: "Hillside Parents",
-    short: "Parents",
+    short: "Parents Night Out",
     members: 61,
     dots: 28,
     accent: "coral",
@@ -87,7 +87,7 @@ export const GROUPS: GroupDef[] = [
   },
   {
     name: "Garage Synth Club",
-    short: "Synth Club",
+    short: "Synth Meetup",
     members: 30,
     dots: 22,
     accent: "field",
@@ -192,8 +192,8 @@ export const CHAPTERS: {
 }[] = [
   {
     kicker: "Walled gardens",
-    title: "Your group is trapped in a corporation's app.",
-    body: "FriendCorp doesn't want your group to leave or use other apps. They want you in their walled garden forever.",
+    title: "Hanging out with your people online keeps getting more and more frustrating.",
+    body: "The big tech platforms don't want you to leave, use other apps, or express yourself in your own unique way. They want you in their walled garden forever, doing things their way.",
     scene: 1,
     big: true,
     readout: [
@@ -204,8 +204,8 @@ export const CHAPTERS: {
   },
   {
     kicker: "Breakout",
-    title: "Your groups, set free.",
-    body: "With Atmospheric Groups, a group has its own account on an open network. Its data, members, and roles are owned by the people.",
+    title: "Owned and controlled by their people, not by their apps and platforms.",
+    body: "With Atmospheric Groups, a group has its own account on an open network. Its data, membership, and roles are owned by the people in it.",
     scene: 2,
     big: true,
     readout: [

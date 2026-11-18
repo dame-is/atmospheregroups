@@ -39,10 +39,10 @@ import { hasSeen, markSeen } from "./seen";
 //
 // Pause, Next and a way down the page sit in the bottom corner. Pause stops
 // the whole picture where it is: the box, the clouds and the type. Next
-// bursts the box straight away. Once it has burst, Next gives way to Play it
-// again, which shuts the group back in and plays the opening from the start.
-// With reduced motion it doesn't play by itself and nothing moves: Next and
-// Play it again step between the two still pictures.
+// bursts the box straight away. Once it has burst, Next gives way to Rewind,
+// which shuts the group back in and plays the opening from the start. With
+// reduced motion it doesn't play by itself and nothing moves: Next and Rewind
+// step between the two still pictures.
 //
 // Most of its wording is borrowed. The two parts of the opening say what
 // Orbit's first two chapters say, and the statements and the doors are
@@ -118,8 +118,8 @@ export function Liftoff({ prompt }: { prompt: string }) {
   // the button showed when it was pressed.
   const toggle = () => setMode(mode === "pause" ? "play" : "pause");
 
-  // Next bursts the box now, and Play it again shuts the group back in and
-  // plays the opening from the start. Either plays, even from Pause.
+  // Next bursts the box now, and Rewind shuts the group back in and plays the
+  // opening from the start. Either plays, even from Pause.
   const go = (i: number) => {
     setMode("play");
     open(i);
@@ -396,7 +396,7 @@ export function Liftoff({ prompt }: { prompt: string }) {
           {part === LAST ? (
             <button type="button" className={`${s.btn} ${s.wide}`} onClick={() => go(0)}>
               <Sign kind="replay" />
-              Play it again
+              Rewind
             </button>
           ) : (
             <button type="button" className={`${s.btn} ${s.wide}`} onClick={() => go(LAST)}>

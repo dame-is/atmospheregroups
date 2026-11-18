@@ -183,8 +183,8 @@ main.root {
   --on: 1;
 }
 
-/* Its controls wait for the script too, which knows they're Play it again
-   and not Next. */
+/* Its controls wait for the script too, which knows they're Rewind and not
+   Next. */
 :global(html[data-liftoff-seen]) .stage:not([data-live]) .deck {
   visibility: hidden;
 }

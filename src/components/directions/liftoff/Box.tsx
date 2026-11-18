@@ -11,9 +11,9 @@ import { CUTS } from "./pressure";
 // Until the script is running the four planks stand in for it, and without
 // scripts the group is shown already out.
 //
-// Everything pressure.ts moves is marked with data-box. The lid's names, the
-// floor's own small print and the word are Breakout's (its copy.ts). The
-// lines that come up in the floor and the notices are Liftoff's (copy.ts).
+// Everything pressure.ts moves is marked with data-box. The lid's names and
+// the word are Breakout's (its copy.ts). The lines that come up in the floor
+// and the notices are Liftoff's (copy.ts).
 export function Box() {
   return (
     <div className={s.box} data-box="box">
@@ -54,9 +54,6 @@ export function Box() {
             </p>
           ))}
         </div>
-        <p className={s.own} data-box="own">
-          {BOX.small}
-        </p>
       </div>
       <div className={`${s.side} ${s.left}`} data-box="side" aria-hidden="true" />
       <div className={`${s.side} ${s.right}`} aria-hidden="true" />
