@@ -69,10 +69,19 @@ picked (see below), is the home page at `/`. Behind it:
   `next build` (`scripts/postbuild.mjs`), and the browser reads it, so it needs no server.
   It isn't there under `pnpm dev`; use `pnpm build && pnpm preview` to try it.
 - **What a shared link looks like**: the icon (`src/app/icon.svg`, the mark), the
-  home-screen icon (`src/app/apple-icon.png`) and the share image
-  (`src/app/opengraph-image.png`, with its words in `opengraph-image.alt.txt`). The share
-  image is a draft, drawn in the site's type and colors. Replace the file to change it; it
-  stays 1200 by 630.
+  home-screen icon (`src/app/apple-icon.png`) and the share picture, at `/share.png`. The
+  picture is drawn at build time from the copy it repeats, so it can't fall out of step with
+  the site: the name, the landing page's headline once the group is set free (Orbit's second
+  chapter, in `orbit/data.ts`) and the line under the name in the foot (`site.about`), on a
+  band of sky over a strip of field. Its alt text is made from the same words
+  (`src/lib/share.ts`). Each line is fitted to its space using the fonts' own character
+  widths, and the build stops, saying which line, if one can't fit or uses a character the
+  fonts don't have. Its type is Roboto Flex fixed at three settings, since the renderer can't
+  move a variable font's axes; the files are in `assets/share/`, made by
+  `scripts/share-fonts.py`, which only needs running again if the picture's type changes.
+  The layout is in `src/app/share.png/route.tsx`. It's a route there, not Next's
+  `opengraph-image` convention, because that writes a file with no extension, which static
+  hosts can't serve as a picture.
 
 All the copy is a draft for Dame to rewrite. The first pass at a landing page is at
 `/first-pass/`, with the header and footer it had, and the other directions are at
@@ -346,9 +355,11 @@ src/lib/site.ts             site name, URL, and whether search engines may index
 src/lib/fonts.ts            Roboto Flex and Roboto Mono
 src/lib/lexicons.ts         loads the schemas for the reference pages
 src/lib/llms.ts             makes llms.txt and llms-full.txt from the docs' MDX
+src/lib/share.ts            the share picture's words, from the copy, and how they fit
 src/mdx-components.tsx      components every MDX page gets
 lexicons.json, lexicons/    pinned lexicon schemas (see docs/lexicons.md)
 scripts/lexicons.mjs        fetches them from the network
+assets/share/               the share picture's fonts (scripts/share-fonts.py makes them)
 docs/                       notes for people working on the site
 ```
 
