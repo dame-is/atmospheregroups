@@ -449,12 +449,15 @@ main.root {
    line, with the room over them for the cloud's trip (clouds.ts). The
    statement comes in a line at a time, widening along its width and weight
    as Breakout's numbers did: the first as the group leaves, the second as it
-   lands. What the old host keeps is left on its plot. The script writes how
-   far along each is. */
+   lands. Before it leaves, notices go up on the old host's plot. The script
+   writes how far along each is. */
 .move {
   --t1: 1;
   --t2: 1;
-  --left: 1;
+  --why0: 1;
+  --why1: 1;
+  --slap0: 1;
+  --slap1: 1;
   --land: 1;
   display: grid;
   grid-template-columns: repeat(var(--cols), 1fr);
@@ -510,23 +513,25 @@ main.root {
   transform: scaleX(var(--land));
 }
 
-/* What stays with the old host, stuck up like FriendCorp's notices. They
-   keep to its plot: where there isn't the room for both side by side, as on
-   a phone, the second goes under the first, so neither runs onto the plot
-   the group lands on. */
-.left {
+/* Why the group leaves, stuck up on the old host's plot like FriendCorp's
+   notices on its box, the second under the first. They take the near end of
+   the plot, the cloud stands at the far end (clouds.ts), and they stay when
+   it goes. Where the plot is narrow, as on a phone, they're in front of the
+   foot of its cloud, and still clear of its account's dot. */
+.why {
   position: absolute;
+  z-index: 4;
   left: 6px;
-  right: 0;
   bottom: calc(100% + 1px);
   display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  opacity: var(--left);
-  transform: translateY(calc((1 - var(--left)) * -10px));
+  flex-direction: column;
+  align-items: flex-start;
 }
 
-.leftNote {
+/* --on and --slap are this notice's own (Parts.tsx). */
+.whyNote {
+  opacity: var(--on);
+  scale: var(--slap);
   padding: 0.45em 0.65em 0.5em;
   background: var(--paper);
   color: var(--ink);
@@ -540,9 +545,8 @@ main.root {
   rotate: -5deg;
 }
 
-.leftNote + .leftNote {
-  margin-left: -2px;
-  translate: 0 3px;
+.whyNote + .whyNote {
+  margin-top: -2px;
   rotate: 3deg;
 }
 
@@ -1032,6 +1036,15 @@ main.root {
 
   .hostName {
     font-size: 16px;
+  }
+
+  /* A little narrower and smaller, so they stay clear of the cloud's dot on
+     the narrow plot. */
+  .whyNote {
+    font-size: clamp(9.5px, 2.85cqw, 11px);
+    font-variation-settings:
+      "wdth" 82,
+      "wght" 660;
   }
 
   .moveType {

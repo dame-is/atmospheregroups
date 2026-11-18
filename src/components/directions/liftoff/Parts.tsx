@@ -11,6 +11,7 @@ import { easeOut, prefersReducedMotion, span } from "../breakout/useScene";
 import { Clouds, type Ground, type Places, type Rect, setNight, TRAVEL } from "./clouds";
 import { MOVE, MOVE_LINE } from "./copy";
 import s from "./liftoff.module.css";
+import { outBack } from "./pressure";
 
 // Liftoff's parts after the opening (Liftoff.tsx), one statement to a screen
 // in the page's ordinary flow, scrolled to like any page's sections:
@@ -41,7 +42,7 @@ const FIGURES = {
   lasting:
     "Overdue Book Club up close, a cloud made of three sheets: the back one is its members, the middle one its roles, and the front one, with a dot on it, its account. A dashed line round the cloud is its rules.",
   surf: "Overdue Book Club's cloud rides along a band of app names, linked to the app under it.",
-  move: "Overdue Book Club's cloud stands on Host A's plot of ground, lifts off and lands on Host B's. Two notes are left behind on Host A's plot: join requests and the moderation queue.",
+  move: "Overdue Book Club's cloud stands on Host A's plot of ground, and two notices go up on the plot: prices going up, and closing in March. The cloud lifts off, leaves them there, and lands on Host B's plot.",
 } as const;
 
 // How long a part takes to slow to a stop once its time is up, and how long
@@ -137,22 +138,31 @@ const SURFING: Spec = {
   },
 };
 
-// Moving day: the first line as the group leaves, what it leaves behind as
-// it goes, and the second line as it lands.
+// Moving day: the notices slapped on the first host's plot one after the
+// other while the group stands there, the first line as it leaves them, and
+// the second as it lands. WHY_AT is when each notice goes on, as a share of
+// the play, and SLAP how long that takes, about as long as FriendCorp's do
+// (pressure.ts).
+const WHY_AT = [0.1, 0.18];
+const SLAP = 0.028;
 const MOVING: Spec = {
   scene: 4,
   ground: "field",
-  play: 5200,
+  play: 6000,
   ms: 11000,
   place: (root) => ({
     move: { room: room(root, "yard"), from: room(root, "from"), to: room(root, "to") },
   }),
   write: (slide, put, p) => {
     const lands = TRAVEL.start + TRAVEL.length;
-    put(slide, "--t1", easeOut(span(p, 0.02, TRAVEL.start + 0.12)));
-    put(slide, "--left", easeOut(span(p, TRAVEL.start + 0.08, TRAVEL.start + 0.2)));
-    put(slide, "--land", easeOut(span(p, lands - 0.02, lands + 0.08)));
-    put(slide, "--t2", easeOut(span(p, lands, lands + 0.22)));
+    WHY_AT.forEach((at, k) => {
+      const on = span(p, at, at + SLAP);
+      put(slide, `--why${k}`, Math.min(1, on * 3));
+      put(slide, `--slap${k}`, 1.45 - 0.45 * outBack(on, 2.2));
+    });
+    put(slide, "--t1", easeOut(span(p, TRAVEL.start - 0.08, TRAVEL.start + 0.14)));
+    put(slide, "--land", easeOut(span(p, lands - 0.017, lands + 0.07)));
+    put(slide, "--t2", easeOut(span(p, lands, lands + 0.19)));
   },
 };
 
@@ -406,10 +416,16 @@ export function Move() {
           <div key={host.at} className={s.host}>
             <span className={s.plot} data-room={k ? "to" : "from"}>
               {k ? null : (
-                <span className={s.left}>
-                  {MOVE.left.map((thing) => (
-                    <span key={thing} className={s.leftNote}>
-                      {thing}
+                <span className={s.why}>
+                  {MOVE.why.map((text, n) => (
+                    <span
+                      key={text}
+                      className={s.whyNote}
+                      style={
+                        { "--on": `var(--why${n})`, "--slap": `var(--slap${n})` } as CSSProperties
+                      }
+                    >
+                      {text}
                     </span>
                   ))}
                 </span>
