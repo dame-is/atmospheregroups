@@ -636,9 +636,9 @@
 
 /* ---------------------------------------------------- the row of apps */
 
-/* Each app's name over a bar that fills while it's up, and the button that
-   plays or pauses it. After them, the way down to the next part
-   (Onward.tsx), which stays without scripts when the apps go. */
+/* Each app's name over a bar that fills while it's up. After them, the way
+   down to the next part (Onward.tsx), which stays without scripts when the
+   apps go. */
 .row {
   grid-column: 1 / -1;
   display: flex;
@@ -654,12 +654,12 @@
   padding: 0;
   border: 0;
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr)) auto;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   column-gap: 10px;
   align-items: start;
 }
 
-/* Level with Play and Pause. */
+/* At the end of the row, a little above the apps' bars. */
 .row > .onward {
   flex: none;
   margin: -6px 0 0 auto;
@@ -730,33 +730,13 @@
   }
 }
 
-.toggle {
-  appearance: none;
-  display: inline-grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  margin: -6px 0 0;
-  padding: 0;
-  border: 1px solid currentColor;
-  border-radius: 0;
-  background: none;
-  color: var(--ink);
-  cursor: pointer;
-}
-
 @media (hover: hover) {
   .pick:hover {
     color: var(--ink);
   }
-
-  .toggle:hover {
-    background: color-mix(in oklab, currentColor 14%, transparent);
-  }
 }
 
-.pick:focus-visible,
-.toggle:focus-visible {
+.pick:focus-visible {
   outline: 2px solid var(--signal-deep);
   outline-offset: 3px;
 }
@@ -848,21 +828,13 @@
     aspect-ratio: 1 / 1;
   }
 
-  /* The apps take the whole row, and the way down goes under Play and
-     Pause, so the apps' names keep their room. */
   .row {
-    flex-wrap: wrap;
     gap: 8px;
     margin-top: -8px;
   }
 
   .switch {
-    flex-basis: 100%;
     column-gap: 8px;
-  }
-
-  .row > .onward {
-    margin-top: 0;
   }
 }
 
