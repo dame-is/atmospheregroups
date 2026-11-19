@@ -21,7 +21,8 @@ import { CUTS } from "./pressure";
 //
 // Everything pressure.ts moves or measures is marked: with data-box what it
 // finds, with data-row each bar of the window's inside, and with data-side
-// what in a bar keeps to the start or the end of it as the side bows. The names
+// what in a bar keeps to the start or the end of it as the side bows. What
+// a small box has no room for is marked data-roomy (copy.ts). The names
 // in the top bar and the word are Breakout's (its copy.ts). The rest of the
 // wording is Liftoff's (copy.ts).
 export function Box() {
@@ -66,7 +67,13 @@ export function Box() {
         {/* The first band is the lowest, so they go in back to front. */}
         <div className={s.bands} data-row="bands">
           {[...BANDS].reverse().map((band) => (
-            <p key={band.text} className={s.band} data-box="band" data-look={band.look}>
+            <p
+              key={band.text}
+              className={s.band}
+              data-box="band"
+              data-look={band.look}
+              data-roomy={band.roomy ? "" : undefined}
+            >
               <span data-side={band.look === "bar" ? "start" : undefined} data-fit="">
                 {band.text}
               </span>
@@ -78,8 +85,8 @@ export function Box() {
         <div className={s.floor} data-row="floor">
           <div className={s.more} data-side="start">
             {[...SMALL_PRINT].reverse().map((line) => (
-              <p key={line} data-box="line">
-                {line}
+              <p key={line.text} data-box="line" data-roomy={line.roomy ? "" : undefined}>
+                {line.text}
               </p>
             ))}
           </div>
@@ -102,7 +109,13 @@ export function Box() {
         ))}
       </svg>
       {POPUPS.map((popup) => (
-        <p key={popup.text} className={s.notice} data-box="notice" aria-hidden="true">
+        <p
+          key={popup.text}
+          className={s.notice}
+          data-box="notice"
+          data-roomy={popup.roomy ? "" : undefined}
+          aria-hidden="true"
+        >
           {popup.text}
           {popup.action ? <b>{popup.action}</b> : null}
         </p>

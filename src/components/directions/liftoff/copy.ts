@@ -8,13 +8,16 @@
 // part, where the group moves to another host. The rest of Liftoff's wording
 // is Breakout's and Orbit's. All of it is a draft for Dame to rewrite.
 
+// A small box, as on a phone, has room for fewer of these, set bigger. A line
+// or a notice marked `roomy` only comes where the box has room for them all.
+
 // The small print, in the order it comes up. Each new line goes in over the
 // last, so the first ends up at the bottom.
-export const SMALL_PRINT = [
-  "Photos may be used to train our models.",
-  "Groups over 50 members need a Pro plan.",
-  "Member lists can't be exported.",
-  "Leaving deletes everything.",
+export const SMALL_PRINT: { text: string; roomy?: boolean }[] = [
+  { text: "Photos may be used to train our models." },
+  { text: "Groups over 50 members need a Pro plan.", roomy: true },
+  { text: "Member lists can't be exported.", roomy: true },
+  { text: "Leaving deletes everything." },
 ];
 
 // The tabs beside the group's own, across the top of the window.
@@ -27,6 +30,7 @@ export interface Band {
   look: "ad" | "bar";
   text: string;
   action?: string;
+  roomy?: boolean;
 }
 
 // A pop-up comes up over the window. `x` and `y` are where its middle goes:
@@ -40,6 +44,7 @@ export interface Popup {
   text: string;
   action?: string;
   strikes?: string;
+  roomy?: boolean;
   x: number;
   y: number;
   edge: [number, number];
@@ -53,12 +58,20 @@ export const NOTICES: (Band | Popup)[] = [
     kind: "popup",
     text: "Export removed.",
     strikes: "Export",
+    roomy: true,
     x: -0.53,
     y: 0.6,
     edge: [-0.3, 1.34],
   },
-  { kind: "popup", text: "Terms changed.", action: "Accept", x: 0.55, y: 0.66, edge: [0.62, -0.2] },
-  { kind: "band", look: "bar", text: "Messages are Pro only.", action: "Go Pro" },
+  {
+    kind: "popup",
+    text: "Terms changed.",
+    action: "Accept",
+    x: 0.55,
+    y: 0.66,
+    edge: [0.62, -0.76],
+  },
+  { kind: "band", look: "bar", text: "Messages are Pro only.", action: "Go Pro", roomy: true },
 ];
 export const BANDS = NOTICES.filter((n): n is Band => n.kind === "band");
 export const POPUPS = NOTICES.filter((n): n is Popup => n.kind === "popup");
