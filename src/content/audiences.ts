@@ -7,8 +7,7 @@
 //
 // No line here should promise more than travels between apps. Who's in a
 // group and their roles come along on their own; posts, photos and events
-// only when the next app reads the same kind of space (TRAVELS, and
-// /docs/what-travels/).
+// only when the next app reads the same kind of space (/docs/what-travels/).
 
 import type { IconName } from "@/components/Icon";
 import { site } from "@/lib/site";
@@ -44,7 +43,6 @@ export interface Audience {
   group: ExampleGroup;
   story: {
     title: string;
-    intro: string;
     beats: { icon: IconName; title: string; text: string }[];
   };
   gets: {
@@ -77,7 +75,6 @@ export const AUDIENCES: Audience[] = [
     group: BOOK_CLUB,
     story: {
       title: "Overdue Book Club, nine years in",
-      intro: "A made-up book club, to show how it works.",
       beats: [
         {
           icon: "book",
@@ -163,7 +160,6 @@ export const AUDIENCES: Audience[] = [
     group: COFFEE_SHOP,
     story: {
       title: "Matchbox Coffee Shop",
-      intro: "A made-up neighborhood café, to show how it works.",
       beats: [
         {
           icon: "key",
@@ -251,7 +247,6 @@ export const AUDIENCES: Audience[] = [
     group: RUN_CLUB,
     story: {
       title: "Adding run clubs to a running app",
-      intro: "A made-up app, to show the usual pattern.",
       beats: [
         {
           icon: "people",
@@ -359,20 +354,3 @@ export function audienceHref(a: Pick<Audience, "slug">): string {
 export const WAYS_IN: Audience[] = ["makers", "organizers"].flatMap((slug) =>
   AUDIENCES.filter((a) => a.slug === slug),
 );
-
-// What comes along when a group opens another app, said the same way on
-// every audience page. The longer version is /docs/what-travels/.
-export const TRAVELS = [
-  {
-    title: "Comes along on its own",
-    text: "The group's name and account, its profile and rules, who's in it and what roles they hold.",
-  },
-  {
-    title: "Follows when the next app reads the same kind of thing",
-    text: "Posts, photos, events and chat. Two calendar apps can share a calendar; a photo app won't show the forum.",
-  },
-  {
-    title: "Stays behind",
-    text: "Each app's own settings, and anything an app keeps to itself.",
-  },
-];
