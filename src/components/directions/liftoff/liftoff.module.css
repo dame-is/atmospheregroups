@@ -209,9 +209,9 @@ main.root {
 
 /* The box is Liftoff's own (Box.tsx, box.module.css): FriendCorp's app, as a
    window. These are the sizes it reads: how thick its outline is, how tall
-   its top bar and its tabs are, the padding round the word and the room at
-   the word's sides while the window is at rest, how wide the word ends up,
-   and the word's width at full stretch, in em. The script writes how far
+   its top bar and its tabs are, the padding round the word, the room over
+   the word and at its sides while the window is at rest, how wide the word
+   ends up, and the word's width at full stretch, in em. The script writes how far
    along it is: the squeeze, and then the burst (pressure.ts). */
 .open {
   --stretch: 0;
@@ -224,6 +224,7 @@ main.root {
   --L: 26px;
   --B: 24px;
   --P: clamp(4px, 0.5vw, 8px);
+  --PT: calc(var(--fs) * 0.085);
   --PX: calc(var(--fs) * 0.26);
   --wEnd: 151;
   --em: 4.9;
@@ -241,6 +242,15 @@ main.root {
   justify-items: center;
   padding: calc(var(--head) + 30px) 0 var(--deck);
   background: var(--paper);
+}
+
+/* On a wide screen the window's bars are a little taller, for the bigger
+   type in them (box.module.css). */
+@media (min-width: 1280px) {
+  .open {
+    --L: 28px;
+    --B: 26px;
+  }
 }
 
 /* For a reader who has seen the box burst before (seen.ts), the opening

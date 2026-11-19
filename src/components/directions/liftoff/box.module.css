@@ -62,14 +62,15 @@
 }
 
 /* The sizes the script goes by, on something it can read them from: the
-   outline's thickness, the top bar's height, the tabs', the padding at the
-   word's sides and round it, and how far the p hangs under the word. */
+   outline's thickness, the top bar's height, the tabs', the room over the
+   word and at its sides, the padding round it, and how far the p hangs
+   under the word. */
 .probe {
   position: absolute;
   box-sizing: content-box;
   width: var(--T);
   height: var(--L);
-  margin: 0 0 0 var(--P);
+  margin: var(--PT) 0 0 var(--P);
   padding: var(--B) 0 var(--dsc) var(--PX);
   visibility: hidden;
   pointer-events: none;
@@ -132,7 +133,7 @@
 .inside {
   position: absolute;
   z-index: 1;
-  top: calc(-1 * (var(--P) + var(--B) + var(--L)));
+  top: calc(-1 * (var(--PT) + var(--B) + var(--L)));
   bottom: calc(-1 * (var(--P) + var(--dsc) + var(--T)));
   left: calc(50% - var(--win) / 2 - var(--T));
   width: calc(var(--win) + 2 * var(--T));
@@ -174,7 +175,7 @@
 
 /* The bar across the top carries the name of the app. */
 .lid {
-  bottom: calc(100% + var(--P) + var(--B));
+  bottom: calc(100% + var(--PT) + var(--B));
   height: var(--L);
   display: flex;
   background: var(--ink);
@@ -183,14 +184,15 @@
   white-space: nowrap;
 }
 
-/* Where the top of the window bows, the bar fills it. */
+/* Where the top of the window bows, the bar fills it. It laps over the bar
+   by a pixel, so no seam shows between them. */
 .lid::before {
   content: "";
   position: absolute;
   left: 0;
   right: 0;
-  bottom: 100%;
-  height: var(--ext);
+  bottom: calc(100% - 1px);
+  height: calc(var(--ext) + 1px);
   background: var(--ink);
 }
 
@@ -218,7 +220,7 @@
 
 /* The tabs, the group's own first. */
 .tabs {
-  bottom: calc(100% + var(--P));
+  bottom: calc(100% + var(--PT));
   height: var(--B);
   display: flex;
   align-items: stretch;
@@ -247,13 +249,14 @@
 /* A tab FriendCorp has taken away. */
 .tab[data-struck] {
   text-decoration: line-through;
+  text-decoration-thickness: 1.5px;
   opacity: 0.62;
 }
 
-/* The bands come down from under the tabs, the newest on top, and the word
-   has that much less room under them. */
+/* The bands come down from under the tabs, the newest on top. They take the
+   room over the word first, and then the word's own. */
 .bands {
-  top: calc(-1 * var(--P));
+  top: calc(-1 * var(--PT));
   height: var(--drop, 0px);
   display: flex;
   flex-direction: column;
@@ -269,7 +272,7 @@
   box-sizing: border-box;
   min-height: var(--band);
   margin: 0;
-  padding: 2px calc(var(--ext) + var(--T) + var(--in));
+  padding: 3px calc(var(--ext) + var(--T) + var(--in)) 2px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -335,14 +338,15 @@
   line-height: 1.3;
 }
 
-/* Where the bottom of the window bows, the bar fills it. */
+/* Where the bottom of the window bows, the bar fills it, lapping over it by
+   a pixel like the one at the top. */
 .floor::after {
   content: "";
   position: absolute;
   left: 0;
   right: 0;
-  top: 100%;
-  height: var(--ext);
+  top: calc(100% - 1px);
+  height: calc(var(--ext) + 1px);
   background: var(--ink);
 }
 
@@ -353,6 +357,14 @@
   justify-content: flex-end;
   height: var(--rise, 0px);
   overflow: clip;
+}
+
+/* A little room over the top line, which the script counts in with the
+   lines (pressure.ts). */
+.more::before {
+  content: "";
+  flex: none;
+  height: 4px;
 }
 
 /* Each line is set to the room the bar has when it comes up (pressure.ts),
@@ -375,6 +387,11 @@
 .box[data-burst] .lid,
 .box[data-burst] .floor {
   background: none;
+}
+
+.box[data-burst] .lid::before,
+.box[data-burst] .floor::after {
+  display: none;
 }
 
 /* The tabs and the bars keep only as much of their length as has something
@@ -457,6 +474,23 @@
   top: 100%;
   background: var(--field);
   transform-origin: 50% 0;
+}
+
+/* A wide screen has room for bigger type in the window, and taller bands
+   for it. */
+@media (min-width: 1280px) {
+  .box {
+    --band: 24px;
+    --ad: 28px;
+  }
+
+  .chrome {
+    font-size: 13px;
+  }
+
+  .lid {
+    font-size: 14px;
+  }
 }
 
 @media (max-width: 1180px) {

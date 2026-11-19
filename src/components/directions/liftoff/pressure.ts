@@ -277,6 +277,7 @@ export class Pressure {
   private L = 26;
   private B = 24;
   private P = 6;
+  private PT = 20;
   private PX = 60;
   private dsc = 0;
   // How wide the word is at rest, and at the moment the box bursts.
@@ -306,9 +307,9 @@ export class Pressure {
   /** Whether the box has burst and the clouds are out. */
   released = false;
 
-  /** How far the window stands over the top of the word: its top bar, its tabs and the gap under them. */
+  /** How far the window stands over the top of the word: its top bar, its tabs and the room under them. */
   get above() {
-    return this.L + this.B + this.P;
+    return this.L + this.B + this.PT;
   }
 
   /** Whether it is on its way back to the start, with the burst undone. */
@@ -356,6 +357,7 @@ export class Pressure {
     this.B = Number.parseFloat(size.paddingTop) || 0;
     this.PX = Number.parseFloat(size.paddingLeft) || 0;
     this.P = Number.parseFloat(size.marginLeft) || 0;
+    this.PT = Number.parseFloat(size.marginTop) || 0;
     this.dsc = Number.parseFloat(size.paddingBottom) || 0;
     this.halfOf = this.popups.map((el) => el.offsetWidth / 2);
     // The window is as wide as the word at rest and the room at its sides,
@@ -371,13 +373,22 @@ export class Pressure {
     // What the app adds takes the word's room from below and from above. All
     // of it at once would leave a small box's word no room at all, so each
     // gets about a quarter of the room and shows what fits: all four lines
-    // and all three bands on a wide screen, one of each on a phone.
+    // and all three bands on a wide screen, one of each on a phone. The bands
+    // have the room over the word as well, which they take first. The lines
+    // have a little room over the top one, which the bar's styles leave.
     const room = this.cap + this.dsc + 2 * this.P;
-    [this.rises, this.sinks, this.keep] = this.fit([...this.lines].reverse(), LINE_AT, 0.28 * room);
+    const more = this.lines[0]?.parentElement;
+    const lead = more ? Number.parseFloat(getComputedStyle(more, "::before").height) || 0 : 0;
+    [this.rises, this.sinks, this.keep] = this.fit(
+      [...this.lines].reverse(),
+      LINE_AT,
+      0.3 * room,
+      lead,
+    );
     [this.drops, this.unders, this.shown] = this.fit(
       [...this.bands].reverse(),
       BAND_AT,
-      0.28 * room,
+      0.28 * room + this.spare,
     );
     // Where it can't show most of the small print the box is tight, and the
     // pop-ups keep off the word too.
@@ -423,8 +434,14 @@ export class Pressure {
   // and always the newest one. Each one after that pushes the oldest out of
   // sight. What comes back is how far the stack has grown, and how far the
   // oldest have gone out, once so many have come: none, one, and so on to
-  // all of them. And how many it shows at once.
-  private fit(els: HTMLElement[], times: number[], most: number): [number[], number[], number] {
+  // all of them. And how many it shows at once. `lead` is room the stack
+  // keeps over its top one, for as long as there is one.
+  private fit(
+    els: HTMLElement[],
+    times: number[],
+    most: number,
+    lead = 0,
+  ): [number[], number[], number] {
     const heights = els.map((el, k) => {
       const words = el.querySelector<HTMLElement>("[data-fit]") ?? el;
       return this.posed(
@@ -452,7 +469,7 @@ export class Pressure {
         up += heights[j];
         count++;
       }
-      grown.push(up);
+      grown.push(up + lead);
       gone.push(all - up);
       keep = count;
     }
@@ -551,6 +568,11 @@ export class Pressure {
     let p = 0;
     for (const at of BEATS) p += easeOut(span(t, at, at + 350));
     return p / BEATS.length;
+  }
+
+  // The room over the word that the bands can take before they reach it.
+  private get spare() {
+    return Math.max(0, this.PT - this.P);
   }
 
   // A small box has less room to show it in, so the word swells further.
@@ -704,12 +726,14 @@ export class Pressure {
       drop += down * (this.drops[k + 1] - this.drops[k]);
       under += down * (this.unders[k + 1] - this.unders[k]);
     });
-    const squash = clamp(1 - (rise + drop) / (this.cap + this.dsc + 2 * this.P), 0.3, 1);
+    // The bands take the room over the word before they push it down.
+    const push = Math.max(0, drop - this.spare);
+    const squash = clamp(1 - (rise + push) / (this.cap + this.dsc + 2 * this.P), 0.3, 1);
 
     this.put("--stretch", stretch);
     this.put("--press", press);
     this.put("--sqy", lerp(squash, 1, snap));
-    this.put("--push", `${lerp(drop, 0, snap).toFixed(2)}px`);
+    this.put("--push", `${lerp(push, 0, snap).toFixed(2)}px`);
     this.put("--rise", `${rise.toFixed(2)}px`);
     this.put("--sunk", `${sunk.toFixed(2)}px`);
     this.put("--drop", `${drop.toFixed(2)}px`);
@@ -842,12 +866,12 @@ export class Pressure {
   // has pushed it. `bows` is how far each side bows, and `lean` where along
   // the side its bulge is.
   private shape(wide: number, bows = [0, 0, 0, 0], lean = [0, 0, 0, 0]): Edge {
-    const { T, L, B, P, PX, dsc, cap } = this;
+    const { T, L, B, P, PT, PX, dsc, cap } = this;
     const half = Math.max(this.rest + 2 * PX, wide + 2 * P) / 2 + T;
     return {
       x0: wide / 2 - half,
       x1: wide / 2 + half,
-      y0: -(P + B + L),
+      y0: -(PT + B + L),
       y1: cap + P + dsc + T,
       bow: bows,
       lean,

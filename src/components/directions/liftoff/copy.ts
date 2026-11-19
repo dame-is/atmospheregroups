@@ -57,7 +57,7 @@ export const NOTICES: (Band | Popup)[] = [
     y: 0.6,
     edge: [-0.3, 1.34],
   },
-  { kind: "popup", text: "Terms changed.", action: "Accept", x: 0.5, y: 0.5, edge: [0.62, -0.2] },
+  { kind: "popup", text: "Terms changed.", action: "Accept", x: 0.55, y: 0.66, edge: [0.62, -0.2] },
   { kind: "band", look: "bar", text: "Messages are Pro only.", action: "Go Pro" },
 ];
 export const BANDS = NOTICES.filter((n): n is Band => n.kind === "band");
