@@ -41,6 +41,21 @@ picked (see below), is the home page at `/`. Behind it:
   new: What travels between apps (`/docs/what-travels/`), which every other page can point
   to so none of them has to overclaim, and Quick start with an AI agent
   (`/docs/quick-start/`), below.
+- **Section numbers** in the docs, the way a spec numbers its sections: the part, then the
+  page (Spaces, the first page of the second part, is 2.1), then the page's own sections
+  (2.1.1). They come from the order in `src/content/docs.ts` and show in the contents, each
+  page's title and section headings, On this page, the links under each page and llms.txt.
+- **On paper**: a docs page printed or saved as a PDF is the article alone, ink on white
+  whatever the screen was set to, with each link's address written after it, the page's
+  own address at the end and the sheets numbered where the browser can. The print rules
+  sit at the end of `site.css`, `head.module.css`, `foot.module.css`, `docs.module.css`
+  and `prose.module.css`.
+- **The works-with badge** (`/docs/build/badge/`): a badge an app's site can show, long
+  with the name or short, by day or night, and the HTML to show it with. The files are
+  SVGs in `public/badge/`, drawn with the words as outlines by `scripts/badge.py` from the
+  share picture's fonts, and committed. They spell out the site's name, so the build stops
+  if the name in `src/lib/site.ts` changes until they're drawn again (`src/lib/badge.ts`).
+  A draft: nobody checks yet whether an app that shows it works with groups.
 - **The lexicon reference** (`/reference/lexicons/`): a page per schema, now the standard's
   records, spaces and methods and the host's extensions (see `docs/lexicons.md`). It's part
   of the docs: the head and the landing page link to Docs, and the lexicons are in the docs'
@@ -377,19 +392,23 @@ src/lib/fonts.ts            Roboto Flex and Roboto Mono
 src/lib/lexicons.ts         loads the schemas for the reference pages
 src/lib/llms.ts             makes llms.txt and llms-full.txt from the docs' MDX
 src/lib/share.ts            the share picture's words, from the copy, and how they fit
+src/lib/badge.ts            the works-with badge's files and the HTML to show one
 src/mdx-components.tsx      components every MDX page gets
 lexicons.json, lexicons/    pinned lexicon schemas (see docs/lexicons.md)
 scripts/lexicons.mjs        fetches them from the network
 assets/share/               the share picture's fonts (scripts/share-fonts.py makes them)
+public/badge/               the works-with badge (scripts/badge.py draws it)
 docs/                       notes for people working on the site
 ```
 
 Any `page.mdx` under `src/app/` is a page. Export `metadata` from it to set the title. A
 docs page also goes in `src/content/docs.ts`, which orders the sidebar, the links under
-each page and llms.txt, and says which old page it was adapted from. MDX pages get two
-components: `<Note title="...">` for asides, and `<AgentPrompt name="...">`, which shows one
-of the agent quick start's prompts with a button that copies it (llms.txt writes it out as
-a code block). Code is highlighted at build time by Shiki, in a day and a night theme.
+each page and llms.txt, numbers the pages, and says which old page it was adapted from.
+A page's sections are numbered from its `##` headings, so they don't carry numbers of
+their own. MDX pages get these components: `<Note title="...">` for asides;
+`<AgentPrompt name="...">`, which shows one of the agent quick start's prompts with a
+button that copies it (llms.txt writes it out as a code block); and `<Badges />` and
+`<BadgeHtml />`, the works-with badges and the HTML for one. Code is highlighted at build time by Shiki, in a day and a night theme.
 
 The look is Liftoff's, carried through: paper and ink, the sky and the field as flat colors,
 signal mustard for the one thing that matters on a screen, the twelve columns drawn as thin
@@ -425,7 +444,8 @@ a server.
 - **Day and night** (`turn` in `src/components/site/ThemeToggle.tsx`): the new theme opens
   out in a circle from the switch, where the browser has view transitions.
 - **The foot** (`.word` in `src/components/site/foot.module.css`): two clouds cross the sky,
-  seen through the letters of the name.
+  seen through the letters of the name. Under it, between the address and the way back up,
+  a press sheet's color bar of the site's colors and a registration mark. It doesn't move.
 - **The grid** (`src/components/motion/GridLight.tsx`): the column rules nearest the mouse
   darken a little.
 - **The rule under the head** (`.read` in `src/components/site/head.module.css`): on the

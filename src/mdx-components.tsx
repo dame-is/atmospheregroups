@@ -1,5 +1,6 @@
 import type { MDXComponents } from "mdx/types";
 import type { ComponentProps } from "react";
+import { BadgeHtml, Badges } from "@/components/docs/Badges";
 import { Note } from "@/components/docs/Note";
 import { Pre } from "@/components/docs/Pre";
 import s from "@/components/docs/prose.module.css";
@@ -11,6 +12,8 @@ import { AgentPrompt } from "@/components/prompt/AgentPrompt";
 // so a wide one never pushes the page sideways, code blocks get a button that
 // copies them, and <Note> is the aside. <AgentPrompt> shows one of the agent
 // quick start's prompts with a button that copies it (/docs/quick-start/).
+// <Badges /> and <BadgeHtml /> show the works-with badge and the HTML for it
+// (/docs/build/badge/).
 const components: MDXComponents = {
   table: (props: ComponentProps<"table">) => (
     <div className={s.table}>
@@ -24,6 +27,8 @@ const components: MDXComponents = {
   pre: Pre,
   Note,
   AgentPrompt,
+  Badges,
+  BadgeHtml,
 };
 
 export function useMDXComponents(): MDXComponents {

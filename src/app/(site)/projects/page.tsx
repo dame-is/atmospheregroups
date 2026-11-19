@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Breath } from "@/components/motion/Breath";
 import { PROJECTS } from "@/content/projects";
 import { EXTERNAL } from "@/lib/nav";
@@ -50,7 +51,8 @@ export default function ProjectsPage() {
       )}
       <p className={s.note}>
         Building something with {site.name}? Say so on the{" "}
-        <a href={EXTERNAL.forumThread}>community forum</a>.
+        <a href={EXTERNAL.forumThread}>community forum</a>, and put{" "}
+        <Link href="/docs/build/badge/">the works-with badge</Link> on your app's site.
       </p>
     </div>
   );
