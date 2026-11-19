@@ -314,3 +314,41 @@
     animation: none;
   }
 }
+
+/* ----------------------------------------------------------------- paper */
+
+/* Printed or saved as a PDF: ink on white, whatever the screen was set to,
+   with no grid behind it and nothing to press. Each part's own print rules
+   say what else drops out (the head's links, the docs' contents and the
+   pages around them, the foot), and the docs write each link's address
+   after it (prose.module.css). The browser numbers the sheets where it can
+   draw in the margin. */
+@media print {
+  :root[data-theme="dark"] {
+    color-scheme: light;
+    --night: 0;
+  }
+
+  .site {
+    --paper: #fff;
+    display: block;
+    min-height: 0;
+    font-size: 14.5px;
+  }
+
+  .site-grid,
+  .site .skip {
+    display: none;
+  }
+}
+
+@page {
+  margin: 16mm 15mm 18mm;
+
+  @bottom-right {
+    content: counter(page) " of " counter(pages);
+    font-family: var(--font-flex), Arial, sans-serif;
+    font-size: 9pt;
+    color: rgb(18 18 17 / 0.66);
+  }
+}

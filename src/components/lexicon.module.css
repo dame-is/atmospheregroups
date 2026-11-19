@@ -232,3 +232,11 @@ ul.muted {
     color: var(--signal-deep);
   }
 }
+
+/* On paper the lede under the title is closer (prose.module.css), so the
+   facts don't pull up into it. */
+@media print {
+  .facts {
+    margin-top: 0;
+  }
+}

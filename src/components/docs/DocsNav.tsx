@@ -9,7 +9,8 @@ import s from "./docs.module.css";
 
 // The docs' contents, down the left on a wide screen. On a narrow one it
 // folds into a bar over the page that says where you are and opens the list.
-// The search box leads the list in both.
+// The search box leads the list in both. Each part and page carries its
+// number (src/content/docs.ts).
 export function DocsNav() {
   const pathname = usePathname();
   const fold = useRef<HTMLDetailsElement>(null);
@@ -28,14 +29,18 @@ export function DocsNav() {
   const list = (
     <nav className={s.navList} aria-label="Docs">
       <DocsSearch />
-      {DOCS.map((section) => (
+      {DOCS.map((section, i) => (
         <div key={section.title} className={s.navSection}>
-          <h2>{section.title}</h2>
+          <h2>
+            <span className={s.navNo}>{i + 1}</span>
+            {section.title}
+          </h2>
           <ul>
-            {section.pages.map((page) => (
+            {section.pages.map((page, j) => (
               <li key={page.href}>
                 <Link href={page.href} aria-current={page.href === here?.href ? "page" : undefined}>
-                  {page.title}
+                  <span className={s.navNo}>{`${i + 1}.${j + 1}`}</span>
+                  <span>{page.title}</span>
                 </Link>
               </li>
             ))}
@@ -50,7 +55,16 @@ export function DocsNav() {
       <div className={s.nav}>{list}</div>
       <details className={s.fold} ref={fold}>
         <summary>
-          <span>{here ? here.title : "Docs"}</span>
+          <span>
+            {here ? (
+              <>
+                <span className={s.foldNo}>{here.number}</span>
+                {here.title}
+              </>
+            ) : (
+              "Docs"
+            )}
+          </span>
           <span className={s.foldHint}>Contents</span>
         </summary>
         {list}

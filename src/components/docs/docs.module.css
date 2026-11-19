@@ -112,6 +112,28 @@
   transform: scale(1);
 }
 
+/* Each part and page with its number (src/content/docs.ts), in a column of
+   its own so a long title wraps under itself. */
+.navSection a {
+  display: grid;
+  grid-template-columns: 2.6em minmax(0, 1fr);
+}
+
+.navNo,
+.tocNo {
+  color: var(--ink-faint);
+  font-variant-numeric: tabular-nums;
+}
+
+.navSection h2 .navNo {
+  display: inline-block;
+  min-width: 1.35em;
+}
+
+.navSection a[aria-current="page"] .navNo {
+  color: var(--signal-deep);
+}
+
 /* The search box at the head of the contents, and what it finds. */
 .search {
   display: block;
@@ -245,6 +267,15 @@
     "wght" 600;
 }
 
+.toc a.numbered {
+  display: grid;
+  grid-template-columns: 3.2em minmax(0, 1fr);
+}
+
+.toc a[aria-current="location"] .tocNo {
+  color: var(--signal-deep);
+}
+
 /* ------------------------------------------------- under each page */
 
 .docFoot {
@@ -263,6 +294,11 @@
 .credit a {
   color: inherit;
   text-underline-offset: 0.18em;
+}
+
+/* The page's address, for paper only (the print styles below). */
+.address {
+  display: none;
 }
 
 .pager {
@@ -298,6 +334,19 @@
 .pagerHint {
   font-size: 13.5px;
   color: var(--ink-soft);
+}
+
+.pagerNo {
+  margin-right: 0.3em;
+  color: var(--signal-deep);
+  font-variation-settings:
+    "wdth" 108,
+    "wght" 540;
+}
+
+.prev:hover .pagerNo,
+.next:hover .pagerNo {
+  color: inherit;
 }
 
 .pagerTitle {
@@ -387,6 +436,11 @@
     display: none;
   }
 
+  .foldNo {
+    margin-right: 0.5em;
+    color: var(--signal-deep);
+  }
+
   .foldHint {
     display: inline-flex;
     align-items: center;
@@ -428,5 +482,49 @@
 
   .pager li:empty + li {
     border-top: 0;
+  }
+}
+
+/* ------------------------------------------------------------- on paper */
+
+/* Printed or saved as a PDF, a docs page is its article alone, the full
+   width of the sheet and clear of the head's rule: no contents, no sections
+   down the right, and the page's own address where the pages around it
+   were. The paper itself is set in site.css, and the article's own print
+   rules in prose.module.css. */
+@media print {
+  .docs {
+    display: block;
+    padding: 0;
+  }
+
+  .side,
+  .right,
+  .pager {
+    display: none;
+  }
+
+  .main {
+    max-width: none;
+    padding: 28px 0 0;
+  }
+
+  .docFoot {
+    margin-top: 28px;
+    padding: 10px 0 0;
+    border-top: 1px solid var(--ink);
+    break-inside: avoid;
+  }
+
+  .credit {
+    max-width: none;
+    margin: 0 0 4px;
+  }
+
+  .address {
+    display: block;
+    margin: 0;
+    font-size: 14px;
+    color: var(--ink-soft);
   }
 }

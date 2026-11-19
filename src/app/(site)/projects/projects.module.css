@@ -169,3 +169,22 @@
     grid-row: 1 / span 4;
   }
 }
+
+/* On paper the page is laid out plainly, one thing under another, since
+   Chrome won't break a sheet inside the page's grid and pushes the whole
+   directory onto a second sheet, leaving the first one blank. Each row's
+   arrow is for the screen; the row already names where it goes. */
+@media print {
+  .page,
+  .head {
+    display: block;
+  }
+
+  .lede {
+    margin-top: 20px;
+  }
+
+  .row :global(.arrow) {
+    display: none;
+  }
+}

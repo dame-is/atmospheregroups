@@ -64,6 +64,40 @@
   scroll-margin-top: calc(var(--head) + 64px);
 }
 
+/* Section numbers, the way a spec numbers its sections: the page's number
+   before its title, and the page's, then the section's, before each of its
+   sections (src/content/docs.ts, set on the article by DocArticle.tsx). In
+   the deep mustard and a lighter weight than the heading, the way the
+   audience pages number their steps. Only the article's own h2s are counted,
+   which is what OnThisPage.tsx numbers too. */
+.prose[data-number] {
+  counter-reset: section;
+}
+
+.prose[data-number] > h1::before {
+  content: var(--doc-number);
+  margin-right: 0.2em;
+  color: var(--signal-deep);
+  font-variant-numeric: tabular-nums;
+  font-variation-settings:
+    "wdth" 112,
+    "wght" 560;
+}
+
+.prose[data-number] > h2 {
+  counter-increment: section;
+}
+
+.prose[data-number] > h2::before {
+  content: var(--doc-number) "." counter(section);
+  margin-right: 0.35em;
+  color: var(--signal-deep);
+  font-variant-numeric: tabular-nums;
+  font-variation-settings:
+    "wdth" 110,
+    "wght" 560;
+}
+
 .prose p,
 .prose ul,
 .prose ol {
@@ -324,5 +358,138 @@
   .names td:first-child {
     white-space: nowrap;
     padding-right: 28px;
+  }
+}
+
+/* The works-with badges (Badges.tsx), each on the kind of ground it's made
+   for, by day and night alike. */
+.prose ul.badges {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr));
+  gap: 20px 16px;
+  margin: 8px 0 32px;
+  padding: 0;
+  list-style: none;
+}
+
+.prose ul.badges li {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+}
+
+.badgeGround {
+  display: grid;
+  place-items: center;
+  min-height: 112px;
+  padding: 24px;
+  background: #e7e3d9;
+}
+
+.badges li[data-dark] .badgeGround {
+  background: #121211;
+}
+
+.badgeGround img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+.badgeUse {
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--ink-soft);
+}
+
+/* ------------------------------------------------------------- on paper */
+
+/* On paper a link can't be followed, so its address is written after it:
+   the site's own pages under the site's address (--site-host, set by
+   SiteFrame.tsx), and other sites' in full. Not in tables, where the
+   addresses would crowd out what the table says, nor after a link that is
+   only a schema's or method's name, which the reference lists by name. Code
+   wraps instead of scrolling, headings stay with what follows them, and
+   asides, code and table rows aren't split across sheets. The screen's
+   spacing is closed up a little for a sheet of paper, and inline code drops
+   the padding its shading needed, since the shading doesn't print. */
+@media print {
+  .prose {
+    max-width: none;
+  }
+
+  .prose h1 + p {
+    margin-bottom: 24px;
+  }
+
+  .prose h2 {
+    margin-top: 36px;
+  }
+
+  .prose :not(pre) > code {
+    padding: 0;
+    background: none;
+  }
+
+  .prose a {
+    color: inherit;
+  }
+
+  .prose a[href^="/"]::after,
+  .prose a[href^="http"]::after {
+    color: var(--ink-soft);
+    font-size: 0.86em;
+    font-style: normal;
+    font-weight: 400;
+    font-variation-settings:
+      "wdth" 100,
+      "wght" 400;
+    overflow-wrap: anywhere;
+  }
+
+  .prose a[href^="/"]::after {
+    content: " (" var(--site-host, "") attr(href) ")";
+  }
+
+  .prose a[href^="http"]::after {
+    content: " (" attr(href) ")";
+  }
+
+  .prose td a[href]::after,
+  .prose th a[href]::after,
+  .prose a[href]:has(> code:only-child)::after {
+    content: none;
+  }
+
+  .prose h2,
+  .prose h3 {
+    break-after: avoid;
+  }
+
+  .code,
+  .note,
+  .prose blockquote,
+  .prose tr {
+    break-inside: avoid;
+  }
+
+  .prose pre {
+    overflow: visible;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  .table {
+    overflow: visible;
+  }
+
+  .prose td code {
+    white-space: normal;
+    overflow-wrap: break-word;
+  }
+
+  .copy {
+    display: none;
   }
 }

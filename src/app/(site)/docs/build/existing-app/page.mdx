@@ -9,7 +9,7 @@ An app that already has users and data can take on groups, and Grain's group pho
 
 The other guides show the building blocks. This one covers the decisions that come from adding groups to an app people already use. The example throughout is [Grain](https://grain.social), a photo app made by Chad Miller, who also builds the reference host. Its groups each have a members-only **pool** of galleries.
 
-## 1. Give your content a space type of your own
+## Give your content a space type of your own
 
 Decide what a group's members share in your app, and make that a space type **under your own namespace**. Grain's pool is `social.grain.group`:
 
@@ -35,7 +35,7 @@ Decide what a group's members share in your app, and make that a space type **un
 - **Publish the space type at your lexicon authority** (the DID in your `_lexicon.<your domain>` DNS record), like any lexicon you own. A PDS resolves the space type when someone asks for a scope on it. If it can't, sign-in fails.
 - The group creates the space once, with [`createSpace`](/docs/build/writing/#creating-a-space) and an `access` record that grants the `member` role read. After that, membership is the permission. Your app needs no membership check of its own before a write: the group's host refuses a non-member's writes, so they don't become part of the pool.
 
-## 2. Members write their own records into it
+## Members write their own records into it
 
 A member posts into the pool from their own session, into **their own repo inside the group's space**. Grain writes a gallery, its photos and its items as one commit:
 
@@ -64,7 +64,7 @@ Grain's first version had members *submit* public galleries and the group *accep
 
 </Note>
 
-## 3. Read with the viewer's own credential
+## Read with the viewer's own credential
 
 Space writes never reach a firehose, so there's nothing to index. Read a pool on demand, [the way every space is read](/docs/build/reading-spaces/): a credential for the **viewer**, `listRepos` on the group's host, then each member's records from their PDS.
 
@@ -72,7 +72,7 @@ Space writes never reach a firehose, so there's nothing to index. Read a pool on
 - Cache the credential briefly (Grain: 4 minutes), and clear it when the viewer leaves the group.
 - **Tell "no spaces" apart from "not a member".** A user whose PDS doesn't support spaces can't read any pool. Tell them their account can't do this yet, instead of asking them to join.
 
-## 4. Ask for the scopes, carefully
+## Ask for the scopes, carefully
 
 Grain adds these to its existing scope:
 
@@ -91,7 +91,7 @@ rpc:fyi.opensocial.leaveGroup?aud=*
 - **Declare every scope you might request in your client metadata.** Some PDSes reject the whole authorization with `invalid_scope` if a requested scope isn't declared there.
 - **Existing users sign in again.** Their sessions were granted the old scope. The first group call fails with `ScopeMissingError`; send them back through sign-in, with copy that says why ("Sign in again to open this gallery").
 
-## 5. Show groups where your app shows people
+## Show groups where your app shows people
 
 A group DID can appear anywhere an account can: as an author, in search, on a profile URL.
 
@@ -100,7 +100,7 @@ A group DID can appear anywhere an account can: as an author, in search, on a pr
 - **Don't show a member count or roster.** Who belongs isn't public.
 - **When the viewer *is* the group** (signed in as it), skip membership checks, hide Join and Leave, and fetch the profile fresh. A steward who just edited it on the host expects to see the change.
 
-## 6. Membership and joining
+## Membership and joining
 
 Grain follows [Finding groups](/docs/build/finding-groups/#for-a-signed-in-user-which-groups-am-i-in) and [Calling group methods](/docs/build/calling-the-host/):
 
@@ -108,7 +108,7 @@ Grain follows [Finding groups](/docs/build/finding-groups/#for-a-signed-in-user-
 - **Join:** `requestJoin`. If it returns `admitted`, write the member's `acceptance` straight away. If it returns `pending`, write it the first time you see them admitted.
 - **Leave:** delete the acceptance first, while the space still accepts their writes, then call `leaveGroup`, then clear your cached membership and credential.
 
-## 7. Starting a group without leaving your app
+## Starting a group without leaving your app
 
 An app can create a group for a user and get its own session on it, so the founder never sees a second sign-in. On the reference host this is `fyi.opensocial.provisionGroup`, a host extension. The proposal describes another way to do it: the app starts the OAuth flow for the group at the host with `prompt=create`, and gets back a session for the new group.
 
@@ -138,14 +138,14 @@ An app can create a group for a user and get its own session on it, so the found
 
 Handles are short: a PDS takes 3 to 18 characters for the first label. Validate before calling, and log the host's error instead of showing it.
 
-## 8. Acting as the group
+## Acting as the group
 
 People who can act for the group sign in to your app **with the group's handle** (see [Writing as the group](/docs/build/writing/#as-a-session-sign-in-as-the-group)). If your app already has an account switcher, that's all the UI it needs.
 
 - **Expect a narrowed session.** The host grants only what the person's role allows. Treat a scope that was withheld as "you can't do that as this group", not as a broken session. Don't delete the session and force a new sign-in.
 - **One session per account.** If your app stores sessions by DID, a person signing in as a group replaces any session your app got from `provisionGroup` for that group, and the other way round.
 
-## 9. Words on the screen
+## Words on the screen
 
 Say what people can do, not how it works. Nobody using a photo app needs to hear "space", "credential", "PDS" or "scope". Grain's copy:
 
