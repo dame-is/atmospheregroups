@@ -6,6 +6,7 @@ import { prefersReducedMotion } from "../breakout/useScene";
 import { cloudPaths } from "./clouds";
 import { EVERY } from "./copy";
 import e from "./every.module.css";
+import { Onward } from "./Onward";
 
 // Under the doors, before the projects: the same group in one app after
 // another. It's Flight's idea (direction 3) in Liftoff's look. The book
@@ -21,6 +22,10 @@ import e from "./every.module.css";
 // bar under each app's name that fills as it plays. Picking an app stops it
 // there, and Play starts it again. With reduced motion it doesn't play by
 // itself and nothing moves. Without scripts the first app stands alone.
+//
+// The way down to `next`, the part after it, stands at the end of the row of
+// apps, beside Play and Pause as it is in the opening's controls. On a phone
+// it goes under them, so the apps keep the row.
 //
 // The apps are made up, and so is everything that happens in them; only the
 // books in the reading app's poll are real. The wording is a draft for Dame
@@ -237,7 +242,7 @@ function Photos() {
 
 const VIEWS = { books: Books, calendar: Calendar, chat: Chat, photos: Photos } as const;
 
-export function Every() {
+export function Every({ next }: { next: string }) {
   const pictureRef = useRef<HTMLDivElement>(null);
   const cloudRef = useRef<HTMLDivElement>(null);
   const windowRefs = useRef<(HTMLDivElement | null)[]>([]);
@@ -343,8 +348,13 @@ export function Every() {
   const app = EVERY.apps[at];
 
   return (
-    <section className={e.every} aria-labelledby="lo-every" data-live={live || undefined}>
-      <h2 id="lo-every" className={e.title}>
+    <section
+      id="lo-every"
+      className={e.every}
+      aria-labelledby="lo-every-h"
+      data-live={live || undefined}
+    >
+      <h2 id="lo-every-h" className={e.title}>
         {EVERY.title}
       </h2>
       <p className={e.lede}>{EVERY.lede}</p>
@@ -401,50 +411,57 @@ export function Every() {
         </div>
       </div>
 
-      <fieldset className={e.switch}>
-        <legend className={e.sr}>Apps</legend>
-        {EVERY.apps.map((a, i) => {
-          const up = i === at;
-          return (
+      <div className={e.row}>
+        <fieldset className={e.switch}>
+          <legend className={e.sr}>Apps</legend>
+          {EVERY.apps.map((a, i) => {
+            const up = i === at;
+            return (
+              <button
+                key={a.key}
+                type="button"
+                className={e.pick}
+                aria-pressed={up}
+                onClick={() => pick(i)}
+              >
+                <span className={e.track} aria-hidden="true">
+                  <span
+                    key={up ? run : undefined}
+                    className={e.fill}
+                    data-run={
+                      up && moving && mode !== "stop"
+                        ? playing && seen
+                          ? "on"
+                          : "held"
+                        : undefined
+                    }
+                    style={{ animationDuration: `${DWELL}ms` }}
+                    onAnimationEnd={up ? () => show(i + 1) : undefined}
+                  />
+                </span>
+                {a.label}
+              </button>
+            );
+          })}
+          {moving ? (
             <button
-              key={a.key}
               type="button"
-              className={e.pick}
-              aria-pressed={up}
-              onClick={() => pick(i)}
+              className={e.toggle}
+              onClick={toggle}
+              aria-label={mode === "play" ? "Pause" : "Play"}
             >
-              <span className={e.track} aria-hidden="true">
-                <span
-                  key={up ? run : undefined}
-                  className={e.fill}
-                  data-run={
-                    up && moving && mode !== "stop" ? (playing && seen ? "on" : "held") : undefined
-                  }
-                  style={{ animationDuration: `${DWELL}ms` }}
-                  onAnimationEnd={up ? () => show(i + 1) : undefined}
-                />
-              </span>
-              {a.label}
+              <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+                {mode === "play" ? (
+                  <path d="M5 3v10M11 3v10" fill="none" stroke="currentColor" strokeWidth="2.2" />
+                ) : (
+                  <path d="M4.5 2.8v10.4L13 8Z" fill="currentColor" />
+                )}
+              </svg>
             </button>
-          );
-        })}
-        {moving ? (
-          <button
-            type="button"
-            className={e.toggle}
-            onClick={toggle}
-            aria-label={mode === "play" ? "Pause" : "Play"}
-          >
-            <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
-              {mode === "play" ? (
-                <path d="M5 3v10M11 3v10" fill="none" stroke="currentColor" strokeWidth="2.2" />
-              ) : (
-                <path d="M4.5 2.8v10.4L13 8Z" fill="currentColor" />
-              )}
-            </svg>
-          </button>
-        ) : null}
-      </fieldset>
+          ) : null}
+        </fieldset>
+        <Onward to={next} className={e.onward} />
+      </div>
 
       {/* Says which app is up once the section is in the reader's hands. */}
       <p className={e.sr} aria-live="polite">

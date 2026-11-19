@@ -637,17 +637,32 @@
 /* ---------------------------------------------------- the row of apps */
 
 /* Each app's name over a bar that fills while it's up, and the button that
-   plays or pauses it. */
-.switch {
+   plays or pauses it. After them, the way down to the next part
+   (Onward.tsx), which stays without scripts when the apps go. */
+.row {
   grid-column: 1 / -1;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-top: -14px;
+}
+
+.switch {
+  flex: 1;
   min-width: 0;
+  margin: 0;
   padding: 0;
   border: 0;
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr)) auto;
   column-gap: 10px;
   align-items: start;
-  margin-top: -14px;
+}
+
+/* Level with Play and Pause. */
+.row > .onward {
+  flex: none;
+  margin: -6px 0 0 auto;
 }
 
 .pick {
@@ -833,9 +848,21 @@
     aspect-ratio: 1 / 1;
   }
 
-  .switch {
-    column-gap: 8px;
+  /* The apps take the whole row, and the way down goes under Play and
+     Pause, so the apps' names keep their room. */
+  .row {
+    flex-wrap: wrap;
+    gap: 8px;
     margin-top: -8px;
+  }
+
+  .switch {
+    flex-basis: 100%;
+    column-gap: 8px;
+  }
+
+  .row > .onward {
+    margin-top: 0;
   }
 }
 
