@@ -178,7 +178,20 @@ The first time a browser comes to the page it opens on the box. Once it has seen
 it's remembered in localStorage (`liftoff/seen.ts`), and every visit after that opens on the
 sky and the field, with the box already gone and the clouds rising out of where it was. The
 root layout's inline script reads it before the first paint, so the shut box never shows
-for a moment first. Rewind still plays the whole opening.
+for a moment first. Rewind still plays the whole opening. This is switched off for now, while
+the site is being worked on, so every visit opens on the box: `REMEMBER` in `liftoff/seen.ts`
+turns it back on.
+
+For now there's also a way to try the opening scrolled through instead of playing on its own:
+a switch in the head, Autoplay or Scroll (`liftoff/OpeningSwitch.tsx`), in the menu on a
+narrow screen. The choice is kept in localStorage. Scrolled, the opening's stage stays stuck
+to the top of the screen while the page scrolls through two and a half screens' worth of run
+below it, and how far down the run it has got is how far the opening has got: the squeeze
+over the first part of the run, then the burst and the clouds rising out of it, forward and
+back with the scroll. The box goes on boiling when the scroll stops, and the clouds drift, but
+nothing else moves on its own. Pause goes; Next scrolls down to where the clouds are up and
+Rewind back to the top. With reduced motion the switch doesn't show. It's an experiment, to be
+taken out once the opening settles on one.
 
 The groups are in it, as clouds drawn on a canvas (`clouds.ts`): all of them on one over the
 opening, and the book club alone on one over each of the parts after it. Nobody is drawn one by one. Each cloud is three
