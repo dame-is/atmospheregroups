@@ -126,6 +126,7 @@ export function AudiencePage({ audience: a }: { audience: Audience }) {
               <CopyPrompt
                 text={quick.text}
                 className={s.quickCopy}
+                keepSize
                 label={COPY}
                 copied={
                   <>

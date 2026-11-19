@@ -11,3 +11,36 @@
   white-space: nowrap;
   border: 0;
 }
+
+/* With keepSize: what the button says before, after and if it fails, in one
+   cell, one on top of the other. The first sets the size. The other two take
+   no width of their own and fill the box it gives them, wrapping to fit. Each
+   lays out its icon and words the way the button around it would. */
+.faces {
+  display: grid;
+  gap: inherit;
+  justify-content: inherit;
+}
+
+.face {
+  grid-area: 1 / 1;
+  display: flex;
+  align-items: center;
+  justify-content: inherit;
+  gap: inherit;
+}
+
+.face:not([data-face="idle"]) {
+  width: 0;
+  min-width: 100%;
+  white-space: normal;
+}
+
+/* The words wrap; the icon keeps its size. */
+.face > svg {
+  flex-shrink: 0;
+}
+
+.face:not([data-shown]) {
+  visibility: hidden;
+}
