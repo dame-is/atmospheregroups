@@ -56,27 +56,43 @@ const FAULTS = CUTS.map((_, i) => {
 
 // The squeeze is timed for a first part this long, in ms, and stretched to
 // fit whatever it's given. These are the times the app can do something to
-// the box, closer together as it goes on.
+// the box, closer together as it goes on. A small box, as on a phone, has
+// fewer things done to it (copy.ts), so its times are further apart, and
+// each thing can be read before the next.
 const SPAN = 6500;
 const EVENTS = [700, 1650, 2500, 3260, 3940, 4540, 5060, 5510, 5900, 6240];
+const EVENTS_SMALL = [700, 2100, 3400, 4500, 5500];
 
 // What it does at them: a line of small print comes up, then a notice comes,
 // taking turns for as long as there are both (copy.ts). Each takes the next
-// time, so there's a time for each line and each notice, and BEATS is all of
-// them in order. A notice is a band or a pop-up, and each kind has its own
-// list of times.
-const LINE_AT: number[] = [];
-const NOTICE_AT: number[] = [];
-for (let k = 0, e = 0; k < Math.max(SMALL_PRINT.length, NOTICES.length); k++) {
-  if (k < SMALL_PRINT.length) LINE_AT.push(EVENTS[e++]);
-  if (k < NOTICES.length) NOTICE_AT.push(EVENTS[e++]);
+// time, so there's a time for each line and each notice, and `beats` is all
+// of them in order. A notice is a band or a pop-up, and each kind has its
+// own list of times. What a small box has no room for never comes: its time
+// is never.
+function plan(small: boolean) {
+  const times = small ? EVENTS_SMALL : EVENTS;
+  const comes = (x: { roomy?: boolean }) => !(small && x.roomy);
+  const lineAt = SMALL_PRINT.map(() => Number.POSITIVE_INFINITY);
+  const noticeAt = NOTICES.map(() => Number.POSITIVE_INFINITY);
+  const lines = SMALL_PRINT.flatMap((x, k) => (comes(x) ? [k] : []));
+  const notices = NOTICES.flatMap((x, k) => (comes(x) ? [k] : []));
+  let e = 0;
+  for (let k = 0; k < Math.max(lines.length, notices.length); k++) {
+    if (k < lines.length) lineAt[lines[k]] = times[e++];
+    if (k < notices.length) noticeAt[notices[k]] = times[e++];
+  }
+  if (e > times.length) {
+    throw new Error("More small print and notices than there are times for: add times");
+  }
+  return {
+    lineAt,
+    bandAt: noticeAt.filter((_, k) => NOTICES[k].kind === "band"),
+    popupAt: noticeAt.filter((_, k) => NOTICES[k].kind === "popup"),
+    beats: [...lineAt, ...noticeAt].filter(Number.isFinite).sort((a, b) => a - b),
+  };
 }
-const BAND_AT = NOTICE_AT.filter((_, k) => NOTICES[k].kind === "band");
-const POPUP_AT = NOTICE_AT.filter((_, k) => NOTICES[k].kind === "popup");
-const BEATS = [...LINE_AT, ...NOTICE_AT].sort((a, b) => a - b);
-if (BEATS.length > EVENTS.length) {
-  throw new Error("More small print and notices than EVENTS has times for: add times to it");
-}
+const PLANS = { roomy: plan(false), small: plan(true) };
+
 // The burst, in ms after the story moves on: one last surge until STOP, held
 // still until BURST, and everything over by END. The clouds leave at RELEASE.
 const STOP = 300;
@@ -354,8 +370,8 @@ export class Pressure {
   private drops: number[] = BANDS.map(() => 0).concat(0);
   private unders: number[] = BANDS.map(() => 0).concat(0);
   private shown = BANDS.length;
-  // Whether the box is too small for most of the small print.
-  private tight = false;
+  // When each thing comes, for a box this size.
+  private plan = PLANS.roomy;
   // Half the width of each pop-up.
   private halfOf: number[] = [];
   // The outline as it is when it bursts, in pieces.
@@ -410,6 +426,11 @@ export class Pressure {
     this.W = w;
     this.H = h;
     this.small = w <= 560;
+    // A small box has fewer things done to it, further apart, and what it
+    // has no room for isn't there (box.module.css).
+    this.plan = this.small ? PLANS.small : PLANS.roomy;
+    if (this.small) this.box.dataset.small = "";
+    else delete this.box.dataset.small;
     this.cap = this.word.offsetHeight;
     const size = getComputedStyle(this.probe);
     this.T = Number.parseFloat(size.width) || 0;
@@ -441,18 +462,15 @@ export class Pressure {
     const lead = more ? Number.parseFloat(getComputedStyle(more, "::before").height) || 0 : 0;
     [this.rises, this.sinks, this.keep] = this.fit(
       [...this.lines].reverse(),
-      LINE_AT,
-      0.3 * room,
+      this.plan.lineAt,
+      0.34 * room,
       lead,
     );
     [this.drops, this.unders, this.shown] = this.fit(
       [...this.bands].reverse(),
-      BAND_AT,
+      this.plan.bandAt,
       0.28 * room + this.spare,
     );
-    // Where it can't show most of the small print the box is tight, and the
-    // pop-ups keep off the word too.
-    this.tight = this.keep < Math.min(3, this.lines.length);
     // The word as it is at the burst, at its fullest.
     this.hold = this.posed(
       [
@@ -521,14 +539,20 @@ export class Pressure {
       if (list) list.push(el);
       else this.parts.set(name, [el]);
     };
+    // In a stack the first to come is last, and the oldest is the last of
+    // those that come at all.
+    const oldest = (stack: Element | null | undefined, times: number[]) => {
+      const kids = stack ? Array.from(stack.children) : [];
+      return kids.findLast((_, k) => Number.isFinite(times[kids.length - 1 - k]));
+    };
     const bands = inside.querySelector('[data-row="bands"]');
     const floor = inside.querySelector('[data-row="floor"]');
     const more = floor?.firstElementChild;
     add("bands", bands);
-    add("oldest band", bands?.lastElementChild);
+    add("oldest band", oldest(bands, this.plan.bandAt));
     add("floor", floor);
     add("lines", more);
-    add("oldest line", more?.lastElementChild);
+    add("oldest line", oldest(more, this.plan.lineAt));
     for (const el of inside.querySelectorAll<HTMLElement>("[data-side]")) {
       add(`${el.dataset.side} ${el.closest<HTMLElement>("[data-row]")?.dataset.row}`, el);
     }
@@ -588,6 +612,8 @@ export class Pressure {
     lead = 0,
   ): [number[], number[], number] {
     const heights = els.map((el, k) => {
+      // What never comes takes no room.
+      if (!Number.isFinite(times[k])) return 0;
       const words = el.querySelector<HTMLElement>("[data-fit]") ?? el;
       return this.posed(
         [
@@ -603,15 +629,23 @@ export class Pressure {
     });
     const grown = [0];
     const gone = [0];
+    // The ones that have come so far, the newest last.
+    const came: number[] = [];
     let all = 0;
-    let keep = els.length;
+    let keep = 0;
     for (let m = 0; m < els.length; m++) {
+      if (!Number.isFinite(times[m])) {
+        grown.push(grown[m]);
+        gone.push(gone[m]);
+        continue;
+      }
+      came.push(heights[m]);
       all += heights[m];
       let up = 0;
       let count = 0;
-      for (let j = m; j >= 0; j--) {
-        if (count > 0 && up + heights[j] > most) break;
-        up += heights[j];
+      for (let j = came.length - 1; j >= 0; j--) {
+        if (count > 0 && up + came[j] > most) break;
+        up += came[j];
         count++;
       }
       grown.push(up + lead);
@@ -711,8 +745,9 @@ export class Pressure {
   // each thing the app does to it.
   private pressure(t: number) {
     let p = 0;
-    for (const at of BEATS) p += easeOut(span(t, at, at + 350));
-    return p / BEATS.length;
+    const { beats } = this.plan;
+    for (const at of beats) p += easeOut(span(t, at, at + 350));
+    return beats.length ? p / beats.length : 0;
   }
 
   // The room over the word that the bands can take before they reach it.
@@ -816,9 +851,9 @@ export class Pressure {
       // each line with a smaller one again.
       if (!still && !this.over) {
         for (const [times, knock] of [
-          [POPUP_AT, 2.2],
-          [BAND_AT, 1.7],
-          [LINE_AT, 1.2],
+          [this.plan.popupAt, 2.2],
+          [this.plan.bandAt, 1.7],
+          [this.plan.lineAt, 1.2],
         ] as const) {
           for (const at of times) {
             const since = t - at;
@@ -861,15 +896,17 @@ export class Pressure {
     // out under it. The word has that much less room to stand in.
     let rise = 0;
     let sunk = 0;
-    SMALL_PRINT.forEach((_, k) => {
-      const up = easeOut(span(t, LINE_AT[k], LINE_AT[k] + 320));
+    this.plan.lineAt.forEach((at, k) => {
+      if (!Number.isFinite(at)) return;
+      const up = easeOut(span(t, at, at + 320));
       rise += up * (this.rises[k + 1] - this.rises[k]);
       sunk += up * (this.sinks[k + 1] - this.sinks[k]);
     });
     let drop = 0;
     let under = 0;
-    BANDS.forEach((_, k) => {
-      const down = easeOut(span(t, BAND_AT[k], BAND_AT[k] + 320));
+    this.plan.bandAt.forEach((at, k) => {
+      if (!Number.isFinite(at)) return;
+      const down = easeOut(span(t, at, at + 320));
       drop += down * (this.drops[k + 1] - this.drops[k]);
       under += down * (this.unders[k + 1] - this.unders[k]);
     });
@@ -976,8 +1013,9 @@ export class Pressure {
     const high = this.cap * 1.23;
     this.popups.forEach((el, k) => {
       const n = POPUPS[k];
-      const at = POPUP_AT[k];
-      const on = this.opts.reduced ? (t >= at ? 1 : 0) : span(t, at, at + 170);
+      const at = this.plan.popupAt[k];
+      const comes = Number.isFinite(at);
+      const on = !comes ? 0 : this.opts.reduced ? (t >= at ? 1 : 0) : span(t, at, at + 170);
       if (n?.strikes && this.struck.has(n.strikes) !== on > 0) {
         if (on > 0) this.struck.add(n.strikes);
         else this.struck.delete(n.strikes);
@@ -991,7 +1029,7 @@ export class Pressure {
         return;
       }
       // On a small box they go to its edges, off the word.
-      const [nx, ny] = this.tight ? n.edge : [n.x, n.y];
+      const [nx, ny] = this.small ? n.edge : [n.x, n.y];
       // The box stands in the middle of the picture. A pop-up goes no nearer
       // the picture's edge than this, however wide the word has pushed.
       const reach = Math.max(0, this.W / 2 - (this.halfOf[k] ?? 0) - 10);
@@ -1050,14 +1088,23 @@ export class Pressure {
       el.style.transform = `translate(${n1(went.dx)}px, ${n1(went.dy - up)}px) rotate(${n1(turn * shed + lean)}deg)`;
       el.style.opacity = shown ? String(went.alpha) : "0";
     };
-    // The newest come first. Any the window had no room for stay out of sight.
+    // The newest come first, so the first to come is last. Any the window
+    // had no room for stay out of sight, and so do any that never came.
+    const lines = this.lines.length;
+    let rank = 0;
     this.lines.forEach((el, k) => {
-      const side = k - (this.lines.length - 1) / 2;
-      fling(el, side * 0.5, 0.55, side * 24, k < this.keep);
+      const side = k - (lines - 1) / 2;
+      const came = Number.isFinite(this.plan.lineAt[lines - 1 - k]);
+      fling(el, side * 0.5, 0.55, side * 24, came && rank < this.keep);
+      if (came) rank++;
     });
+    const bands = this.bands.length;
+    rank = 0;
     this.bands.forEach((el, k) => {
       const [ux, uy, turn] = BAND_WAYS[k % BAND_WAYS.length];
-      fling(el, ux, uy, turn, k < this.shown);
+      const came = Number.isFinite(this.plan.bandAt[bands - 1 - k]);
+      fling(el, ux, uy, turn, came && rank < this.shown);
+      if (came) rank++;
     });
     // The top bar was arched when the window burst, so each half of it
     // leaves tipped up toward the middle, as it stood.

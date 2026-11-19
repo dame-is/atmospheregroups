@@ -516,19 +516,22 @@
   }
 }
 
+/* A phone. The window is small, so less happens in it and what does is set
+   big enough to read: the script leaves out what's marked roomy, and the
+   slide gives the window more room round the word (liftoff.module.css). */
 @media (max-width: 560px) {
   .box {
-    --in: 7px;
-    --band: 16px;
-    --ad: 18px;
+    --in: 8px;
+    --band: 20px;
+    --ad: 24px;
   }
 
   .lid {
-    font-size: 12px;
+    font-size: 13px;
   }
 
   .tabs {
-    font-size: 11px;
+    font-size: 12px;
   }
 
   .group {
@@ -537,7 +540,7 @@
 
   /* No room for a button beside the words. */
   .band {
-    font-size: 10px;
+    font-size: 12px;
   }
 
   .band b {
@@ -545,8 +548,18 @@
   }
 
   .floor {
-    font-size: 10px;
+    font-size: 11px;
   }
+
+  .notice {
+    font-size: 12.5px;
+  }
+}
+
+/* What a small box has no room for isn't there at all. The script says when
+   the box is small, by the same measure it times things by. */
+.box[data-small] [data-roomy] {
+  display: none;
 }
 
 /* For a reader who has seen the box burst before (seen.ts), the box is
