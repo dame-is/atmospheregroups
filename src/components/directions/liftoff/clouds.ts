@@ -1489,7 +1489,9 @@ export class Clouds {
     const x = this.account(g).x;
     const foot = g.y + g.hh * g.s;
     const band = P.ride.y + P.ride.h;
-    const y0 = foot + 2;
+    // It starts a little inside the cloud, which is drawn over it, so it
+    // meets the cloud's base with no gap.
+    const y0 = foot - 2;
     const y1 = band + 2;
     if (y1 - y0 < 6) return;
     c.globalAlpha = a * 0.6;
