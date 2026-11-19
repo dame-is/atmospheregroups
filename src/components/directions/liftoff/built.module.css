@@ -57,6 +57,12 @@
   aspect-ratio: 4 / 3;
 }
 
+/* The way down to the ending (Onward.tsx), at the right under the tiles. */
+.built > .onward {
+  grid-column: 1 / -1;
+  justify-self: end;
+}
+
 .caption {
   display: flex;
   align-items: center;

@@ -6,6 +6,7 @@ import { prefersReducedMotion } from "../breakout/useScene";
 import { cloudPaths } from "./clouds";
 import { EVERY } from "./copy";
 import e from "./every.module.css";
+import { Onward } from "./Onward";
 
 // Under the doors, before the projects: the same group in one app after
 // another. It's Flight's idea (direction 3) in Liftoff's look. The book
@@ -17,10 +18,14 @@ import e from "./every.module.css";
 // own way, and what doesn't change is the group: its picture, its name, its
 // 214 members.
 //
-// It plays on its own while it's in view, an app every few seconds, with a
-// bar under each app's name that fills as it plays. Picking an app stops it
-// there, and Play starts it again. With reduced motion it doesn't play by
-// itself and nothing moves. Without scripts the first app stands alone.
+// It plays on its own while it's in view, an app every few seconds, round
+// and round, with a bar under each app's name that fills as it plays.
+// Picking an app puts it up and it goes on from there. With reduced motion it
+// doesn't play by itself and nothing moves. Without scripts the first app
+// stands alone.
+//
+// The way down to `next`, the part after it, stands at the end of the row of
+// apps.
 //
 // The apps are made up, and so is everything that happens in them; only the
 // books in the reading app's poll are real. The wording is a draft for Dame
@@ -35,8 +40,6 @@ const MEMBERS = 214;
 // sink and the next to come up, in ms. every.module.css has the same timing.
 const DWELL = 4600;
 const SWAP = 900;
-
-type Mode = "play" | "pause" | "stop";
 
 interface Line {
   w: number;
@@ -237,7 +240,7 @@ function Photos() {
 
 const VIEWS = { books: Books, calendar: Calendar, chat: Chat, photos: Photos } as const;
 
-export function Every() {
+export function Every({ next }: { next: string }) {
   const pictureRef = useRef<HTMLDivElement>(null);
   const cloudRef = useRef<HTMLDivElement>(null);
   const windowRefs = useRef<(HTMLDivElement | null)[]>([]);
@@ -247,7 +250,6 @@ export function Every() {
   const [prev, setPrev] = useState(-1);
   // The run of the bar under the app that's up, so it starts again each time.
   const [run, setRun] = useState(0);
-  const [mode, setMode] = useState<Mode>("play");
   const [seen, setSeen] = useState(false);
   const [reduced, setReduced] = useState(false);
   const [live, setLive] = useState(false);
@@ -255,7 +257,6 @@ export function Every() {
   const [line, setLine] = useState<Line | null>(null);
 
   const moving = live && !reduced;
-  const playing = moving && mode === "play";
 
   // Put an app up, the one before it sliding off as it comes in.
   const show = useCallback((i: number) => {
@@ -326,25 +327,16 @@ export function Every() {
     return () => window.clearTimeout(t);
   }, [prev, reduced, measure]);
 
-  const pick = (i: number) => {
-    setMode("stop");
-    show(i);
-  };
-
-  const toggle = () => {
-    if (mode === "play") setMode("pause");
-    else {
-      // From a stop, the app that's up gets its full time again.
-      if (mode === "stop") setRun((r) => r + 1);
-      setMode("play");
-    }
-  };
-
   const app = EVERY.apps[at];
 
   return (
-    <section className={e.every} aria-labelledby="lo-every" data-live={live || undefined}>
-      <h2 id="lo-every" className={e.title}>
+    <section
+      id="lo-every"
+      className={e.every}
+      aria-labelledby="lo-every-h"
+      data-live={live || undefined}
+    >
+      <h2 id="lo-every-h" className={e.title}>
         {EVERY.title}
       </h2>
       <p className={e.lede}>{EVERY.lede}</p>
@@ -401,54 +393,40 @@ export function Every() {
         </div>
       </div>
 
-      <fieldset className={e.switch}>
-        <legend className={e.sr}>Apps</legend>
-        {EVERY.apps.map((a, i) => {
-          const up = i === at;
-          return (
-            <button
-              key={a.key}
-              type="button"
-              className={e.pick}
-              aria-pressed={up}
-              onClick={() => pick(i)}
-            >
-              <span className={e.track} aria-hidden="true">
-                <span
-                  key={up ? run : undefined}
-                  className={e.fill}
-                  data-run={
-                    up && moving && mode !== "stop" ? (playing && seen ? "on" : "held") : undefined
-                  }
-                  style={{ animationDuration: `${DWELL}ms` }}
-                  onAnimationEnd={up ? () => show(i + 1) : undefined}
-                />
-              </span>
-              {a.label}
-            </button>
-          );
-        })}
-        {moving ? (
-          <button
-            type="button"
-            className={e.toggle}
-            onClick={toggle}
-            aria-label={mode === "play" ? "Pause" : "Play"}
-          >
-            <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
-              {mode === "play" ? (
-                <path d="M5 3v10M11 3v10" fill="none" stroke="currentColor" strokeWidth="2.2" />
-              ) : (
-                <path d="M4.5 2.8v10.4L13 8Z" fill="currentColor" />
-              )}
-            </svg>
-          </button>
-        ) : null}
-      </fieldset>
+      <div className={e.row}>
+        <fieldset className={e.switch}>
+          <legend className={e.sr}>Apps</legend>
+          {EVERY.apps.map((a, i) => {
+            const up = i === at;
+            return (
+              <button
+                key={a.key}
+                type="button"
+                className={e.pick}
+                aria-pressed={up}
+                onClick={() => show(i)}
+              >
+                <span className={e.track} aria-hidden="true">
+                  <span
+                    key={up ? run : undefined}
+                    className={e.fill}
+                    data-run={up && moving ? (seen ? "on" : "held") : undefined}
+                    style={{ animationDuration: `${DWELL}ms` }}
+                    onAnimationEnd={up ? () => show(i + 1) : undefined}
+                  />
+                </span>
+                {a.label}
+              </button>
+            );
+          })}
+        </fieldset>
+        <Onward to={next} className={e.onward} />
+      </div>
 
-      {/* Says which app is up once the section is in the reader's hands. */}
+      {/* Says which app is up when it doesn't play by itself, so it isn't
+          heard every few seconds. */}
       <p className={e.sr} aria-live="polite">
-        {playing ? "" : app.says}
+        {moving ? "" : app.says}
       </p>
     </section>
   );

@@ -9,10 +9,11 @@ import { flex } from "../breakout/fonts";
 import { prefersReducedMotion } from "../breakout/useScene";
 import { CHAPTERS } from "../orbit/data";
 import { Box } from "./Box";
-import { Built } from "./Built";
+import { Built, SHOWN } from "./Built";
 import { Clouds, type Ground, setNight } from "./clouds";
 import { Every } from "./Every";
 import s from "./liftoff.module.css";
+import { Arrow, Onward } from "./Onward";
 import { type Drive, OpeningSwitch } from "./OpeningSwitch";
 import { Lasting, Move, makeWriter, Surf, Ways } from "./Parts";
 import { BURST_TIMES, Pressure } from "./pressure";
@@ -48,7 +49,9 @@ import { hasSeen, markSeen } from "./seen";
 // and the clouds' drift keep their own time. Pause goes, and Next and Rewind
 // scroll to the end of the run and back to its top.
 //
-// Pause, Next and a way down the page sit in the bottom corner. Pause stops
+// Pause, Next and a way down the page sit in the bottom corner. Each part
+// after the opening has its own way down to the one after it (Onward.tsx),
+// and the end has a way back up to the top. Pause stops
 // the whole picture where it is: the box, the clouds and the type. Next
 // bursts the box straight away. Once it has burst, Next gives way to Rewind,
 // which shuts the group back in and plays the opening from the start. With
@@ -552,9 +555,7 @@ export function Liftoff({ prompt }: { prompt: string }) {
                 <Arrow to="right" />
               </button>
             )}
-            <a className={s.btn} href="#lo-last" aria-label="Go to the next part of the page">
-              <Arrow to="down" />
-            </a>
+            <Onward to="lo-last" />
           </div>
 
           {/* Says each part aloud once it's still, or in the reader's hands. */}
@@ -564,27 +565,14 @@ export function Liftoff({ prompt }: { prompt: string }) {
         </section>
       </div>
 
-      <Lasting />
-      <Surf />
-      <Move />
-      <Ways prompt={prompt} />
-      <Every />
-      <Built />
-      <Ending plays projects prompt={prompt} />
+      <Lasting next="lo-surf" />
+      <Surf next="lo-move" />
+      <Move next="lo-ways" />
+      <Ways prompt={prompt} next="lo-every" />
+      <Every next={SHOWN.length ? "lo-built" : "bo-end"} />
+      <Built next="bo-end" />
+      <Ending plays projects prompt={prompt} top={<Onward to="top" className={s.corner} />} />
     </main>
-  );
-}
-
-const ARROWS = {
-  right: "M3 8h10M8.8 3.8 13 8l-4.2 4.2",
-  down: "M8 2.5v10M3.8 8.5 8 12.7l4.2-4.2",
-};
-
-function Arrow({ to }: { to: keyof typeof ARROWS }) {
-  return (
-    <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
-      <path d={ARROWS[to]} fill="none" stroke="currentColor" strokeWidth="1.4" />
-    </svg>
   );
 }
 

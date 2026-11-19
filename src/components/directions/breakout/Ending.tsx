@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import type { CSSProperties } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { Icon } from "@/components/Icon";
 import { Stamp } from "@/components/projects/Screen";
 import { CopyPrompt } from "@/components/prompt/CopyPrompt";
@@ -51,15 +51,19 @@ function Lines({ lines }: { lines: Line[] }) {
 // reached through them. With `prompt` (Liftoff's), the next row copies the
 // agent quick start (src/content/prompts.ts) for someone to paste into their
 // AI app. With `projects` (Liftoff's too), the last goes to the projects,
-// with a stamp-sized picture for each one the landing page shows.
+// with a stamp-sized picture for each one the landing page shows. With `top`
+// (Liftoff's as well), that's the way back to the top, in place of the foot's
+// link.
 export function Ending({
   plays = false,
   projects = false,
   prompt,
+  top,
 }: {
   plays?: boolean;
   projects?: boolean;
   prompt?: string;
+  top?: ReactNode;
 }) {
   const stamps = PROJECTS.filter((p) => p.landing).slice(0, 3);
   const ref = useScene<HTMLElement>(
@@ -73,13 +77,19 @@ export function Ending({
   );
 
   return (
-    <section ref={ref} className={s.end} aria-labelledby="bo-end" data-plays={plays || undefined}>
+    <section
+      ref={ref}
+      id="bo-end"
+      className={s.end}
+      aria-labelledby="bo-end-h"
+      data-plays={plays || undefined}
+    >
       <p className={s.lede}>
         {site.name} is a proposed open standard for groups on atproto. Read it and tell us what's
         missing.
       </p>
 
-      <h2 id="bo-end" className={s.type} aria-label={site.name} data-cue>
+      <h2 id="bo-end-h" className={s.type} aria-label={site.name} data-cue>
         <Lines lines={LINES} />
       </h2>
 
@@ -136,8 +146,9 @@ export function Ending({
       <footer className={s.foot}>
         <span>{site.domain}</span>
         <span>A layout sketch. All copy is placeholder.</span>
-        <a href="#bo-top">Back to the top ↑</a>
+        {top ? null : <a href="#bo-top">Back to the top ↑</a>}
       </footer>
+      {top}
     </section>
   );
 }

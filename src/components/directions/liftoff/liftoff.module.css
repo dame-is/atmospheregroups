@@ -13,6 +13,9 @@ main.root {
      the opening leave room under their words: as far as the margin at the
      sides, and never closer than 24px. */
   --deck: max(var(--m), 24px);
+  /* The room a note leaves at its right for the way on to the next part,
+     where they share a part's bottom corner (Onward.tsx). */
+  --clear: 64px;
   --paper: light-dark(#f1eee6, #0c1020);
   --paper-2: light-dark(#dcdad3, #1f2539);
   --ink: light-dark(#121211, #eeebe3);
@@ -145,6 +148,17 @@ main.root {
 
 .btn:not(:disabled):active {
   background: color-mix(in oklab, currentColor 24%, transparent);
+}
+
+/* The way on to the next part (Onward.tsx), in the part's bottom corner,
+   where the opening has its own among its controls, and at the end of the
+   page the way back to the top. It's over the clouds but under an open card
+   in part three. */
+.corner {
+  position: absolute;
+  z-index: 4;
+  right: var(--m);
+  bottom: var(--deck);
 }
 
 /* The switch in the head between the opening playing on its own and going
@@ -969,6 +983,8 @@ main.root {
   align-self: start;
   max-width: 30ch;
   margin-top: clamp(14px, 3cqh, 30px);
+  /* Clear of the way on, in the corner beside it. */
+  margin-right: var(--clear);
 }
 
 /* ------------------------------------------------ part six: the doors */
@@ -1149,7 +1165,8 @@ main.root {
 .std {
   position: absolute;
   left: var(--m);
-  right: var(--m);
+  /* Clear of the way down, in the corner. */
+  right: calc(var(--m) + 52px);
   bottom: var(--deck);
   display: flex;
   flex-wrap: wrap;
@@ -1334,9 +1351,12 @@ main.root {
     row-gap: 12px;
   }
 
+  /* On phones the notes can run the width, so each keeps clear of the way
+     on, in the corner beside it. */
   .lasting .note {
     grid-column: 1;
     grid-row: 2;
+    margin-right: var(--clear);
   }
 
   .hold {
@@ -1420,6 +1440,7 @@ main.root {
 
   .surf .note {
     position: static;
+    margin-right: calc(var(--m) + var(--clear));
     padding-left: calc(var(--m) + 6px);
     max-width: min(34ch, 100cqw - var(--m));
   }
@@ -1545,6 +1566,12 @@ main.root {
     .move .note,
     .reveal {
       display: none;
+    }
+
+    /* Without the note, "together." is the last thing, and stays over the
+       way on. */
+    .surf {
+      padding-bottom: calc(var(--deck) + 32px);
     }
   }
 }

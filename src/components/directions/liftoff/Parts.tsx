@@ -20,6 +20,7 @@ import { easeOut, prefersReducedMotion, span } from "../breakout/useScene";
 import { Clouds, type Ground, type Places, type Rect, setNight, TRAVEL } from "./clouds";
 import { HOLDS, type HoldExample, MOVE, MOVE_LINE } from "./copy";
 import s from "./liftoff.module.css";
+import { Onward } from "./Onward";
 import { outBack } from "./pressure";
 
 // Liftoff's parts after the opening (Liftoff.tsx), one statement to a screen
@@ -355,9 +356,11 @@ function usePart(spec: Spec, hooks?: Hooks) {
 // is the container its type and the short-screen rules go by (cqh, @container
 // in liftoff.module.css), so it has no padding of its own: the slide inside it
 // has the padding, as the opening's does, and the container stays a whole
-// screen.
+// screen. The way on to `next`, the part after it, is in the slide's bottom
+// corner, in the slide's colors.
 function Part({
   id,
+  next,
   spec,
   className,
   figure,
@@ -365,6 +368,7 @@ function Part({
   children,
 }: {
   id: string;
+  next: string;
   spec: Spec;
   className: string;
   figure: string;
@@ -376,6 +380,7 @@ function Part({
     <section ref={rootRef} id={id} className={s.part} aria-labelledby={`${id}-h`}>
       <div ref={slideRef} className={`${s.slide} ${className}`}>
         {children}
+        <Onward to={next} className={s.corner} />
       </div>
       <canvas
         ref={canvasRef}
@@ -398,7 +403,7 @@ function Part({
 // round it. Each is its place in ONCE.made, which is the order of the notes.
 const KEYS = [1, 2, 0, 3] as const;
 
-export function Lasting() {
+export function Lasting({ next }: { next: string }) {
   const [open, setOpen] = useState<number | null>(null);
   const base = useId();
   const keysRef = useRef<HTMLDivElement>(null);
@@ -526,7 +531,14 @@ export function Lasting() {
   const hold = name ? HOLDS[name] : null;
 
   return (
-    <Part id="lo-last" spec={LASTING} className={s.lasting} figure={FIGURES.lasting} hooks={hooks}>
+    <Part
+      id="lo-last"
+      next={next}
+      spec={LASTING}
+      className={s.lasting}
+      figure={FIGURES.lasting}
+      hooks={hooks}
+    >
       <h2 id="lo-last-h" className={s.lastingType} aria-label={ONCE.line}>
         <span className={s.line} aria-hidden="true">
           <span className={s.wd}>
@@ -684,9 +696,9 @@ function Example({ example }: { example: HoldExample }) {
 }
 
 // Part four: surf the web, together.
-export function Surf() {
+export function Surf({ next }: { next: string }) {
   return (
-    <Part id="lo-surf" spec={SURFING} className={s.surf} figure={FIGURES.surf}>
+    <Part id="lo-surf" next={next} spec={SURFING} className={s.surf} figure={FIGURES.surf}>
       <h2 id="lo-surf-h" className={s.surfType} aria-label={SURF_LINE}>
         <span className={`${s.surfLine} ${s.surfFirst}`} aria-hidden="true">
           <span className={s.surfWord}>{SURF.lead}</span>{" "}
@@ -715,9 +727,9 @@ export function Surf() {
 }
 
 // Part five: moving day. The group moves to another host.
-export function Move() {
+export function Move({ next }: { next: string }) {
   return (
-    <Part id="lo-move" spec={MOVING} className={s.move} figure={FIGURES.move}>
+    <Part id="lo-move" next={next} spec={MOVING} className={s.move} figure={FIGURES.move}>
       <div className={s.yard} data-room="yard" aria-hidden="true">
         {MOVE.hosts.map((host, k) => (
           <div key={host.at} className={s.host}>
@@ -758,8 +770,9 @@ export function Move() {
 
 // Part six: the two doors, the sky over the field, and under them the other
 // two ways on: the docs, and the agent quick start, which copies `prompt`
-// (src/content/prompts.ts) for someone to paste into their AI app.
-export function Ways({ prompt }: { prompt: string }) {
+// (src/content/prompts.ts) for someone to paste into their AI app. The way
+// down to `next` is in the corner beside them.
+export function Ways({ prompt, next }: { prompt: string; next: string }) {
   const rootRef = useRef<HTMLElement>(null);
   const doorsRef = useRef<HTMLUListElement>(null);
 
@@ -855,6 +868,7 @@ export function Ways({ prompt }: { prompt: string }) {
             {NAME}
           </CopyPrompt>
         </p>
+        <Onward to={next} className={s.corner} />
       </div>
     </section>
   );
