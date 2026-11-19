@@ -488,9 +488,10 @@
 /* ------------------------------------------------------------- on paper */
 
 /* Printed or saved as a PDF, a docs page is its article alone, the full
-   width of the sheet: no contents, no sections down the right, and the
-   page's own address where the pages around it were. The paper itself is
-   set in site.css, and the article's own print rules in prose.module.css. */
+   width of the sheet and clear of the head's rule: no contents, no sections
+   down the right, and the page's own address where the pages around it
+   were. The paper itself is set in site.css, and the article's own print
+   rules in prose.module.css. */
 @media print {
   .docs {
     display: block;
@@ -505,7 +506,7 @@
 
   .main {
     max-width: none;
-    padding: 0;
+    padding: 28px 0 0;
   }
 
   .docFoot {

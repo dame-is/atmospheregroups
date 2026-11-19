@@ -662,3 +662,21 @@
     display: none;
   }
 }
+
+/* On paper the door's color doesn't print, so the hero is ink on white and
+   only as tall as what's in it, clear of the head's rule. The other doors
+   and the button that copies a prompt are for the screen. */
+@media print {
+  .hero {
+    --on: var(--ink);
+    min-height: 0;
+    row-gap: 32px;
+    padding-top: 28px;
+    background: none;
+  }
+
+  .doors,
+  .quickDo {
+    display: none;
+  }
+}
