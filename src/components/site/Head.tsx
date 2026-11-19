@@ -35,7 +35,10 @@ export function Head({ prompt }: { prompt: string }) {
       <Link href="/" className={s.brand}>
         <Mark />
         <span className={s.name}>{site.name}</span>
-        <span className={s.tagline}>{site.tagline}</span>
+        <span className={s.tagline}>
+          {site.tagline}
+          {site.version ? <span className={s.version}> v{site.version}</span> : null}
+        </span>
       </Link>
 
       <nav className={s.nav} aria-label="Main">

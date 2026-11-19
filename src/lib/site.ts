@@ -3,8 +3,14 @@
 // The name and the domain are each set here once. Neither is final, so
 // anything the site says its own name or address with should read these
 // rather than spell them out. The tagline is the line that sits beside the
-// name in the running head. `about` is the line under the name in the foot,
-// which the share picture carries too (src/lib/share.ts).
+// name in the running head, and the version follows it there, as "v0.1".
+// Leave the version empty to drop it. `about` is the line under the name in
+// the foot, which the share picture carries too (src/lib/share.ts).
+//
+// The version is a draft for Dame. The proposal on tangled has no tags or
+// version yet, so the number is the site's to pick until the stewards number
+// the standard. 0.1 says it's a first draft that may still change, as Status
+// does (/docs/status/).
 //
 // SITE_URL      the canonical origin. If unset on Vercel, the project's
 //               production domain (VERCEL_PROJECT_PRODUCTION_URL, which
@@ -25,6 +31,7 @@ export const STANDARD_PREFIX = "org.atmosphericgroups.";
 export const site = {
   name: "Atmospheric Groups",
   tagline: "An open standard",
+  version: "0.1",
   about: "A proposed open standard for groups on atproto.",
   domain,
   description:
