@@ -317,12 +317,12 @@
     "wght" 660;
 }
 
-.band span {
+.text {
   flex: 1 1 0;
   min-width: 0;
 }
 
-.band b,
+.action,
 .notice b {
   flex: none;
   padding: 0.3em 0.7em;
@@ -334,25 +334,58 @@
   white-space: nowrap;
 }
 
-/* An ad: a hatched strip, with what it says on a label. */
+/* An ad: a bar like the others, with what it says at its start and, where
+   a bar has its button, the ad spaces. They pop in one after another once
+   it's down (pressure.ts). */
 .band[data-look="ad"] {
   min-height: var(--ad);
-  justify-content: center;
+  padding-block: 2.5px;
+}
+
+.label {
+  flex: none;
+  white-space: nowrap;
+}
+
+/* As many as fit in the room the window has when the band comes down
+   (pressure.ts), at the end of it. The rest wrap onto a second row, out of
+   sight. */
+.ads {
+  flex: 1 1 0;
+  min-width: 0;
+  height: calc(var(--ad) - 6px);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px 5px;
+  overflow: clip;
+}
+
+/* An ad space, all the same size: hatched, as a space still to be filled
+   is drawn, with an "Ad" mark in its corner. */
+.ad {
+  flex: none;
+  box-sizing: border-box;
+  width: 4.6em;
+  height: 100%;
+  border: 1px solid var(--ink);
   background: repeating-linear-gradient(
     45deg,
     var(--ink) 0,
-    var(--ink) 1.5px,
-    var(--paper-2) 1.5px,
-    var(--paper-2) 7px
+    var(--ink) 1px,
+    var(--paper-2) 1px,
+    var(--paper-2) 5px
   );
 }
 
-.band[data-look="ad"] span {
-  flex: none;
-  padding: 3px 9px 4px;
-  background: var(--paper);
-  box-shadow: 0 0 0 1.5px var(--ink);
-  white-space: nowrap;
+.mark {
+  display: block;
+  width: max-content;
+  padding: 1px 3px 2px;
+  background: var(--ink);
+  color: var(--paper);
+  font-size: 0.72em;
+  line-height: 1;
 }
 
 /* The bar along the bottom comes up as small print is added to it: the
@@ -367,21 +400,18 @@
 
 /* New lines come in over the old ones, so the bar grows upward. The script
    sets how far, as the height of this. Where the bar shows only its newest
-   lines, it moves the oldest out under it, and the bands the same. */
+   lines, it moves the oldest out under it, and the bands the same. --lead
+   is a little room over the top line, which the script counts in with the
+   lines (pressure.ts). The lines still to come wait above the stack, so the
+   room is cut off its top, and none of them shows in it. */
 .more {
+  --lead: 4px;
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
   height: 0;
   overflow: clip;
-}
-
-/* A little room over the top line, which the script counts in with the
-   lines (pressure.ts). */
-.more::before {
-  content: "";
-  flex: none;
-  height: 4px;
+  clip-path: inset(var(--lead) 0 0);
 }
 
 /* Each line is set to the room the bar has when it comes up (pressure.ts),
@@ -402,7 +432,7 @@
 }
 
 /* The tabs and the bars keep only as much of their length as has something
-   on it, and the ad a good piece of its hatching. */
+   on it. */
 .box[data-burst] .tabs {
   width: max-content;
   background: var(--paper-2);
@@ -412,6 +442,7 @@
 .box[data-burst] .bands,
 .box[data-burst] .more {
   overflow: visible;
+  clip-path: none;
 }
 
 .box[data-burst] .band {
@@ -420,12 +451,6 @@
   gap: 2.4em;
   margin-left: var(--T);
   box-shadow: 0 0 0 1px var(--ink);
-}
-
-.box[data-burst] .band[data-look="ad"] {
-  align-self: center;
-  min-width: 42%;
-  margin-left: 0;
 }
 
 .box[data-burst] .more p {
@@ -543,7 +568,7 @@
     font-size: 12px;
   }
 
-  .band b {
+  .action {
     display: none;
   }
 

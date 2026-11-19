@@ -24,12 +24,15 @@ export const SMALL_PRINT: { text: string; roomy?: boolean }[] = [
 export const TABS = ["Members", "Events", "Export"];
 
 // A band comes down from under the tabs and takes room from the group: an ad,
-// or a bar with something to buy on it. `action` is what its button says.
+// or a bar with something to buy on it. `action` is what its button says. On
+// an ad, `spaces` is how many ad spaces pop in along it once it's down, as
+// many as the window has room for.
 export interface Band {
   kind: "band";
   look: "ad" | "bar";
   text: string;
   action?: string;
+  spaces?: number;
   roomy?: boolean;
 }
 
@@ -52,7 +55,7 @@ export interface Popup {
 
 // The notices, in the order they come.
 export const NOTICES: (Band | Popup)[] = [
-  { kind: "band", look: "ad", text: "Now with ads." },
+  { kind: "band", look: "ad", text: "Now with ads.", spaces: 3 },
   { kind: "band", look: "bar", text: "Pay to reach your own members.", action: "Upgrade" },
   {
     kind: "popup",

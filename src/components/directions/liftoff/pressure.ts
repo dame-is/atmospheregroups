@@ -62,6 +62,9 @@ const FAULTS = CUTS.map((_, i) => {
 const SPAN = 6500;
 const EVENTS = [700, 1650, 2500, 3260, 3940, 4540, 5060, 5510, 5900, 6240];
 const EVENTS_SMALL = [700, 2100, 3400, 4500, 5500];
+// The ad spaces on an ad (copy.ts) pop in this long after it starts to come
+// down, which takes 320 ms, and this far apart.
+const AD_SPACES = { wait: 430, step: 140 };
 
 // What it does at them: a line of small print comes up, then a notice comes,
 // taking turns for as long as there are both (copy.ts). Each takes the next
@@ -459,7 +462,9 @@ export class Pressure {
     // have a little room over the top one, which the bar's styles leave.
     const room = this.cap + this.dsc + 2 * this.P;
     const more = this.lines[0]?.parentElement;
-    const lead = more ? Number.parseFloat(getComputedStyle(more, "::before").height) || 0 : 0;
+    const lead = more
+      ? Number.parseFloat(getComputedStyle(more).getPropertyValue("--lead")) || 0
+      : 0;
     [this.rises, this.sinks, this.keep] = this.fit(
       [...this.lines].reverse(),
       this.plan.lineAt,
@@ -530,8 +535,8 @@ export class Pressure {
 
   // What the script moves in one of the window's insides, the real one or a
   // copy: the stack of bands and its oldest band, the bar along the bottom,
-  // its stack of lines and its oldest line, and in each bar what keeps to
-  // its start or its end.
+  // its stack of lines and its oldest line, in each bar what keeps to its
+  // start or its end, and each ad space on an ad.
   private gather(inside: HTMLElement) {
     const add = (name: string, el: Element | null | undefined) => {
       if (!(el instanceof HTMLElement)) return;
@@ -556,10 +561,17 @@ export class Pressure {
     for (const el of inside.querySelectorAll<HTMLElement>("[data-side]")) {
       add(`${el.dataset.side} ${el.closest<HTMLElement>("[data-row]")?.dataset.row}`, el);
     }
+    for (const el of inside.querySelectorAll<HTMLElement>("[data-ad]")) {
+      add(`ad ${el.dataset.ad}`, el);
+    }
   }
 
   // Sets one thing on every part of that name, if it has changed.
-  private set(name: string, what: "height" | "top" | "marginBottom" | "translate", to: string) {
+  private set(
+    name: string,
+    what: "height" | "top" | "marginBottom" | "translate" | "scale" | "opacity",
+    to: string,
+  ) {
     const key = `${name} ${what}`;
     if (this.styled.get(key) === to) return;
     this.styled.set(key, to);
@@ -930,6 +942,17 @@ export class Pressure {
     this.set("floor", "top", `${(this.cap + this.P + this.dsc - rise).toFixed(2)}px`);
     this.set("lines", "height", `${rise.toFixed(2)}px`);
     this.set("oldest line", "marginBottom", `${(-sunk).toFixed(2)}px`);
+    // Once an ad is down, its ad spaces pop in one after another, each with
+    // a little bounce, as the pop-ups do.
+    this.plan.bandAt.forEach((at, j) => {
+      const spaces = BANDS[j].spaces ?? 0;
+      for (let k = 0; k < spaces; k++) {
+        const from = at + AD_SPACES.wait + k * AD_SPACES.step;
+        const on = Number.isFinite(at) ? span(t, from, from + 170) : 0;
+        this.set(`ad ${j} ${k}`, "opacity", clamp(on * 3).toFixed(3));
+        this.set(`ad ${j} ${k}`, "scale", lerp(0.6, 1, outBack(on, 1.8)).toFixed(3));
+      }
+    });
     // What the slide reads too.
     this.put("--inside", inside, this.pane);
     this.put("--open", open);
