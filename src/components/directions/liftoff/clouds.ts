@@ -278,15 +278,18 @@ const LIFT_OUT = 0.55;
 // Nothing picked out.
 const NONE = [0, 0, 0, 0];
 // Riding the band: how far the book club bobs up and down, in px, and how
-// long under it the line down to the band is, on a phone and wider.
+// long under it the lines down to the band are, on a phone and wider: as
+// long as the room over the band allows, between the shortest and longest.
 const BOB = 4;
-const TETHER = [18, 30] as const;
-// The dot on that line: how big it is, how long it takes to run from the
-// cloud into the band or back, and how long it stays in before the next one
-// comes the other way, in seconds.
+const TETHER = [
+  [18, 84],
+  [30, 112],
+] as const;
+// The dots on those lines: how big they are, how far apart, on a phone and
+// wider, and how fast they run, in px a second.
 const BEAD = 2.6;
-const TRIP = 1.05;
-const STAY = 0.15;
+const SPACING = [30, 38] as const;
+const RUN = 30;
 
 const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
@@ -670,7 +673,7 @@ export class Clouds {
   // Seconds since the clouds started to leave the box.
   private since = 0;
   // How much of each scene's own drawing shows: the names in the sky, the
-  // notes on the account, the line down to the band, the shadow on the ground.
+  // notes on the account, the lines down to the band, the shadow on the ground.
   private v = { sky: 0, hold: 0, ride: 0, move: 0 };
   // How far each sheet of the book club's cloud is swollen: the back one for
   // its members, the middle one for its roles, the front one for its account.
@@ -1014,11 +1017,14 @@ export class Clouds {
           this.rest = snap || !Number.isFinite(this.rest) ? ty : approach(this.rest, ty, 2.8, dt);
           if (!still) ty += Math.sin(this.t * HOVER_RATE + 0.6) * g.hh * s * HOVER;
         } else if (scene === 3 && P.ride) {
-          // Over the band, with room under it for the line down to the app.
-          const tether = TETHER[this.small ? 0 : 1];
-          const high = (P.ride.h - tether - 12) / (g.hh * 2);
+          // Over the band, with room under it for the lines down to the apps.
+          // The cloud is sized with the shortest lines, and the lines take
+          // what room is left over it, up to the longest.
+          const [least, most] = TETHER[this.small ? 0 : 1];
+          const high = (P.ride.h - least - 12) / (g.hh * 2);
           const wide = (P.ride.w * 0.44) / (g.hw * 2);
           s = clamp(Math.min(wide, high), 0.5, 2.1);
+          const tether = clamp(P.ride.h - 12 - g.hh * 2 * s, least, most);
           const u = still ? 0.5 : this.rideAt(b.story);
           const bob = still ? 0 : Math.sin(this.t * 1.7) * BOB;
           tx = lerp(P.ride.x + g.hw * s + 6, P.ride.x + P.ride.w - g.hw * s - 6, u);
@@ -1473,60 +1479,62 @@ export class Clouds {
     }));
   }
 
-  // Riding the band: a line from under the account down into the app under
-  // it, and the group's own color running along it, down and then back up.
-  // One dot at a time: it comes out of the foot of the cloud and runs into
-  // the band, stays in a moment, and the next comes out of the band and runs
-  // up into the cloud. It runs at an even speed between ends that don't move
-  // with the bob, and shows only between the cloud and the band, so it never
-  // starts, stops or jumps where it can be seen.
+  // Riding the band: the group and its apps as weather. Two lines run from
+  // under the cloud down into the band, with the group's own color running
+  // along them. On the right, under the account, it runs down out of the
+  // cloud into the app under it; on the left it runs up out of the app under
+  // it into the cloud. The band drifts from right to left, so each app gets
+  // the group from the cloud as it comes in under it, and sends something
+  // back up as it goes. The dots are evenly spaced and run at an even speed,
+  // counted from the band so the cloud's bob doesn't move them, and they show
+  // only between the cloud and the band, so none starts, stops or jumps where
+  // it can be seen. Each line starts a little inside the cloud, which is
+  // drawn over it, so it meets the cloud's base with no gap.
   private drawLine(b: Beat) {
     const c = this.ctx;
     const P = this.P;
     if (!P?.ride) return;
     const g = this.groups[0];
     const a = this.v.ride * g.a;
-    const x = this.account(g).x;
     const foot = g.y + g.hh * g.s;
     const band = P.ride.y + P.ride.h;
-    // It starts a little inside the cloud, which is drawn over it, so it
-    // meets the cloud's base with no gap.
-    const y0 = foot - 2;
-    const y1 = band + 2;
-    if (y1 - y0 < 6) return;
-    c.globalAlpha = a * 0.6;
-    c.strokeStyle = this.inkAt(g.y, b);
-    c.lineWidth = 1;
-    c.beginPath();
-    c.moveTo(x + 0.5, y0);
-    c.lineTo(x + 0.5, y1);
-    c.stroke();
+    if (band - foot < 6) return;
+    // The left line stands under the back sheet, halfway from the middle of
+    // the cloud to the foot of its first lobe; the right one under the
+    // account, wherever the front sheet has leaned to.
+    const first = (g.shape.lobes[0].x - g.shape.cx) * g.unit * g.s;
+    const lines = [
+      { x: g.x + first * 0.5, up: true },
+      { x: this.account(g).x, up: false },
+    ];
+    const spacing = SPACING[this.small ? 0 : 1];
+    const run = this.opts.reduced ? 0 : (this.t * RUN) % spacing;
+    const ink = this.inkAt(g.y, b);
+    for (const { x, up } of lines) {
+      c.globalAlpha = a * 0.6;
+      c.strokeStyle = ink;
+      c.lineWidth = 1;
+      c.beginPath();
+      c.moveTo(x + 0.5, foot - 2);
+      c.lineTo(x + 0.5, band + 2);
+      c.stroke();
 
-    // Its ends: inside the cloud, above the highest the foot bobs to, and
-    // inside the band. While the cloud is still on its way down to the band
-    // the top end is up inside it, wherever it has got to.
-    const rest = band - TETHER[this.small ? 0 : 1] - BOB;
-    const top = Math.min(rest, foot) - BEAD - 1;
-    const bottom = band + BEAD + 1;
-    let y = (y0 + band) / 2;
-    if (!this.opts.reduced) {
-      const leg = TRIP + STAY;
-      const at = this.t % (leg * 2);
-      const down = at < leg;
-      const u = (down ? at : at - leg) / TRIP;
-      if (u >= 1) return;
-      y = down ? lerp(top, bottom, u) : lerp(bottom, top, u);
+      c.save();
+      c.beginPath();
+      c.rect(x - BEAD - 2, foot, BEAD * 2 + 5, band - foot);
+      c.clip();
+      c.fillStyle = COLORS[SIGNAL];
+      c.globalAlpha = a;
+      // The ones going up are half a space out of step with the ones coming
+      // down, so the two sides take turns.
+      const from = band + BEAD + 1 + (up ? spacing / 2 - run : run);
+      for (let y = from; y > foot - BEAD; y -= spacing) {
+        c.beginPath();
+        c.arc(x + 0.5, y, BEAD, 0, TAU);
+        c.fill();
+      }
+      c.restore();
     }
-    c.save();
-    c.beginPath();
-    c.rect(x - BEAD - 2, foot, BEAD * 2 + 5, band - foot);
-    c.clip();
-    c.fillStyle = COLORS[SIGNAL];
-    c.globalAlpha = a;
-    c.beginPath();
-    c.arc(x + 0.5, y, BEAD, 0, TAU);
-    c.fill();
-    c.restore();
   }
 
   // Moving day: the book club's shadow on the ground, smaller and fainter
