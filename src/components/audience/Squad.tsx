@@ -216,10 +216,7 @@ export function Squad({ className }: { className?: string }) {
           ))}
         </svg>
       </div>
-      <figcaption>
-        <span>Nia signs in for the first time, and her groups come with her.</span>
-        <span className={s.note}>Made up, to show how it works.</span>
-      </figcaption>
+      <figcaption>Nia signs in for the first time, and her groups come with her.</figcaption>
     </figure>
   );
 }

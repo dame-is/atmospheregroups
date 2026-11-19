@@ -5,7 +5,7 @@ import { Icon } from "@/components/Icon";
 import { Breath } from "@/components/motion/Breath";
 import { CopyPrompt } from "@/components/prompt/CopyPrompt";
 import { COPY, NAME } from "@/components/prompt/words";
-import { type Audience, audienceHref, TRAVELS, WAYS_IN } from "@/content/audiences";
+import { type Audience, audienceHref, WAYS_IN } from "@/content/audiences";
 import { wayInPrompt } from "@/content/prompts";
 import s from "./audience.module.css";
 import { Squad } from "./Squad";
@@ -14,7 +14,7 @@ import { Squad } from "./Squad";
 // door on the landing page does when you go through it: the page is the
 // door's color, with its name across the top as wide as it will go. Then the
 // story, told through one made-up group drawn as Liftoff draws them, what you
-// get, what comes along between apps, how to start, and the other door. A page
+// get, how to start, and the other door. A page
 // can leave the name off and have a picture of its own beside its title, as
 // the app makers' does (Squad.tsx), and can put what you get before the story.
 // Each
@@ -81,7 +81,7 @@ export function AudiencePage({ audience: a }: { audience: Audience }) {
             />
             <figcaption>
               <span>{a.group.name}</span>
-              <span className={s.figNote}>{a.group.detail}. Made up, to show how it works.</span>
+              <span className={s.figNote}>{a.group.detail}</span>
             </figcaption>
           </figure>
         )}
@@ -94,7 +94,6 @@ export function AudiencePage({ audience: a }: { audience: Audience }) {
           <h2 id="story" className={s.h2}>
             {a.story.title}
           </h2>
-          <p className={s.intro}>{a.story.intro}</p>
         </div>
         <ol className={s.beats}>
           {a.story.beats.map((beat, i) => (
@@ -110,26 +109,6 @@ export function AudiencePage({ audience: a }: { audience: Audience }) {
       </section>
 
       {a.gets.first ? null : gets}
-
-      <section className={s.travels} aria-labelledby="travels">
-        <div className={s.travelsHead}>
-          <h2 id="travels" className={s.h2}>
-            What comes along
-          </h2>
-          <p>
-            When a group opens another app, some of it is there already and some of it isn't.{" "}
-            <Link href="/docs/what-travels/">The longer version</Link>.
-          </p>
-        </div>
-        <ul className={s.travelList}>
-          {TRAVELS.map((t, i) => (
-            <li key={t.title} data-step={i}>
-              <h3>{t.title}</h3>
-              <p>{t.text}</p>
-            </li>
-          ))}
-        </ul>
-      </section>
 
       <section className={s.start} aria-labelledby="start">
         <h2 id="start" className={s.h2}>

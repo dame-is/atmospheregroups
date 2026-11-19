@@ -150,7 +150,6 @@
 
 .story,
 .gets,
-.travels,
 .start {
   display: grid;
   grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
@@ -178,13 +177,6 @@
   grid-template-columns: subgrid;
   align-items: end;
   margin-bottom: clamp(28px, 4vw, 48px);
-}
-
-.intro {
-  grid-column: 9 / span 4;
-  margin: 0;
-  padding-left: 6px;
-  color: var(--ink-soft);
 }
 
 .beats {
@@ -278,70 +270,6 @@
 }
 
 .getGrid p {
-  margin: 0;
-  color: var(--ink-soft);
-}
-
-/* What comes along: three columns that go from all of it to none of it. */
-.travelsHead {
-  grid-column: 1 / -1;
-  display: grid;
-  grid-template-columns: subgrid;
-  align-items: end;
-  margin-bottom: clamp(28px, 4vw, 48px);
-}
-
-.travelsHead p {
-  grid-column: 9 / span 4;
-  margin: 0;
-  padding-left: 6px;
-  color: var(--ink-soft);
-}
-
-.travelsHead a {
-  color: var(--link);
-  text-underline-offset: 0.18em;
-}
-
-.travelList {
-  grid-column: 1 / -1;
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.travelList li {
-  padding: 16px 22px 24px 6px;
-  border-top: 6px solid var(--ink);
-}
-
-.travelList li + li {
-  margin-left: 12px;
-}
-
-.travelList li[data-step="1"] {
-  border-top-color: color-mix(in oklab, var(--ink) 45%, transparent);
-}
-
-.travelList li[data-step="2"] {
-  border-top: 1px solid var(--ink);
-  padding-top: 21px;
-}
-
-.travelList h3 {
-  margin: 0 0 10px;
-  font-size: 20px;
-  font-weight: 400;
-  line-height: 1.15;
-  font-variation-settings:
-    "wdth" 104,
-    "wght" 700;
-  text-wrap: balance;
-}
-
-.travelList p {
   margin: 0;
   color: var(--ink-soft);
 }
@@ -615,20 +543,13 @@
     grid-row: 2;
   }
 
-  .h2,
-  .intro,
-  .travelsHead p {
+  .h2 {
     grid-column: 1 / -1;
   }
 
   .quick {
     grid-column: 1 / -1;
     grid-row: auto;
-  }
-
-  .intro,
-  .travelsHead p {
-    margin-top: 14px;
   }
 
   .num {
@@ -655,15 +576,6 @@
 
   .getGrid li:nth-child(n + 3) {
     border-top: 1px solid var(--line);
-  }
-
-  .travelList {
-    grid-template-columns: 1fr;
-    gap: 12px;
-  }
-
-  .travelList li + li {
-    margin-left: 0;
   }
 
   .stepTitle,
