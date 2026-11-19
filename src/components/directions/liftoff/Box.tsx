@@ -13,11 +13,15 @@ import { CUTS } from "./pressure";
 //
 // Where Breakout's box is opened, this one bursts (pressure.ts). So its
 // outline is one drawing: it swells as one, cracks, and breaks into the
-// pieces drawn here, and its bars and bands are cut to it. Until the script
-// is running a plain frame stands in for it, and without scripts the group is
+// pieces drawn here. Everything in the window bends with it. For that the
+// script keeps copies of the window's inside, cut into upright strips, and
+// leans each strip to the curve where it stands. Until the script is running
+// a plain frame stands in for the window, and without scripts the group is
 // shown already out.
 //
-// Everything pressure.ts moves or measures is marked with data-box. The names
+// Everything pressure.ts moves or measures is marked: with data-box what it
+// finds, with data-row each bar of the window's inside, and with data-side
+// what in a bar keeps to the start or the end of it as the side bows. The names
 // in the top bar and the word are Breakout's (its copy.ts). The rest of the
 // wording is Liftoff's (copy.ts).
 export function Box() {
@@ -35,38 +39,44 @@ export function Box() {
       </div>
       <div className={s.chrome} data-box="chrome" aria-hidden="true">
         {/* The top bar is two halves, so it can break in two. */}
-        <div className={s.lid}>
+        <div className={s.lid} data-row="lid">
           <span className={s.half} data-box="tag">
-            {BOX.app}
+            <span data-side="start">{BOX.app}</span>
           </span>
           <span className={`${s.half} ${s.buttons}`} data-box="tag">
-            <i />
-            <i />
-            <i />
+            <span className={s.dots} data-side="end">
+              <i />
+              <i />
+              <i />
+            </span>
           </span>
         </div>
-        <div className={s.tabs} data-box="tabs">
-          <span className={s.tab} data-on="">
-            {BOX.group}
-          </span>
-          {TABS.map((tab) => (
-            <span key={tab} className={s.tab} data-box="tab" data-tab={tab}>
-              {tab}
+        <div className={s.tabs} data-box="tabs" data-row="tabs">
+          <span className={s.group} data-side="start">
+            <span className={s.tab} data-on="">
+              {BOX.group}
             </span>
-          ))}
+            {TABS.map((tab) => (
+              <span key={tab} className={s.tab} data-tab={tab}>
+                {tab}
+              </span>
+            ))}
+          </span>
         </div>
         {/* The first band is the lowest, so they go in back to front. */}
-        <div className={s.bands}>
+        <div className={s.bands} data-row="bands">
           {[...BANDS].reverse().map((band) => (
             <p key={band.text} className={s.band} data-box="band" data-look={band.look}>
-              <span data-fit="">{band.text}</span>
-              {band.action ? <b>{band.action}</b> : null}
+              <span data-side={band.look === "bar" ? "start" : undefined} data-fit="">
+                {band.text}
+              </span>
+              {band.action ? <b data-side="end">{band.action}</b> : null}
             </p>
           ))}
         </div>
         {/* And so is the first line of small print. */}
-        <div className={s.floor}>
-          <div className={s.more}>
+        <div className={s.floor} data-row="floor">
+          <div className={s.more} data-side="start">
             {[...SMALL_PRINT].reverse().map((line) => (
               <p key={line} data-box="line">
                 {line}
@@ -75,6 +85,8 @@ export function Box() {
           </div>
         </div>
       </div>
+      {/* The copies of the window's inside that bend, which the script makes. */}
+      <div className={s.warp} data-box="warp" aria-hidden="true" />
       <svg className={s.rim} aria-hidden="true">
         <path className={s.whole} data-box="rim" />
         <g className={s.shards}>

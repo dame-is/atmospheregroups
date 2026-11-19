@@ -1,10 +1,12 @@
 /* Liftoff's box: FriendCorp's app, as a window. It reads its sizes (--fs, --T
-   and the rest) from the slide it stands in (.open in liftoff.module.css),
-   and how far along everything is from what pressure.ts writes there:
-   --stretch, --press, --open and the rest. */
+   and the rest) from the slide it stands in (.open in liftoff.module.css).
+   How far along everything is, pressure.ts writes: some of it on the slide
+   (--open and the rest, which the slide reads too), and the rest straight
+   onto what it moves, so that what changes every frame is worked out again
+   only for the few things it changes. */
 
 /* The word sets the size of the box. Under pressure the whole box rumbles,
-   and it takes the knock when it bursts. */
+   and it takes the knock when it bursts: the script moves it. */
 .box {
   /* How wide the window is inside its outline. While the word has room in it,
      that's wider than the word by --PX a side. Once the word has filled it,
@@ -12,9 +14,6 @@
      rest, in px, once the script has measured it, and --hold the width the
      word had when the window burst. */
   --win: max(calc(var(--rest, 100%) + 2 * var(--PX)), calc(var(--hold, 100%) + 2 * var(--P)));
-  /* How far its bars reach past its straight sides, to fill them where they
-     bow. Only while the script draws the outline, which cuts them to it. */
-  --ext: 0px;
   /* How far what's written in the bars stands in from the outline, and how
      tall a band is. */
   --in: 9px;
@@ -22,17 +21,12 @@
   --ad: 26px;
   position: relative;
   display: inline-block;
-  translate: calc(var(--shake, 0) * 1px) calc(var(--jolt, 0) * 1px);
-  rotate: calc(var(--tilt, 0) * 1deg);
-}
-
-.box[data-live]:not([data-burst]) {
-  --ext: 56px;
 }
 
 /* Pushed down by the bands that have come down over it, squashed between
    them and the small print coming up under it, and run a little over its
-   full width as it bursts out. */
+   full width as it bursts out. The script writes how far on the word
+   itself. */
 .word {
   position: relative;
   z-index: 3;
@@ -146,8 +140,9 @@
   visibility: hidden;
 }
 
-/* Everything in the window: its bars, its tabs and its bands. The script
-   cuts it to the outline, so they bow with it. */
+/* Everything in the window: its bars, its tabs and its bands. Its bars
+   reach --ext past the window's straight sides, to fill them where they bow
+   (the script sets it, and cuts them to the outline). */
 .chrome {
   position: absolute;
   z-index: 4;
@@ -161,15 +156,53 @@
     "wght" 560;
 }
 
-/* As wide as the window, until it bursts: then they keep the width they had,
-   and the word widens without them. */
+/* While the window holds, what shows is not this but the script's copies of
+   it (.warp), which bend. This one is still there to be measured, and it's
+   what flies apart when the window bursts. */
+.box[data-live]:not([data-burst]) > .chrome {
+  visibility: hidden;
+}
+
+/* The copies: upright strips side by side, each a window onto its own copy,
+   and each leaned by the script to the curve the window has where it
+   stands. They hang from the middle of the top of the word, where the
+   script measures from. */
+.warp {
+  position: absolute;
+  z-index: 4;
+  left: 50%;
+  top: 0;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+.box:not([data-live]) .warp,
+.box[data-burst] .warp {
+  display: none;
+}
+
+.warp > div {
+  position: absolute;
+  overflow: clip;
+  transform-origin: 0 0;
+  will-change: transform;
+}
+
+.warp > div > div {
+  position: absolute;
+  width: 0;
+}
+
+/* As wide as the window at its fullest, from when the script is running.
+   Before that they're as wide as the window at rest. */
 .lid,
 .tabs,
 .bands,
 .floor {
   position: absolute;
-  left: calc(50% - var(--win) / 2 - var(--T) - var(--ext));
-  width: calc(var(--win) + 2 * (var(--T) + var(--ext)));
+  left: calc(50% - var(--win) / 2 - var(--T) - var(--ext, 0px));
+  width: calc(var(--win) + 2 * (var(--T) + var(--ext, 0px)));
   box-sizing: border-box;
 }
 
@@ -184,30 +217,22 @@
   white-space: nowrap;
 }
 
-/* Where the top of the window bows, the bar fills it. It laps over the bar
-   by a pixel, so no seam shows between them. */
-.lid::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: calc(100% - 1px);
-  height: calc(var(--ext) + 1px);
-  background: var(--ink);
-}
-
 .half {
   flex: 1 1 50%;
   min-width: 0;
   display: flex;
   align-items: center;
-  padding: 0 calc(var(--ext) + var(--T) + var(--in));
+  padding: 0 calc(var(--ext, 0px) + var(--T) + var(--in));
   background: var(--ink);
   overflow: clip;
 }
 
 .buttons {
   justify-content: flex-end;
+}
+
+.dots {
+  display: flex;
   gap: 6px;
 }
 
@@ -224,11 +249,17 @@
   height: var(--B);
   display: flex;
   align-items: stretch;
-  gap: 18px;
-  padding: 0 calc(var(--ext) + var(--T) + var(--in));
+  padding: 0 calc(var(--ext, 0px) + var(--T) + var(--in));
   border-bottom: 1px solid var(--ink);
   white-space: nowrap;
   overflow: clip;
+}
+
+.group {
+  flex: none;
+  display: flex;
+  align-items: stretch;
+  gap: 18px;
 }
 
 .tab {
@@ -254,10 +285,11 @@
 }
 
 /* The bands come down from under the tabs, the newest on top. They take the
-   room over the word first, and then the word's own. */
+   room over the word first, and then the word's own. The script sets how
+   far down they've come, as the height of this. */
 .bands {
   top: calc(-1 * var(--PT));
-  height: var(--drop, 0px);
+  height: 0;
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
@@ -272,7 +304,7 @@
   box-sizing: border-box;
   min-height: var(--band);
   margin: 0;
-  padding: 3px calc(var(--ext) + var(--T) + var(--in)) 2px;
+  padding: 3px calc(var(--ext, 0px) + var(--T) + var(--in)) 2px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -323,39 +355,24 @@
   white-space: nowrap;
 }
 
-/* Where the window shows only its newest bands, the oldest go out under
-   the word. */
-.band:last-child {
-  margin-bottom: calc(-1 * var(--under, 0px));
-}
-
-/* The bar along the bottom comes up as small print is added to it. Until
-   there is some, it's the bottom of the outline and no more. */
+/* The bar along the bottom comes up as small print is added to it: the
+   script moves its top up. Until there is some, it's the bottom of the
+   outline and no more. */
 .floor {
-  top: calc(100% + var(--P) + var(--dsc) - var(--rise, 0px));
-  padding: 0 calc(var(--ext) + var(--T) + var(--in)) var(--T);
+  top: calc(100% + var(--P) + var(--dsc));
+  padding: 0 calc(var(--ext, 0px) + var(--T) + var(--in)) var(--T);
   background: var(--ink);
   line-height: 1.3;
 }
 
-/* Where the bottom of the window bows, the bar fills it, lapping over it by
-   a pixel like the one at the top. */
-.floor::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: calc(100% - 1px);
-  height: calc(var(--ext) + 1px);
-  background: var(--ink);
-}
-
-/* New lines come in over the old ones, so the bar grows upward. */
+/* New lines come in over the old ones, so the bar grows upward. The script
+   sets how far, as the height of this. Where the bar shows only its newest
+   lines, it moves the oldest out under it, and the bands the same. */
 .more {
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
-  height: var(--rise, 0px);
+  height: 0;
   overflow: clip;
 }
 
@@ -377,21 +394,11 @@
   text-wrap: balance;
 }
 
-/* Where the bar shows only its newest lines, the oldest go out under it. */
-.more p:last-child {
-  margin-bottom: calc(-1 * var(--sunk, 0px));
-}
-
 /* Blown apart, each half of the top bar, the tabs, each band and each line
    of small print is a piece of its own. */
 .box[data-burst] .lid,
 .box[data-burst] .floor {
   background: none;
-}
-
-.box[data-burst] .lid::before,
-.box[data-burst] .floor::after {
-  display: none;
 }
 
 /* The tabs and the bars keep only as much of their length as has something
@@ -521,8 +528,11 @@
   }
 
   .tabs {
-    gap: 12px;
     font-size: 11px;
+  }
+
+  .group {
+    gap: 12px;
   }
 
   /* No room for a button beside the words. */
