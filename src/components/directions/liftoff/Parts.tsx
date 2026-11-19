@@ -842,6 +842,7 @@ export function Ways({ prompt }: { prompt: string }) {
           <CopyPrompt
             text={prompt}
             className={s.quick}
+            keepSize
             label={COPY}
             copied={
               <>

@@ -17,6 +17,7 @@ export function AgentPrompt({ name }: { name: PromptName }) {
         <CopyPrompt
           text={p.text}
           className={s.copy}
+          keepSize
           copied={
             <>
               <Icon name="check" size={18} />
