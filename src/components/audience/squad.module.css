@@ -1,0 +1,395 @@
+/* The picture at the top of the app makers' page (Squad.tsx): Nia's groups
+   come into an app the first time she signs in. Everything in it is measured
+   in units, 440 to the picture's width, so it scales as one. The units in
+   Squad.tsx are the same.
+
+   It plays once as the page opens. Each part's own styles are where it ends
+   up, and its animation starts it from where it was, holding that until its
+   turn, so with reduced motion, and on paper, it's the end: her groups in
+   the app. */
+
+.squad {
+  container-type: inline-size;
+  display: grid;
+  gap: 14px;
+  margin: 0;
+}
+
+.picture {
+  --u: calc(100cqw / 440);
+  --app-soft: color-mix(in srgb, var(--ink) 64%, transparent);
+  position: relative;
+  font-size: calc(var(--u) * 11);
+  line-height: 1.2;
+}
+
+/* ------------------------------------------------------- the sky, and its
+   clouds, which rise into it as the page opens. */
+
+.sky {
+  position: relative;
+  height: calc(var(--u) * 136);
+}
+
+.cloud {
+  position: absolute;
+  left: calc(var(--u) * var(--x));
+  top: calc(var(--u) * var(--y));
+  width: calc(var(--u) * var(--w));
+  animation: rise 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation-delay: calc(var(--i) * 0.12s);
+}
+
+.cloud svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(calc(var(--u) * 16));
+  }
+}
+
+/* ------------------------------------------------------------ the app */
+
+/* Drawn as Liftoff draws FriendCorp's: a title bar with its name and three
+   square controls, ink on paper. */
+.window {
+  position: relative;
+  background: var(--paper);
+  color: var(--ink);
+  outline: 1px solid var(--ink);
+}
+
+.bar {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: calc(var(--u) * 26);
+  padding: 0 calc(var(--u) * 10);
+  border-bottom: 1px solid var(--ink);
+  background: color-mix(in oklab, var(--ink) 7%, var(--paper));
+}
+
+.bar b {
+  font-size: calc(var(--u) * 11);
+  font-weight: 400;
+  font-variation-settings:
+    "wdth" 100,
+    "wght" 620;
+}
+
+.controls {
+  display: flex;
+  gap: calc(var(--u) * 4);
+}
+
+.controls i {
+  box-sizing: border-box;
+  width: calc(var(--u) * 7);
+  height: calc(var(--u) * 7);
+  border: 1px solid var(--ink);
+}
+
+.head {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: calc(var(--u) * 34);
+  padding: 0 calc(var(--u) * 12);
+}
+
+.head b {
+  font-size: calc(var(--u) * 15);
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  font-variation-settings:
+    "wdth" 108,
+    "wght" 760;
+}
+
+/* Who's signed in: a button to sign in, and then Nia, in the same place. */
+.who {
+  display: grid;
+  justify-items: end;
+}
+
+.signIn,
+.nia {
+  grid-area: 1 / 1;
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--u) * 5);
+  height: calc(var(--u) * 20);
+  font-size: max(9px, calc(var(--u) * 10.5));
+  white-space: nowrap;
+  font-variation-settings:
+    "wdth" 100,
+    "wght" 560;
+}
+
+.signIn {
+  padding: 0 calc(var(--u) * 9);
+  background: var(--ink);
+  color: var(--paper);
+  opacity: 0;
+  visibility: hidden;
+  animation: gone 0.3s ease 1.25s both;
+}
+
+.nia {
+  animation: come 0.35s ease 1.4s both;
+}
+
+.nia i {
+  width: calc(var(--u) * 16);
+  height: calc(var(--u) * 16);
+  border-radius: 50%;
+}
+
+.body {
+  position: relative;
+}
+
+/* Her groups, a card each, every one straight under its cloud. */
+.cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: calc(var(--u) * 8);
+  margin: 0;
+  padding: calc(var(--u) * 6) calc(var(--u) * 12) calc(var(--u) * 14);
+  list-style: none;
+}
+
+.card {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  padding: calc(var(--u) * 12) calc(var(--u) * 6) calc(var(--u) * 12);
+  text-align: center;
+  background: color-mix(in oklab, var(--ink) 4%, var(--paper));
+  box-shadow: inset 0 0 0 1px var(--line);
+  animation: arrive 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation-delay: calc(2.3s + var(--i) * 0.45s);
+}
+
+/* The group's picture: its cloud on a patch of sky. */
+.av {
+  display: grid;
+  place-items: center;
+  width: calc(var(--u) * 40);
+  height: calc(var(--u) * 40);
+  margin-bottom: calc(var(--u) * 8);
+  border-radius: 50%;
+  background: var(--sky);
+}
+
+.avCloud {
+  display: block;
+  width: 76%;
+  height: auto;
+}
+
+.name {
+  font-size: max(10px, calc(var(--u) * 13));
+  font-weight: 400;
+  line-height: 1.1;
+  text-wrap: balance;
+  font-variation-settings:
+    "wdth" 100,
+    "wght" 700;
+}
+
+.detail {
+  margin-top: calc(var(--u) * 3);
+  font-size: max(9px, calc(var(--u) * 10));
+  color: var(--app-soft);
+}
+
+/* A few of its people, overlapping, ringed in the card's paper. */
+.faces {
+  display: flex;
+  margin-top: calc(var(--u) * 9);
+  padding-left: calc(var(--u) * 4);
+}
+
+.faces i {
+  width: calc(var(--u) * 15);
+  height: calc(var(--u) * 15);
+  margin-left: calc(var(--u) * -4);
+  border-radius: 50%;
+  box-shadow: 0 0 0 calc(var(--u) * 1.5) color-mix(in oklab, var(--ink) 4%, var(--paper));
+}
+
+.role {
+  margin-top: calc(var(--u) * 8);
+  padding: calc(var(--u) * 2) calc(var(--u) * 6);
+  font-size: max(9px, calc(var(--u) * 9.5));
+  background: color-mix(in oklab, var(--signal) 32%, var(--paper));
+  font-variation-settings:
+    "wdth" 100,
+    "wght" 560;
+}
+
+/* What the app says before she signs in, over the place her groups will
+   take. */
+.empty {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: calc(var(--u) * 5);
+  padding: 0 calc(var(--u) * 24);
+  text-align: center;
+  opacity: 0;
+  visibility: hidden;
+  animation: gone 0.35s ease 1.7s both;
+}
+
+.empty b {
+  font-size: calc(var(--u) * 16);
+  font-weight: 400;
+  font-variation-settings:
+    "wdth" 104,
+    "wght" 720;
+}
+
+.empty span {
+  font-size: max(9px, calc(var(--u) * 11));
+  color: var(--app-soft);
+}
+
+.empty .create {
+  margin-top: calc(var(--u) * 8);
+  padding: calc(var(--u) * 5) calc(var(--u) * 11);
+  border: 1px solid var(--ink);
+  color: var(--ink);
+  font-variation-settings:
+    "wdth" 100,
+    "wght" 560;
+}
+
+/* --------------------------------------------------------- the lines */
+
+/* From each cloud's account down to the group's picture in the app. Each
+   comes down as its group arrives, then the signal runs along it, as along
+   the line on the landing page (every.module.css). */
+.lines {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.onSky {
+  stop-color: var(--on-color);
+}
+
+.onApp {
+  stop-color: var(--ink);
+}
+
+.beadSky {
+  stop-color: var(--signal);
+}
+
+.beadApp {
+  stop-color: var(--signal-deep);
+}
+
+.thread {
+  stroke-width: 1.1;
+  stroke-opacity: 0.85;
+  stroke-dasharray: 1;
+  animation: draw 0.5s ease-out both;
+  animation-delay: calc(1.95s + var(--i) * 0.45s);
+}
+
+.beads {
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-dasharray: 0 13;
+  animation:
+    come 0.3s ease both,
+    flow 1.1s linear infinite;
+  animation-delay: calc(2.4s + var(--i) * 0.45s);
+}
+
+@keyframes draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+
+@keyframes flow {
+  to {
+    stroke-dashoffset: -13;
+  }
+}
+
+/* ------------------------------------------------------- shared moves */
+
+@keyframes gone {
+  from {
+    opacity: 1;
+    visibility: visible;
+  }
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+@keyframes come {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateY(calc(var(--u) * 10)) scale(0.96);
+  }
+}
+
+/* ------------------------------------------------------------ caption */
+
+.squad figcaption {
+  display: grid;
+  gap: 4px;
+  font-size: 15px;
+  line-height: 1.3;
+  font-variation-settings:
+    "wdth" 100,
+    "wght" 600;
+}
+
+.note {
+  opacity: 0.75;
+  font-variation-settings:
+    "wdth" 100,
+    "wght" 440;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .picture *,
+  .picture *::before {
+    animation: none !important;
+  }
+}
+
+@media print {
+  .picture * {
+    animation: none !important;
+  }
+}
