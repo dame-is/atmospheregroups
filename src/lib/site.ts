@@ -3,7 +3,8 @@
 // The name and the domain are each set here once. Neither is final, so
 // anything the site says its own name or address with should read these
 // rather than spell them out. The tagline is the line that sits beside the
-// name in the running head, and the version follows it there, as "v0.1".
+// name in the running head, and the version follows it there, as
+// "An open standard, v0.1".
 // Leave the version empty to drop it. `about` is the line under the name in
 // the foot, which the share picture carries too (src/lib/share.ts).
 //

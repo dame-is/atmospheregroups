@@ -141,10 +141,10 @@
   color: var(--ink-soft);
 }
 
-/* The version after it, in full ink and a touch heavier, like an edition
-   number on a title page. */
+/* The version after it, past a comma, in the signal's type color and a touch
+   heavier, like an edition number on a title page. */
 .version {
-  color: var(--ink);
+  color: var(--signal-deep, var(--signal));
   font-variant-numeric: tabular-nums;
   font-variation-settings:
     "wdth" 100,
