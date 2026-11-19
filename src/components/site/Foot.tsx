@@ -5,6 +5,15 @@ import { site } from "@/lib/site";
 import s from "./foot.module.css";
 import { Mark } from "./Mark";
 
+// The colors in the foot's color bar: the day's, as the name above them uses.
+const SWATCHES = [
+  { name: "Ink", color: "#121211" },
+  { name: "Paper", color: "#f1eee6" },
+  { name: "Sky", color: "#2a5cf0" },
+  { name: "Field", color: "#14864a" },
+  { name: "Signal", color: "#eeb111" },
+];
+
 const COLUMNS = [
   {
     title: "Who it's for",
@@ -28,6 +37,7 @@ const COLUMNS = [
     title: "Around it",
     links: [
       { href: "/projects/", label: "Projects" },
+      { href: "/docs/build/badge/", label: "The works-with badge" },
       { href: EXTERNAL.forumThread, label: "Community forum" },
       { href: EXTERNAL.atproto, label: "atproto.com" },
     ],
@@ -36,7 +46,8 @@ const COLUMNS = [
 
 // The foot of every page: the ways on, a line of the projects that use the
 // standard (src/content/projects.ts), then the name set across the whole
-// width with the horizon running through it, sky over field.
+// width with the horizon running through it, sky over field. Under it, the
+// address, a press sheet's color bar of the site's colors, and the way back up.
 export function Foot() {
   return (
     <footer className={s.foot}>
@@ -92,6 +103,18 @@ export function Foot() {
 
       <div className={s.bottom}>
         <span>{site.domain}</span>
+        <span className={s.colorbar} aria-hidden="true">
+          <span className={s.swatches}>
+            {SWATCHES.map((c) => (
+              <i key={c.name} title={c.name} style={{ background: c.color }} />
+            ))}
+          </span>
+          <svg viewBox="0 0 18 18" aria-hidden="true">
+            <circle cx="9" cy="9" r="5" fill="none" stroke="currentColor" />
+            <circle cx="9" cy="9" r="2.2" fill="currentColor" />
+            <path d="M9 0v18M0 9h18" stroke="currentColor" fill="none" />
+          </svg>
+        </span>
         <a href="#top">Back to the top ↑</a>
       </div>
     </footer>

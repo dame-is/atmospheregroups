@@ -15,7 +15,7 @@ In the proposal, the methods that act for the group (`createSpace`, `deleteSpace
 
 </Note>
 
-## 1. Service auth, from the user's own PDS
+## Service auth, from the user's own PDS
 
 Through the user's OAuth session:
 
@@ -31,7 +31,7 @@ The response is `{ "token": "<jwt>" }`.
 - `lxm` is the exact method you're about to call. A token for one method is refused for another.
 - The PDS only mints it if the session's scope includes `rpc:<lxm>?aud=<that audience>`.
 
-## 2. Call the host
+## Call the host
 
 Send the token as a bearer token, straight to the host (no proxy header):
 

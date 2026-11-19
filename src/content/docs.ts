@@ -5,6 +5,12 @@
 // `from` is the page on docs.opensocial.fyi it was adapted from. Those pages
 // were written by Chad Miller, and each one credits him at its foot. A page
 // without `from` is new to this site.
+//
+// The docs are numbered the way a spec numbers its sections, from this order:
+// the part, then the page, so Spaces, the first page of the second part, is
+// 2.1. A page's own sections carry on from its number (2.1.1, 2.1.2), counted
+// from its headings (the prose styles and OnThisPage.tsx). Adding or moving a
+// page renumbers the ones after it, which is fine while the docs are a draft.
 
 export interface DocPage {
   title: string;
@@ -96,6 +102,7 @@ export const DOCS: DocSection[] = [
         href: "/docs/build/existing-app/",
         from: `${OLD}/build/existing-app`,
       },
+      { title: "The works-with badge", href: "/docs/build/badge/" },
     ],
   },
   {
@@ -119,7 +126,14 @@ export const DOCS: DocSection[] = [
   },
 ];
 
-export const DOC_PAGES: DocPage[] = DOCS.flatMap((s) => s.pages);
+/** A page with its number: the part's, then its own place in the part. */
+export interface NumberedDocPage extends DocPage {
+  number: string;
+}
+
+export const DOC_PAGES: NumberedDocPage[] = DOCS.flatMap((section, i) =>
+  section.pages.map((page, j) => ({ ...page, number: `${i + 1}.${j + 1}` })),
+);
 
 /** The page at a path, with the one before and after it in reading order. */
 export function findDoc(path: string) {
