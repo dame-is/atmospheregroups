@@ -52,10 +52,15 @@ export const viewport: Viewport = {
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
+  // The page scrolls smoothly (globals.css), but going to another page
+  // shouldn't: the attribute has Next jump straight to the new page's top, or
+  // to the heading a link names, before the horizon opens on it. Links along
+  // one page still glide.
   return (
     <html
       lang="en"
       className={`${flex.variable} ${code.variable} ${display.variable} ${body.variable} ${mono.variable}`}
+      data-scroll-behavior="smooth"
       suppressHydrationWarning
     >
       <head>
