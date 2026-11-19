@@ -334,80 +334,58 @@
   white-space: nowrap;
 }
 
-/* An ad: a hatched strip, with what it says on a label at its start, the way
-   a bar's words are. Once it's down, ad spaces pop in after the label, one
-   after another (pressure.ts). */
+/* An ad: a bar like the others, with what it says at its start and, where
+   a bar has its button, the ad spaces. They pop in one after another once
+   it's down (pressure.ts). */
 .band[data-look="ad"] {
-  --chip: calc(1.15em + 5px);
   min-height: var(--ad);
-  padding-block: 0;
-  justify-content: flex-start;
-  gap: 9px;
-  background: repeating-linear-gradient(
-    45deg,
-    var(--ink) 0,
-    var(--ink) 1.5px,
-    var(--paper-2) 1.5px,
-    var(--paper-2) 7px
-  );
+  padding-block: 2.5px;
 }
 
 .label {
   flex: none;
-  padding: 2px 8px 3px;
-  background: var(--paper);
-  box-shadow: 0 0 0 1.5px var(--ink);
   white-space: nowrap;
 }
 
 /* As many as fit in the room the window has when the band comes down
-   (pressure.ts). The rest wrap onto a second row, out of sight. */
+   (pressure.ts), at the end of it. The rest wrap onto a second row, out of
+   sight. */
 .ads {
   flex: 1 1 0;
   min-width: 0;
-  height: calc(var(--chip) + 3px);
-  padding: 1.5px;
-  box-sizing: border-box;
+  height: calc(var(--ad) - 6px);
   display: flex;
   flex-wrap: wrap;
-  gap: 8px 9px;
+  justify-content: flex-end;
+  gap: 8px 5px;
   overflow: clip;
 }
 
-/* An ad space: an "Ad" mark and a bar for whatever it will sell, a different
-   length in each. Outlined like the label, as tall as it. */
+/* An ad space, all the same size: hatched, as a space still to be filled
+   is drawn, with an "Ad" mark in its corner. */
 .ad {
   flex: none;
-  height: var(--chip);
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  padding: 0 8px 0 4px;
-  background: var(--paper);
-  box-shadow: 0 0 0 1.5px var(--ink);
-  transform-origin: 30% 50%;
+  box-sizing: border-box;
+  width: 4.6em;
+  height: 100%;
+  border: 1px solid var(--ink);
+  background: repeating-linear-gradient(
+    45deg,
+    var(--ink) 0,
+    var(--ink) 1px,
+    var(--paper-2) 1px,
+    var(--paper-2) 5px
+  );
 }
 
 .mark {
-  padding: 2px 4px 3px;
+  display: block;
+  width: max-content;
+  padding: 1px 3px 2px;
   background: var(--ink);
   color: var(--paper);
-  font-size: 0.8em;
+  font-size: 0.72em;
   line-height: 1;
-}
-
-.ad i {
-  width: 2.6em;
-  height: 0.38em;
-  background: var(--ink-soft);
-}
-
-.ad:nth-child(3n + 2) i {
-  width: 3.6em;
-}
-
-.ad:nth-child(3n) i {
-  width: 1.9em;
 }
 
 /* The bar along the bottom comes up as small print is added to it: the
@@ -454,7 +432,7 @@
 }
 
 /* The tabs and the bars keep only as much of their length as has something
-   on it, and the ad a good piece of its hatching. */
+   on it. */
 .box[data-burst] .tabs {
   width: max-content;
   background: var(--paper-2);
@@ -473,13 +451,6 @@
   gap: 2.4em;
   margin-left: var(--T);
   box-shadow: 0 0 0 1px var(--ink);
-}
-
-/* The ad keeps its label and its spaces as they were, and a piece of its
-   hatching after them. */
-.box[data-burst] .band[data-look="ad"] {
-  gap: 9px;
-  padding-right: 2.4em;
 }
 
 .box[data-burst] .more p {
@@ -599,23 +570,6 @@
 
   .action {
     display: none;
-  }
-
-  /* Ad spaces closer set, with shorter bars, so two fit beside the label. */
-  .ad {
-    padding: 0 6px 0 3px;
-  }
-
-  .ad i {
-    width: 1.6em;
-  }
-
-  .ad:nth-child(3n + 2) i {
-    width: 2.2em;
-  }
-
-  .ad:nth-child(3n) i {
-    width: 1.2em;
   }
 
   .floor {

@@ -80,16 +80,15 @@ export function Box() {
                   <span className={s.label} data-side="start">
                     {band.text}
                   </span>
-                  {/* The ad spaces that pop in after it. Each is marked
+                  {/* The ad spaces that pop in at its end. Each is marked
                       with its band and its place, for the script. */}
-                  <span className={s.ads} data-side="start" data-fit="">
+                  <span className={s.ads} data-side="end" data-fit="">
                     {Array.from(
                       { length: band.spaces ?? 0 },
                       (_, k) => `${BANDS.indexOf(band)} ${k}`,
                     ).map((place) => (
                       <span key={place} className={s.ad} data-ad={place}>
                         <span className={s.mark}>Ad</span>
-                        <i />
                       </span>
                     ))}
                   </span>
