@@ -411,10 +411,25 @@
    addresses would crowd out what the table says, nor after a link that is
    only a schema's or method's name, which the reference lists by name. Code
    wraps instead of scrolling, headings stay with what follows them, and
-   asides, code and table rows aren't split across sheets. */
+   asides, code and table rows aren't split across sheets. The screen's
+   spacing is closed up a little for a sheet of paper, and inline code drops
+   the padding its shading needed, since the shading doesn't print. */
 @media print {
   .prose {
     max-width: none;
+  }
+
+  .prose h1 + p {
+    margin-bottom: 24px;
+  }
+
+  .prose h2 {
+    margin-top: 36px;
+  }
+
+  .prose :not(pre) > code {
+    padding: 0;
+    background: none;
   }
 
   .prose a {
@@ -425,6 +440,11 @@
   .prose a[href^="http"]::after {
     color: var(--ink-soft);
     font-size: 0.86em;
+    font-style: normal;
+    font-weight: 400;
+    font-variation-settings:
+      "wdth" 100,
+      "wght" 400;
     overflow-wrap: anywhere;
   }
 
