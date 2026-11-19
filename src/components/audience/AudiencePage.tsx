@@ -8,12 +8,16 @@ import { COPY, NAME } from "@/components/prompt/words";
 import { type Audience, audienceHref, TRAVELS, WAYS_IN } from "@/content/audiences";
 import { wayInPrompt } from "@/content/prompts";
 import s from "./audience.module.css";
+import { Squad } from "./Squad";
 
 // One page per audience, from src/content/audiences.ts. It opens the way the
 // door on the landing page does when you go through it: the page is the
 // door's color, with its name across the top as wide as it will go. Then the
 // story, told through one made-up group drawn as Liftoff draws them, what you
-// get, what comes along between apps, how to start, and the other door. Each
+// get, what comes along between apps, how to start, and the other door. A page
+// can leave the name off and have a picture of its own beside its title, as
+// the app makers' does (Squad.tsx), and can put what you get before the story.
+// Each
 // way in can also start with an AI agent: beside "Getting started", a button
 // copies the agent quick start for that way in (src/content/prompts.ts).
 
@@ -30,33 +34,60 @@ export function AudiencePage({ audience: a }: { audience: Audience }) {
     : WAYS_IN;
   const word = { "--em": a.word.em, "--wdth": a.word.wdth, "--wght": a.word.wght } as CSSProperties;
   const quick = wayInPrompt(a.slug);
+  const named = a.hero.word !== false;
+
+  const gets = (
+    <section className={s.gets} aria-labelledby="gets">
+      <h2 id="gets" className={s.h2}>
+        {a.gets.title}
+      </h2>
+      <ul className={s.getGrid}>
+        {a.gets.items.map((item) => (
+          <li key={item.title}>
+            <h3>{item.title}</h3>
+            <p>{item.text}</p>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
 
   return (
     <>
-      <header className={`${s.hero} ${s[a.tone]}`}>
-        <p className={s.word} style={word} aria-hidden="true">
-          {a.word.text}
-        </p>
+      <header
+        className={`${s.hero} ${s[a.tone]} ${named ? "" : s.bare} ${a.hero.picture ? s.pictured : ""}`}
+      >
+        {named ? (
+          <p className={s.word} style={word} aria-hidden="true">
+            {a.word.text}
+          </p>
+        ) : null}
         <div className={s.heroText}>
           <h1 className={s.title}>
             <Breath>{a.hero.title}</Breath>
           </h1>
           <p className={s.lede}>{a.hero.lede}</p>
         </div>
-        <figure className={s.heroCloud}>
-          <Cloud
-            members={a.cloud.members}
-            seed={a.cloud.seed}
-            on={ON[a.tone]}
-            className={s.cloud}
-            label={`${a.group.name}, drawn as a cloud of three sheets: its members at the back, its roles in the middle, and its account in front.`}
-          />
-          <figcaption>
-            <span>{a.group.name}</span>
-            <span className={s.figNote}>{a.group.detail}. Made up, to show how it works.</span>
-          </figcaption>
-        </figure>
+        {a.hero.picture === "squad" ? (
+          <Squad className={s.heroPicture} />
+        ) : (
+          <figure className={s.heroCloud}>
+            <Cloud
+              members={a.cloud.members}
+              seed={a.cloud.seed}
+              on={ON[a.tone]}
+              className={s.cloud}
+              label={`${a.group.name}, drawn as a cloud of three sheets: its members at the back, its roles in the middle, and its account in front.`}
+            />
+            <figcaption>
+              <span>{a.group.name}</span>
+              <span className={s.figNote}>{a.group.detail}. Made up, to show how it works.</span>
+            </figcaption>
+          </figure>
+        )}
       </header>
+
+      {a.gets.first ? gets : null}
 
       <section className={s.story} aria-labelledby="story">
         <div className={s.storyHead}>
@@ -78,19 +109,7 @@ export function AudiencePage({ audience: a }: { audience: Audience }) {
         </ol>
       </section>
 
-      <section className={s.gets} aria-labelledby="gets">
-        <h2 id="gets" className={s.h2}>
-          {a.gets.title}
-        </h2>
-        <ul className={s.getGrid}>
-          {a.gets.items.map((item) => (
-            <li key={item.title}>
-              <h3>{item.title}</h3>
-              <p>{item.text}</p>
-            </li>
-          ))}
-        </ul>
-      </section>
+      {a.gets.first ? null : gets}
 
       <section className={s.travels} aria-labelledby="travels">
         <div className={s.travelsHead}>

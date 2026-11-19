@@ -33,7 +33,10 @@ picked (see below), is the home page at `/`. Behind it:
   (`/friends/`) kept but out of the main nav. They used to sit under `/for/`, and those
   addresses send people on to the new ones (`src/app/for/`). Each opens
   in its door's color, with the door's name across the top, and follows one made-up group,
-  drawn as a cloud the way Liftoff draws them.
+  drawn as a cloud the way Liftoff draws them. App makers' is the exception at the top: no
+  name across it, and a picture of its own (`src/components/audience/Squad.tsx`), an app
+  that opens empty until Nia signs in and her groups come into it. What you get comes
+  straight after it there, before the story.
 - **The docs** (`/docs/`), adapted from [docs.opensocial.fyi](https://docs.opensocial.fyi),
   which Chad Miller wrote. Each page says where it came from and credits him. They were
   checked against the proposal and the schemas published on 2026-11-13, and the stale lines

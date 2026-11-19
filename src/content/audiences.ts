@@ -11,6 +11,7 @@
 // /docs/what-travels/).
 
 import type { IconName } from "@/components/Icon";
+import { site } from "@/lib/site";
 import { BOOK_CLUB, COFFEE_SHOP, type ExampleGroup, RUN_CLUB } from "./groups";
 
 export interface Audience {
@@ -28,14 +29,30 @@ export interface Audience {
   word: { text: string; wdth: number; wght: number; em: number };
   /** The example group's cloud: how big it is, and which shape. */
   cloud: { members: number; seed: number };
-  hero: { title: string; lede: string };
+  hero: {
+    title: string;
+    lede: string;
+    /** Whether the door's name is set across the top. It is unless this is false. */
+    word?: boolean;
+    /**
+     * What stands beside the words: the example group's cloud, unless the page
+     * has a picture of its own. "squad" is the app makers' one, someone's
+     * groups coming into an app as they sign in (Squad.tsx).
+     */
+    picture?: "squad";
+  };
   group: ExampleGroup;
   story: {
     title: string;
     intro: string;
     beats: { icon: IconName; title: string; text: string }[];
   };
-  gets: { title: string; items: { icon: IconName; title: string; text: string }[] };
+  gets: {
+    title: string;
+    items: { icon: IconName; title: string; text: string }[];
+    /** Put what you get straight under the opening, before the story. */
+    first?: boolean;
+  };
   start: {
     steps: { title: string; text: string; href?: string; link?: string }[];
     note: string;
@@ -226,8 +243,10 @@ export const AUDIENCES: Audience[] = [
     word: { text: "App makers", wdth: 151, wght: 1000, em: 8.1 },
     cloud: { members: 24, seed: 74 },
     hero: {
-      title: "Your users already have groups. Let them bring them.",
-      lede: "Groups need membership, invites, roles and moderation, and every app that builds its own keeps its groups to itself. Atmospheric Groups defines them once, as atproto lexicons, so a running app can add run clubs without building a social network.",
+      title: "Let your users bring their squad with them.",
+      lede: `By implementing the ${site.name} standard into your app, you'll widen your potential user base and become a digital third space for anyone who spends time online with their friends.`,
+      word: false,
+      picture: "squad",
     },
     group: RUN_CLUB,
     story: {
@@ -256,23 +275,29 @@ export const AUDIENCES: Audience[] = [
         },
       ],
     },
+    // What you get comes first here, straight under the opening, since the
+    // opening only makes the one point. Save time and less to answer for are
+    // Dame's; the other two are drafts. Each claim follows the docs: core
+    // concepts (the host keeps the group), moderation (each group moderates
+    // its own content) and what travels.
     gets: {
       title: "What you get",
+      first: true,
       items: [
         {
-          icon: "people",
-          title: "Groups that already exist",
-          text: "Start with the groups people are already in, not an empty screen.",
-        },
-        {
-          icon: "key",
-          title: "Membership and roles, written down",
-          text: "Joining, invites, roles and permissions are in the standard, so you build to it instead of designing your own.",
-        },
-        {
           icon: "code",
-          title: "Lexicons you can read",
-          text: "Every record and method is a published schema.",
+          title: "Save time",
+          text: "Membership, invites, roles and moderation are already worked out in the standard. You build what your app does with a group, not how groups work.",
+        },
+        {
+          icon: "lock",
+          title: "Less to be responsible for",
+          text: "Your users bring their own group. Its members, roles and rules are kept by the group's host, and the group moderates its own content.",
+        },
+        {
+          icon: "move",
+          title: "Nobody has to switch",
+          text: "A group can add your app without leaving the ones it already uses. Its chat stays where it is, and your app shows the same members.",
         },
         {
           icon: "globe",

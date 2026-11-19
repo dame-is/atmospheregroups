@@ -113,6 +113,39 @@
     "wght" 440;
 }
 
+/* A page that leaves its door's name off, and one with a picture of its own
+   beside its title (the app makers', Squad.tsx). Without the name over it,
+   the title is the biggest thing on the page. */
+.heroPicture {
+  grid-column: 8 / span 5;
+  align-self: center;
+}
+
+.pictured .heroText {
+  grid-column: 1 / span 6;
+}
+
+.bare {
+  grid-template-rows: 1fr;
+  align-content: center;
+  align-items: center;
+}
+
+.bare .heroText,
+.bare .heroCloud,
+.bare .heroPicture {
+  grid-row: 1;
+}
+
+.bare .heroText {
+  align-self: center;
+}
+
+.bare .title {
+  font-size: clamp(42px, 6vw, 100px);
+  line-height: 0.95;
+}
+
 /* ------------------------------------------------------------- sections */
 
 .story,
@@ -561,6 +594,25 @@
 
   .hero {
     grid-template-rows: auto 1fr auto;
+  }
+
+  .heroPicture {
+    grid-column: 1 / -1;
+    justify-self: center;
+    width: min(100%, 560px);
+    margin-top: 12px;
+  }
+
+  .bare {
+    grid-template-rows: auto auto;
+  }
+
+  .pictured .heroText {
+    grid-column: 1 / -1;
+  }
+
+  .bare .heroPicture {
+    grid-row: 2;
   }
 
   .h2,
