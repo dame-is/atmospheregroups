@@ -72,6 +72,9 @@ const END = 2500;
 // the field are open, and the words under the word haven't come on yet.
 // skip() starts here.
 const GONE = BURST + 720;
+// For a page that runs the clock itself (scrub): how long the burst lasts,
+// and when in it the clouds leave.
+export const BURST_TIMES = { release: RELEASE, end: END } as const;
 // How fast the clock runs when it isn't keeping time: through what's left of
 // the squeeze when the story is moved on early, and back through the burst
 // and the squeeze when the story goes back to the start.
@@ -237,6 +240,9 @@ export class Pressure {
   private at = 0;
   private over = 0;
   private back = false;
+  // A clock of the boiling's own, for when the page runs `at` (scrub), so
+  // the box goes on boiling while the page is still.
+  private idle = 0;
   // How far the word had swollen when the story moved on.
   private from = 0;
   private drawn = "";
@@ -417,6 +423,37 @@ export class Pressure {
     this.drawn = "";
   }
 
+  // Back to the very start at once: the box whole and shut, nothing in it yet.
+  reset() {
+    this.at = 0;
+    this.over = 0;
+    this.back = false;
+    this.drawn = "";
+  }
+
+  // For a page that runs the clock itself, from how far down it has been
+  // scrolled: the opening set to `at` ms, forward or back, and drawn as
+  // step() would have drawn it then. Only the squeeze and the burst go by
+  // it. While the box is shut the pressure goes on boiling in it on a clock
+  // of its own, `dt` a frame, so the box isn't dead still when the page is.
+  scrub(at: number, dt: number) {
+    const shut = this.opts.shut;
+    this.at = clamp(at, 0, shut + END);
+    this.over = 0;
+    this.back = false;
+    this.idle += dt;
+    // Wound past the end of the squeeze, the last surge starts from as far
+    // as the word had swollen by then.
+    if (this.at > shut) this.from = this.swell(this.pressure(this.on(shut)));
+    // Past the last surge nothing boils, so there's nothing new to draw
+    // until the page moves the clock.
+    const boiling = this.at - shut < STOP;
+    const key = `${this.at}|${boiling ? this.idle : 0}`;
+    if (key === this.drawn) return;
+    this.drawn = key;
+    this.draw();
+  }
+
   // Moves the opening on and draws it. `opened` is whether the story is past
   // its first part, and `held` whether the clocks are stopped.
   step(dt: number, opened: boolean, held: boolean) {
@@ -549,7 +586,7 @@ export class Pressure {
     // How much the boiling shows: all of it while the box is shut, and none
     // by the time it's held still to burst, so it bursts as it was drawn.
     let boiling = 1;
-    const ms = this.at + this.over;
+    const ms = this.at + this.over + this.idle;
 
     if (tau <= 0) {
       // Shut, and under pressure, swollen as far as it has built. It boils

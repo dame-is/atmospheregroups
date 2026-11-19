@@ -174,6 +174,21 @@
   cursor: pointer;
 }
 
+/* Anything else the page puts in the head (Liftoff's switch for its
+   opening), in the room between the name and the links. The links stay on
+   the same row, where they reach as far left as that. */
+.tools {
+  grid-row: 1;
+  grid-column: 6 / span 2;
+  justify-self: start;
+  display: flex;
+  align-items: center;
+}
+
+.tools ~ .nav {
+  grid-row: 1;
+}
+
 @media (hover: hover) {
   .theme :global(.theme-toggle):hover {
     color: var(--signal-deep, var(--signal));
@@ -201,6 +216,7 @@
 .brand,
 .nav a,
 .theme,
+.tools,
 .menu {
   position: relative;
   z-index: 1;
@@ -468,7 +484,8 @@
 
 @media (max-width: 960px) {
   .nav,
-  .theme {
+  .theme,
+  .tools {
     display: none;
   }
 
