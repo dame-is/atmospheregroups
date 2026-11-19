@@ -10,6 +10,12 @@ import s from "./copy-prompt.module.css";
 // button carries data-state ("copied" or "failed") while it shows the result,
 // for the place's own styles. A screen reader hears the result either way.
 //
+// With `keepSize`, the button stays the size its first words give it: the
+// result is laid out in the same box, wrapping to fit, so the button and the
+// ones beside it don't move when it copies. That's for a button sized by its
+// words. One that lays its parts out itself, like a row in a grid, goes
+// without, since the box around the words would come between them.
+//
 // The text comes in as a prop, built at build time by a server component,
 // because the prompts' links are made from the site's address.
 
@@ -31,6 +37,7 @@ export function CopyPrompt({
   copied,
   failed = "Couldn't copy it",
   label,
+  keepSize = false,
 }: {
   text: string;
   className?: string;
@@ -38,6 +45,7 @@ export function CopyPrompt({
   copied: ReactNode;
   failed?: ReactNode;
   label?: string;
+  keepSize?: boolean;
 }) {
   const [state, setState] = useState<State>("idle");
   const timer = useRef<number>(undefined);
@@ -62,7 +70,34 @@ export function CopyPrompt({
         aria-label={state === "idle" ? label : undefined}
         data-state={state === "idle" ? undefined : state}
       >
-        {state === "copied" ? copied : state === "failed" ? failed : children}
+        {keepSize ? (
+          // All three are there all the time, one on top of the other, and
+          // only the one for now is seen. The first sets the size.
+          <span className={s.faces}>
+            {(
+              [
+                ["idle", children],
+                ["copied", copied],
+                ["failed", failed],
+              ] as const
+            ).map(([name, face]) => (
+              <span
+                key={name}
+                className={s.face}
+                data-face={name}
+                data-shown={name === state ? "" : undefined}
+              >
+                {face}
+              </span>
+            ))}
+          </span>
+        ) : state === "copied" ? (
+          copied
+        ) : state === "failed" ? (
+          failed
+        ) : (
+          children
+        )}
       </button>
       <span role="status" className={s.status}>
         {SAYS[state]}

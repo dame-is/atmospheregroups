@@ -12,8 +12,8 @@ import e from "./every.module.css";
 // club's cloud, the one the page follows, stays put in the sky, while the
 // apps change on the ground under it, each one standing on the horizon the
 // way the projects' pictures do. A line runs from the cloud's account to
-// wherever the app in front shows the group, as the line down to the band
-// does in "Surf the web, together." (Parts.tsx). Each app draws the group its
+// wherever the app in front shows the group, as the lines down to the band
+// do in "Surf the web, together." (Parts.tsx). Each app draws the group its
 // own way, and what doesn't change is the group: its picture, its name, its
 // 214 members.
 //

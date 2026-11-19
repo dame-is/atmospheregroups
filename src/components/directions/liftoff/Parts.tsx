@@ -53,7 +53,7 @@ import { outBack } from "./pressure";
 const FIGURES = {
   lasting:
     "Overdue Book Club up close, a cloud made of three sheets: the back one is its members, the middle one its roles, and the front one, with a dot on it, its account. A dashed line round the cloud is its rules.",
-  surf: "Overdue Book Club's cloud rides along a band of app names, linked to the app under it.",
+  surf: "Overdue Book Club's cloud rides along a band of app names, with two lines down to the apps under it. Dots run down one line from its account into an app, and up the other from an app back into the cloud.",
   move: "Overdue Book Club's cloud stands on Host A's plot of ground, and two notices go up on the plot: prices going up, and closing in March. The cloud lifts off, leaves them there, and lands on Host B's plot.",
 } as const;
 
@@ -842,6 +842,7 @@ export function Ways({ prompt }: { prompt: string }) {
           <CopyPrompt
             text={prompt}
             className={s.quick}
+            keepSize
             label={COPY}
             copied={
               <>
