@@ -487,19 +487,23 @@
 }
 
 /* Where the tagline won't fit beside the name, it goes under it, and the
-   mark stands beside the two, drawn bigger to match. */
+   mark stands beside the two, drawn bigger to match: from the top of the
+   name's capitals down to the line the tagline sits on. Its column is set
+   to its own width, so a tight head can't squeeze it back to its small
+   size. */
 @media (max-width: 560px) {
   .brand {
+    --mark-h: 25.5px;
     display: inline-grid;
-    grid-template-columns: auto auto;
+    grid-template-columns: calc(var(--mark-h) * 22 / 14) auto;
     align-content: center;
     gap: 3px 11px;
   }
 
   .brand > svg {
     grid-row: 1 / span 2;
-    width: 40px;
-    height: 25.5px;
+    width: 100%;
+    height: var(--mark-h);
   }
 
   .tagline {
@@ -507,6 +511,27 @@
     padding-left: 0;
     border-left: 0;
     font-size: 11.5px;
+  }
+}
+
+/* On the narrowest phones the name, the tagline and the mark all come down
+   a size, and the gap before the menu closes up, so the name still fits
+   beside the menu at full width. */
+@media (max-width: 359px) {
+  .head {
+    gap: 12px;
+  }
+
+  .brand {
+    --mark-h: 23px;
+  }
+
+  .name {
+    font-size: 13px;
+  }
+
+  .tagline {
+    font-size: 10.5px;
   }
 }
 
