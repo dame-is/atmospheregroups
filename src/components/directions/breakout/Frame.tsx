@@ -58,7 +58,14 @@ export function Head({
       <Link href={href} className={s.brand}>
         <Mark />
         <span className={s.name}>{site.name}</span>
-        <span className={s.tagline}>{site.tagline}</span>
+        <span className={s.tagline}>
+          {site.tagline}
+          {site.version ? (
+            <>
+              ,<span className={s.version}> v{site.version}</span>
+            </>
+          ) : null}
+        </span>
       </Link>
       {tools ? <span className={s.tools}>{tools("head")}</span> : null}
       <nav className={s.nav} aria-label="Main">
