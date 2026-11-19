@@ -207,10 +207,12 @@ main.root {
 
 /* ------------------------------------------- parts one and two: the box */
 
-/* The box is Liftoff's own (Box.tsx, box.module.css). These are the sizes it
-   reads: wall thickness, lid height, inner padding, how wide the word ends
-   up, and the word's width at full stretch, in em. The script writes how
-   far along it is: the squeeze, and then the burst (pressure.ts). */
+/* The box is Liftoff's own (Box.tsx, box.module.css): FriendCorp's app, as a
+   window. These are the sizes it reads: how thick its outline is, how tall
+   its top bar and its tabs are, the padding round the word, the room over
+   the word and at its sides while the window is at rest, how wide the word
+   ends up, and the word's width at full stretch, in em. The script writes how far
+   along it is: the squeeze, and then the burst (pressure.ts). */
 .open {
   --stretch: 0;
   --press: 0;
@@ -218,9 +220,12 @@ main.root {
   --light: 0;
   --before: 1;
   --cap: 0;
-  --T: clamp(10px, 1.3vw, 19px);
-  --L: 24px;
-  --P: clamp(3px, 0.35vw, 6px);
+  --T: 2.5px;
+  --L: 26px;
+  --B: 24px;
+  --P: clamp(4px, 0.5vw, 8px);
+  --PT: calc(var(--fs) * 0.085);
+  --PX: calc(var(--fs) * 0.26);
   --wEnd: 151;
   --em: 4.9;
   --fs: min(calc((100cqw - 2 * var(--m)) / var(--em)), 34cqh);
@@ -237,6 +242,15 @@ main.root {
   justify-items: center;
   padding: calc(var(--head) + 30px) 0 var(--deck);
   background: var(--paper);
+}
+
+/* On a wide screen the window's bars are a little taller, for the bigger
+   type in them (box.module.css). */
+@media (min-width: 1280px) {
+  .open {
+    --L: 28px;
+    --B: 26px;
+  }
 }
 
 /* For a reader who has seen the box burst before (seen.ts), the opening
@@ -273,7 +287,7 @@ main.root {
   grid-row: 3;
   justify-self: stretch;
   display: grid;
-  /* The p of Groups and the floor of the box hang below the word. */
+  /* The p of Groups and the bottom of the window hang below the word. */
   margin-top: calc(var(--dsc) + var(--T) + 62px);
   padding: 0 var(--m);
   /* Over the sky and the field, which are inside the crate. */
@@ -1298,8 +1312,9 @@ main.root {
   }
 
   .open {
-    --T: 10px;
+    --T: 2px;
     --L: 22px;
+    --B: 20px;
     --wEnd: 92;
     --em: 3.64;
     --fs: min(calc((100cqw - 2 * var(--m)) / var(--em)), 19cqh);
