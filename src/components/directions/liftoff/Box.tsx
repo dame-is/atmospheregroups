@@ -1,65 +1,98 @@
 import { BOX } from "../breakout/copy";
 import { Letters } from "../breakout/Letters";
 import s from "./box.module.css";
-import { NOTICES, SMALL_PRINT } from "./copy";
+import { BANDS, POPUPS, SMALL_PRINT, TABS } from "./copy";
 import { CUTS } from "./pressure";
 
-// Liftoff's box: FriendCorp's box from Breakout, with the word shut in it and
-// the sky and the field that open out behind it. Where Breakout's is opened,
-// this one bursts (pressure.ts). So its frame is one drawing, not four
-// planks: it swells as one, cracks, and breaks into the pieces drawn here.
-// Until the script is running the four planks stand in for it, and without
-// scripts the group is shown already out.
+// Liftoff's box: FriendCorp's app, drawn as a window, with the word shut in
+// it and the sky and the field that open out behind it. A bar across the top
+// has the app's name, and under it are the tabs, the group's own first. What
+// FriendCorp adds to the app goes in round the word: bands that come down
+// from under the tabs, pop-ups over the window, and small print that comes up
+// in the bar along the bottom (copy.ts).
 //
-// Everything pressure.ts moves is marked with data-box. The lid's names and
-// the word are Breakout's (its copy.ts). The lines that come up in the floor
-// and the notices are Liftoff's (copy.ts).
+// Where Breakout's box is opened, this one bursts (pressure.ts). So its
+// outline is one drawing: it swells as one, cracks, and breaks into the
+// pieces drawn here, and its bars and bands are cut to it. Until the script
+// is running a plain frame stands in for it, and without scripts the group is
+// shown already out.
+//
+// Everything pressure.ts moves or measures is marked with data-box. The names
+// in the top bar and the word are Breakout's (its copy.ts). The rest of the
+// wording is Liftoff's (copy.ts).
 export function Box() {
   return (
     <div className={s.box} data-box="box">
       <div className={s.sky} aria-hidden="true" />
       <div className={s.field} aria-hidden="true" />
-      <div className={s.inside} data-box="inside" aria-hidden="true" />
+      <i className={s.probe} data-box="probe" aria-hidden="true" />
+      <div className={s.inside} aria-hidden="true" />
       <svg className={s.pane} aria-hidden="true">
         <path data-box="pane" />
       </svg>
-      <svg className={s.rim} aria-hidden="true">
-        <path className={s.whole} data-box="rim" fillRule="evenodd" />
-        <g className={s.cracks}>
-          {CUTS.map((cut) => (
-            <path key={cut} data-box="crack" />
+      <div className={s.word} data-box="word" aria-hidden="true">
+        <Letters text="Groups" className={s.l} />
+      </div>
+      <div className={s.chrome} data-box="chrome" aria-hidden="true">
+        {/* The top bar is two halves, so it can break in two. */}
+        <div className={s.lid}>
+          <span className={s.half} data-box="tag">
+            {BOX.app}
+          </span>
+          <span className={`${s.half} ${s.buttons}`} data-box="tag">
+            <i />
+            <i />
+            <i />
+          </span>
+        </div>
+        <div className={s.tabs} data-box="tabs">
+          <span className={s.tab} data-on="">
+            {BOX.group}
+          </span>
+          {TABS.map((tab) => (
+            <span key={tab} className={s.tab} data-box="tab" data-tab={tab}>
+              {tab}
+            </span>
           ))}
-        </g>
+        </div>
+        {/* The first band is the lowest, so they go in back to front. */}
+        <div className={s.bands}>
+          {[...BANDS].reverse().map((band) => (
+            <p key={band.text} className={s.band} data-box="band" data-look={band.look}>
+              <span data-fit="">{band.text}</span>
+              {band.action ? <b>{band.action}</b> : null}
+            </p>
+          ))}
+        </div>
+        {/* And so is the first line of small print. */}
+        <div className={s.floor}>
+          <div className={s.more}>
+            {[...SMALL_PRINT].reverse().map((line) => (
+              <p key={line} data-box="line">
+                {line}
+              </p>
+            ))}
+          </div>
+        </div>
+      </div>
+      <svg className={s.rim} aria-hidden="true">
+        <path className={s.whole} data-box="rim" />
         <g className={s.shards}>
           {CUTS.map((cut) => (
             <path key={cut} data-box="shard" />
           ))}
         </g>
       </svg>
-      <div className={s.word} data-box="word" aria-hidden="true">
-        <Letters text="Groups" className={s.l} />
-      </div>
-      <div className={s.lid} data-box="lid" aria-hidden="true">
-        <span data-box="tag">{BOX.app}</span>
-        <span className={s.group} data-box="tag">
-          {BOX.group}
-        </span>
-      </div>
-      <div className={s.floor} data-box="floor">
-        {/* The first line is the lowest, so they go in back to front. */}
-        <div className={s.more} aria-hidden="true">
-          {[...SMALL_PRINT].reverse().map((line) => (
-            <p key={line} data-box="line">
-              {line}
-            </p>
-          ))}
-        </div>
-      </div>
-      <div className={`${s.side} ${s.left}`} data-box="side" aria-hidden="true" />
-      <div className={`${s.side} ${s.right}`} aria-hidden="true" />
-      {NOTICES.map((notice) => (
-        <p key={notice.text} className={s.notice} data-box="notice" aria-hidden="true">
-          {notice.text}
+      {/* The cracks are a drawing of their own: they show against whatever is under them. */}
+      <svg className={s.cracks} aria-hidden="true">
+        {CUTS.map((cut) => (
+          <path key={cut} data-box="crack" />
+        ))}
+      </svg>
+      {POPUPS.map((popup) => (
+        <p key={popup.text} className={s.notice} data-box="notice" aria-hidden="true">
+          {popup.text}
+          {popup.action ? <b>{popup.action}</b> : null}
         </p>
       ))}
     </div>

@@ -1,10 +1,12 @@
-// What FriendCorp does to its box while the group is shut in it, in Liftoff's
-// first part: the lines of small print that come up in the floor, and the
-// notices stuck over the box. They take turns, a line and then a notice, for
-// as long as there are both, and come faster each time (pressure.ts). Then
-// the wording of the fifth part, where the group moves to another host. The
-// rest of Liftoff's wording is Breakout's and Orbit's. All of it is a draft
-// for Dame to rewrite.
+// What FriendCorp does to its app while the group is shut in it, in Liftoff's
+// first part. The app is the box, drawn as a window (Box.tsx): its name and
+// the group's are Breakout's (its copy.ts), and the rest of what's written in
+// it is here. Lines of small print come up in the bar along the bottom, and
+// notices come: bands that come down from under the tabs, and pop-ups over the
+// window. They take turns, a line and then a notice, for as long as there are
+// both, and come faster each time (pressure.ts). Then the wording of the fifth
+// part, where the group moves to another host. The rest of Liftoff's wording
+// is Breakout's and Orbit's. All of it is a draft for Dame to rewrite.
 
 // The small print, in the order it comes up. Each new line goes in over the
 // last, so the first ends up at the bottom.
@@ -15,32 +17,58 @@ export const SMALL_PRINT = [
   "Leaving deletes everything.",
 ];
 
-// The notices, in the order they're stuck on. `x` and `y` are where each
-// goes: across from the middle of the box in box widths, and down from the
-// top of the word in box heights. `turn` is how far it's tilted, in degrees.
-// A small box, as on a phone, they would bury. There they go round its edges
-// and leave the word showing: `edge` is where, across and down, measured the
-// same way.
-export const NOTICES: {
+// The tabs beside the group's own, across the top of the window.
+export const TABS = ["Members", "Events", "Export"];
+
+// A band comes down from under the tabs and takes room from the group: an ad,
+// or a bar with something to buy on it. `action` is what its button says.
+export interface Band {
+  kind: "band";
+  look: "ad" | "bar";
   text: string;
+  action?: string;
+}
+
+// A pop-up comes up over the window. `x` and `y` are where its middle goes:
+// across from the middle of the word in word widths, and down from the top of
+// the word in box heights. A small box, as on a phone, it would bury. There
+// it goes to the window's edge and leaves the word showing: `edge` is where,
+// across and down, measured the same way. `strikes` is a tab it takes away,
+// which is struck out from then on.
+export interface Popup {
+  kind: "popup";
+  text: string;
+  action?: string;
+  strikes?: string;
   x: number;
   y: number;
-  turn: number;
   edge: [number, number];
-}[] = [
-  { text: "Now with ads.", x: -0.3, y: -0.2, turn: -5, edge: [-0.36, -0.46] },
-  { text: "Pay to reach your own members.", x: 0.42, y: 0.12, turn: 3, edge: [0.38, -0.16] },
-  { text: "Export removed.", x: -0.5, y: 0.5, turn: 4, edge: [-0.5, 0.82] },
-  { text: "Terms changed.", x: 0.52, y: 0.78, turn: -4, edge: [0.5, 0.58] },
-  { text: "Messages are Pro only.", x: -0.1, y: 1.12, turn: -2, edge: [0.08, 1.26] },
+}
+
+// The notices, in the order they come.
+export const NOTICES: (Band | Popup)[] = [
+  { kind: "band", look: "ad", text: "Now with ads." },
+  { kind: "band", look: "bar", text: "Pay to reach your own members.", action: "Upgrade" },
+  {
+    kind: "popup",
+    text: "Export removed.",
+    strikes: "Export",
+    x: -0.53,
+    y: 0.6,
+    edge: [-0.3, 1.34],
+  },
+  { kind: "popup", text: "Terms changed.", action: "Accept", x: 0.5, y: 0.5, edge: [0.62, -0.2] },
+  { kind: "band", look: "bar", text: "Messages are Pro only.", action: "Go Pro" },
 ];
+export const BANDS = NOTICES.filter((n): n is Band => n.kind === "band");
+export const POPUPS = NOTICES.filter((n): n is Popup => n.kind === "popup");
 
 // The fifth part: moving day. The group lifts off one host's plot and lands
 // on another's. The statement is set a line at a time, without its full
 // stops, which are drawn in the signal mustard. The hosts are made up, and so
 // is their .example domain, so no real host reads as the one being left.
 // While the group stands on the first host's plot, notices go up on it one
-// after the other, the way FriendCorp's go up on its box: why a group would
+// after the other, as FriendCorp's come up in its app: why a group would
 // want to leave. The group goes, and the notices stay. Not every host can
 // move a group yet, and the note says so.
 export const MOVE = {

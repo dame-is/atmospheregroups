@@ -26,8 +26,9 @@ import { hasSeen, markSeen } from "./seen";
 // (clouds.ts).
 //
 // The opening is one screen in two parts. First the groups are shut in
-// FriendCorp's box (Box.tsx), which FriendCorp makes worse while they're in
-// it, until the pressure bursts it (pressure.ts). Then the sky and the field
+// FriendCorp's box (Box.tsx), its app drawn as a window, which FriendCorp
+// makes worse while they're in it, until the pressure bursts it
+// (pressure.ts). Then the sky and the field
 // open out from the horizon and the groups rise out of where the box was, as
 // clouds. That plays on its own, once, and stays on the sky. Below it the
 // page scrolls like any other: the parts after the opening are sections in
@@ -57,8 +58,8 @@ import { hasSeen, markSeen } from "./seen";
 //
 // Most of its wording is borrowed. The two parts of the opening say what
 // Orbit's first two chapters say, and the statements and the doors are
-// Breakout's (its copy.ts). Its own are the small print and the notices
-// FriendCorp adds to the box, and the fifth part, where the group moves to
+// Breakout's (its copy.ts). Its own are the tabs, the small print and the
+// notices in FriendCorp's app, and the fifth part, where the group moves to
 // another host, as in Orbit's fourth chapter (copy.ts). All of it is a draft
 // for Dame to rewrite.
 
@@ -86,8 +87,8 @@ const DRIVE_KEY = "liftoff-opening";
 // What the groups are doing in each part, for screen readers. A draft, like
 // the rest.
 const FIGURES = [
-  "The groups are shut in FriendCorp's box with the word, out of sight. FriendCorp keeps making the box worse: more small print comes up in its floor and notices are stuck over it, faster each time. The word has less and less room, and the box swells.",
-  "The box has burst. The groups have risen out of it as clouds and float in the sky, each in its own color with its name under it.",
+  "The groups are shut in FriendCorp's app with the word, out of sight. The app is a window, and FriendCorp keeps making it worse: an ad and bars that sell upgrades come down over the word, notices pop up over it, and more small print comes up along the bottom, faster each time. The word has less and less room, and the window swells.",
+  "The window has burst. The groups have risen out of it as clouds and float in the sky, each in its own color with its name under it.",
 ] as const;
 
 // Whether the opening plays or is paused, with everything in the picture
@@ -243,8 +244,9 @@ export function Liftoff({ prompt }: { prompt: string }) {
       horizon = top + box.height;
       // Under the head.
       const skyTop = W > 560 ? 64 : 60;
-      // The frame stands out past the crate: the lid over it, and under it
-      // the word's descender and the floor. The words start UNDER px below.
+      // The window stands out past the crate: its top bar and its tabs over
+      // it, and under it the word's descender and the window's bottom. The
+      // words start UNDER px below.
       const UNDER = 62;
       const over = top - pressure.above - skyTop;
       opening.style.setProperty("--lift", `${Math.max(0, (over - UNDER) / 2).toFixed(1)}px`);
