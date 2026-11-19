@@ -20,8 +20,9 @@ import { CUTS } from "./pressure";
 // shown already out.
 //
 // Everything pressure.ts moves or measures is marked: with data-box what it
-// finds, with data-row each bar of the window's inside, and with data-side
-// what in a bar keeps to the start or the end of it as the side bows. What
+// finds, with data-row each bar of the window's inside, with data-side what
+// in a bar keeps to the start or the end of it as the side bows, and with
+// data-ad each ad space that pops in on an ad. What
 // a small box has no room for is marked data-roomy (copy.ts). The names
 // in the top bar and the word are Breakout's (its copy.ts). The rest of the
 // wording is Liftoff's (copy.ts).
@@ -74,10 +75,37 @@ export function Box() {
               data-look={band.look}
               data-roomy={band.roomy ? "" : undefined}
             >
-              <span data-side={band.look === "bar" ? "start" : undefined} data-fit="">
-                {band.text}
-              </span>
-              {band.action ? <b data-side="end">{band.action}</b> : null}
+              {band.look === "ad" ? (
+                <>
+                  <span className={s.label} data-side="start">
+                    {band.text}
+                  </span>
+                  {/* The ad spaces that pop in after it. Each is marked
+                      with its band and its place, for the script. */}
+                  <span className={s.ads} data-side="start" data-fit="">
+                    {Array.from(
+                      { length: band.spaces ?? 0 },
+                      (_, k) => `${BANDS.indexOf(band)} ${k}`,
+                    ).map((place) => (
+                      <span key={place} className={s.ad} data-ad={place}>
+                        <span className={s.mark}>Ad</span>
+                        <i />
+                      </span>
+                    ))}
+                  </span>
+                </>
+              ) : (
+                <>
+                  <span className={s.text} data-side="start" data-fit="">
+                    {band.text}
+                  </span>
+                  {band.action ? (
+                    <b className={s.action} data-side="end">
+                      {band.action}
+                    </b>
+                  ) : null}
+                </>
+              )}
             </p>
           ))}
         </div>

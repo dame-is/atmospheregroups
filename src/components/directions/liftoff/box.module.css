@@ -317,12 +317,12 @@
     "wght" 660;
 }
 
-.band span {
+.text {
   flex: 1 1 0;
   min-width: 0;
 }
 
-.band b,
+.action,
 .notice b {
   flex: none;
   padding: 0.3em 0.7em;
@@ -334,10 +334,15 @@
   white-space: nowrap;
 }
 
-/* An ad: a hatched strip, with what it says on a label. */
+/* An ad: a hatched strip, with what it says on a label at its start, the way
+   a bar's words are. Once it's down, ad spaces pop in after the label, one
+   after another (pressure.ts). */
 .band[data-look="ad"] {
+  --chip: calc(1.15em + 5px);
   min-height: var(--ad);
-  justify-content: center;
+  padding-block: 0;
+  justify-content: flex-start;
+  gap: 9px;
   background: repeating-linear-gradient(
     45deg,
     var(--ink) 0,
@@ -347,12 +352,62 @@
   );
 }
 
-.band[data-look="ad"] span {
+.label {
   flex: none;
-  padding: 3px 9px 4px;
+  padding: 2px 8px 3px;
   background: var(--paper);
   box-shadow: 0 0 0 1.5px var(--ink);
   white-space: nowrap;
+}
+
+/* As many as fit in the room the window has when the band comes down
+   (pressure.ts). The rest wrap onto a second row, out of sight. */
+.ads {
+  flex: 1 1 0;
+  min-width: 0;
+  height: calc(var(--chip) + 3px);
+  padding: 1.5px;
+  box-sizing: border-box;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 9px;
+  overflow: clip;
+}
+
+/* An ad space: an "Ad" mark and a bar for whatever it will sell, a different
+   length in each. Outlined like the label, as tall as it. */
+.ad {
+  flex: none;
+  height: var(--chip);
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 0 8px 0 4px;
+  background: var(--paper);
+  box-shadow: 0 0 0 1.5px var(--ink);
+  transform-origin: 30% 50%;
+}
+
+.mark {
+  padding: 2px 4px 3px;
+  background: var(--ink);
+  color: var(--paper);
+  font-size: 0.8em;
+  line-height: 1;
+}
+
+.ad i {
+  width: 2.6em;
+  height: 0.38em;
+  background: var(--ink-soft);
+}
+
+.ad:nth-child(3n + 2) i {
+  width: 3.6em;
+}
+
+.ad:nth-child(3n) i {
+  width: 1.9em;
 }
 
 /* The bar along the bottom comes up as small print is added to it: the
@@ -367,21 +422,18 @@
 
 /* New lines come in over the old ones, so the bar grows upward. The script
    sets how far, as the height of this. Where the bar shows only its newest
-   lines, it moves the oldest out under it, and the bands the same. */
+   lines, it moves the oldest out under it, and the bands the same. --lead
+   is a little room over the top line, which the script counts in with the
+   lines (pressure.ts). The lines still to come wait above the stack, so the
+   room is cut off its top, and none of them shows in it. */
 .more {
+  --lead: 4px;
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
   height: 0;
   overflow: clip;
-}
-
-/* A little room over the top line, which the script counts in with the
-   lines (pressure.ts). */
-.more::before {
-  content: "";
-  flex: none;
-  height: 4px;
+  clip-path: inset(var(--lead) 0 0);
 }
 
 /* Each line is set to the room the bar has when it comes up (pressure.ts),
@@ -412,6 +464,7 @@
 .box[data-burst] .bands,
 .box[data-burst] .more {
   overflow: visible;
+  clip-path: none;
 }
 
 .box[data-burst] .band {
@@ -422,10 +475,11 @@
   box-shadow: 0 0 0 1px var(--ink);
 }
 
+/* The ad keeps its label and its spaces as they were, and a piece of its
+   hatching after them. */
 .box[data-burst] .band[data-look="ad"] {
-  align-self: center;
-  min-width: 42%;
-  margin-left: 0;
+  gap: 9px;
+  padding-right: 2.4em;
 }
 
 .box[data-burst] .more p {
@@ -543,8 +597,25 @@
     font-size: 12px;
   }
 
-  .band b {
+  .action {
     display: none;
+  }
+
+  /* Ad spaces closer set, with shorter bars, so two fit beside the label. */
+  .ad {
+    padding: 0 6px 0 3px;
+  }
+
+  .ad i {
+    width: 1.6em;
+  }
+
+  .ad:nth-child(3n + 2) i {
+    width: 2.2em;
+  }
+
+  .ad:nth-child(3n) i {
+    width: 1.2em;
   }
 
   .floor {
