@@ -60,13 +60,114 @@
   }
 }
 
-.text {
-  padding: 16px 18px;
+/* The prompt and the button that unfolds it, on one sheet of the darker
+   paper. If it's folded up from far below, it comes back into view under
+   the head (and under the docs' menu on a phone), as a heading does. */
+.fold {
   background: var(--paper-2);
   border-top: 1px solid var(--line);
   border-bottom: 1px solid var(--line);
+  scroll-margin-top: calc(var(--head) + 64px);
+}
+
+/* Margins rather than padding, so that a folded height of so many lines is
+   that many lines of text. Folded, the last two lines fade into the paper. */
+.text {
+  margin: 16px 18px;
   font-size: 14.5px;
   line-height: 1.6;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
+}
+
+.text[data-folded] {
+  height: calc(var(--lines) * 1lh);
+  margin-bottom: 0;
+  overflow: hidden;
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 2lh), transparent);
+}
+
+/* Unfolding opens it out, where the browser can grow a height to fit its
+   text. Folding shuts it at once. */
+@media (prefers-reduced-motion: no-preference) {
+  .text:not([data-folded]) {
+    interpolate-size: allow-keywords;
+    transition: height 0.32s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+}
+
+/* The whole width of the sheet, so it's easy to hit. The chevron turns over
+   once it's open. */
+.more {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 46px;
+  margin: 0;
+  padding: 0 18px 0 14px;
+  border: 0;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 15px;
+  text-align: left;
+  cursor: pointer;
+  font-variation-settings:
+    "wdth" 100,
+    "wght" 600;
+  transition: background-color 0.2s ease;
+}
+
+.text[data-folded] + .more {
+  border-top-color: transparent;
+}
+
+.more > svg {
+  flex-shrink: 0;
+  color: var(--signal-deep);
+  transition: transform 0.2s ease;
+}
+
+.more[aria-expanded="true"] > svg {
+  transform: rotate(180deg);
+}
+
+@media (hover: hover) {
+  .more:hover {
+    background: color-mix(in oklab, var(--paper-2) 88%, var(--ink));
+  }
+}
+
+/* The site's focus ring, drawn inside the sheet rather than around it. */
+.fold .more:focus-visible {
+  outline-offset: -3px;
+}
+
+/* Without scripts nothing could unfold it, and on paper nothing can, so
+   there it's open from the start. */
+@media (scripting: none) {
+  .text[data-folded] {
+    height: auto;
+    margin-bottom: 16px;
+    mask-image: none;
+  }
+
+  .more {
+    display: none;
+  }
+}
+
+@media print {
+  .text[data-folded] {
+    height: auto;
+    margin-bottom: 16px;
+    mask-image: none;
+  }
+
+  .more {
+    display: none;
+  }
 }
