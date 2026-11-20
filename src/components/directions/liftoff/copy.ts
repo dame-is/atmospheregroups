@@ -88,11 +88,14 @@ export const POPUPS = NOTICES.filter((n): n is Popup => n.kind === "popup");
 // might show it that way. The groups are Orbit's, the ones whose clouds rise
 // out of the box in the opening (`group` is their place in its GROUPS), so
 // they're made up, and so are the apps. `looks` is how each is drawn, read
-// out for anyone who can't see it.
+// out for anyone who can't see it. The note follows the docs as they stand:
+// a group's data is in spaces under its own account (core concepts), but
+// what members write there is stored on their own servers (what travels),
+// so it says "its own spaces", not "its own account".
 export const ITSELF = {
   flat: "In FriendCorp's app, every group looks the same.",
-  loud: "Out here, each one looks like itself.",
-  note: "A group's name, picture and banner are its own. Every app that supports the standard reads the same profile, and can show the group in a way that suits it, like a race bib in a running app.",
+  loud: "Out here, each one can look like itself.",
+  note: "A group's members, roles, events and photos live in its own spaces on the open network, not inside one company's app. So a group can build on its own data: a site of its own, or an app made for the way it meets.",
   groups: [
     { key: "book", group: 0, place: "In a reading app", looks: "a book with a mustard cover" },
     {

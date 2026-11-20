@@ -49,7 +49,7 @@ const ROWS = ITSELF.groups.map((g) => ({ ...g, ...GROUPS[g.group] }));
 const squeeze = (name: string) => (name.length > 16 ? `${name.slice(0, 15).trimEnd()}…` : name);
 
 // What the picture shows, for anyone who can't see it.
-const SAYS = `The same six groups, shown twice. On one side, in FriendCorp's app, each is the same grey card with a grey picture and a View group button, and the longer names are cut short. On the other, out under open sky, each has a look of its own: ${ROWS.map(
+const SAYS = `The same six groups, shown twice. On one side, in FriendCorp's app, each is the same grey card with a grey picture and a View group button, and the longer names are cut short. On the other, out under open sky, each is drawn its own way: ${ROWS.map(
   (g) => `${g.name} as ${g.looks}, ${g.place.toLowerCase()}`,
 ).join("; ")}.`;
 
