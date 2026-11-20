@@ -7,6 +7,12 @@ import { DOC_PAGES, DOCS, findDoc } from "@/content/docs";
 import { DocsSearch } from "./DocsSearch";
 import s from "./docs.module.css";
 
+// How far in from the column's top and foot a link has to be to count as in
+// sight: past the fades there (docs.module.css, under "the side columns' own
+// scroll"), with a little to spare.
+const CLEAR_TOP = 48;
+const CLEAR_BOTTOM = 112;
+
 // The docs' contents, down the left on a wide screen. On a narrow one it
 // folds into a bar over the page that says where you are and opens the list.
 // The search box leads the list in both. Each part and page carries its
@@ -24,6 +30,30 @@ export function DocsNav() {
   // biome-ignore lint/correctness/useExhaustiveDependencies: runs on route change
   useEffect(() => {
     if (fold.current) fold.current.open = false;
+  }, [pathname]);
+
+  // The page you're on, in sight in the column. A page far down the list
+  // opens with the column scrolled to the top, so if its link is out of
+  // sight, or under the fade at either edge, the column brings it to the
+  // middle: at once when the page loads, smoothly when you move to another.
+  const nav = useRef<HTMLDivElement>(null);
+  const loaded = useRef(false);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: runs on route change
+  useEffect(() => {
+    const first = !loaded.current;
+    loaded.current = true;
+    const link = nav.current?.querySelector<HTMLElement>('a[aria-current="page"]');
+    const pane = nav.current?.closest("aside");
+    // On a narrow screen the list is in the fold, and the column doesn't scroll.
+    if (!link || !pane || !link.offsetParent || pane.scrollHeight <= pane.clientHeight) return;
+    const box = pane.getBoundingClientRect();
+    const at = link.getBoundingClientRect();
+    if (at.top >= box.top + CLEAR_TOP && at.bottom <= box.bottom - CLEAR_BOTTOM) return;
+    const still = first || window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    pane.scrollBy({
+      top: at.top + at.height / 2 - (box.top + box.height / 2),
+      behavior: still ? "instant" : "smooth",
+    });
   }, [pathname]);
 
   const list = (
@@ -52,7 +82,9 @@ export function DocsNav() {
 
   return (
     <>
-      <div className={s.nav}>{list}</div>
+      <div className={s.nav} ref={nav}>
+        {list}
+      </div>
       <details className={s.fold} ref={fold}>
         <summary>
           <span>

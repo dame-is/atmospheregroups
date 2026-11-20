@@ -2,12 +2,14 @@ import { Icon } from "@/components/Icon";
 import { agentPrompt, type PromptName } from "@/content/prompts";
 import s from "./agent-prompt.module.css";
 import { CopyPrompt } from "./CopyPrompt";
+import { PromptText } from "./PromptText";
 
-// One of the agent quick start's prompts, in full, for the quick start page
+// One of the agent quick start's prompts, for the quick start page
 // (/docs/quick-start/), where MDX writes it as <AgentPrompt name="makers" />:
 // what it has the agent do, a button that copies it, and the text itself, so
-// people can read what they paste. llms.txt writes the same text out as a
-// code block (src/lib/llms.ts).
+// people can read what they paste. The text starts folded to its first few
+// lines, with a button that shows the rest (PromptText.tsx). llms.txt writes
+// the same text out as a code block (src/lib/llms.ts).
 export function AgentPrompt({ name }: { name: PromptName }) {
   const p = agentPrompt(name);
   return (
@@ -29,9 +31,7 @@ export function AgentPrompt({ name }: { name: PromptName }) {
           Copy prompt
         </CopyPrompt>
       </div>
-      <div className={s.text} data-pagefind-ignore>
-        {p.text.trim()}
-      </div>
+      <PromptText text={p.text.trim()} />
     </div>
   );
 }
