@@ -206,7 +206,7 @@ export const CHAPTERS: {
   },
   {
     kicker: "Breakout",
-    title: "Owned and controlled by their people, not by their apps and platforms.",
+    title: "Owned by their people, not by their apps.",
     body: "With Atmospheric Groups, a group has its own account on an open network. Its data, membership, and roles are owned by the people in it.",
     scene: 2,
     big: true,
