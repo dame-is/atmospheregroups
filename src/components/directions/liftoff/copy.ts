@@ -1,13 +1,30 @@
 // What's written in FriendCorp's app, where the group is shut in Liftoff's
 // first part. The app is the box, drawn as a window (Box.tsx): its name and
-// the group's are Breakout's (its copy.ts), and the other tabs are here. It's
-// an ordinary app, with nothing in it but the group, which outgrows it
-// (pressure.ts). Then the wording of the fifth part, where the group moves to
-// another host. The rest of Liftoff's wording is Breakout's and Orbit's. All
-// of it is a draft for Dame to rewrite.
+// the group's are Breakout's (its copy.ts), and the rest is here. It's an
+// ordinary app with nothing wrong in it, and not much in it: tabs across its
+// top, and round the word a cover picture over it, somewhere to write under
+// it, the app's menu down the left and the page's actions down the right,
+// all of which the word crushes as it grows (pressure.ts). Then the wording
+// of the fifth part, where the group moves to another host. The rest of
+// Liftoff's wording is Breakout's and Orbit's. All of it is a draft for Dame
+// to rewrite.
 
-// The tabs beside the group's own, across the top of the window.
-export const TABS = ["Members", "Events"];
+export const APP = {
+  // The tabs across the top of the window, beside the group's own.
+  tabs: ["Members", "Events"],
+  // Down the left, the app's menu as icons, open on the group's page. Down
+  // the right, the page's actions as icons. Each is a glyph in Box.tsx.
+  menu: [
+    { glyph: "home" },
+    { glyph: "chat" },
+    { glyph: "people", on: true },
+    { glyph: "calendar" },
+  ],
+  actions: ["plus", "share", "bell"],
+  // Under the word: somewhere to write, and the button to post it.
+  write: "Write something",
+  post: "Post",
+};
 
 // The fifth part: moving day. The group lifts off one host's plot and lands
 // on another's. The statement is set a line at a time, without its full

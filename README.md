@@ -212,11 +212,32 @@ bigger cloud.
 First they're shut in the box with the word, out of sight. Liftoff's box is its own (`Box.tsx`,
 run by `pressure.ts`), and where Breakout's is opened, this one bursts. The box is FriendCorp's
 app drawn as a window: a top bar with the app's name, tabs with the group's own first, and
-nothing else. Nothing is done to the group in there. It's an ordinary app that's too small,
-and the group is what pushes, so the story holds up whatever a reader thinks of their own
-group's app. While the first part plays, the word shoves at the window, sooner and harder
-each time. Each shove pushes the sides out for a moment, and after it the word has put on
-weight and swelled a notch. Once it has filled the window it pushes the window out with it.
+the word filling the rest, nearly as big as it will be. It has a few plain things round it,
+mostly shapes: a cover picture over it, a place to write under it with a Post button, a
+column of the app's menu icons down the left and one of the page's actions down the right.
+Nothing is done to the group in there. It's an ordinary app that's too small, and the group
+is what pushes, so the story holds up whatever a reader thinks of their own group's app.
+
+The word starts as big as fits among what's round it, so it's held tight from the first
+frame. While the first part plays, it shoves, sooner and harder each time, and after each
+shove it's bigger, wider and heavier. It crushes what's on both sides of it at once, as much
+on each, the cover and the writing down and the two columns across, each down to a sliver
+against the window's side (`--crush`). Once it's at its full size it pushes the window out
+with it. Each shove pushes the sides out for a moment. Nothing leaves the window, and when it
+bursts, what it crushed is thrown off with the frame. Like the rest of the site, the app has
+no rounded corners. Its sizes are on the slide in `liftoff.module.css` (`--AW` and the rest),
+and what it says is in `liftoff/copy.ts` (`APP`). On a phone there's no column down the
+right. With reduced motion the still picture is the word well on in the squeeze, with what's
+round it crushed.
+
+Everything in the window bends with it but the word. The inside is drawn as a grid of tiles,
+each a copy of the whole inside cut to its square, and each square is mapped onto the shape
+the window has where it stands. A point between the word and a side moves by its share of
+the way out to that side: all of the side's bow at the side, none at the word. So what's
+between the word and a side stretches to fill the side as it bows, and the word is held tight
+all round. The top bar and the tabs are a row of their own and arch whole with the top. There
+are 8 by 5 tiles on a wide screen and 6 by 4 on a phone, as few as keep a curve within a
+pixel, since each is a copy to draw.
 The frame is one drawing, not four walls, so all four sides bow out together. In between, the
 pressure boils: the box rumbles, never the same way twice, and a side bulges here or there for
 a moment, more often and harder as the pressure builds. When the first part is over, the frame
@@ -270,7 +291,7 @@ and smaller in its own time, so a cloud has some depth to it.
 Most of Liftoff's wording is borrowed. Its first two parts say what Orbit's first two chapters
 say, and its statements and doors are Breakout's, so a line changed in `breakout/copy.ts` or
 `orbit/data.ts` changes here too. The names on the box are Breakout's as well (`BOX` in
-`breakout/copy.ts`). What Liftoff adds is the other tabs in FriendCorp's app, the fifth
+`breakout/copy.ts`). What Liftoff adds is what's written in FriendCorp's app, the fifth
 part's statement, hosts and note, and the
 wording of the section on apps under the doors, all in `liftoff/copy.ts` and all drafts. It
 also uses Breakout's frame and typeface, and Orbit's groups. On a phone each door has an
@@ -278,7 +299,7 @@ arrow in its corner in place of "Read more", with its line over its name. On a t
 that line is always showing, so the page measures whether each door has the room for it, and
 where one hasn't, both doors are down to their names. On a short phone the sentence under each
 statement gives way too, so the picture keeps its room. With reduced motion nothing plays by
-itself and nothing moves: the opening is the box at its fullest, the word filling it, until
+itself and nothing moves: the opening is the box well on in the squeeze, the word wedged in, until
 Next shows the group out, and each part after it is shown played and
 still. Without scripts the opening shows the group already out, and the parts after it their
 type, without the clouds.

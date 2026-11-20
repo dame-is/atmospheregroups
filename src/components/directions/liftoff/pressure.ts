@@ -1,20 +1,26 @@
 // Liftoff's box: how the pressure builds in it, and how it bursts.
 //
 // The box is FriendCorp's app, drawn as a window, and the group is shut in
-// it. Nothing is done to it from outside: the group is what pushes. It
+// it, as the word, nearly as big as it will be and as big as fits. It has
+// something on every side of it: a cover picture over it, somewhere to write
+// under it, the app's menu down the left and the page's actions down the
+// right. Nothing is done to it from outside: the group is what pushes. It
 // shoves, each time sooner after the last and harder, and after each shove
-// it has put on weight and swelled a notch. At first it has the room: the
-// window is wider than the word. Once the word has filled it, the word
-// pushes it out, and the window's outline bows, all four sides a little
-// further each time. What's in the window bends with it: its bars arch to
-// the top and the bottom, and what's written in them keeps to its sides. In
+// it's bigger, wider and heavier. There's no room for that, so it crushes
+// what's on both sides of it at once, as much on each, the cover and the
+// writing down and the menu and the actions across, each down to a sliver
+// against the window's side. Nothing leaves the window. Once the word is at
+// its full size, it pushes the window out, and the window's outline bows,
+// all four sides a little further each time. Everything in the window bends
+// with it, but the word: what's between the word and a side stretches to
+// fill the side as it bows, so the word is held tight all round. In
 // between, the pressure boils in it: the box rumbles, and a side bulges here
 // and there, quick to come and go, more often and harder as the pressure
 // builds. When the story moves on it cracks like a screen, holds dead still
 // for an instant, and bursts: its outline in pieces, and the two halves of
-// its top bar and its tabs each thrown as a piece of their own. Color opens
-// out from the horizon in the same moment, and the clouds rise out of it
-// (clouds.ts).
+// its top bar, its toolbar and what the heading crushed each thrown as a
+// piece of their own. Color opens out from the horizon in the same moment,
+// and the clouds rise out of it (clouds.ts).
 //
 // Everything here is worked out from one clock, so the page can run it
 // forward, hold it, wind it back, or start it just after the burst for a
@@ -73,6 +79,8 @@ const GONE = BURST + 720;
 // the squeeze when the story is moved on early, and back through the burst
 // and the squeeze when the story goes back to the start.
 const RUSH = 10;
+// With reduced motion, how far into the squeeze the still picture of the box is.
+const STILL = 0.72;
 const REWIND = 3;
 const UNSQUEEZE = 14;
 
@@ -136,10 +144,61 @@ const FLAT = 0.55;
 // to fill the sides where they bow. More than any side ever bows.
 const REACH = 56;
 
-// How many upright strips the window's inside is bent in. Each is straight,
-// so the curve is as many short lines. At this many they're under a tenth of
-// a pixel off it.
-const STRIPS = 16;
+// How many tiles across and down the window's inside is bent in, on a wide
+// screen and on a phone. Each tile keeps its edges straight, so a curve is
+// as many short lines. At this many they're under a pixel off it however far
+// the sides bow. Each tile is a copy of the whole inside to draw, so there
+// are as few as that allows, and fewer on a phone, where the window bows
+// less.
+const GRID = { wide: [8, 5], small: [6, 4] } as const;
+
+// Two things on either side of something growing between them, `need` too
+// many for the room they're in. Each gives up as much as the other, down to
+// its least, and once one is at its least the other gives up the rest. What
+// neither can give up comes back as the third.
+function squeeze(
+  a0: number,
+  b0: number,
+  aMin: number,
+  bMin: number,
+  need: number,
+): [number, number, number] {
+  if (need <= 0) return [a0, b0, 0];
+  let a = a0 - need / 2;
+  let b = b0 - need / 2;
+  if (a < aMin) {
+    b -= aMin - a;
+    a = aMin;
+  }
+  if (b < bMin) {
+    a = Math.max(aMin, a - (bMin - b));
+    b = bMin;
+  }
+  return [a, b, need - (a0 - a) - (b0 - b)];
+}
+
+// A rectangle `w` by `h` mapped onto the four corners of `q` (top left, top
+// right, bottom right, bottom left, from its own top left), as a transform:
+// the one that takes a square to any four-sided shape, scaled to the
+// rectangle.
+function toQuad(w: number, h: number, q: Point[]) {
+  const [[x0, y0], [x1, y1], [x2, y2], [x3, y3]] = q;
+  const dx1 = x1 - x2;
+  const dx2 = x3 - x2;
+  const dx3 = x0 - x1 + x2 - x3;
+  const dy1 = y1 - y2;
+  const dy2 = y3 - y2;
+  const dy3 = y0 - y1 + y2 - y3;
+  const den = dx1 * dy2 - dx2 * dy1 || 1e-9;
+  const g = (dx3 * dy2 - dx2 * dy3) / den;
+  const k = (dx1 * dy3 - dx3 * dy1) / den;
+  const a = x1 - x0 + g * x1;
+  const b = x3 - x0 + k * x3;
+  const d = y1 - y0 + g * y1;
+  const e = y3 - y0 + k * y3;
+  const f = (v: number) => v.toFixed(6);
+  return `matrix3d(${f(a / w)},${f(d / w)},0,${f(g / w)},${f(b / h)},${f(e / h)},0,${f(k / h)},0,0,1,0,${x0.toFixed(2)},${y0.toFixed(2)},0,1)`;
+}
 
 // Each side of an edge is a curve from corner to corner, pulled out at its
 // middle, or some way along from it where it leans. The top and the bottom
@@ -263,6 +322,11 @@ export class Pressure {
   private chrome: HTMLElement;
   private warp: HTMLElement;
   private tabs: HTMLElement;
+  private gauge: HTMLElement;
+  private side: HTMLElement | null;
+  private rail: HTMLElement | null;
+  private cover: HTMLElement | null;
+  private write: HTMLElement | null;
   private pane: SVGPathElement;
   private rim: SVGPathElement;
   private cracks: SVGPathElement[];
@@ -274,21 +338,23 @@ export class Pressure {
   private at = 0;
   private over = 0;
   private back = false;
-  // How far the word had swollen when the story moved on.
+  // How far the word had swollen, and how big it had grown, when the story
+  // moved on.
   private from = 0;
+  private fromK = 1;
   private drawn = "";
   private written = new Map<string, string>();
   private scale = 1;
   // The outline the window's inside was last cut to.
   private cut = "";
-  // The strips the inside is bent in: where each begins, across from the
-  // middle of the box, how wide and how high they are, and how each was last
-  // leaned.
-  private strips: HTMLElement[] = [];
-  private edges: number[] = [];
-  private stripWide = 1;
-  private stripHigh = 1;
-  private leaned: string[] = [];
+  // The tiles the inside is bent in: where their edges are, across from the
+  // middle of the box and down from the top of the word, how big each is,
+  // and each tile, with where it is in the grid and what it was last mapped
+  // onto.
+  private tiles: { el: HTMLElement; i: number; j: number; was: string }[] = [];
+  private cols: number[] = [];
+  private rows: number[] = [];
+  private tileW = 1;
   // What the script moves in the window's inside, by name: in the real one
   // and in every copy. And what it last set on each.
   private parts = new Map<string, HTMLElement[]>();
@@ -304,10 +370,25 @@ export class Pressure {
   private B = 24;
   private P = 6;
   private PT = 20;
-  private PX = 60;
   private dsc = 0;
-  // How wide the word is at rest, and at the moment the box bursts.
+  // The app: how wide it is inside at rest, how wide its menu and the
+  // actions down its right are (none on a phone), and the room between what's
+  // round the word and the word at rest. How thin what the word crushes gets,
+  // and how tall the cover picture and the place to write are uncrushed. How
+  // wide the word is laid out at rest, and how big it starts beside its full
+  // size: as big as fits among what's round it.
+  private AW = 600;
+  private SW = 150;
+  private RW = 0;
+  private GAP = 20;
+  private crush = 4;
+  private TH = 1;
+  private CH = 1;
   private rest = 1;
+  private k0 = 0.75;
+  // Where the word is drawn now, in the box, as the bending holds it still.
+  private held = { l: 0, r: 0, t: 0, b: 0 };
+  // How wide the word is at the moment the box bursts.
   private hold = 1;
   // The outline as it is when it bursts, in pieces.
   private broken: Shard[] = [];
@@ -318,7 +399,7 @@ export class Pressure {
   /** Whether the box has burst and the clouds are out. */
   released = false;
 
-  /** How far the window stands over the top of the word: its top bar, its tabs and the room under them. */
+  /** How far the window stands over the top of the word: its top bar, its toolbar and the room under them. */
   get above() {
     return this.L + this.B + this.PT;
   }
@@ -345,6 +426,12 @@ export class Pressure {
     this.chrome = one("chrome");
     this.warp = one("warp");
     this.tabs = one("tabs");
+    this.gauge = one("gauge");
+    const part = (name: string) => host.querySelector<HTMLElement>(`[data-part="${name}"]`);
+    this.side = part("side");
+    this.rail = part("rail");
+    this.cover = part("cover");
+    this.write = part("write");
     this.pane = one("pane");
     this.rim = one("rim");
     this.cracks = all("crack");
@@ -363,12 +450,18 @@ export class Pressure {
     this.T = Number.parseFloat(size.width) || 0;
     this.L = Number.parseFloat(size.height) || 0;
     this.B = Number.parseFloat(size.paddingTop) || 0;
-    this.PX = Number.parseFloat(size.paddingLeft) || 0;
     this.P = Number.parseFloat(size.marginLeft) || 0;
     this.PT = Number.parseFloat(size.marginTop) || 0;
     this.dsc = Number.parseFloat(size.paddingBottom) || 0;
-    // The window is as wide as the word at rest and the room at its sides,
-    // until the word has filled it. The box's styles go by the same width.
+    const app = getComputedStyle(this.gauge);
+    this.AW = Number.parseFloat(app.width) || 0;
+    this.SW = Number.parseFloat(app.height) || 0;
+    this.GAP = Number.parseFloat(app.paddingLeft) || 0;
+    this.crush = Number.parseFloat(app.marginLeft) || 0;
+    const rail = this.rail?.offsetWidth ?? 0;
+    this.RW = rail > 0 ? rail - this.T : 0;
+    this.TH = this.cover?.offsetHeight || 1;
+    this.CH = this.write?.offsetHeight || 1;
     this.rest = this.posed(
       [
         ["--stretch", "0"],
@@ -376,7 +469,11 @@ export class Pressure {
       ],
       () => this.word.offsetWidth,
     );
-    this.host.style.setProperty("--rest", `${this.rest}px`);
+    // As big as fits among what's round it, across and down, with the room
+    // between.
+    const down = (this.PT + this.P - this.TH - this.CH - 2 * this.GAP) / (this.cap + this.dsc) + 1;
+    const across = (this.AW - this.SW - this.RW - 2 * this.GAP) / this.rest;
+    this.k0 = clamp(Math.min(down, across), 0.3, 1);
     // The word as it is at the burst, at its fullest.
     this.hold = this.posed(
       [
@@ -390,52 +487,62 @@ export class Pressure {
     this.drawn = "";
   }
 
-  // The copies of the window's inside that bend. The inside is all upright
-  // bars, and a bar can't be bent. So it's shown as upright strips side by
-  // side, each a window onto a copy of its own, and each strip is leaned to
-  // the curve where it stands (lean). They reach across the window at its
-  // fullest and as far past it as its bars do. Made again whenever the box
-  // is measured, so the copies have what the measuring set.
+  // The copies of the window's inside that bend. The inside is laid out
+  // square, and nothing laid out can bend. So it's shown as a grid of tiles,
+  // each a window onto a copy of its own, and each tile is mapped onto the
+  // shape the window has where it stands (mesh). They reach across the
+  // window at its fullest and as far past it as its bars do, and down from
+  // the top of its top bar to the bottom of its outline. Made again whenever
+  // the box is measured, so the copies have what the measuring set.
   private copy() {
-    const half = Math.max(this.rest + 2 * this.PX, this.hold + 2 * this.P) / 2 + this.T + REACH;
+    const [COLS, ROWS] = this.small ? GRID.small : GRID.wide;
+    const half = this.fullest / 2 + this.T + REACH;
     const top = -Math.round(this.PT + this.B + this.L);
-    this.stripWide = Math.ceil((2 * half) / STRIPS);
-    this.stripHigh = this.cap + this.P + this.dsc + this.T - top;
-    const first = -Math.round((this.stripWide * STRIPS) / 2);
-    this.edges = [];
-    for (let i = 0; i <= STRIPS; i++) this.edges.push(first + i * this.stripWide);
-    this.strips = [];
-    this.leaned = [];
+    this.tileW = Math.ceil((2 * half) / COLS);
+    // The top bar and the tabs are a row of their own, so they arch whole,
+    // and the rest of the rows share the page under them.
+    const page = -this.PT;
+    const high = (this.cap + this.P + this.dsc + this.T - page) / (ROWS - 1);
+    const first = -Math.round((this.tileW * COLS) / 2);
+    this.cols = [];
+    for (let i = 0; i <= COLS; i++) this.cols.push(first + i * this.tileW);
+    this.rows = [top];
+    for (let j = 0; j < ROWS; j++) this.rows.push(page + j * high);
+    this.tiles = [];
     this.cut = "";
     this.parts.clear();
     this.styled.clear();
     this.gather(this.chrome);
     this.warp.replaceChildren();
-    for (let i = 0; i < STRIPS; i++) {
-      const strip = document.createElement("div");
-      // A pixel over the next one, so no gap shows between them.
-      strip.style.cssText = `left:${this.edges[i]}px;top:${top}px;width:${this.stripWide + 1}px;height:${n1(this.stripHigh)}px`;
-      // The copy hangs where the real one does: from the middle of the top
-      // of the word, and as high as the word.
-      const hang = document.createElement("div");
-      hang.style.cssText = `left:${-this.edges[i]}px;top:${-top}px;height:${this.cap}px`;
-      const inside = this.chrome.cloneNode(true) as HTMLElement;
-      // Only the real one is the script's to find and to throw.
-      for (const el of [inside, ...inside.querySelectorAll<HTMLElement>("*")]) {
-        el.removeAttribute("data-box");
-        el.style.transform = "";
-        el.style.opacity = "";
+    for (let j = 0; j < ROWS; j++) {
+      for (let i = 0; i < COLS; i++) {
+        const tile = document.createElement("div");
+        // A pixel over the next ones, so no seam shows between them.
+        const tall = this.rows[j + 1] - this.rows[j];
+        tile.style.cssText = `left:${this.cols[i]}px;top:${n1(this.rows[j])}px;width:${this.tileW + 1}px;height:${n1(tall + 1)}px`;
+        // The copy hangs where the real one does: from the middle of the top
+        // of the word, and as high as the word.
+        const hang = document.createElement("div");
+        hang.style.cssText = `left:${-this.cols[i]}px;top:${n1(-this.rows[j])}px;height:${this.cap}px`;
+        const inside = this.chrome.cloneNode(true) as HTMLElement;
+        // Only the real one is the script's to find and to throw.
+        for (const el of [inside, ...inside.querySelectorAll<HTMLElement>("*")]) {
+          el.removeAttribute("data-box");
+          el.style.transform = "";
+          el.style.opacity = "";
+        }
+        this.gather(inside);
+        hang.append(inside);
+        tile.append(hang);
+        this.warp.append(tile);
+        this.tiles.push({ el: tile, i, j, was: "" });
       }
-      this.gather(inside);
-      hang.append(inside);
-      strip.append(hang);
-      this.warp.append(strip);
-      this.strips.push(strip);
     }
   }
 
   // What the script moves in one of the window's insides, the real one or a
-  // copy: in each bar what keeps to its start or its end.
+  // copy: in each bar what keeps to its start or its end, and the menu and
+  // what's on the page.
   private gather(inside: HTMLElement) {
     const add = (name: string, el: Element | null | undefined) => {
       if (!(el instanceof HTMLElement)) return;
@@ -446,10 +553,13 @@ export class Pressure {
     for (const el of inside.querySelectorAll<HTMLElement>("[data-side]")) {
       add(`${el.dataset.side} ${el.closest<HTMLElement>("[data-row]")?.dataset.row}`, el);
     }
+    for (const el of inside.querySelectorAll<HTMLElement>("[data-part]")) {
+      if (el.dataset.part) add(el.dataset.part, el);
+    }
   }
 
   // Sets one thing on every part of that name, if it has changed.
-  private set(name: string, what: "translate", to: string) {
+  private set(name: string, what: "translate" | "width" | "scale", to: string) {
     const key = `${name} ${what}`;
     if (this.styled.get(key) === to) return;
     this.styled.set(key, to);
@@ -504,8 +614,9 @@ export class Pressure {
   step(dt: number, opened: boolean, held: boolean) {
     const shut = this.opts.shut;
     if (this.opts.reduced) {
-      // Nothing moves: the box at its worst, or the group out of it.
-      this.at = opened ? shut + END : shut;
+      // Nothing moves: the box well on in the squeeze, with the word wedged
+      // in and what's round it crushed, or the group out of it.
+      this.at = opened ? shut + END : shut * STILL;
       this.over = 0;
     } else if (!held) {
       if (opened) {
@@ -572,12 +683,25 @@ export class Pressure {
   // How far the word has swollen under the pressure: a notch more with each
   // shove, and held there.
   private swell(press: number) {
-    return 0.13 * press ** 1.4 * this.gain;
+    return 0.2 * press ** 1.6 * this.gain;
   }
 
   // How far the word has pushed out in the last surge, at its fullest.
   private full() {
-    return 0.3 * this.gain;
+    return 0.34 * this.gain;
+  }
+
+  // How big the word has grown beside its full size: from as big as fits at
+  // rest, a notch with each shove, to its full size by the time most of the
+  // pressure has built.
+  private grown(press: number) {
+    return lerp(this.k0, 1, clamp(press / 0.85) ** 1.6);
+  }
+
+  // How wide the window is inside at its fullest: the app at rest, or the
+  // word at the burst with what it crushed at its sides.
+  private get fullest() {
+    return Math.max(this.AW, this.hold + 2 * this.crush);
   }
 
   // How far the window's sides bow out: more as the pressure builds, and
@@ -643,6 +767,8 @@ export class Pressure {
     let boiling = 1;
     // How hard the group is shoving, while the box is shut.
     let force = 0;
+    // How big the word is drawn beside its full size.
+    let k = 1;
     const ms = this.at + this.over;
 
     if (tau <= 0) {
@@ -651,8 +777,15 @@ export class Pressure {
       // at its fullest it goes on boiling.
       const boil = still ? 0 : this.boil(ms, 4, press);
       force = still ? 0 : this.shoving(t);
-      stretch = still ? 0 : this.swell(press) + (0.03 * press * boil + 0.07 * force) * this.gain;
+      stretch = still
+        ? this.swell(press)
+        : this.swell(press) + (0.03 * press * boil + 0.07 * force) * this.gain;
+      // The word grows a notch with each shove, and further for as long as
+      // the shove lasts.
+      const kRest = this.grown(press);
+      k = Math.min(1, kRest + 0.07 * force * (1 - kRest) + 0.012 * force);
       this.from = stretch;
+      this.fromK = k;
       if (!still) [shake, jolt, tilt] = this.rumble(ms, press, boil);
     } else {
       // One last surge, an instant held dead still at its fullest, and then
@@ -661,6 +794,7 @@ export class Pressure {
       if (tau < STOP) stretch = lerp(this.from, full, easeOut(span(tau, 0, STOP)));
       else if (tau < BURST) stretch = full;
       else stretch = lerp(full, 1, outExpo(span(tau, BURST, 900)));
+      k = lerp(this.fromK, 1, easeOut(span(tau, 0, STOP)));
       boiling = 1 - easeOut(span(tau, 0, STOP));
       if (tau < STOP) [shake, jolt, tilt] = this.rumble(ms, 1, 1 + span(tau, 0, 200));
       // The picture takes the knock, and the word runs a little over and settles.
@@ -681,10 +815,10 @@ export class Pressure {
     this.sky = open;
     this.released = tau >= RELEASE;
 
-    // The word's own.
+    // The word's own, and how far it has grown, 0 to 1.
+    const grow = clamp((k - this.k0) / (1 - this.k0));
     this.put("--stretch", stretch, this.word);
     this.put("--press", press, this.word);
-    this.put("--pop", pop, this.word);
     this.put("--light", light, this.word);
     // The whole box, rumbling and knocked.
     this.put("translate", `${shake.toFixed(2)}px ${jolt.toFixed(2)}px`, this.box);
@@ -713,26 +847,82 @@ export class Pressure {
     const bows = boils.map((b) => bow + (1.5 + 6 * press) * this.big * b);
     const lean = boils.map((b, k) => clamp(3 * b) * noise(ms / 380, 40 + k));
 
-    // The outline, for the word as wide as it is, and how far each of its
-    // sides has bowed.
+    // The app, laid out round the word as big as it is. Across, from the
+    // window's left side: the menu, some room, the word, some room and the
+    // actions. Down, from under the tabs: the cover picture, some room, the
+    // word, some room and the place to write. The room is less as the word
+    // grows, and none by its full size. While it all fits, the word stands in
+    // the middle of what room there is, and the window is as wide as the app
+    // at rest. When it doesn't, the word crushes what's on both sides of it
+    // at once, as much on each, each down to a sliver, and only then pushes
+    // the window out. `wide` is how wide the word is laid out, and it's drawn
+    // `k` of that.
+    const { P, PT } = this;
+    const crush = this.crush;
     const wide = burst ? this.hold : this.word.offsetWidth;
-    const g = this.shape(wide, bows, lean);
-    const [, right, , left] = sides(g);
+    const room = lerp(this.GAP, 0, grow ** 2);
+    const across = this.SW + this.RW + 2 * room + k * wide - this.AW;
+    const [menu, rail, over] = squeeze(this.SW, this.RW, crush, this.RW > 0 ? crush : 0, across);
+    const inner = burst ? this.fullest : this.AW + over;
+    const left0 = wide / 2 - inner / 2;
+    // Down: by its full size, the word stands where it was laid out, so the
+    // room over it is what's left over the word, and under it what's left
+    // under the p.
+    const page = -PT;
+    const floor = this.cap + P + this.dsc;
+    const tall = k * (this.cap + this.dsc);
+    const above = lerp(this.GAP, PT - crush, grow ** 2);
+    const below = lerp(this.GAP, P - crush, grow ** 2);
+    const down = this.TH + above + tall + below + this.CH - (floor - page);
+    const [top, bottom] = squeeze(this.TH, this.CH, crush, crush, down);
+    // Where the word goes: in the middle of what room there's left. Once
+    // it's out, where it was laid out, running a little over its size as it
+    // lands.
+    const hx = burst ? 0 : left0 + menu + room + Math.max(0, -across) / 2;
+    const hy = burst ? 0 : page + top + above + Math.max(0, -down) / 2;
+    this.put("--wx", `${(hx + (k * wide * (1 - pop)) / 2).toFixed(2)}px`, this.word);
+    this.put("--wy", `${hy.toFixed(2)}px`, this.word);
+    this.put("--wk", (k * pop).toFixed(4), this.word);
+    this.held = { l: hx, r: hx + k * wide, t: hy, b: hy + k * this.cap };
 
-    // What's written in each bar keeps to the window's sides. They're in
-    // from the bars' ends by as much as the window is short of its fullest,
-    // and out again by as much as they bow at the bar's height.
-    const { P, PT, PX, B, L } = this;
-    const fullest = Math.max(this.rest + 2 * PX, this.hold + 2 * P) / 2;
-    const tuck = burst ? 0 : fullest - Math.max(this.rest + 2 * PX, wide + 2 * P) / 2;
-    for (const [name, y] of [
-      ["lid", -(PT + B + L / 2)],
-      ["tabs", -(PT + B / 2)],
-    ] as const) {
+    // The outline, for the window as wide as it is, and how far each of its
+    // sides has bowed.
+    const g = this.shape(wide, inner, bows, lean);
+
+    // What's written in each bar keeps to the window's sides, which are in
+    // from the bars' ends by as much as the window is short of its fullest.
+    // Where the sides bow, the bending takes it out with them (mesh).
+    const tuck = burst ? 0 : (this.fullest - inner) / 2;
+    for (const name of ["lid", "tabs"]) {
       // To the half pixel, so a side that's barely stirring moves nothing.
       const half = (v: number) => `${burst ? 0 : Math.round(v * 2) / 2}px`;
-      this.set(`start ${name}`, "translate", half(tuck + bowAt(left, 1, y)));
-      this.set(`end ${name}`, "translate", half(bowAt(right, 1, y) - tuck));
+      this.set(`start ${name}`, "translate", half(tuck));
+      this.set(`end ${name}`, "translate", half(-tuck));
+    }
+
+    if (!burst) {
+      // From the middle of the box, as the copies are placed.
+      const px = (v: number) => `${Math.round(v * 2) / 2}px`;
+      const mid = wide / 2;
+      const under = this.T;
+      // The menu against the left side and the actions against the right,
+      // each squeezed across to the width it has.
+      this.set("side", "translate", `${px(left0 - under - mid)} 0px`);
+      this.set("side", "scale", `${((menu + under) / (this.SW + under)).toFixed(4)} 1`);
+      if (this.RW > 0) {
+        this.set("rail", "translate", `${px(left0 + inner - this.RW - mid)} 0px`);
+        this.set("rail", "scale", `${((rail + under) / (this.RW + under)).toFixed(4)} 1`);
+      }
+      // The cover picture under the tabs and the place to write along the
+      // bottom, as wide as the page between the menu and the actions, each
+      // squeezed down to the height it has.
+      const span = px(inner - menu - rail);
+      this.set("cover", "translate", `${px(left0 + menu - mid)} ${px(page)}`);
+      this.set("cover", "width", span);
+      this.set("cover", "scale", `1 ${(top / this.TH).toFixed(4)}`);
+      this.set("write", "translate", `${px(left0 + menu - mid)} ${px(floor - bottom)}`);
+      this.set("write", "width", span);
+      this.set("write", "scale", `1 ${(bottom / this.CH).toFixed(4)}`);
     }
 
     this.drawParts(tau, shed, burst);
@@ -755,8 +945,9 @@ export class Pressure {
     };
   }
 
-  // What's in the window's bars. When the box bursts each is thrown as a
-  // piece of its own: each half of the top bar, and the tabs.
+  // What's in the window. When the box bursts each is thrown as a piece of
+  // its own: each half of the top bar, the toolbar, and what the word
+  // crushed.
   private drawParts(tau: number, shed: number, burst: boolean) {
     // `lean` and `up` are how a piece stood when the window burst, where
     // that wasn't level: it leaves from there.
@@ -775,22 +966,28 @@ export class Pressure {
     // The top bar was arched when the window burst, so each half of it
     // leaves tipped up toward the middle, as it stood.
     const arch = this.opts.reduced ? 0 : FLAT * this.bow(1, this.full());
-    const run = Math.max(this.rest + 2 * this.PX, this.hold + 2 * this.P) / 2 + this.T;
+    const run = this.fullest / 2 + this.T;
     const tip = (Math.atan2(arch, run) * 180) / Math.PI;
     this.halves.forEach((el, k) => {
       const right = k % 2 === 1;
       fling(el, right ? 0.75 : -0.75, -0.66, right ? 34 : -42, right ? tip : -tip, arch / 2);
     });
     fling(this.tabs, 0.12, -1, 9);
+    // What the word crushed goes too: the menu off to the left, the actions
+    // off to the right, the cover picture up and the place to write down
+    // under the word.
+    if (this.side) fling(this.side, -1, -0.15, -24);
+    if (this.rail) fling(this.rail, 1, -0.15, 24);
+    if (this.cover) fling(this.cover, -0.1, -1, -8);
+    if (this.write) fling(this.write, 0.15, 0.9, 7);
   }
 
-  // The window's outline, for a word so wide. While the word has room in the
-  // window, that's the window at rest. After that it's as wide as the word
-  // has pushed it. `bows` is how far each side bows, and `lean` where along
-  // the side its bulge is.
-  private shape(wide: number, bows = [0, 0, 0, 0], lean = [0, 0, 0, 0]): Edge {
-    const { T, L, B, P, PT, PX, dsc, cap } = this;
-    const half = Math.max(this.rest + 2 * PX, wide + 2 * P) / 2 + T;
+  // The window's outline, `inner` wide inside, round a word laid out `wide`
+  // wide. `bows` is how far each side bows, and `lean` where along the side
+  // its bulge is.
+  private shape(wide: number, inner: number, bows = [0, 0, 0, 0], lean = [0, 0, 0, 0]): Edge {
+    const { T, L, B, P, PT, dsc, cap } = this;
+    const half = inner / 2 + T;
     return {
       x0: wide / 2 - half,
       x1: wide / 2 + half,
@@ -826,7 +1023,7 @@ export class Pressure {
   // which way is out, how far it's thrown and how it spins.
   private breakUp() {
     const bow = this.opts.reduced ? 0 : this.bow(1, this.full());
-    const g = this.shape(this.hold, [bow, bow, bow, bow]);
+    const g = this.shape(this.hold, this.fullest, [bow, bow, bow, bow]);
     const mx = (g.x0 + g.x1) / 2;
     const my = (g.y0 + g.y1) / 2;
     this.burstPane = loop(g);
@@ -871,40 +1068,57 @@ export class Pressure {
     this.warp.style.clipPath = d ? `path("${d}")` : "none";
   }
 
-  // The inside, bent to the outline. Each strip's top is leaned to the
-  // top's curve and its bottom to the bottom's, each end of it by as much as
-  // the curve is out there, and what's between is spread evenly. So a bar
-  // near the top arches nearly as much as the top does, one near the bottom
-  // sags with the bottom, and the word, which doesn't bend, has pushed them
-  // apart in the middle.
-  private lean(g: Edge, wide: number) {
-    const [top, , bottom] = sides(g);
-    const w = this.stripWide;
-    const h = this.stripHigh;
-    let up = 0;
-    let down = 0;
-    for (let i = 0; i <= STRIPS; i++) {
-      const x = wide / 2 + this.edges[i];
-      const upNext = -bowAt(top, 0, x);
-      const downNext = bowAt(bottom, 0, x);
-      if (i > 0) {
-        // The strip's corners go to these four places. Its sides stay
-        // upright, so it's the one kind of leaning that takes a box to that:
-        // taller at one side than the other.
-        const tall = h + up + down;
-        const tallNext = h + upNext + downNext;
-        const k = (tall - tallNext) / tallNext;
-        const flat = !up && !down && !upNext && !downNext;
-        const to = flat
-          ? "none"
-          : `matrix3d(${(1 + k).toFixed(6)},${((up - upNext - k * upNext) / w).toFixed(6)},0,${(k / w).toFixed(7)},0,${(tall / h).toFixed(6)},0,0,0,0,1,0,0,${(-up).toFixed(2)},0,1)`;
-        if (this.leaned[i - 1] !== to) {
-          this.leaned[i - 1] = to;
-          this.strips[i - 1].style.transform = to;
-        }
-      }
-      up = upNext;
-      down = downNext;
+  // The inside, bent to the outline, round the word, which doesn't bend.
+  // Every point in it moves as the window's side beyond it has moved, by its
+  // share of the way from the word out to that side: all of it at the side,
+  // none at the word. Across, between the word and the left or the right
+  // side, as that side bulges at its height. Down, between the word and the
+  // top or the bottom, as that arches or sags over it, except that the top
+  // bar and the tabs arch whole with the top, and what's between them and
+  // the word takes up the rest. So what's between the word and a side
+  // stretches to fill the side as it bows, and nothing comes away from the
+  // word. Each tile's corners go where that puts them, and the
+  // tile is mapped onto them.
+  private mesh(g: Edge, wide: number) {
+    const [top, right, bottom, left] = sides(g);
+    const { l, r, t, b } = this.held;
+    const share = (v: number, from: number, to: number) => clamp((v - from) / (to - from || 1));
+    const at = (x: number, y: number): Point => {
+      // The top bar and the tabs only arch: they don't lean with the sides.
+      let dx = 0;
+      if (y <= -this.PT) dx = 0;
+      else if (x < l) dx = bowAt(left, 1, y) * share(x, l, g.x0);
+      else if (x > r) dx = bowAt(right, 1, y) * share(x, r, g.x1);
+      let dy = 0;
+      if (y < t) dy = bowAt(top, 0, x) * share(y, t, -this.PT);
+      else if (y > b) dy = bowAt(bottom, 0, x) * share(y, b, g.y1);
+      return [x + dx, y + dy];
+    };
+    const mid = wide / 2;
+    const grid = this.rows.map((y) => this.cols.map((x) => at(mid + x, y)));
+    const w = this.tileW;
+    for (const tile of this.tiles) {
+      const { i, j } = tile;
+      const x0 = mid + this.cols[i];
+      const y0 = this.rows[j];
+      const h = this.rows[j + 1] - y0;
+      const q = [grid[j][i], grid[j][i + 1], grid[j + 1][i + 1], grid[j + 1][i]].map(
+        ([x, y]): Point => [x - x0, y - y0],
+      );
+      const flat =
+        Math.abs(q[0][0]) +
+          Math.abs(q[0][1]) +
+          Math.abs(q[1][0] - w) +
+          Math.abs(q[1][1]) +
+          Math.abs(q[2][0] - w) +
+          Math.abs(q[2][1] - h) +
+          Math.abs(q[3][0]) +
+          Math.abs(q[3][1] - h) <
+        0.02;
+      const to = flat ? "none" : toQuad(w, h, q);
+      if (tile.was === to) continue;
+      tile.was = to;
+      tile.el.style.transform = to;
     }
   }
 
@@ -929,7 +1143,7 @@ export class Pressure {
     this.rim.setAttribute("d", d);
     this.pane.setAttribute("d", d);
     this.cutTo(loop({ ...g, x0: g.x0 - wide / 2, x1: g.x1 - wide / 2 }));
-    this.lean(g, wide);
+    this.mesh(g, wide);
     // In the last surge it cracks like a screen, one place after another,
     // from its outline in. Each crack shoots across it, widest where it
     // started, and the long ones fork. Held still before it bursts, they
