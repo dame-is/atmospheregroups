@@ -255,6 +255,7 @@
   gap: 8px;
   padding: 8px;
   background: var(--paper);
+  container: card / inline-size;
 }
 
 .cover {
@@ -308,6 +309,15 @@
     "wght" 440;
 }
 
+/* A narrow card, as with six in a row on a smaller screen, has no room for
+   the grey face beside the name and the count. FriendCorp cuts the name
+   short on purpose (squeeze in Itself.tsx), but the count should read. */
+@container card (width < 180px) {
+  .avatar {
+    display: none;
+  }
+}
+
 .button {
   padding: 6px;
   background: var(--paper-2);
@@ -326,7 +336,10 @@
 
 /* Each group, drawn as big as its place allows, and under it where it is.
    Everything in a drawing is measured in em, a tenth of the drawing's
-   height (--u). */
+   height (--u). Its type sets its optical size itself, 96 for the names
+   and 18 for the small print, rather than following the size it's drawn
+   at: left to the browser, the same word is wider in a smaller drawing, as
+   on a phone, and what fits on one screen runs over the edge on another. */
 .out {
   flex-direction: column;
   align-items: center;
@@ -346,7 +359,7 @@
 
 .place {
   color: var(--on-color);
-  font-size: 13px;
+  font-size: clamp(11px, 7.6cqw, 13px);
   line-height: 1.1;
   white-space: nowrap;
   font-variation-settings:
@@ -360,9 +373,9 @@
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  width: 6.8em;
+  width: 7.2em;
   height: 9.4em;
-  padding: 0.75em 0.6em 0.75em 1.15em;
+  padding: 0.8em 0.7em 0.75em 1.15em;
   background: #eeb111;
   color: #121211;
   rotate: -5deg;
@@ -379,13 +392,14 @@
 }
 
 .bookTitle {
-  font-size: 3.3em;
+  font-size: 2.7em;
   font-weight: 400;
   line-height: 0.78;
   letter-spacing: -0.01em;
   font-variation-settings:
     "wdth" 25,
-    "wght" 1000;
+    "wght" 1000,
+    "opsz" 96;
 }
 
 .bookSub {
@@ -394,7 +408,8 @@
   line-height: 1.1;
   font-variation-settings:
     "wdth" 151,
-    "wght" 600;
+    "wght" 600,
+    "opsz" 18;
 }
 
 .stamp {
@@ -414,7 +429,8 @@
   rotate: 18deg;
   font-variation-settings:
     "wdth" 120,
-    "wght" 800;
+    "wght" 800,
+    "opsz" 18;
 }
 
 /* The choir: a concert poster, lilac on black, with notes on a staff. */
@@ -426,7 +442,7 @@
   justify-content: flex-end;
   width: 8.2em;
   height: 9.6em;
-  padding: 0.7em 0.75em 0.65em;
+  padding: 0.7em 0.75em 0.9em;
   background: #121211;
   color: #c9b8ff;
   rotate: 3deg;
@@ -473,18 +489,20 @@
   line-height: 1.1;
   font-variation-settings:
     "wdth" 151,
-    "wght" 500;
+    "wght" 500,
+    "opsz" 18;
 }
 
 .choirTitle {
   margin-top: 0.08em;
-  font-size: 2.55em;
+  font-size: 2.3em;
   font-weight: 400;
   line-height: 0.86;
   letter-spacing: -0.02em;
   font-variation-settings:
     "wdth" 151,
-    "wght" 140;
+    "wght" 140,
+    "opsz" 96;
 }
 
 /* Game night: a playing card face up, on one face down. */
@@ -529,7 +547,8 @@
   line-height: 1;
   font-variation-settings:
     "wdth" 100,
-    "wght" 800;
+    "wght" 800,
+    "opsz" 18;
 }
 
 .pip i {
@@ -575,16 +594,18 @@
   font-size: 0.78em;
   font-variation-settings:
     "wdth" 110,
-    "wght" 600;
+    "wght" 600,
+    "opsz" 18;
 }
 
 .gameName b {
-  font-size: 1.9em;
+  font-size: 1.65em;
   font-weight: 400;
   letter-spacing: -0.01em;
   font-variation-settings:
-    "wdth" 112,
-    "wght" 960;
+    "wdth" 100,
+    "wght" 960,
+    "opsz" 96;
 }
 
 /* The run club: a race bib, pinned on at its corners. */
@@ -608,7 +629,8 @@
   text-align: center;
   font-variation-settings:
     "wdth" 130,
-    "wght" 760;
+    "wght" 760,
+    "opsz" 18;
 }
 
 .bibNo {
@@ -620,7 +642,8 @@
   letter-spacing: -0.03em;
   font-variation-settings:
     "wdth" 151,
-    "wght" 1000;
+    "wght" 1000,
+    "opsz" 96;
 }
 
 .bibFoot {
@@ -629,7 +652,8 @@
   text-align: center;
   font-variation-settings:
     "wdth" 100,
-    "wght" 560;
+    "wght" 560,
+    "opsz" 18;
 }
 
 .pin {
@@ -668,10 +692,10 @@
   box-sizing: border-box;
   display: flex;
   align-items: center;
-  gap: 0.55em;
-  width: 10.6em;
+  gap: 0.5em;
+  width: 11em;
   height: 6.6em;
-  padding: 0.6em 0.8em 1.4em 0.9em;
+  padding: 0.6em 0.9em 1.4em 0.85em;
   background: #ffa3c9;
   color: #121211;
   rotate: 5deg;
@@ -681,7 +705,7 @@
 .flame {
   position: relative;
   flex: none;
-  width: 1.1em;
+  width: 0.9em;
   height: 3.6em;
   background: linear-gradient(#121211, #121211) 50% 100% / 0.22em 2.1em no-repeat;
 }
@@ -691,8 +715,8 @@
   position: absolute;
   top: 0.3em;
   left: 0;
-  width: 1.1em;
-  height: 1.1em;
+  width: 0.9em;
+  height: 0.9em;
   border-radius: 50% 0 50% 50%;
   background: #eeb111;
   rotate: -45deg;
@@ -706,19 +730,21 @@
 }
 
 .matchName b {
-  font-size: 2.05em;
+  font-size: 1.9em;
   font-weight: 400;
   font-variation-settings:
     "wdth" 25,
-    "wght" 960;
+    "wght" 960,
+    "opsz" 96;
 }
 
 .matchName span {
   margin-top: 0.1em;
-  font-size: 1.4em;
+  font-size: 1.3em;
   font-variation-settings:
     "wdth" 151,
-    "wght" 280;
+    "wght" 280,
+    "opsz" 96;
 }
 
 .strike {
@@ -755,25 +781,28 @@
   font-size: 0.95em;
   font-variation-settings:
     "wdth" 151,
-    "wght" 760;
+    "wght" 760,
+    "opsz" 18;
 }
 
 .signTitle {
   margin: 0.06em 0 0.12em;
-  font-size: 2.7em;
+  font-size: 2.5em;
   font-weight: 400;
   line-height: 0.86;
   letter-spacing: -0.02em;
   font-variation-settings:
-    "wdth" 68,
-    "wght" 1000;
+    "wdth" 60,
+    "wght" 1000,
+    "opsz" 96;
 }
 
 .signFoot {
   font-size: 0.72em;
   font-variation-settings:
     "wdth" 100,
-    "wght" 560;
+    "wght" 560,
+    "opsz" 18;
 }
 
 .legs {
@@ -979,7 +1008,7 @@
   }
 
   .place {
-    font-size: 11.5px;
+    font-size: clamp(10.5px, 7.6cqw, 11.5px);
   }
 
   .handle {
