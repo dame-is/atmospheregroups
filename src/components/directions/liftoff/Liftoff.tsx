@@ -26,9 +26,11 @@ import { hasSeen, markSeen } from "./seen";
 // (clouds.ts).
 //
 // The opening is one screen in two parts. First the groups are shut in
-// FriendCorp's box (Box.tsx), its app drawn as a window. It's an ordinary
-// app with nothing wrong in it, only too small: the group shoves at it,
-// harder and more often, until it bursts (pressure.ts). Then the sky and the
+// FriendCorp's box (Box.tsx), its app drawn as a window, where the word is
+// the heading of the app's page of groups. It's an ordinary app with nothing
+// wrong in it, only too small: the heading shoves, harder and more often,
+// and grows until it has pushed everything else aside and the window bursts
+// (pressure.ts). Then the sky and the
 // field open out from the horizon and the groups rise out of where the box
 // was, as clouds. That plays on its own, once, and stays on the sky. Below
 // it the page scrolls like any other: the parts after the opening are
@@ -51,9 +53,9 @@ import { hasSeen, markSeen } from "./seen";
 //
 // Most of its wording is borrowed. The two parts of the opening say what
 // Orbit's first two chapters say, and the statements and the doors are
-// Breakout's (its copy.ts). Its own are the tabs in FriendCorp's app, and the
-// fifth part, where the group moves to another host, as in Orbit's fourth
-// chapter (copy.ts). All of it is a draft for Dame to rewrite.
+// Breakout's (its copy.ts). Its own are what's written in FriendCorp's app,
+// and the fifth part, where the group moves to another host, as in Orbit's
+// fourth chapter (copy.ts). All of it is a draft for Dame to rewrite.
 
 // The opening's two parts. `ms` is how long the first is on screen before
 // the box bursts. The second stays.
@@ -69,7 +71,7 @@ const SAYS = [CHAPTERS[0].title, CHAPTERS[1].title] as const;
 // What the groups are doing in each part, for screen readers. A draft, like
 // the rest.
 const FIGURES = [
-  "The groups are shut in FriendCorp's app with the word, out of sight. The app is a window with nothing in it but the word Groups, which shoves at it, harder and more often each time. With every shove the word grows, until it fills the window and pushes its sides out.",
+  "The groups are shut in FriendCorp's app, out of sight. The app is a window with a menu down the side, open on Groups, and a page with a list of groups and a New group button. The page's heading is the word Groups, and it shoves, harder and more often each time. With every shove it grows: it pushes the list down and out, the button off the edge and the menu shut, until it fills the window and pushes its sides out.",
   "The window has burst. The groups have risen out of it as clouds and float in the sky, each in its own color with its name under it.",
 ] as const;
 

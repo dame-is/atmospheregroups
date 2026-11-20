@@ -152,10 +152,13 @@ main.root {
 
 /* The box is Liftoff's own (Box.tsx, box.module.css): FriendCorp's app, as a
    window. These are the sizes it reads: how thick its outline is, how tall
-   its top bar and its tabs are, the padding round the word, the room over
-   the word and at its sides while the window is at rest, how wide the word
-   ends up, and the word's width at full stretch, in em. The script writes how far
-   along it is: the squeeze, and then the burst (pressure.ts). */
+   its top bar and its toolbar are, the padding round the word, the room over
+   the word, how wide the word ends up, and the word's width at full stretch,
+   in em. And the app's: how wide it is inside at rest (--AW), how wide its
+   menu is (--SW), the room round the page (--gap), how tall the heading's
+   capitals are at rest (--HS), and how heavy the heading is (--g0). The
+   script writes how far along it is: the squeeze, and then the burst
+   (pressure.ts). */
 .open {
   --stretch: 0;
   --press: 0;
@@ -168,7 +171,11 @@ main.root {
   --B: 24px;
   --P: clamp(4px, 0.5vw, 8px);
   --PT: calc(var(--fs) * 0.085);
-  --PX: calc(var(--fs) * 0.26);
+  --AW: calc(var(--fs) * 2.3);
+  --SW: clamp(124px, calc(var(--fs) * 0.56), 196px);
+  --gap: clamp(14px, calc(var(--fs) * 0.08), 26px);
+  --HS: clamp(17px, calc(var(--fs) * 0.085), 28px);
+  --g0: 620;
   --wEnd: 151;
   --em: 4.9;
   --fs: min(calc((100cqw - 2 * var(--m)) / var(--em)), 34cqh);
@@ -1254,14 +1261,17 @@ main.root {
     margin-left: auto;
   }
 
-  /* The window is small on a phone, so it has more room at the word's sides
-     in proportion, for its tabs to fit across it. */
+  /* The window is small on a phone, so the app has more room round the word
+     in proportion, for its page to be read in, and its menu is only icons. */
   .open {
     --T: 2px;
     --L: 24px;
     --B: 22px;
-    --PT: calc(var(--fs) * 0.16);
-    --PX: calc(var(--fs) * 0.62);
+    --PT: calc(var(--fs) * 0.3);
+    --AW: calc(var(--fs) * 2.8);
+    --SW: 40px;
+    --gap: 12px;
+    --HS: 15px;
     --wEnd: 92;
     --em: 3.64;
     --fs: min(calc((100cqw - 2 * var(--m)) / var(--em)), 19cqh);

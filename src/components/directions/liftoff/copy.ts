@@ -1,13 +1,34 @@
-// What's written in FriendCorp's app, where the group is shut in Liftoff's
-// first part. The app is the box, drawn as a window (Box.tsx): its name and
-// the group's are Breakout's (its copy.ts), and the other tabs are here. It's
-// an ordinary app, with nothing in it but the group, which outgrows it
-// (pressure.ts). Then the wording of the fifth part, where the group moves to
-// another host. The rest of Liftoff's wording is Breakout's and Orbit's. All
-// of it is a draft for Dame to rewrite.
+import { GROUPS } from "../orbit/data";
 
-// The tabs beside the group's own, across the top of the window.
-export const TABS = ["Members", "Events"];
+// What's written in FriendCorp's app, where the group is shut in Liftoff's
+// first part. The app is the box, drawn as a window (Box.tsx), and its name
+// is Breakout's (its copy.ts). It's an ordinary app with nothing wrong in it:
+// a menu down the side, and a page of the groups you're in, whose heading is
+// the word that outgrows it (pressure.ts). Then the wording of the fifth part,
+// where the group moves to another host. The rest of Liftoff's wording is
+// Breakout's and Orbit's. All of it is a draft for Dame to rewrite.
+
+// A small box, as on a phone, has room for less: what's marked `roomy` only
+// shows where there's room for it all.
+export const APP = {
+  search: "Search",
+  // The menu down the side. The one marked `on` is the page that's open.
+  menu: [
+    { label: "Home" },
+    { label: "Messages" },
+    { label: "Groups", on: true },
+    { label: "Events" },
+    { label: "Settings", roomy: true },
+  ],
+  // Under the heading, and the button beside it.
+  lede: "Groups you're in",
+  action: "New group",
+  // The page's list, by the names the clouds go by (Orbit's GROUPS).
+  groups: ["Overdue Book Club", "Matchbox Coffee", "Parents Night Out", "ATX Run Club", "Maple St"]
+    .map((short) => GROUPS.find((g) => g.short === short))
+    .filter((g) => g !== undefined)
+    .map((g, k) => ({ name: g.short, members: `${g.members} members`, roomy: k >= 2 })),
+};
 
 // The fifth part: moving day. The group lifts off one host's plot and lands
 // on another's. The statement is set a line at a time, without its full

@@ -5,23 +5,29 @@
    onto what it moves, so that what changes every frame is worked out again
    only for the few things it changes. */
 
-/* The word sets the size of the box. Under pressure the whole box rumbles,
-   and it takes the knock when it bursts: the script moves it. */
+/* The word's place, where it lands once it's out, sets the size of the box.
+   Under pressure the whole box rumbles, and it takes the knock when it
+   bursts: the script moves it. */
 .box {
-  /* How wide the window is inside its outline. While the word has room in it,
-     that's wider than the word by --PX a side. Once the word has filled it,
-     it's as wide as the word has pushed it. --rest is the word's width at
-     rest, in px, once the script has measured it, and --hold the width the
-     word had when the window burst. */
-  --win: max(calc(var(--rest, 100%) + 2 * var(--PX)), calc(var(--hold, 100%) + 2 * var(--P)));
+  /* How wide the window is inside its outline at its fullest: the app at
+     rest (--AW), or the word as wide as it had pushed it when it burst
+     (--hold, which the script measures). */
+  --win: max(var(--AW), calc(var(--hold, 100%) + 2 * var(--P)));
   /* How far what's written in the bars stands in from the outline. */
   --in: 9px;
+  /* The app's own greys, between the window's pane and the ink. */
+  --side: color-mix(in oklab, var(--paper-2), var(--ink) 5%);
+  --line: color-mix(in oklab, var(--paper-2), var(--ink) 14%);
+  --mute: color-mix(in oklab, var(--paper-2), var(--ink) 10%);
   position: relative;
   display: inline-block;
 }
 
-/* Run a little over its full width as it bursts out. The script writes how
-   far on the word itself. */
+/* The word is laid out where it lands, at its full size. While it's shut in
+   it's the page's heading, drawn smaller (--wk) and moved over (--wx) to
+   where the heading goes. It grows to its full size as it pushes, and runs a
+   little over as it bursts out. The script writes all of it on the word
+   itself. */
 .word {
   position: relative;
   z-index: 3;
@@ -30,9 +36,17 @@
   line-height: 1;
   white-space: nowrap;
   text-box: trim-both cap alphabetic;
-  transform-origin: 50% 0;
-  transform: scale(var(--pop, 1));
+  transform-origin: 0 0;
+  transform: translateX(var(--wx, 0px)) scale(var(--wk, 1));
   color: color-mix(in oklab, var(--ink), var(--on-color) calc(var(--light, 0) * 100%));
+}
+
+/* Until the script has drawn the app, the word waits out of sight, so it
+   doesn't show at its full size first. */
+@media (scripting: enabled) {
+  :global(html:not([data-liftoff-seen])) .box:not([data-live]) .word {
+    visibility: hidden;
+  }
 }
 
 @supports not (text-box: trim-both cap alphabetic) {
@@ -42,27 +56,39 @@
 }
 
 .l {
-  /* The middle letters push first, the ends follow. */
+  /* The middle letters push first, the ends follow. A heading starts at an
+     ordinary width (--w0), and is squeezed narrower as it grows. */
   --t: clamp(0, calc((var(--stretch, 0) - var(--d) * 0.25) / 0.75), 1);
   font-variation-settings:
-    "wdth" calc(25 + (var(--wEnd) - 25) * var(--t)),
+    "wdth" calc(var(--w0, 25) + (var(--wEnd) - var(--w0, 25)) * var(--t)),
     /* Under pressure the letters put on weight where they stand. */ "wght"
-    calc(480 + 520 * max(var(--t), var(--press, 0) * 0.8));
+    calc(var(--g0) + (1000 - var(--g0)) * max(var(--t), var(--press, 0) * 0.8));
 }
 
 /* The sizes the script goes by, on something it can read them from: the
-   outline's thickness, the top bar's height, the tabs', the room over the
-   word and at its sides, the padding round it, and how far the p hangs
-   under the word. */
-.probe {
+   outline's thickness, the top bar's height, the toolbar's, the room over the
+   word, the padding round it, and how far the p hangs under the word. And on
+   the gauge, the app's: how wide it is inside at rest, how wide its menu is,
+   the room round the page, and how tall the heading's capitals are. */
+.probe,
+.gauge {
   position: absolute;
   box-sizing: content-box;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.probe {
   width: var(--T);
   height: var(--L);
   margin: var(--PT) 0 0 var(--P);
-  padding: var(--B) 0 var(--dsc) var(--PX);
-  visibility: hidden;
-  pointer-events: none;
+  padding: var(--B) 0 var(--dsc);
+}
+
+.gauge {
+  width: var(--AW);
+  height: var(--SW);
+  padding: var(--HS) 0 0 var(--gap);
 }
 
 /* The window, drawn as one piece: what's behind the word, and the outline
@@ -135,7 +161,8 @@
   visibility: hidden;
 }
 
-/* Everything in the window: its top bar and its tabs. Its bars
+/* Everything in the window but the word: its top bar, its toolbar, its menu
+   and its page. Its bars
    reach --ext past the window's straight sides, to fill them where they bow
    (the script sets it, and cuts them to the outline). */
 .chrome {
@@ -236,38 +263,191 @@
   border: 1.5px solid currentColor;
 }
 
-/* The tabs, the group's own first. */
+/* The toolbar: a search field at its start, and at its end a bell and the
+   person's own picture. */
 .tabs {
   bottom: calc(100% + var(--PT));
   height: var(--B);
   display: flex;
-  align-items: stretch;
+  align-items: center;
+  justify-content: space-between;
   padding: 0 calc(var(--ext, 0px) + var(--T) + var(--in));
-  border-bottom: 1px solid var(--ink);
+  border-bottom: 1px solid var(--line);
+  background: var(--paper-2);
   white-space: nowrap;
   overflow: clip;
 }
 
-.group {
-  flex: none;
-  display: flex;
-  align-items: stretch;
-  gap: 18px;
-}
-
-.tab {
+.search {
   flex: none;
   display: flex;
   align-items: center;
+  gap: 6px;
+  width: 12.5em;
+  height: calc(var(--B) - 8px);
+  padding: 0 9px;
+  box-sizing: border-box;
+  border-radius: 999px;
+  background: var(--mute);
   color: var(--ink-soft);
 }
 
-.tab[data-on] {
+.me {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--ink-soft);
+}
+
+.avatar {
+  width: calc(var(--B) - 9px);
+  height: calc(var(--B) - 9px);
+  border-radius: 50%;
+  background: var(--line);
+}
+
+/* The app's line icons. */
+.glyph {
+  flex: none;
+  width: 1.15em;
+  height: 1.15em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* The menu down the side, open on Groups. The script sets how wide it is,
+   which is less as the word pushes it shut, and moves it to the window's
+   side. What doesn't fit is cut off. Its color reaches past the window's
+   side, to fill it where it bows. Like the bars, it and what's on the page
+   are placed from the middle of the box, which is where the copies that bend
+   are measured from. */
+.side {
+  position: absolute;
+  left: 50%;
+  top: calc(-1 * var(--PT));
+  width: calc(var(--SW) + var(--ext, 0px));
+  height: calc(var(--PT) + 100% + var(--P) + var(--dsc));
+  box-sizing: border-box;
+  border-right: 1px solid var(--line);
+  background: var(--side);
+  overflow: clip;
+}
+
+.menu {
+  display: grid;
+  gap: 3px;
+  width: calc(var(--SW) - 16px);
+  padding: 12px 8px;
+  box-sizing: content-box;
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  height: 2.4em;
+  padding: 0 9px;
+  border-radius: 6px;
+  color: var(--ink-soft);
+  white-space: nowrap;
+}
+
+.item[data-on] {
+  background: var(--paper);
   color: var(--ink);
-  box-shadow: inset 0 -2.5px 0 var(--ink);
   font-variation-settings:
     "wdth" 100,
     "wght" 680;
+}
+
+/* The page: under the heading, the groups you're in, and beside it a button
+   to start one. Each sits where the script puts it, which is further down
+   and further over as the heading grows. */
+.action,
+.feed {
+  position: absolute;
+  left: 50%;
+  top: 0;
+}
+
+.action {
+  display: flex;
+  align-items: center;
+  height: 2.3em;
+  padding: 0 1em;
+  border-radius: 6px;
+  background: var(--ink);
+  color: var(--paper);
+  white-space: nowrap;
+  font-variation-settings:
+    "wdth" 100,
+    "wght" 620;
+}
+
+.feed {
+  width: calc(var(--AW) - var(--SW) - 2 * var(--gap));
+}
+
+.lede {
+  margin: 0 0 0.7em;
+  color: var(--ink-soft);
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  padding: 0.55em 2px;
+  border-top: 1px solid var(--line);
+  color: var(--ink-soft);
+}
+
+.mark {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 2.3em;
+  height: 2.3em;
+  border-radius: 7px;
+  background: var(--mute);
+  color: var(--ink-soft);
+  font-style: normal;
+  font-variation-settings:
+    "wdth" 100,
+    "wght" 700;
+}
+
+.who {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+  line-height: 1.2;
+}
+
+.who b {
+  color: var(--ink);
+  font-weight: normal;
+  font-variation-settings:
+    "wdth" 100,
+    "wght" 640;
+}
+
+.who span {
+  font-size: 0.92em;
+}
+
+/* Until the script has placed them, and once the window has burst, the
+   menu and the page aren't there: by the burst the word has pushed them out
+   of it. */
+.box:not([data-live]) :is(.side, .action, .feed),
+.box[data-burst] :is(.side, .action, .feed) {
+  visibility: hidden;
 }
 
 /* Blown apart, each half of the top bar and the tabs are a piece of their
@@ -334,8 +514,18 @@
     font-size: 12px;
   }
 
-  .group {
-    gap: 12px;
+  .search {
+    width: 8.5em;
+  }
+
+  /* The menu is only its icons, and the page shows two of the groups. */
+  .label,
+  .box [data-roomy] {
+    display: none;
+  }
+
+  .action {
+    display: none;
   }
 }
 

@@ -211,17 +211,25 @@ bigger cloud.
 
 First they're shut in the box with the word, out of sight. Liftoff's box is its own (`Box.tsx`,
 run by `pressure.ts`), and where Breakout's is opened, this one bursts. The box is FriendCorp's
-app drawn as a window: a top bar with the app's name, tabs with the group's own first, and
-nothing else. Nothing is done to the group in there. It's an ordinary app that's too small,
-and the group is what pushes, so the story holds up whatever a reader thinks of their own
-group's app. While the first part plays, the word shoves at the window, sooner and harder
-each time. Each shove pushes the sides out for a moment, and after it the word has put on
-weight and swelled a notch. Once it has filled the window it pushes the window out with it.
+app drawn as a window: a top bar with the app's name, a toolbar with a search field, a menu
+down the side open on Groups, and a page of the groups you're in, with a New group button.
+The page's heading is the word. Nothing is done to the group in there. It's an ordinary app
+that's too small, and the group is what pushes, so the story holds up whatever a reader thinks
+of their own group's app. The word is laid out where it will land, at its full size, and drawn
+smaller as the heading while it's shut in. While the first part plays, the heading shoves,
+sooner and harder each time, and after each shove it's bigger and heavier, and squeezed
+narrower to fit. The app is laid out round it as big as it is: it pushes the list down and out
+of the window, the button off the edge and the menu shut, and once it's the word's full size
+it pushes the window out with it. Each shove pushes the sides out for a moment. The app's
+sizes are on the slide in `liftoff.module.css` (`--AW` and the rest), and what it says is in
+`liftoff/copy.ts` (`APP`), its groups and their members read from Orbit's list so they match
+the clouds. On a phone the menu is only icons and the page shows two groups. With reduced
+motion the still picture is the heading well on in the squeeze, with the app pushed aside.
 The frame is one drawing, not four walls, so all four sides bow out together. In between, the
 pressure boils: the box rumbles, never the same way twice, and a side bulges here or there for
 a moment, more often and harder as the pressure builds. When the first part is over, the frame
 cracks, holds still for an instant and bursts into ten pieces, which are thrown off the screen
-with its top bar and tabs. The sky and the field open out from the horizon in the
+with its top bar and toolbar. The sky and the field open out from the horizon in the
 same moment, which is where the page goes from black and white to color, and the word runs out
 to its full width. Then the clouds rise out of where the box was, one after another, in their
 groups' own colors, and float in the sky, each with its name under it (seven of them on a wide
@@ -270,7 +278,7 @@ and smaller in its own time, so a cloud has some depth to it.
 Most of Liftoff's wording is borrowed. Its first two parts say what Orbit's first two chapters
 say, and its statements and doors are Breakout's, so a line changed in `breakout/copy.ts` or
 `orbit/data.ts` changes here too. The names on the box are Breakout's as well (`BOX` in
-`breakout/copy.ts`). What Liftoff adds is the other tabs in FriendCorp's app, the fifth
+`breakout/copy.ts`). What Liftoff adds is what's written in FriendCorp's app, the fifth
 part's statement, hosts and note, and the
 wording of the section on apps under the doors, all in `liftoff/copy.ts` and all drafts. It
 also uses Breakout's frame and typeface, and Orbit's groups. On a phone each door has an
@@ -278,7 +286,7 @@ arrow in its corner in place of "Read more", with its line over its name. On a t
 that line is always showing, so the page measures whether each door has the room for it, and
 where one hasn't, both doors are down to their names. On a short phone the sentence under each
 statement gives way too, so the picture keeps its room. With reduced motion nothing plays by
-itself and nothing moves: the opening is the box at its fullest, the word filling it, until
+itself and nothing moves: the opening is the app with its heading grown big in it, until
 Next shows the group out, and each part after it is shown played and
 still. Without scripts the opening shows the group already out, and the parts after it their
 type, without the clouds.
