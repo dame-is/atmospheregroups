@@ -6,10 +6,10 @@ import s from "./docs.module.css";
 
 // One of the docs' side columns on a wide screen: the contents down the left,
 // a page's sections down the right. Each stays put under the head while the
-// page scrolls past, and scrolls on its own when it's taller than the window,
-// which on a screen with hidden scrollbars nothing else shows. So where there
-// is more of it out of sight it fades out at that edge, and while there's
-// more below, a button at its foot scrolls it down.
+// page scrolls past, and scrolls on its own when it's taller than the window.
+// The browser's scrollbar is hidden (docs.module.css), so these say so
+// instead: where there is more of it out of sight it fades out at that edge,
+// and while there's more below, a button at its foot scrolls it down.
 //
 // The button is for a pointer only: from the keyboard, each link scrolls into
 // view as it takes the focus, and a screen reader reads the whole list.
