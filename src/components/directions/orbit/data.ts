@@ -194,8 +194,8 @@ export const CHAPTERS: {
     kicker: "Walled gardens",
     // A draft for Dame. It says what a group is up against without naming
     // anything done to it.
-    title: "Your group is bigger than one app.",
-    body: "Groups do a lot together, in apps that don't know about each other, so the same group gets rebuilt in every one.",
+    title: "A group is bigger than any one app.",
+    body: "Its data and context shouldn't be hard to move, switch, or use across platforms.",
     scene: 1,
     big: true,
     readout: [
