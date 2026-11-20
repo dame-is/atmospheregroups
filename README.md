@@ -436,6 +436,12 @@ a server.
   title arrives narrow and opens to its width, a word at a time, without moving any line.
 - **Between parts of the site** (`src/components/motion/Horizon.tsx`): the sky opens up and
   the field opens down over the page, and close on the new one. Not within the docs.
+- **Within the docs** (`src/components/motion/RollingNumber.tsx`, `DocArticle.tsx` and
+  `DocTitle.tsx` in `src/components/docs/`): moving from one page to another, the title's
+  number rolls to the new one like a counter, up going on through the docs and down going
+  back, and so does the number in the folded contents on a narrow screen. The rest of the
+  page rises in a moment behind the title, and its list of sections fades in. A page loaded
+  fresh, or reached from another part of the site, is just there.
 - **Day and night** (`turn` in `src/components/site/ThemeToggle.tsx`): the new theme opens
   out in a circle from the switch, where the browser has view transitions.
 - **The foot** (`.word` in `src/components/site/foot.module.css`): two clouds cross the sky,

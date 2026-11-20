@@ -69,16 +69,15 @@
    sections (src/content/docs.ts, set on the article by DocArticle.tsx). In
    the deep mustard and a lighter weight than the heading, the way the
    audience pages number their steps. Only the article's own h2s are counted,
-   which is what OnThisPage.tsx numbers too. */
+   which is what OnThisPage.tsx numbers too. The title's number is its own
+   element (DocTitle.tsx), so it can roll from one page's to the next. */
 .prose[data-number] {
   counter-reset: section;
 }
 
-.prose[data-number] > h1::before {
-  content: var(--doc-number);
+.titleNumber {
   margin-right: 0.2em;
   color: var(--signal-deep);
-  font-variant-numeric: tabular-nums;
   font-variation-settings:
     "wdth" 112,
     "wght" 560;
@@ -96,6 +95,22 @@
   font-variation-settings:
     "wdth" 110,
     "wght" 560;
+}
+
+/* Moving from one page of the docs to another (DocArticle.tsx), the title
+   arrives first, its number rolling and its words letting their breath out,
+   and the rest of the page rises into place a moment behind it. */
+@media (prefers-reduced-motion: no-preference) {
+  .prose[data-moved] > :not(h1) {
+    animation: rise 0.5s 80ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    translate: 0 8px;
+  }
 }
 
 .prose p,

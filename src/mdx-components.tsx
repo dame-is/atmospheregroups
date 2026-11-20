@@ -1,6 +1,7 @@
 import type { MDXComponents } from "mdx/types";
 import type { ComponentProps } from "react";
 import { BadgeHtml, Badges } from "@/components/docs/Badges";
+import { DocTitle } from "@/components/docs/DocTitle";
 import { Note } from "@/components/docs/Note";
 import { Pre } from "@/components/docs/Pre";
 import s from "@/components/docs/prose.module.css";
@@ -20,9 +21,12 @@ const components: MDXComponents = {
       <table {...props} />
     </div>
   ),
-  // A page's title lets its breath out as it arrives.
+  // A page's title lets its breath out as it arrives, after its number
+  // (src/components/docs/DocTitle.tsx).
   h1: ({ children, ...props }: ComponentProps<"h1">) => (
-    <h1 {...props}>{typeof children === "string" ? <Breath>{children}</Breath> : children}</h1>
+    <DocTitle {...props}>
+      {typeof children === "string" ? <Breath>{children}</Breath> : children}
+    </DocTitle>
   ),
   pre: Pre,
   Note,

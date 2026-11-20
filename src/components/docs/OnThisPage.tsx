@@ -1,7 +1,7 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useLayoutEffect, useState } from "react";
 import { findDoc } from "@/content/docs";
 import s from "./docs.module.css";
 
@@ -16,19 +16,27 @@ interface Heading {
 // nothing extra. On a page in the docs' list, each of the article's own
 // sections carries its number, counted the way the prose styles count them
 // (src/content/docs.ts).
+//
+// Read before the page is painted, so the last page's list is never seen
+// beside this one, and each page's list fades in with the page
+// (docs.module.css).
 export function OnThisPage() {
   const pathname = usePathname();
-  const [headings, setHeadings] = useState<Heading[]>([]);
+  const [toc, setToc] = useState<{ path: string; headings: Heading[] }>({
+    path: pathname,
+    headings: [],
+  });
   const [active, setActive] = useState<string | null>(null);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const article = document.querySelector("[data-doc]");
     if (!article) return;
     const page = findDoc(pathname)?.page.number;
     const own = Array.from(article.children).filter((el) => el.tagName === "H2");
     const found = Array.from(article.querySelectorAll<HTMLHeadingElement>("h2[id]"));
-    setHeadings(
-      found.map((h) => {
+    setToc({
+      path: pathname,
+      headings: found.map((h) => {
         const i = own.indexOf(h);
         return {
           id: h.id,
@@ -36,7 +44,7 @@ export function OnThisPage() {
           number: page && i >= 0 ? `${page}.${i + 1}` : undefined,
         };
       }),
-    );
+    });
     setActive(found[0]?.id ?? null);
     if (!found.length) return;
 
@@ -53,13 +61,13 @@ export function OnThisPage() {
     return () => window.removeEventListener("scroll", onScroll);
   }, [pathname]);
 
-  if (headings.length < 2) return null;
+  if (toc.headings.length < 2) return null;
 
   return (
     <nav className={s.toc} aria-label="On this page">
       <h2>On this page</h2>
-      <ul>
-        {headings.map((h) => (
+      <ul key={toc.path}>
+        {toc.headings.map((h) => (
           <li key={h.id}>
             <a
               href={`#${h.id}`}
