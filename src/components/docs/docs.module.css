@@ -7,15 +7,13 @@
   padding: 0 var(--m);
 }
 
+/* The side columns stay put under the head while the page scrolls past.
+   Each scrolls inside itself (Pane.tsx), so the column's own box is free to
+   draw its scrollbar on the rule at its edge. */
 .side {
   grid-column: 1 / span 3;
   position: sticky;
   top: var(--head);
-  max-height: calc(100svh - var(--head));
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  padding: 36px 20px 48px 6px;
-  scrollbar-width: thin;
 }
 
 .main {
@@ -28,10 +26,6 @@
   grid-column: 10 / span 3;
   position: sticky;
   top: var(--head);
-  max-height: calc(100svh - var(--head));
-  overflow-y: auto;
-  padding: 44px 6px 48px 24px;
-  scrollbar-width: thin;
 }
 
 .article {
@@ -40,13 +34,34 @@
 
 /* ---------------------------------------- the side columns' own scroll */
 
-/* A side column fades out at an edge where there's more of it out of sight
+/* What scrolls, inside each column. The browser's scrollbar is hidden: it
+   comes and goes in the system's grey, outside the site's look. The column
+   draws its own below. */
+.scroll {
+  max-height: calc(100svh - var(--head));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+
+.scroll::-webkit-scrollbar {
+  display: none;
+}
+
+.side .scroll {
+  padding: 36px 20px 48px 6px;
+}
+
+.right .scroll {
+  padding: 44px 6px 48px 24px;
+}
+
+/* A column fades out at an edge where there's more of it out of sight
    (Pane.tsx sets data-above and data-below), deeper at the foot, where the
-   button sits. The strip down its right edge stays clear of the fade, so a
-   scrollbar there doesn't fade with it. Only on a wide screen: on a narrow
-   one the contents are a bar over the page, and a mask would cut off the
-   list it opens. DocsNav.tsx keeps the page you're on clear of these
-   fades, so it counts on their sizes. */
+   button sits. Only on a wide screen: on a narrow one the contents are a
+   bar over the page, and a mask would cut off the list it opens.
+   DocsNav.tsx keeps the page you're on clear of these fades, so it counts
+   on their sizes. */
 @property --fade-top {
   syntax: "<length>";
   inherits: false;
@@ -60,48 +75,91 @@
 }
 
 @media (min-width: 861px) {
-  .pane {
-    mask-image:
-      linear-gradient(
-        to bottom,
-        transparent,
-        #000 var(--fade-top),
-        #000 calc(100% - var(--fade-bottom)),
-        transparent
-      ),
-      linear-gradient(#000, #000);
-    mask-size:
-      100% 100%,
-      12px 100%;
-    mask-position:
-      0 0,
-      100% 0;
-    mask-repeat: no-repeat;
+  .scroll {
+    mask-image: linear-gradient(
+      to bottom,
+      transparent,
+      #000 var(--fade-top),
+      #000 calc(100% - var(--fade-bottom)),
+      transparent
+    );
     transition:
       --fade-top 0.3s ease,
       --fade-bottom 0.3s ease;
   }
 
-  .pane[data-above] {
+  .pane[data-above] .scroll {
     --fade-top: 40px;
   }
 
-  .pane[data-below] {
+  .pane[data-below] .scroll {
     --fade-bottom: 104px;
   }
 }
 
-/* The button that scrolls a column down: held to the column's foot, taking
-   no room of its own, and shown only while there's more below. */
-.paneEnd {
-  position: sticky;
-  bottom: 0;
-  height: 0;
+/* The scrollbar: the grid's own rule down the column's right edge is the
+   track, and the thumb is a short bar laid on it, as far down the rule as
+   the column is scrolled (Pane.tsx sets --thumb-top, and reads the thumb's
+   length from here). Its length doesn't follow how much of the column is in
+   sight, which would make it most of the rule's height: it's a mark of
+   where you are, and the fades say how much more there is. At rest it's a
+   darker stretch of the rule.
+   With the pointer over the column, or while it scrolls, it turns signal,
+   like the other marks of where you are; held, or under the pointer, it
+   widens. The track takes a strip wider than the rule, centred on it, so
+   it's easy to catch. Only there when the column has more than fits. */
+.track {
+  position: absolute;
+  top: 18px;
+  right: -8px;
+  bottom: 18px;
+  z-index: 2;
+  display: none;
+  width: 15px;
+  touch-action: none;
+  user-select: none;
 }
 
+.thumb {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 2px;
+  height: 56px;
+  background: color-mix(in srgb, var(--ink) 34%, transparent);
+  transform: translate(-50%, var(--thumb-top, 0px));
+  transition:
+    width 0.2s ease,
+    background-color 0.25s ease;
+}
+
+@media (min-width: 861px) {
+  .pane[data-scrolls] .track {
+    display: block;
+  }
+}
+
+.pane:hover .thumb,
+.pane[data-moving] .thumb {
+  width: 3px;
+  background: var(--signal-deep);
+}
+
+.track:hover .thumb,
+.pane[data-dragging] .thumb {
+  width: 5px;
+  background: var(--signal-deep);
+}
+
+.pane[data-dragging] .scroll {
+  user-select: none;
+}
+
+/* The button that scrolls a column down, at its foot, in line with the
+   column's words, and shown only while there's more below. */
 .paneMore {
   position: absolute;
-  right: 0;
+  right: 20px;
   bottom: 20px;
   display: grid;
   place-items: center;
@@ -123,6 +181,10 @@
     visibility 0s linear 0.25s,
     background-color 0.2s ease,
     color 0.2s ease;
+}
+
+.right .paneMore {
+  right: 6px;
 }
 
 .pane[data-below] .paneMore {
@@ -506,14 +568,17 @@
     position: sticky;
     z-index: 5;
     top: var(--head);
+    margin: 0 calc(-1 * var(--m));
+  }
+
+  .side .scroll {
     max-height: none;
     overflow: visible;
-    margin: 0 calc(-1 * var(--m));
     padding: 0;
   }
 
   .nav,
-  .paneEnd {
+  .paneMore {
     display: none;
   }
 
