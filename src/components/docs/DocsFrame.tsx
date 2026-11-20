@@ -4,27 +4,29 @@ import { DocFoot } from "./DocFoot";
 import { DocsNav } from "./DocsNav";
 import s from "./docs.module.css";
 import { OnThisPage } from "./OnThisPage";
+import { Pane } from "./Pane";
 import prose from "./prose.module.css";
 
 // Every docs page and every lexicon page, laid on the grid: the contents down
 // the left, the page in the middle, its sections down the right, with
-// anything in `rail` under them. The docs' order, titles and numbers are in
+// anything in `rail` under them. The two side columns scroll on their own
+// (Pane.tsx). The docs' order, titles and numbers are in
 // src/content/docs.ts. The article is what the search index reads
 // (data-pagefind-body, in DocArticle.tsx), so only these pages are searched.
 export function DocsFrame({ children, rail }: { children: ReactNode; rail?: ReactNode }) {
   return (
     <div className={s.docs}>
-      <aside className={s.side}>
+      <Pane className={s.side}>
         <DocsNav />
-      </aside>
+      </Pane>
       <div className={s.main}>
         <DocArticle className={`${prose.prose} ${s.article}`}>{children}</DocArticle>
         <DocFoot />
       </div>
-      <aside className={s.right}>
+      <Pane className={s.right}>
         <OnThisPage />
         {rail}
-      </aside>
+      </Pane>
     </div>
   );
 }

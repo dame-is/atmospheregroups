@@ -77,6 +77,7 @@ const PATHS = {
   code: <path d="m8.5 7-5 5 5 5M15.5 7l5 5-5 5" />,
   check: <path d="m5 12.5 4.5 4.5L19 7.5" />,
   arrow: <path d="M5 12h13M13 6.5l5.5 5.5-5.5 5.5" />,
+  chevron: <path d="m6.5 9.5 5.5 5.5 5.5-5.5" />,
   copy: (
     <>
       <rect x="8.5" y="8.5" width="12" height="12" rx="1.5" />
