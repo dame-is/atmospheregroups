@@ -202,19 +202,38 @@
   pointer-events: none;
 }
 
-.box:not([data-live]) .warp,
-.box[data-burst] .warp {
+/* The menu's own copies: bands one over another, each a window onto a copy
+   of the menu, and each mapped by the script onto the shape the window has
+   where it stands. Their left edge keeps to the window's left side as it
+   bows, their right edge stays against the heading, and their top and bottom
+   arch as the strips do. So the menu flexes with the side it's pushed
+   against. They hang from the same place as the strips, and are cut to the
+   same outline. */
+.bend {
+  position: absolute;
+  z-index: 4;
+  left: 50%;
+  top: 0;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+.box:not([data-live]) :is(.warp, .bend),
+.box[data-burst] :is(.warp, .bend) {
   display: none;
 }
 
-.warp > div {
+.warp > div,
+.bend > div {
   position: absolute;
   overflow: clip;
   transform-origin: 0 0;
   will-change: transform;
 }
 
-.warp > div > div {
+.warp > div > div,
+.bend > div > div {
   position: absolute;
   width: 0;
 }
@@ -323,10 +342,10 @@
 
 /* The menu down the side, open on Groups. The script sets how wide it is,
    which is less as the word crushes it against the window's side, and the
-   menu in it is squeezed to fit, down to a sliver. Its color reaches past
-   the window's side, to fill it where it bows. Like the bars, it and what's
-   on the page are placed from the middle of the box, which is where the
-   copies that bend are measured from. */
+   menu in it is squeezed to fit, down to a sliver. It's drawn in its own
+   copies, which bend with the side (.bend). Like the bars, it and what's on
+   the page are placed from the middle of the box, which is where the copies
+   that bend are measured from. */
 .side {
   position: absolute;
   left: 50%;
@@ -337,6 +356,11 @@
   border-right: 1px solid var(--line);
   background: var(--side);
   overflow: clip;
+}
+
+/* It bends on its own (.bend), so it isn't in the strips. */
+.warp .side {
+  display: none;
 }
 
 .menu {

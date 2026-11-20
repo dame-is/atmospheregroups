@@ -221,8 +221,11 @@ sooner and harder each time, and after each shove it's bigger and heavier, and s
 narrower to fit. The app is laid out round it as big as it is, and nothing leaves the window:
 the heading pushes the list down against the bottom and crushes it flat there, crushes the
 button against the right side and then the menu against the left, each down to a sliver, and
-once it's the word's full size it pushes the window out with it. When the window bursts, what
-it crushed is thrown off with the frame. Like the rest of the site, the app has no rounded
+once it's the word's full size it pushes the window out with it. The menu bends on its own,
+in bands one over another: its left edge keeps to the window's left side as that bows and its
+right edge stays against the heading, so it stretches into the bulge and ends as a curved
+sliver pressed into the side. When the window bursts, what it crushed is thrown off with the
+frame. Like the rest of the site, the app has no rounded
 corners. Each shove pushes the sides out for a moment. The app's
 sizes are on the slide in `liftoff.module.css` (`--AW` and the rest), and what it says is in
 `liftoff/copy.ts` (`APP`), its groups and their members read from Orbit's list so they match

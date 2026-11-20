@@ -148,6 +148,34 @@ const REACH = 56;
 // a pixel off it.
 const STRIPS = 16;
 
+// How many bands the menu is bent in, one over another. Each is mapped onto
+// the window's shape where it stands, so the side's curve is as many short
+// lines. At this many they're within a third of a pixel of it.
+const BANDS = 10;
+
+// A rectangle `w` by `h` mapped onto the four corners of `q` (top left, top
+// right, bottom right, bottom left, from its own top left), as a transform:
+// the one that takes a square to any four-sided shape, scaled to the
+// rectangle.
+function toQuad(w: number, h: number, q: Point[]) {
+  const [[x0, y0], [x1, y1], [x2, y2], [x3, y3]] = q;
+  const dx1 = x1 - x2;
+  const dx2 = x3 - x2;
+  const dx3 = x0 - x1 + x2 - x3;
+  const dy1 = y1 - y2;
+  const dy2 = y3 - y2;
+  const dy3 = y0 - y1 + y2 - y3;
+  const den = dx1 * dy2 - dx2 * dy1 || 1e-9;
+  const g = (dx3 * dy2 - dx2 * dy3) / den;
+  const k = (dx1 * dy3 - dx3 * dy1) / den;
+  const a = x1 - x0 + g * x1;
+  const b = x3 - x0 + k * x3;
+  const d = y1 - y0 + g * y1;
+  const e = y3 - y0 + k * y3;
+  const f = (v: number) => v.toFixed(6);
+  return `matrix3d(${f(a / w)},${f(d / w)},0,${f(g / w)},${f(b / h)},${f(e / h)},0,${f(k / h)},0,0,1,0,${x0.toFixed(2)},${y0.toFixed(2)},0,1)`;
+}
+
 // Each side of an edge is a curve from corner to corner, pulled out at its
 // middle, or some way along from it where it leans. The top and the bottom
 // are longer, and bow less.
@@ -269,6 +297,7 @@ export class Pressure {
   private probe: HTMLElement;
   private chrome: HTMLElement;
   private warp: HTMLElement;
+  private bendBox: HTMLElement;
   private tabs: HTMLElement;
   private gauge: HTMLElement;
   private action: HTMLElement | null;
@@ -302,6 +331,15 @@ export class Pressure {
   private stripWide = 1;
   private stripHigh = 1;
   private leaned: string[] = [];
+  // The bands the menu is bent in: each band, what hangs in it, where it
+  // starts down the box and how tall it is, and what was last written on it.
+  private bands: {
+    band: HTMLElement;
+    hang: HTMLElement;
+    top: number;
+    high: number;
+    was: string;
+  }[] = [];
   // What the script moves in the window's inside, by name: in the real one
   // and in every copy. And what it last set on each.
   private parts = new Map<string, HTMLElement[]>();
@@ -369,6 +407,7 @@ export class Pressure {
     this.probe = one("probe");
     this.chrome = one("chrome");
     this.warp = one("warp");
+    this.bendBox = one("bend");
     this.tabs = one("tabs");
     this.gauge = one("gauge");
     this.action = host.querySelector<HTMLElement>('[data-part="action"]');
@@ -461,6 +500,31 @@ export class Pressure {
       strip.append(hang);
       this.warp.append(strip);
       this.strips.push(strip);
+    }
+    // The menu's own copies, in bands down the page from the toolbar to the
+    // window's bottom. Each copy hangs where the real one does.
+    this.bendBox.replaceChildren();
+    this.bands = [];
+    if (!this.side) return;
+    const page = -this.PT;
+    const high = (this.cap + this.P + this.dsc - page) / BANDS;
+    for (let i = 0; i < BANDS; i++) {
+      const y = page + i * high;
+      const band = document.createElement("div");
+      // A pixel over the next one, so no seam shows between them.
+      band.style.cssText = `top:${n1(y)}px;height:${n1(high + 1)}px`;
+      const hang = document.createElement("div");
+      hang.style.cssText = `top:${n1(-y)}px;height:${this.cap}px`;
+      const menu = this.side.cloneNode(true) as HTMLElement;
+      for (const el of [menu, ...menu.querySelectorAll<HTMLElement>("*")]) {
+        el.style.transform = "";
+        el.style.opacity = "";
+      }
+      hang.append(menu);
+      band.append(hang);
+      this.bendBox.append(band);
+      this.gather(hang);
+      this.bands.push({ band, hang, top: y, high: high + 1, was: "" });
     }
   }
 
@@ -830,17 +894,17 @@ export class Pressure {
     }
 
     // The menu, on the window's left side as wide as the heading has left
-    // it, and what's in it squeezed to fit. Its color reaches past the side,
-    // to fill the side where it bows, and what's in it keeps to the side.
+    // it, and what's in it squeezed to fit. It bends with the side (bend).
     if (!burst) {
       // From the middle of the box, as the copies are placed.
       const px = (v: number) => `${Math.round(v * 2) / 2}px`;
       const mid = wide / 2;
-      const reach = REACH * clamp(menu / 24);
-      const middle = bowAt(left, 1, (this.cap + P + this.dsc - PT) / 2);
-      this.set("side", "translate", `${px(left0 - reach - mid)} 0px`);
-      this.set("side", "width", px(menu + reach));
-      this.set("menu", "translate", `${px(reach + middle)} 0px`);
+      // It reaches just under the outline's stroke, so no gap shows there.
+      const under = this.T;
+      this.set("side", "translate", `${px(left0 - under - mid)} 0px`);
+      this.set("side", "width", px(menu + under));
+      this.set("menu", "translate", `${px(under)} 0px`);
+      this.bend(g, wide, left0 - under, left0 + menu);
       this.set("menu", "scale", `${(menu / this.SW).toFixed(4)} 1`);
       // The button, against the window's right side, squeezed as the
       // heading crushes it there. It keeps to the side as it bows.
@@ -1004,6 +1068,44 @@ export class Pressure {
     if (d === this.cut) return;
     this.cut = d;
     this.warp.style.clipPath = d ? `path("${d}")` : "none";
+    this.bendBox.style.clipPath = this.warp.style.clipPath;
+  }
+
+  // The menu, bent to the window's shape: each band of it mapped onto where
+  // the window puts its corners. Down, as the strips put a point (lean): its
+  // top arched with the top and its bottom with the bottom. Across, it keeps
+  // to the window's left side as that bows, all the way at its left edge and
+  // not at all at its right, which is against the heading. `from` and `to`
+  // are where it runs across the box.
+  private bend(g: Edge, wide: number, from: number, to: number) {
+    const [top, , bottom, left] = sides(g);
+    const run = Math.max(1, to - from);
+    const head = -Math.round(this.PT + this.B + this.L);
+    const h = this.stripHigh;
+    const at = (x: number, y: number): Point => {
+      const up = -bowAt(top, 0, x);
+      const down = bowAt(bottom, 0, x);
+      return [
+        x + bowAt(left, 1, y) * (1 - (x - from) / run),
+        y - up + ((y - head) * (up + down)) / h,
+      ];
+    };
+    const mid = wide / 2;
+    for (const b of this.bands) {
+      const q = [
+        at(from, b.top),
+        at(to, b.top),
+        at(to, b.top + b.high),
+        at(from, b.top + b.high),
+      ].map(([x, y]): Point => [x - from, y - b.top]);
+      const write = `${n1(from - mid)}|${n1(run)}|${toQuad(run, b.high, q)}`;
+      if (write === b.was) continue;
+      b.was = write;
+      b.band.style.left = `${n1(from - mid)}px`;
+      b.band.style.width = `${n1(run)}px`;
+      b.hang.style.left = `${n1(mid - from)}px`;
+      b.band.style.transform = toQuad(run, b.high, q);
+    }
   }
 
   // The inside, bent to the outline. Each strip's top is leaned to the

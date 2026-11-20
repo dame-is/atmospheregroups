@@ -97,8 +97,10 @@ export function Box() {
           ))}
         </div>
       </div>
-      {/* The copies of the window's inside that bend, which the script makes. */}
+      {/* The copies of the window's inside that bend, which the script makes,
+          and the menu's own, which bend with the side it's pushed against. */}
       <div className={s.warp} data-box="warp" aria-hidden="true" />
+      <div className={s.bend} data-box="bend" aria-hidden="true" />
       <svg className={s.rim} aria-hidden="true">
         <path className={s.whole} data-box="rim" />
         <g className={s.shards}>
