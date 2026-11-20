@@ -4,9 +4,11 @@
 // it is here. Lines of small print come up in the bar along the bottom, and
 // notices come: bands that come down from under the tabs, and pop-ups over the
 // window. They take turns, a line and then a notice, for as long as there are
-// both, and come faster each time (pressure.ts). Then the wording of the fifth
-// part, where the group moves to another host. The rest of Liftoff's wording
-// is Breakout's and Orbit's. All of it is a draft for Dame to rewrite.
+// both, and come faster each time (pressure.ts). Then the wording of the part
+// after the opening, where the reader drags a line between FriendCorp's app
+// and the open network, and of the fifth part, where the group moves to
+// another host. The rest of Liftoff's wording is Breakout's and Orbit's. All
+// of it is a draft for Dame to rewrite.
 
 // A small box, as on a phone, has room for fewer of these, set bigger. A line
 // or a notice marked `roomy` only comes where the box has room for them all.
@@ -78,6 +80,33 @@ export const NOTICES: (Band | Popup)[] = [
 ];
 export const BANDS = NOTICES.filter((n): n is Band => n.kind === "band");
 export const POPUPS = NOTICES.filter((n): n is Popup => n.kind === "popup");
+
+// Between the opening and "No more starting over.": the same six groups
+// twice, with a line between that the reader drags (Itself.tsx). On one
+// side they're in FriendCorp's app, each in the same grey card. On the other
+// they're out under the sky, each drawn its own way, in a place where an app
+// might show it that way. The groups are Orbit's, the ones whose clouds rise
+// out of the box in the opening (`group` is their place in its GROUPS), so
+// they're made up, and so are the apps. `looks` is how each is drawn, read
+// out for anyone who can't see it.
+export const ITSELF = {
+  flat: "In FriendCorp's app, every group looks the same.",
+  loud: "Out here, each one looks like itself.",
+  note: "A group's name, picture and banner are its own. Every app that supports the standard reads the same profile, and can show the group in a way that suits it, like a race bib in a running app.",
+  groups: [
+    { key: "book", group: 0, place: "In a reading app", looks: "a book with a mustard cover" },
+    {
+      key: "choir",
+      group: 5,
+      place: "In a calendar",
+      looks: "a concert poster, lilac on black, with notes on a staff",
+    },
+    { key: "game", group: 6, place: "In a group chat", looks: "a playing card" },
+    { key: "run", group: 2, place: "In a running app", looks: "a race bib with the number 38" },
+    { key: "coffee", group: 1, place: "On its own site", looks: "a pink matchbox" },
+    { key: "tenants", group: 3, place: "In a neighborhood app", looks: "a yard sign" },
+  ],
+} as const;
 
 // The fifth part: moving day. The group lifts off one host's plot and lands
 // on another's. The statement is set a line at a time, without its full

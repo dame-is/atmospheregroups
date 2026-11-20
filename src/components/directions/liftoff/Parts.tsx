@@ -24,7 +24,9 @@ import { Onward } from "./Onward";
 import { outBack } from "./pressure";
 
 // Liftoff's parts after the opening (Liftoff.tsx), one statement to a screen
-// in the page's ordinary flow, scrolled to like any page's sections:
+// in the page's ordinary flow, scrolled to like any page's sections. Between
+// the opening and part three is the slider, the groups in FriendCorp's app
+// and out under the sky (Itself.tsx), which has a file of its own:
 //
 //   three: no more starting over, the book club held still with a note on
 //     each thing its account holds
