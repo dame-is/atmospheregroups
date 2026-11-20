@@ -5,30 +5,23 @@
    onto what it moves, so that what changes every frame is worked out again
    only for the few things it changes. */
 
-/* The word's place, where it lands once it's out, sets the size of the box.
-   Under pressure the whole box rumbles, and it takes the knock when it
-   bursts: the script moves it. */
+/* The word sets the size of the box. Under pressure the whole box rumbles,
+   and it takes the knock when it bursts: the script moves it. */
 .box {
-  /* How wide the window is inside its outline at its fullest: the app at
-     rest (--AW), or the word as wide as it had pushed it when it burst
-     (--hold, which the script measures), with the menu and the button
-     crushed to slivers (--crush) at its sides. */
-  --win: max(var(--AW), calc(var(--hold, 100%) + 2 * var(--P) + 2 * var(--crush)));
+  /* How wide the window is inside its outline. While the word has room in it,
+     that's wider than the word by --PX a side. Once the word has filled it,
+     it's as wide as the word has pushed it. --rest is the word's width at
+     rest, in px, once the script has measured it, and --hold the width the
+     word had when the window burst. */
+  --win: max(calc(var(--rest, 100%) + 2 * var(--PX)), calc(var(--hold, 100%) + 2 * var(--P)));
   /* How far what's written in the bars stands in from the outline. */
   --in: 9px;
-  /* The app's own greys, between the window's pane and the ink. */
-  --side: color-mix(in oklab, var(--paper-2), var(--ink) 5%);
-  --line: color-mix(in oklab, var(--paper-2), var(--ink) 14%);
-  --mute: color-mix(in oklab, var(--paper-2), var(--ink) 10%);
   position: relative;
   display: inline-block;
 }
 
-/* The word is laid out where it lands, at its full size. While it's shut in
-   it's the page's heading, drawn smaller (--wk) and moved (--wx, --wy) to
-   where the heading goes. It grows to its full size as it pushes, and runs a
-   little over as it bursts out. The script writes all of it on the word
-   itself. */
+/* Run a little over its full width as it bursts out. The script writes how
+   far on the word itself. */
 .word {
   position: relative;
   z-index: 3;
@@ -37,17 +30,9 @@
   line-height: 1;
   white-space: nowrap;
   text-box: trim-both cap alphabetic;
-  transform-origin: 0 0;
-  transform: translate(var(--wx, 0px), var(--wy, 0px)) scale(var(--wk, 1));
+  transform-origin: 50% 0;
+  transform: scale(var(--pop, 1));
   color: color-mix(in oklab, var(--ink), var(--on-color) calc(var(--light, 0) * 100%));
-}
-
-/* Until the script has drawn the app, the word waits out of sight, so it
-   doesn't show at its full size first. */
-@media (scripting: enabled) {
-  :global(html:not([data-liftoff-seen])) .box:not([data-live]) .word {
-    visibility: hidden;
-  }
 }
 
 @supports not (text-box: trim-both cap alphabetic) {
@@ -57,41 +42,27 @@
 }
 
 .l {
-  /* The middle letters push first, the ends follow. A heading starts at an
-     ordinary width (--w0), and is squeezed narrower as it grows. */
+  /* The middle letters push first, the ends follow. */
   --t: clamp(0, calc((var(--stretch, 0) - var(--d) * 0.25) / 0.75), 1);
   font-variation-settings:
-    "wdth" calc(var(--w0, 25) + (var(--wEnd) - var(--w0, 25)) * var(--t)),
+    "wdth" calc(25 + (var(--wEnd) - 25) * var(--t)),
     /* Under pressure the letters put on weight where they stand. */ "wght"
-    calc(var(--g0) + (1000 - var(--g0)) * max(var(--t), var(--press, 0) * 0.8));
+    calc(480 + 520 * max(var(--t), var(--press, 0) * 0.8));
 }
 
 /* The sizes the script goes by, on something it can read them from: the
-   outline's thickness, the top bar's height, the toolbar's, the room over the
-   word, the padding round it, and how far the p hangs under the word. And on
-   the gauge, the app's: how wide it is inside at rest, how wide its menu is,
-   how thin what's crushed gets, the room round the page, and how tall the
-   heading's capitals are. */
-.probe,
-.gauge {
+   outline's thickness, the top bar's height, the tabs', the room over the
+   word and at its sides, the padding round it, and how far the p hangs
+   under the word. */
+.probe {
   position: absolute;
   box-sizing: content-box;
-  visibility: hidden;
-  pointer-events: none;
-}
-
-.probe {
   width: var(--T);
   height: var(--L);
   margin: var(--PT) 0 0 var(--P);
-  padding: var(--B) 0 var(--dsc);
-}
-
-.gauge {
-  width: var(--AW);
-  height: var(--SW);
-  margin-left: var(--crush);
-  padding: var(--HS) 0 0 var(--gap);
+  padding: var(--B) 0 var(--dsc) var(--PX);
+  visibility: hidden;
+  pointer-events: none;
 }
 
 /* The window, drawn as one piece: what's behind the word, and the outline
@@ -164,8 +135,7 @@
   visibility: hidden;
 }
 
-/* Everything in the window but the word: its top bar, its toolbar, its menu
-   and its page. Its bars
+/* Everything in the window: its top bar and its tabs. Its bars
    reach --ext past the window's straight sides, to fill them where they bow
    (the script sets it, and cuts them to the outline). */
 .chrome {
@@ -188,10 +158,10 @@
   visibility: hidden;
 }
 
-/* The copies: a grid of tiles, each a window onto its own copy, and each
-   mapped by the script onto the shape the window has where it stands. They
-   hang from the middle of the top of the word, where the script measures
-   from. */
+/* The copies: upright strips side by side, each a window onto its own copy,
+   and each leaned by the script to the curve the window has where it
+   stands. They hang from the middle of the top of the word, where the
+   script measures from. */
 .warp {
   position: absolute;
   z-index: 4;
@@ -266,239 +236,38 @@
   border: 1.5px solid currentColor;
 }
 
-/* The toolbar: a search field at its start, and at its end a bell and the
-   person's own picture. */
+/* The tabs, the group's own first. */
 .tabs {
   bottom: calc(100% + var(--PT));
   height: var(--B);
   display: flex;
-  align-items: center;
-  justify-content: space-between;
+  align-items: stretch;
   padding: 0 calc(var(--ext, 0px) + var(--T) + var(--in));
-  border-bottom: 1px solid var(--line);
-  background: var(--paper-2);
+  border-bottom: 1px solid var(--ink);
   white-space: nowrap;
   overflow: clip;
 }
 
-.search {
+.group {
   flex: none;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  width: 12.5em;
-  height: calc(var(--B) - 8px);
-  padding: 0 8px;
-  box-sizing: border-box;
-  border: 1px solid var(--line);
-  background: var(--paper);
-  color: var(--ink-soft);
-}
-
-.me {
-  flex: none;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  color: var(--ink-soft);
-}
-
-.avatar {
-  width: calc(var(--B) - 9px);
-  height: calc(var(--B) - 9px);
-  background: var(--line);
-}
-
-/* The app's line icons. */
-.glyph {
-  flex: none;
-  width: 1.15em;
-  height: 1.15em;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.5;
-  stroke-linecap: square;
-  stroke-linejoin: miter;
-}
-
-/* The menu down the left, open on Groups, and the column down the right.
-   Each stands against its side of the window, as tall as the page, and
-   reaches just under the outline's stroke. The script moves each to its
-   side, and squeezes it across as the heading crushes it against the side,
-   down to a sliver, with everything in it. Like the bars, they and what's on
-   the page are placed from the middle of the box, which is where the copies
-   that bend are measured from. */
-.side,
-.rail {
-  position: absolute;
-  left: 50%;
-  top: calc(-1 * var(--PT));
-  height: calc(var(--PT) + 100% + var(--P) + var(--dsc));
-  box-sizing: border-box;
-  background: var(--side);
-  overflow: clip;
-}
-
-.side {
-  width: calc(var(--SW) + var(--T));
-  padding-left: var(--T);
-  border-right: 1px solid var(--line);
-  transform-origin: 0 0;
-}
-
-.menu {
-  display: grid;
-  gap: 3px;
-  width: calc(var(--SW) - 16px);
-  padding: 12px 8px;
-  box-sizing: content-box;
-}
-
-.item {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  height: 2.4em;
-  padding: 0 9px;
-  color: var(--ink-soft);
-  white-space: nowrap;
-}
-
-.item[data-on] {
-  background: var(--paper);
-  color: var(--ink);
-  box-shadow: inset 2px 0 0 var(--ink);
-  font-variation-settings:
-    "wdth" 100,
-    "wght" 680;
-}
-
-.rail {
-  width: calc(var(--RW) + var(--T));
-  display: grid;
-  align-content: start;
-  gap: 10px;
-  padding: 12px calc(var(--T) + 10px) 12px 10px;
-  border-left: 1px solid var(--line);
-  transform-origin: 100% 0;
-}
-
-.action {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  height: 2.3em;
-  background: var(--ink);
-  color: var(--paper);
-  white-space: nowrap;
-  font-variation-settings:
-    "wdth" 100,
-    "wght" 620;
-}
-
-/* The page: tabs over the heading, and the groups you're in under it. Each
-   sits where the script puts it, and is squeezed down as the heading crushes
-   it against the toolbar or the window's bottom. The tabs reach on under the
-   column down the right, so their line runs to it however wide the page
-   gets. */
-.pages,
-.feed {
-  position: absolute;
-  left: 50%;
-  top: 0;
-  transform-origin: 0 0;
-}
-
-.pages {
-  width: var(--AW);
-  height: 2.6em;
   display: flex;
   align-items: stretch;
   gap: 18px;
-  border-bottom: 1px solid var(--line);
-  white-space: nowrap;
 }
 
-.page {
+.tab {
+  flex: none;
   display: flex;
   align-items: center;
   color: var(--ink-soft);
 }
 
-.page[data-on] {
+.tab[data-on] {
   color: var(--ink);
-  box-shadow: inset 0 -2px 0 var(--ink);
+  box-shadow: inset 0 -2.5px 0 var(--ink);
   font-variation-settings:
     "wdth" 100,
     "wght" 680;
-}
-
-.feed {
-  width: calc(var(--AW) - var(--SW) - var(--RW) - 2 * var(--gap));
-}
-
-.lede {
-  margin: 0;
-  color: var(--ink-soft);
-}
-
-.row,
-.pick {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin: 0;
-  color: var(--ink-soft);
-}
-
-.row {
-  padding: 0.55em 2px;
-  border-top: 1px solid var(--line);
-}
-
-.pick {
-  min-width: 0;
-  white-space: nowrap;
-}
-
-.mark {
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: 2.3em;
-  height: 2.3em;
-  background: var(--mute);
-  color: var(--ink-soft);
-  font-style: normal;
-  font-variation-settings:
-    "wdth" 100,
-    "wght" 700;
-}
-
-.who {
-  flex: 1;
-  min-width: 0;
-  display: grid;
-  gap: 2px;
-  line-height: 1.2;
-}
-
-.who b {
-  color: var(--ink);
-  font-weight: normal;
-  font-variation-settings:
-    "wdth" 100,
-    "wght" 640;
-}
-
-.who span {
-  font-size: 0.92em;
-}
-
-/* Until the script has placed them, the menu, the column and the page
-   aren't there. */
-.box:not([data-live]) :is(.side, .rail, .pages, .feed) {
-  visibility: hidden;
 }
 
 /* Blown apart, each half of the top bar and the tabs are a piece of their
@@ -565,16 +334,8 @@
     font-size: 12px;
   }
 
-  .search {
-    width: 8.5em;
-  }
-
-  /* The menu is only its icons, there's no column down the right, and the
-     page has two tabs and two of the groups. */
-  .label,
-  .rail,
-  .box [data-roomy] {
-    display: none;
+  .group {
+    gap: 12px;
   }
 }
 
