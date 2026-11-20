@@ -26,11 +26,10 @@ import { hasSeen, markSeen } from "./seen";
 // (clouds.ts).
 //
 // The opening is one screen in two parts. First the groups are shut in
-// FriendCorp's box (Box.tsx), its app drawn as a window. It's an ordinary
-// app with nothing wrong in it, only too small: the group shoves at it,
-// harder and more often, until it bursts (pressure.ts). Then the sky and the
-// field open out from the horizon and the groups rise out of where the box
-// was, as clouds. That plays on its own, once, and stays on the sky. Below
+// FriendCorp's box (Box.tsx), its app drawn as a window, which FriendCorp
+// makes worse while they're in it, until the pressure bursts it
+// (pressure.ts). Then the sky and the field open out from the horizon and
+// the groups rise out of where the box was, as clouds. That plays on its own, once, and stays on the sky. Below
 // it the page scrolls like any other: the parts after the opening are
 // sections in its ordinary flow, a screen each, and each plays once as it
 // comes into view (Parts.tsx).
@@ -51,14 +50,15 @@ import { hasSeen, markSeen } from "./seen";
 //
 // Most of its wording is borrowed. The two parts of the opening say what
 // Orbit's first two chapters say, and the statements and the doors are
-// Breakout's (its copy.ts). Its own are the tabs in FriendCorp's app, and the
-// fifth part, where the group moves to another host, as in Orbit's fourth
-// chapter (copy.ts). All of it is a draft for Dame to rewrite.
+// Breakout's (its copy.ts). Its own are the tabs, the small print and the
+// notices in FriendCorp's app, and the fifth part, where the group moves to
+// another host, as in Orbit's fourth chapter (copy.ts). All of it is a draft
+// for Dame to rewrite.
 
 // The opening's two parts. `ms` is how long the first is on screen before
 // the box bursts. The second stays.
 const PARTS = [
-  { label: "Boxed in", ms: 5000 },
+  { label: "Boxed in", ms: 6500 },
   { label: "Set free", ms: 0 },
 ] as const;
 const LAST = PARTS.length - 1;
@@ -69,7 +69,7 @@ const SAYS = [CHAPTERS[0].title, CHAPTERS[1].title] as const;
 // What the groups are doing in each part, for screen readers. A draft, like
 // the rest.
 const FIGURES = [
-  "The groups are shut in FriendCorp's app with the word, out of sight. The app is a window with nothing in it but the word Groups, which shoves at it, harder and more often each time. With every shove the word grows, until it fills the window and pushes its sides out.",
+  "The groups are shut in FriendCorp's app with the word, out of sight. The app is a window, and FriendCorp keeps making it worse: an ad and bars that sell upgrades come down over the word, notices pop up over it, and more small print comes up along the bottom, faster each time. The word has less and less room, and the window swells.",
   "The window has burst. The groups have risen out of it as clouds and float in the sky, each in its own color with its name under it.",
 ] as const;
 
