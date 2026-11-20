@@ -139,12 +139,6 @@ and names, and Breakout's two versions, and nothing else. It was the home page u
 was picked. Nothing links to it now, and it's marked noindex too; it and the first pass are
 reached by their addresses.
 
-Options for the bottom of the foot, in place of the name with a cloud crossing it, are at
-`/directions/foot/`, each shown as the whole foot (`src/components/foot-options/`). `Foot`
-takes what goes under its ways on as `children`, so whichever is picked can move into
-`src/components/site/Foot.tsx` and the rest can go. The page is off the list at
-`/directions/` and reached by its address.
-
 Breakout comes in two versions, Scroll and Autoplay, and both are on the switcher and the
 list. On the switcher Breakout is one pill with a button for each version, and the one you're
 on is the bright one; on a phone the two buttons stand in for its name while you're on it.
@@ -444,9 +438,11 @@ a server.
   the field opens down over the page, and close on the new one. Not within the docs.
 - **Day and night** (`turn` in `src/components/site/ThemeToggle.tsx`): the new theme opens
   out in a circle from the switch, where the browser has view transitions.
-- **The foot** (`.word` in `src/components/site/foot.module.css`): two clouds cross the sky,
-  seen through the letters of the name. Under it, between the address and the way back up,
-  a press sheet's color bar of the site's colors and a registration mark. It doesn't move.
+- **The foot** (`src/components/site/Foot.tsx`): it ends under open sky, as the landing
+  page's opening does. The name stands on the horizon, the first five groups from the landing
+  page drift across the sky over it (drawn by `src/components/cloud/Cloud.tsx`), and the
+  field under it holds the address, a press sheet's color bar of the site's colors and a
+  registration mark, and the way back up.
 - **The grid** (`src/components/motion/GridLight.tsx`): the column rules nearest the mouse
   darken a little.
 - **The rule under the head** (`.read` in `src/components/site/head.module.css`): on the
