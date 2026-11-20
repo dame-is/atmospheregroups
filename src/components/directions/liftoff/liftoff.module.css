@@ -1254,13 +1254,13 @@ main.root {
     margin-left: auto;
   }
 
-  /* The window is small on a phone, so it has more room at the word's sides
-     in proportion, for its tabs to fit across it. */
+  /* The window is small on a phone, so it has more room round the word in
+     proportion, for the bars to be read in. */
   .open {
     --T: 2px;
     --L: 24px;
     --B: 22px;
-    --PT: calc(var(--fs) * 0.16);
+    --PT: calc(var(--fs) * 0.3);
     --PX: calc(var(--fs) * 0.62);
     --wEnd: 92;
     --em: 3.64;

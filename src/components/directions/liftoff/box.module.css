@@ -14,14 +14,19 @@
      rest, in px, once the script has measured it, and --hold the width the
      word had when the window burst. */
   --win: max(calc(var(--rest, 100%) + 2 * var(--PX)), calc(var(--hold, 100%) + 2 * var(--P)));
-  /* How far what's written in the bars stands in from the outline. */
+  /* How far what's written in the bars stands in from the outline, and how
+     tall a band is. */
   --in: 9px;
+  --band: 22px;
+  --ad: 26px;
   position: relative;
   display: inline-block;
 }
 
-/* Run a little over its full width as it bursts out. The script writes how
-   far on the word itself. */
+/* Pushed down by the bands that have come down over it, squashed between
+   them and the small print coming up under it, and run a little over its
+   full width as it bursts out. The script writes how far on the word
+   itself. */
 .word {
   position: relative;
   z-index: 3;
@@ -31,7 +36,7 @@
   white-space: nowrap;
   text-box: trim-both cap alphabetic;
   transform-origin: 50% 0;
-  transform: scale(var(--pop, 1));
+  transform: translateY(var(--push, 0px)) scale(var(--pop, 1), var(--sqy, 1));
   color: color-mix(in oklab, var(--ink), var(--on-color) calc(var(--light, 0) * 100%));
 }
 
@@ -135,7 +140,7 @@
   visibility: hidden;
 }
 
-/* Everything in the window: its top bar and its tabs. Its bars
+/* Everything in the window: its bars, its tabs and its bands. Its bars
    reach --ext past the window's straight sides, to fill them where they bow
    (the script sets it, and cuts them to the outline). */
 .chrome {
@@ -192,7 +197,9 @@
 /* As wide as the window at its fullest, from when the script is running.
    Before that they're as wide as the window at rest. */
 .lid,
-.tabs {
+.tabs,
+.bands,
+.floor {
   position: absolute;
   left: calc(50% - var(--win) / 2 - var(--T) - var(--ext, 0px));
   width: calc(var(--win) + 2 * (var(--T) + var(--ext, 0px)));
@@ -270,17 +277,210 @@
     "wght" 680;
 }
 
-/* Blown apart, each half of the top bar and the tabs are a piece of their
-   own. */
-.box[data-burst] .lid {
+/* A tab FriendCorp has taken away. */
+.tab[data-struck] {
+  text-decoration: line-through;
+  text-decoration-thickness: 1.5px;
+  opacity: 0.62;
+}
+
+/* The bands come down from under the tabs, the newest on top. They take the
+   room over the word first, and then the word's own. The script sets how
+   far down they've come, as the height of this. */
+.bands {
+  top: calc(-1 * var(--PT));
+  height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  overflow: clip;
+}
+
+/* A bar with something to buy on it. Its words are set to the room the
+   window has when it comes down (pressure.ts), and wrap where that's too
+   narrow, as on a phone. */
+.band {
+  flex: none;
+  box-sizing: border-box;
+  min-height: var(--band);
+  margin: 0;
+  padding: 3px calc(var(--ext, 0px) + var(--T) + var(--in)) 2px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  border-bottom: 1px solid var(--ink);
+  background: var(--paper);
+  line-height: 1.15;
+  font-variation-settings:
+    "wdth" 100,
+    "wght" 660;
+}
+
+.text {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.action,
+.notice b {
+  flex: none;
+  padding: 0.3em 0.7em;
+  background: var(--ink);
+  color: var(--paper);
+  font-size: 0.86em;
+  font-weight: 400;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+/* An ad: a bar like the others, with what it says at its start and, where
+   a bar has its button, the ad spaces. They pop in one after another once
+   it's down (pressure.ts). */
+.band[data-look="ad"] {
+  min-height: var(--ad);
+  padding-block: 2.5px;
+}
+
+.label {
+  flex: none;
+  white-space: nowrap;
+}
+
+/* As many as fit in the room the window has when the band comes down
+   (pressure.ts), at the end of it. The rest wrap onto a second row, out of
+   sight. */
+.ads {
+  flex: 1 1 0;
+  min-width: 0;
+  height: calc(var(--ad) - 6px);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px 5px;
+  overflow: clip;
+}
+
+/* An ad space, all the same size: hatched, as a space still to be filled
+   is drawn, with an "Ad" mark in its corner. */
+.ad {
+  flex: none;
+  box-sizing: border-box;
+  width: 4.6em;
+  height: 100%;
+  border: 1px solid var(--ink);
+  background: repeating-linear-gradient(
+    45deg,
+    var(--ink) 0,
+    var(--ink) 1px,
+    var(--paper-2) 1px,
+    var(--paper-2) 5px
+  );
+}
+
+.mark {
+  display: block;
+  width: max-content;
+  padding: 1px 3px 2px;
+  background: var(--ink);
+  color: var(--paper);
+  font-size: 0.72em;
+  line-height: 1;
+}
+
+/* The bar along the bottom comes up as small print is added to it: the
+   script moves its top up. Until there is some, it's the bottom of the
+   outline and no more. */
+.floor {
+  top: calc(100% + var(--P) + var(--dsc));
+  padding: 0 calc(var(--ext, 0px) + var(--T) + var(--in)) var(--T);
+  background: var(--ink);
+  line-height: 1.3;
+}
+
+/* New lines come in over the old ones, so the bar grows upward. The script
+   sets how far, as the height of this. Where the bar shows only its newest
+   lines, it moves the oldest out under it, and the bands the same. --lead
+   is a little room over the top line, which the script counts in with the
+   lines (pressure.ts). The lines still to come wait above the stack, so the
+   room is cut off its top, and none of them shows in it. */
+.more {
+  --lead: 4px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  height: 0;
+  overflow: clip;
+  clip-path: inset(var(--lead) 0 0);
+}
+
+/* Each line is set to the room the bar has when it comes up (pressure.ts),
+   and wraps where that's too narrow, as on a phone. */
+.more p {
+  flex: none;
+  margin: 0;
+  padding-block: 1.5px;
+  color: var(--paper);
+  text-wrap: balance;
+}
+
+/* Blown apart, each half of the top bar, the tabs, each band and each line
+   of small print is a piece of its own. */
+.box[data-burst] .lid,
+.box[data-burst] .floor {
   background: none;
 }
 
-/* The tabs keep only as much of their length as has something on it. */
+/* The tabs and the bars keep only as much of their length as has something
+   on it. */
 .box[data-burst] .tabs {
   width: max-content;
   background: var(--paper-2);
   box-shadow: 0 0 0 1px var(--ink);
+}
+
+.box[data-burst] .bands,
+.box[data-burst] .more {
+  overflow: visible;
+  clip-path: none;
+}
+
+.box[data-burst] .band {
+  align-self: flex-start;
+  width: max-content;
+  gap: 2.4em;
+  margin-left: var(--T);
+  box-shadow: 0 0 0 1px var(--ink);
+}
+
+.box[data-burst] .more p {
+  width: max-content;
+  background: var(--ink);
+  box-shadow: 0 0 0 0.3em var(--ink);
+}
+
+/* A notice that pops up over the window, with a hard shadow under it. */
+.notice {
+  position: absolute;
+  z-index: 5;
+  margin: 0;
+  padding: 0.6em 0.8em 0.65em;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.6em;
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow:
+    0 0 0 1.5px var(--ink),
+    0.3em 0.3em 0 1.5px var(--ink);
+  font-size: clamp(11px, 1.2cqw, 15px);
+  line-height: 1.05;
+  font-variation-settings:
+    "wdth" 100,
+    "wght" 660;
+  white-space: nowrap;
+  opacity: 0;
 }
 
 /* Open sky above the word, a field below it. The horizon is the baseline,
@@ -308,8 +508,14 @@
   transform-origin: 50% 0;
 }
 
-/* A wide screen has room for bigger type in the window. */
+/* A wide screen has room for bigger type in the window, and taller bands
+   for it. */
 @media (min-width: 1280px) {
+  .box {
+    --band: 24px;
+    --ad: 28px;
+  }
+
   .chrome {
     font-size: 13px;
   }
@@ -319,11 +525,30 @@
   }
 }
 
-/* A phone. The window is small, so what's written in it is set big enough
-   to read. */
+@media (max-width: 1180px) {
+  /* A smaller window: slimmer bands, and the lines closer set. */
+  .box {
+    --band: 18px;
+    --ad: 21px;
+  }
+
+  .band {
+    font-size: 11px;
+  }
+
+  .more p {
+    padding-block: 1px;
+  }
+}
+
+/* A phone. The window is small, so less happens in it and what does is set
+   big enough to read: the script leaves out what's marked roomy, and the
+   slide gives the window more room round the word (liftoff.module.css). */
 @media (max-width: 560px) {
   .box {
     --in: 8px;
+    --band: 20px;
+    --ad: 24px;
   }
 
   .lid {
@@ -337,6 +562,29 @@
   .group {
     gap: 12px;
   }
+
+  /* No room for a button beside the words. */
+  .band {
+    font-size: 12px;
+  }
+
+  .action {
+    display: none;
+  }
+
+  .floor {
+    font-size: 11px;
+  }
+
+  .notice {
+    font-size: 12.5px;
+  }
+}
+
+/* What a small box has no room for isn't there at all. The script says when
+   the box is small, by the same measure it times things by. */
+.box[data-small] [data-roomy] {
+  display: none;
 }
 
 /* For a reader who has seen the box burst before (seen.ts), the box is
@@ -350,7 +598,8 @@
 /* Without scripts the box can't burst: the group is shown already out. */
 @media (scripting: none) {
   .inside,
-  .chrome {
+  .chrome,
+  .notice {
     display: none;
   }
 }
