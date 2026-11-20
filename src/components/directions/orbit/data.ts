@@ -195,7 +195,7 @@ export const CHAPTERS: {
     // A draft for Dame. It says what a group is up against without naming
     // anything done to it.
     title: "Your group is bigger than one app.",
-    body: "Groups do a lot together. Today a group belongs to the app it started in, so leaving means starting over.",
+    body: "Groups do a lot together, in apps that don't know about each other, so the same group gets rebuilt in every one.",
     scene: 1,
     big: true,
     readout: [
