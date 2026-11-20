@@ -162,7 +162,21 @@ const LOOKS: Record<(typeof ITSELF.groups)[number]["key"], () => ReactNode> = {
   ),
   coffee: () => (
     <span className={i.match}>
-      <span className={i.flame} />
+      {/* A lit match: the stick and its head in ink, and the flame in
+          the signal outlined in ink, since on the pink the signal alone is
+          as light as the box and hardly shows. */}
+      <svg className={i.flame} viewBox="0 0 22 80" aria-hidden="true">
+        <path
+          className={i.fire}
+          d="M11 2C15.5 9 19.5 14 19 20.5 18.5 26.5 15.2 30 11 30S3.5 26.5 3 20.5C2.5 14 6.5 9 11 2Z"
+        />
+        <path
+          className={i.core}
+          d="M11 12.5C13.3 16 14.6 18.6 14.3 21.4 14 24 12.7 25.6 11 25.6S8 24 7.7 21.4C7.4 18.6 8.7 16 11 12.5Z"
+        />
+        <rect className={i.stick} x="9.4" y="30" width="3.2" height="50" />
+        <ellipse className={i.stick} cx="11" cy="29" rx="4.6" ry="5.4" />
+      </svg>
       <span className={i.matchName}>
         <b>Matchbox</b>
         <span>Coffee</span>

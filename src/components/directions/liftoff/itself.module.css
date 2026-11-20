@@ -701,25 +701,29 @@
   rotate: 5deg;
 }
 
-/* A lit match: the flame, on its stick. */
+/* A lit match: the stick and its head in ink, and the flame in the signal
+   with an ink outline and a pale core. The signal on its own is about as
+   light as the pink, so without the ink it hardly shows. */
 .flame {
-  position: relative;
   flex: none;
-  width: 0.9em;
-  height: 3.6em;
-  background: linear-gradient(#121211, #121211) 50% 100% / 0.22em 2.1em no-repeat;
+  width: 1.22em;
+  height: 4.44em;
+  overflow: visible;
 }
 
-.flame::before {
-  content: "";
-  position: absolute;
-  top: 0.3em;
-  left: 0;
-  width: 0.9em;
-  height: 0.9em;
-  border-radius: 50% 0 50% 50%;
-  background: #eeb111;
-  rotate: -45deg;
+.fire {
+  fill: #eeb111;
+  stroke: #121211;
+  stroke-width: 1.8;
+  stroke-linejoin: round;
+}
+
+.core {
+  fill: #f1eee6;
+}
+
+.stick {
+  fill: #121211;
 }
 
 .matchName {
