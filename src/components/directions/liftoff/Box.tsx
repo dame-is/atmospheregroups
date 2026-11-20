@@ -69,30 +69,25 @@ export function Box() {
         <div className={s.bands} data-row="bands">
           {[...BANDS].reverse().map((band) => (
             <p
-              key={band.text}
+              key={band.look === "ad" ? `ad ${BANDS.indexOf(band)}` : band.text}
               className={s.band}
               data-box="band"
               data-look={band.look}
               data-roomy={band.roomy ? "" : undefined}
             >
               {band.look === "ad" ? (
-                <>
-                  <span className={s.label} data-side="start">
-                    {band.text}
-                  </span>
-                  {/* The ad spaces that pop in at its end. Each is marked
-                      with its band and its place, for the script. */}
-                  <span className={s.ads} data-side="end" data-fit="">
-                    {Array.from(
-                      { length: band.spaces ?? 0 },
-                      (_, k) => `${BANDS.indexOf(band)} ${k}`,
-                    ).map((place) => (
+                // The ad spaces that pop in along it, and nothing else: they
+                // say what it is. Each is marked with its band and its
+                // place, for the script.
+                <span className={s.ads} data-side="start" data-fit="">
+                  {Array.from({ length: band.spaces }, (_, k) => `${BANDS.indexOf(band)} ${k}`).map(
+                    (place) => (
                       <span key={place} className={s.ad} data-ad={place}>
                         <span className={s.mark}>Ad</span>
                       </span>
-                    ))}
-                  </span>
-                </>
+                    ),
+                  )}
+                </span>
               ) : (
                 <>
                   <span className={s.text} data-side="start" data-fit="">

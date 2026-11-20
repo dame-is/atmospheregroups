@@ -189,7 +189,8 @@
     "wght" 680;
 }
 
-/* The ad, as the opening's first band, with its spaces still to fill. */
+/* The ad, as the opening's first band: ad spaces still to fill, from end to
+   end, and nothing written on it. */
 .band {
   top: calc(var(--lid) + var(--tabs));
   height: var(--band);

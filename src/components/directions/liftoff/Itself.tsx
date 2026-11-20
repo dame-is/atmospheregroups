@@ -22,7 +22,7 @@ import { Onward } from "./Onward";
 // reader drags. It's the slider from Commons (direction 5) in Liftoff's look.
 //
 // On the left is FriendCorp's app, drawn as the opening draws it (Box.tsx):
-// a window with a black bar over it, tabs, an ad, and small print along the
+// a window with a black bar over it, tabs, a band of ads, and small print along the
 // bottom. In it every group gets the same grey card, and the longer names are
 // cut short. On the right the window is gone, there's sky over field as in
 // the opening once the box has burst, and each group is drawn its own way,
@@ -42,6 +42,10 @@ const START = 50;
 const FROM = 97;
 const SWEEP = 1700;
 const WAIT = 350;
+
+// Enough ad spaces to run the width of the widest window. What doesn't fit
+// wraps onto a second row, out of sight.
+const AD_SPACES = Array.from({ length: 32 }, (_, k) => k);
 
 const ROWS = ITSELF.groups.map((g) => ({ ...g, ...GROUPS[g.group] }));
 
@@ -70,9 +74,8 @@ function Corp() {
         <span>Messages</span>
       </div>
       <div className={i.band}>
-        <span>Now with ads.</span>
         <span className={i.ads}>
-          {[0, 1, 2, 3].map((k) => (
+          {AD_SPACES.map((k) => (
             <span key={k} className={i.ad}>
               <span className={i.mark}>Ad</span>
             </span>
