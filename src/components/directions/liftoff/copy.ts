@@ -3,13 +3,19 @@ import { GROUPS } from "../orbit/data";
 // What's written in FriendCorp's app, where the group is shut in Liftoff's
 // first part. The app is the box, drawn as a window (Box.tsx), and its name
 // is Breakout's (its copy.ts). It's an ordinary app with nothing wrong in it:
-// a menu down the side, and a page of the groups you're in, whose heading is
+// a menu down the left, a column down the right, and between them a page of
+// the groups you're in, with tabs over it and a list under it. Its heading is
 // the word that outgrows it (pressure.ts). Then the wording of the fifth part,
 // where the group moves to another host. The rest of Liftoff's wording is
 // Breakout's and Orbit's. All of it is a draft for Dame to rewrite.
 
 // A small box, as on a phone, has room for less: what's marked `roomy` only
 // shows where there's room for it all.
+const members = (short: string) => {
+  const group = GROUPS.find((g) => g.short === short);
+  return group ? `${group.members} members` : "";
+};
+
 export const APP = {
   search: "Search",
   // The menu down the side. The one marked `on` is the page that's open.
@@ -20,14 +26,24 @@ export const APP = {
     { label: "Events" },
     { label: "Settings", roomy: true },
   ],
-  // Under the heading, and the button beside it.
-  lede: "Groups you're in",
+  // The tabs over the page. The one marked `on` is open.
+  pages: [
+    { label: "Your groups", on: true },
+    { label: "Discover" },
+    { label: "Invites", roomy: true },
+  ],
+  // The page's list, by the names the clouds go by (Orbit's GROUPS), with
+  // how many members each has.
+  groups: ["Overdue Book Club", "Matchbox Coffee", "Parents Night Out"].map((name, k) => ({
+    name,
+    members: members(name),
+    roomy: k >= 2,
+  })),
+  // The column down the right: a button to start a group, and groups it
+  // suggests.
   action: "New group",
-  // The page's list, by the names the clouds go by (Orbit's GROUPS).
-  groups: ["Overdue Book Club", "Matchbox Coffee", "Parents Night Out", "ATX Run Club"]
-    .map((short) => GROUPS.find((g) => g.short === short))
-    .filter((g) => g !== undefined)
-    .map((g, k) => ({ name: g.short, members: `${g.members} members`, roomy: k >= 2 })),
+  suggested: "Suggested",
+  suggestions: ["Choir", "Game Night"].map((name) => ({ name, members: members(name) })),
 };
 
 // The fifth part: moving day. The group lifts off one host's plot and lands

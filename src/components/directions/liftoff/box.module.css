@@ -188,10 +188,10 @@
   visibility: hidden;
 }
 
-/* The copies: upright strips side by side, each a window onto its own copy,
-   and each leaned by the script to the curve the window has where it
-   stands. They hang from the middle of the top of the word, where the
-   script measures from. */
+/* The copies: a grid of tiles, each a window onto its own copy, and each
+   mapped by the script onto the shape the window has where it stands. They
+   hang from the middle of the top of the word, where the script measures
+   from. */
 .warp {
   position: absolute;
   z-index: 4;
@@ -202,38 +202,19 @@
   pointer-events: none;
 }
 
-/* The menu's own copies: bands one over another, each a window onto a copy
-   of the menu, and each mapped by the script onto the shape the window has
-   where it stands. Their left edge keeps to the window's left side as it
-   bows, their right edge stays against the heading, and their top and bottom
-   arch as the strips do. So the menu flexes with the side it's pushed
-   against. They hang from the same place as the strips, and are cut to the
-   same outline. */
-.bend {
-  position: absolute;
-  z-index: 4;
-  left: 50%;
-  top: 0;
-  width: 0;
-  height: 0;
-  pointer-events: none;
-}
-
-.box:not([data-live]) :is(.warp, .bend),
-.box[data-burst] :is(.warp, .bend) {
+.box:not([data-live]) .warp,
+.box[data-burst] .warp {
   display: none;
 }
 
-.warp > div,
-.bend > div {
+.warp > div {
   position: absolute;
   overflow: clip;
   transform-origin: 0 0;
   will-change: transform;
 }
 
-.warp > div > div,
-.bend > div > div {
+.warp > div > div {
   position: absolute;
   width: 0;
 }
@@ -340,27 +321,29 @@
   stroke-linejoin: miter;
 }
 
-/* The menu down the side, open on Groups. The script sets how wide it is,
-   which is less as the word crushes it against the window's side, and the
-   menu in it is squeezed to fit, down to a sliver. It's drawn in its own
-   copies, which bend with the side (.bend). Like the bars, it and what's on
+/* The menu down the left, open on Groups, and the column down the right.
+   Each stands against its side of the window, as tall as the page, and
+   reaches just under the outline's stroke. The script moves each to its
+   side, and squeezes it across as the heading crushes it against the side,
+   down to a sliver, with everything in it. Like the bars, they and what's on
    the page are placed from the middle of the box, which is where the copies
    that bend are measured from. */
-.side {
+.side,
+.rail {
   position: absolute;
   left: 50%;
   top: calc(-1 * var(--PT));
-  width: calc(var(--SW) + var(--ext, 0px));
   height: calc(var(--PT) + 100% + var(--P) + var(--dsc));
   box-sizing: border-box;
-  border-right: 1px solid var(--line);
   background: var(--side);
   overflow: clip;
 }
 
-/* It bends on its own (.bend), so it isn't in the strips. */
-.warp .side {
-  display: none;
+.side {
+  width: calc(var(--SW) + var(--T));
+  padding-left: var(--T);
+  border-right: 1px solid var(--line);
+  transform-origin: 0 0;
 }
 
 .menu {
@@ -369,7 +352,6 @@
   width: calc(var(--SW) - 16px);
   padding: 12px 8px;
   box-sizing: content-box;
-  transform-origin: 0 0;
 }
 
 .item {
@@ -391,49 +373,92 @@
     "wght" 680;
 }
 
-/* The page: under the heading, the groups you're in, and beside it a button
-   to start one. Each sits where the script puts it. The heading pushes the
-   button against the window's right side and the list down to its bottom,
-   and once they're against it, they're crushed. */
-.action,
-.feed {
-  position: absolute;
-  left: 50%;
-  top: 0;
+.rail {
+  width: calc(var(--RW) + var(--T));
+  display: grid;
+  align-content: start;
+  gap: 10px;
+  padding: 12px calc(var(--T) + 10px) 12px 10px;
+  border-left: 1px solid var(--line);
+  transform-origin: 100% 0;
 }
 
 .action {
   display: flex;
   align-items: center;
+  justify-content: center;
   height: 2.3em;
-  padding: 0 1em;
   background: var(--ink);
   color: var(--paper);
   white-space: nowrap;
-  transform-origin: 100% 50%;
   font-variation-settings:
     "wdth" 100,
     "wght" 620;
 }
 
+/* The page: tabs over the heading, and the groups you're in under it. Each
+   sits where the script puts it, and is squeezed down as the heading crushes
+   it against the toolbar or the window's bottom. The tabs reach on under the
+   column down the right, so their line runs to it however wide the page
+   gets. */
+.pages,
 .feed {
-  width: calc(var(--AW) - var(--SW) - 2 * var(--gap));
+  position: absolute;
+  left: 50%;
+  top: 0;
   transform-origin: 0 0;
 }
 
-.lede {
-  margin: 0 0 0.7em;
+.pages {
+  width: var(--AW);
+  height: 2.6em;
+  display: flex;
+  align-items: stretch;
+  gap: 18px;
+  border-bottom: 1px solid var(--line);
+  white-space: nowrap;
+}
+
+.page {
+  display: flex;
+  align-items: center;
   color: var(--ink-soft);
 }
 
-.row {
+.page[data-on] {
+  color: var(--ink);
+  box-shadow: inset 0 -2px 0 var(--ink);
+  font-variation-settings:
+    "wdth" 100,
+    "wght" 680;
+}
+
+.feed {
+  width: calc(var(--AW) - var(--SW) - var(--RW) - 2 * var(--gap));
+}
+
+.lede {
+  margin: 0;
+  color: var(--ink-soft);
+}
+
+.row,
+.pick {
   display: flex;
   align-items: center;
   gap: 10px;
   margin: 0;
+  color: var(--ink-soft);
+}
+
+.row {
   padding: 0.55em 2px;
   border-top: 1px solid var(--line);
-  color: var(--ink-soft);
+}
+
+.pick {
+  min-width: 0;
+  white-space: nowrap;
 }
 
 .mark {
@@ -470,8 +495,9 @@
   font-size: 0.92em;
 }
 
-/* Until the script has placed them, the menu and the page aren't there. */
-.box:not([data-live]) :is(.side, .action, .feed) {
+/* Until the script has placed them, the menu, the column and the page
+   aren't there. */
+.box:not([data-live]) :is(.side, .rail, .pages, .feed) {
   visibility: hidden;
 }
 
@@ -543,17 +569,11 @@
     width: 8.5em;
   }
 
-  .lede {
-    display: none;
-  }
-
-  /* The menu is only its icons, and the page shows two of the groups. */
+  /* The menu is only its icons, there's no column down the right, and the
+     page has two tabs and two of the groups. */
   .label,
+  .rail,
   .box [data-roomy] {
-    display: none;
-  }
-
-  .action {
     display: none;
   }
 }

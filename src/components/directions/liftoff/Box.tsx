@@ -7,18 +7,20 @@ import { CUTS } from "./pressure";
 // Liftoff's box: FriendCorp's app, drawn as a window, with the word shut in
 // it and the sky and the field that open out behind it. A bar across the top
 // has the app's name, and under it is a toolbar with a search field. Down the
-// side is the app's menu, open on Groups, and the page is the groups you're
-// in: a list, a button to start one, and a heading, which is the word. It's
-// an ordinary app with nothing wrong in it, only too small: the heading grows
-// and crushes everything else in the window against its sides, flatter with
-// every shove, and then pushes the window out (pressure.ts). Like the site,
-// nothing in it has rounded corners.
+// left is the app's menu, open on Groups, and down the right a column with a
+// button to start a group and groups it suggests. Between them is the page of
+// the groups you're in: tabs over it, a heading, which is the word, and a list
+// under it. So the heading has something on every side of it. It's an
+// ordinary app with nothing wrong in it, only too small: the heading grows
+// and crushes what's on every side of it against the window's sides, flatter
+// with every shove, and then pushes the window out (pressure.ts). Like the
+// site, nothing in it has rounded corners.
 //
 // Where Breakout's box is opened, this one bursts. So its outline is one
 // drawing: it swells as one, cracks, and breaks into the pieces drawn here.
 // Everything in the window bends with it. For that the script keeps copies of
-// the window's inside, cut into upright strips, and leans each strip to the
-// curve where it stands. Until the script is running a plain frame stands in
+// the window's inside, cut into a grid of tiles, and maps each tile onto the
+// shape the window has where it stands. Until the script is running a plain frame stands in
 // for the window, and without scripts the group is shown already out.
 //
 // Everything pressure.ts moves or measures is marked: with data-box what it
@@ -65,8 +67,35 @@ export function Box() {
             <i className={s.avatar} />
           </span>
         </div>
+        {/* The page: tabs over the heading, and the list under it. The
+            heading is the word, which isn't in here. */}
+        <div className={s.pages} data-part="pages">
+          {APP.pages.map((page) => (
+            <span
+              key={page.label}
+              className={s.page}
+              data-on={page.on ? "" : undefined}
+              data-roomy={page.roomy ? "" : undefined}
+            >
+              {page.label}
+            </span>
+          ))}
+        </div>
+        <div className={s.feed} data-part="feed">
+          {APP.groups.map((group) => (
+            <p key={group.name} className={s.row} data-roomy={group.roomy ? "" : undefined}>
+              <i className={s.mark}>{group.name[0]}</i>
+              <span className={s.who}>
+                <b>{group.name}</b>
+                <span>{group.members}</span>
+              </span>
+              <Glyph name="more" />
+            </p>
+          ))}
+        </div>
+        {/* The menu down the left, and the column down the right. */}
         <div className={s.side} data-part="side">
-          <div className={s.menu} data-part="menu">
+          <div className={s.menu}>
             {APP.menu.map((item) => (
               <span
                 key={item.label}
@@ -80,27 +109,22 @@ export function Box() {
             ))}
           </div>
         </div>
-        <span className={s.action} data-part="action">
-          {APP.action}
-        </span>
-        <div className={s.feed} data-part="feed">
-          <p className={s.lede}>{APP.lede}</p>
-          {APP.groups.map((group) => (
-            <p key={group.name} className={s.row} data-roomy={group.roomy ? "" : undefined}>
+        <div className={s.rail} data-part="rail">
+          <span className={s.action}>{APP.action}</span>
+          <p className={s.lede}>{APP.suggested}</p>
+          {APP.suggestions.map((group) => (
+            <p key={group.name} className={s.pick}>
               <i className={s.mark}>{group.name[0]}</i>
               <span className={s.who}>
                 <b>{group.name}</b>
                 <span>{group.members}</span>
               </span>
-              <Glyph name="more" />
             </p>
           ))}
         </div>
       </div>
-      {/* The copies of the window's inside that bend, which the script makes,
-          and the menu's own, which bend with the side it's pushed against. */}
+      {/* The copies of the window's inside that bend, which the script makes. */}
       <div className={s.warp} data-box="warp" aria-hidden="true" />
-      <div className={s.bend} data-box="bend" aria-hidden="true" />
       <svg className={s.rim} aria-hidden="true">
         <path className={s.whole} data-box="rim" />
         <g className={s.shards}>

@@ -212,24 +212,30 @@ bigger cloud.
 First they're shut in the box with the word, out of sight. Liftoff's box is its own (`Box.tsx`,
 run by `pressure.ts`), and where Breakout's is opened, this one bursts. The box is FriendCorp's
 app drawn as a window: a top bar with the app's name, a toolbar with a search field, a menu
-down the side open on Groups, and a page of the groups you're in, with a New group button.
-The page's heading is the word. Nothing is done to the group in there. It's an ordinary app
+down the left open on Groups, a column down the right with a New group button and groups it
+suggests, and between them a page of the groups you're in, with tabs over it. The page's
+heading is the word, so it has something on every side of it. Nothing is done to the group in there. It's an ordinary app
 that's too small, and the group is what pushes, so the story holds up whatever a reader thinks
 of their own group's app. The word is laid out where it will land, at its full size, and drawn
 smaller as the heading while it's shut in. While the first part plays, the heading shoves,
 sooner and harder each time, and after each shove it's bigger and heavier, and squeezed
-narrower to fit. The app is laid out round it as big as it is, and nothing leaves the window:
-the heading pushes the list down against the bottom and crushes it flat there, crushes the
-button against the right side and then the menu against the left, each down to a sliver, and
-once it's the word's full size it pushes the window out with it. The menu bends on its own,
-in bands one over another: its left edge keeps to the window's left side as that bows and its
-right edge stays against the heading, so it stretches into the bulge and ends as a curved
-sliver pressed into the side. When the window bursts, what it crushed is thrown off with the
-frame. Like the rest of the site, the app has no rounded
-corners. Each shove pushes the sides out for a moment. The app's
+narrower to fit. The app is laid out round it as big as it is, and nothing leaves the window.
+At first the heading grows into what room there is. Once it has none, it crushes what's on
+both sides of it at once, as much on each: the tabs and the list down, the menu and the
+column across, each down to a sliver against the window's side. Once it's the word's full
+size it pushes the window out with it. Each shove pushes the sides out for a moment. When the
+window bursts, what it crushed is thrown off with the frame. Like the rest of the site, the
+app has no rounded corners.
+
+Everything in the window bends with it, across and down. The inside is drawn as a grid of
+tiles, each a copy of the whole inside cut to its square, and each square is mapped onto the
+shape the window has where it stands: a line near a side bows nearly as much as the side, and
+one in the middle hardly at all. There are 8 by 5 tiles on a wide screen and 6 by 4 on a phone,
+as few as keep a curve within a pixel, since each is a copy to draw. The app's
 sizes are on the slide in `liftoff.module.css` (`--AW` and the rest), and what it says is in
 `liftoff/copy.ts` (`APP`), its groups and their members read from Orbit's list so they match
-the clouds. On a phone the menu is only icons and the page shows two groups. With reduced
+the clouds. On a phone the menu is only icons, there's no column down the right, and the page
+has two tabs and two groups. With reduced
 motion the still picture is the heading well on in the squeeze, with the app crushed round it.
 The frame is one drawing, not four walls, so all four sides bow out together. In between, the
 pressure boils: the box rumbles, never the same way twice, and a side bulges here or there for

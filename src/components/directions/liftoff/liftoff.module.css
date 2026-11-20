@@ -155,7 +155,7 @@ main.root {
    its top bar and its toolbar are, the padding round the word, the room over
    the word, how wide the word ends up, and the word's width at full stretch,
    in em. And the app's: how wide it is inside at rest (--AW), how wide its
-   menu is (--SW), how thin what it crushes gets (--crush), the room round
+   menu (--SW) and the column down its right (--RW) are, how thin what it crushes gets (--crush), the room round
    the page (--gap), how tall the heading's
    capitals are at rest (--HS), and how heavy the heading is (--g0). The
    script writes how far along it is: the squeeze, and then the burst
@@ -173,7 +173,8 @@ main.root {
   --P: clamp(4px, 0.5vw, 8px);
   --PT: calc(var(--fs) * 0.085);
   --AW: calc(var(--fs) * 2.3);
-  --SW: clamp(124px, calc(var(--fs) * 0.56), 196px);
+  --SW: clamp(118px, calc(var(--fs) * 0.5), 180px);
+  --RW: clamp(112px, calc(var(--fs) * 0.48), 172px);
   --gap: clamp(14px, calc(var(--fs) * 0.08), 26px);
   --crush: max(3px, calc(var(--P) * 0.7));
   --HS: clamp(17px, calc(var(--fs) * 0.085), 28px);
@@ -1272,6 +1273,7 @@ main.root {
     --PT: calc(var(--fs) * 0.3);
     --AW: calc(var(--fs) * 2.8);
     --SW: 40px;
+    --RW: 0px;
     --gap: 12px;
     --HS: 15px;
     --wEnd: 92;
