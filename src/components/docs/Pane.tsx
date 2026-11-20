@@ -10,19 +10,17 @@ import s from "./docs.module.css";
 // The browser's scrollbar is hidden, and the column draws its own in the
 // site's terms (docs.module.css, under "the side columns' own scroll"):
 //
-// - a thumb on the grid's rule down the column's edge, as long as the share of
-//   the column in sight and as far down as it's scrolled. It's quiet ink at
-//   rest and turns signal while the pointer is over the column or it scrolls.
-//   Drag it, or press anywhere on the rule to bring the thumb there and drag
-//   on from it;
+// - a short thumb on the grid's rule down the column's edge, as far down the
+//   rule as the column is scrolled. Its length is set in the stylesheet, not
+//   from how much of the column is in sight, so it stays a mark of where you
+//   are rather than a long bar. It's quiet ink at rest and turns signal while
+//   the pointer is over the column or it scrolls. Drag it, or press anywhere
+//   on the rule to bring the thumb there and drag on from it;
 // - a fade at an edge where there's more out of sight;
 // - while there's more below, a button at the foot that scrolls it down.
 //
 // All three are for a pointer. From the keyboard each link scrolls into view
 // as it takes the focus, and a screen reader reads the whole list.
-
-// The thumb never gets shorter than this, so there's always something to hold.
-const MIN_THUMB = 40;
 
 // How long after the column stops scrolling its thumb goes quiet again.
 const SETTLE_MS = 800;
@@ -39,6 +37,7 @@ export function Pane({ className, children }: { className: string; children: Rea
   const scroller = useRef<HTMLDivElement>(null);
   const body = useRef<HTMLDivElement>(null);
   const track = useRef<HTMLDivElement>(null);
+  const thumb = useRef<HTMLDivElement>(null);
   const fit = useRef<Fit>({ size: 0, top: 0, room: 0, max: 0 });
   const drag = useRef<{ y: number; from: number; rate: number } | null>(null);
   const [scrolls, setScrolls] = useState(false);
@@ -53,7 +52,8 @@ export function Pane({ className, children }: { className: string; children: Rea
     const aside = pane.current;
     const el = scroller.current;
     const rule = track.current;
-    if (!aside || !el || !rule) return;
+    const bar = thumb.current;
+    if (!aside || !el || !rule || !bar) return;
     let settle: number | undefined;
 
     const measure = () => {
@@ -62,10 +62,9 @@ export function Pane({ className, children }: { className: string; children: Rea
       setAbove(el.scrollTop > 1);
       setBelow(el.scrollTop < max - 1);
       const room = rule.clientHeight;
-      const size = Math.min(room, Math.max(MIN_THUMB, (room * el.clientHeight) / el.scrollHeight));
+      const size = Math.min(room, bar.offsetHeight);
       const top = max > 0 ? ((room - size) * el.scrollTop) / max : 0;
       fit.current = { size, top, room, max };
-      aside.style.setProperty("--thumb-size", `${size}px`);
       aside.style.setProperty("--thumb-top", `${top}px`);
     };
 
@@ -78,8 +77,11 @@ export function Pane({ className, children }: { className: string; children: Rea
 
     measure();
     el.addEventListener("scroll", onScroll, { passive: true });
+    // The rule too, which only takes a size once the column turns out to
+    // have more than fits, and the thumb's length is read from it.
     const watch = new ResizeObserver(measure);
     watch.observe(el);
+    watch.observe(rule);
     if (body.current) watch.observe(body.current);
     return () => {
       el.removeEventListener("scroll", onScroll);
@@ -147,7 +149,7 @@ export function Pane({ className, children }: { className: string; children: Rea
         onPointerCancel={drop}
         aria-hidden
       >
-        <div className={s.thumb} />
+        <div ref={thumb} className={s.thumb} />
       </div>
       <button
         type="button"

@@ -98,9 +98,12 @@
 }
 
 /* The scrollbar: the grid's own rule down the column's right edge is the
-   track, and the thumb is a bar laid on it, as long as the share of the
-   column in sight and as far down as the column is scrolled (Pane.tsx sets
-   --thumb-size and --thumb-top). At rest it's a darker stretch of the rule.
+   track, and the thumb is a short bar laid on it, as far down the rule as
+   the column is scrolled (Pane.tsx sets --thumb-top, and reads the thumb's
+   length from here). Its length doesn't follow how much of the column is in
+   sight, which would make it most of the rule's height: it's a mark of
+   where you are, and the fades say how much more there is. At rest it's a
+   darker stretch of the rule.
    With the pointer over the column, or while it scrolls, it turns signal,
    like the other marks of where you are; held, or under the pointer, it
    widens. The track takes a strip wider than the rule, centred on it, so
@@ -122,7 +125,7 @@
   top: 0;
   left: 50%;
   width: 2px;
-  height: var(--thumb-size, 0px);
+  height: 56px;
   background: color-mix(in srgb, var(--ink) 34%, transparent);
   transform: translate(-50%, var(--thumb-top, 0px));
   transition:
