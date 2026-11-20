@@ -1,15 +1,13 @@
 import { BOX } from "../breakout/copy";
 import { Letters } from "../breakout/Letters";
 import s from "./box.module.css";
-import { BANDS, POPUPS, SMALL_PRINT, TABS } from "./copy";
+import { TABS } from "./copy";
 import { CUTS } from "./pressure";
 
 // Liftoff's box: FriendCorp's app, drawn as a window, with the word shut in
 // it and the sky and the field that open out behind it. A bar across the top
-// has the app's name, and under it are the tabs, the group's own first. What
-// FriendCorp adds to the app goes in round the word: bands that come down
-// from under the tabs, pop-ups over the window, and small print that comes up
-// in the bar along the bottom (copy.ts).
+// has the app's name, and under it are the tabs, the group's own first.
+// There's nothing else in it: an ordinary app, which the group outgrows.
 //
 // Where Breakout's box is opened, this one bursts (pressure.ts). So its
 // outline is one drawing: it swells as one, cracks, and breaks into the
@@ -20,12 +18,10 @@ import { CUTS } from "./pressure";
 // shown already out.
 //
 // Everything pressure.ts moves or measures is marked: with data-box what it
-// finds, with data-row each bar of the window's inside, with data-side what
-// in a bar keeps to the start or the end of it as the side bows, and with
-// data-ad each ad space that pops in on an ad. What
-// a small box has no room for is marked data-roomy (copy.ts). The names
-// in the top bar and the word are Breakout's (its copy.ts). The rest of the
-// wording is Liftoff's (copy.ts).
+// finds, with data-row each bar of the window's inside, and with data-side
+// what in a bar keeps to the start or the end of it as the side bows. The
+// names in the top bar and the word are Breakout's (its copy.ts). The other
+// tabs are Liftoff's (copy.ts).
 export function Box() {
   return (
     <div className={s.box} data-box="box">
@@ -59,64 +55,11 @@ export function Box() {
               {BOX.group}
             </span>
             {TABS.map((tab) => (
-              <span key={tab} className={s.tab} data-tab={tab}>
+              <span key={tab} className={s.tab}>
                 {tab}
               </span>
             ))}
           </span>
-        </div>
-        {/* The first band is the lowest, so they go in back to front. */}
-        <div className={s.bands} data-row="bands">
-          {[...BANDS].reverse().map((band) => (
-            <p
-              key={band.text}
-              className={s.band}
-              data-box="band"
-              data-look={band.look}
-              data-roomy={band.roomy ? "" : undefined}
-            >
-              {band.look === "ad" ? (
-                <>
-                  <span className={s.label} data-side="start">
-                    {band.text}
-                  </span>
-                  {/* The ad spaces that pop in at its end. Each is marked
-                      with its band and its place, for the script. */}
-                  <span className={s.ads} data-side="end" data-fit="">
-                    {Array.from(
-                      { length: band.spaces ?? 0 },
-                      (_, k) => `${BANDS.indexOf(band)} ${k}`,
-                    ).map((place) => (
-                      <span key={place} className={s.ad} data-ad={place}>
-                        <span className={s.mark}>Ad</span>
-                      </span>
-                    ))}
-                  </span>
-                </>
-              ) : (
-                <>
-                  <span className={s.text} data-side="start" data-fit="">
-                    {band.text}
-                  </span>
-                  {band.action ? (
-                    <b className={s.action} data-side="end">
-                      {band.action}
-                    </b>
-                  ) : null}
-                </>
-              )}
-            </p>
-          ))}
-        </div>
-        {/* And so is the first line of small print. */}
-        <div className={s.floor} data-row="floor">
-          <div className={s.more} data-side="start">
-            {[...SMALL_PRINT].reverse().map((line) => (
-              <p key={line.text} data-box="line" data-roomy={line.roomy ? "" : undefined}>
-                {line.text}
-              </p>
-            ))}
-          </div>
         </div>
       </div>
       {/* The copies of the window's inside that bend, which the script makes. */}
@@ -135,18 +78,6 @@ export function Box() {
           <path key={cut} data-box="crack" />
         ))}
       </svg>
-      {POPUPS.map((popup) => (
-        <p
-          key={popup.text}
-          className={s.notice}
-          data-box="notice"
-          data-roomy={popup.roomy ? "" : undefined}
-          aria-hidden="true"
-        >
-          {popup.text}
-          {popup.action ? <b>{popup.action}</b> : null}
-        </p>
-      ))}
     </div>
   );
 }

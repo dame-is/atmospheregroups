@@ -200,16 +200,8 @@ for a moment first. Rewind still plays the whole opening. This is switched off f
 the site is being worked on, so every visit opens on the box: `REMEMBER` in `liftoff/seen.ts`
 turns it back on.
 
-For now there's also a way to try the opening scrolled through instead of playing on its own:
-a switch in the head, Autoplay or Scroll (`liftoff/OpeningSwitch.tsx`), in the menu on a
-narrow screen. The choice is kept in localStorage. Scrolled, the opening's stage stays stuck
-to the top of the screen while the page scrolls through two and a half screens' worth of run
-below it, and how far down the run it has got is how far the opening has got: the squeeze
-over the first part of the run, then the burst and the clouds rising out of it, forward and
-back with the scroll. The box goes on boiling when the scroll stops, and the clouds drift, but
-nothing else moves on its own. Pause goes; Next scrolls down to where the clouds are up and
-Rewind back to the top. With reduced motion the switch doesn't show. It's an experiment, to be
-taken out once the opening settles on one.
+For a while there was a switch in the head to try the opening scrolled through instead,
+Autoplay or Scroll. Autoplay was kept, and the switch is gone.
 
 The groups are in it, as clouds drawn on a canvas (`clouds.ts`): all of them on one over the
 opening, and the book club alone on one over each of the parts after it. Nobody is drawn one by one. Each cloud is three
@@ -218,18 +210,18 @@ one its roles, and the front one, with a ringed dot on it, its account. A bigger
 bigger cloud.
 
 First they're shut in the box with the word, out of sight. Liftoff's box is its own (`Box.tsx`,
-run by `pressure.ts`), and where Breakout's is opened, this one bursts. While the first part
-plays, FriendCorp makes the box worse: a line of small print comes up in its floor, then a
-notice is stuck over it, and so on, sooner each time. The word has less room with each one, so
-it puts on weight and swells a notch, and the box swells with it. The frame is one drawing,
-not four walls, so all four sides bow out together. In between, the pressure boils: the box
-rumbles, never the same way twice, and a side bulges here or there for a moment, more often
-and harder as the pressure builds. A small box, as on a phone or a tablet,
-hasn't the room for all of it: its floor shows only the newest lines, one or two on a phone,
-each new one pushing the oldest out under it, and the notices go round the edges of the box, so
-the word can still be read (`edge` in `liftoff/copy.ts`). When the first part is over, the frame
+run by `pressure.ts`), and where Breakout's is opened, this one bursts. The box is FriendCorp's
+app drawn as a window: a top bar with the app's name, tabs with the group's own first, and
+nothing else. Nothing is done to the group in there. It's an ordinary app that's too small,
+and the group is what pushes, so the story holds up whatever a reader thinks of their own
+group's app. While the first part plays, the word shoves at the window, sooner and harder
+each time. Each shove pushes the sides out for a moment, and after it the word has put on
+weight and swelled a notch. Once it has filled the window it pushes the window out with it.
+The frame is one drawing, not four walls, so all four sides bow out together. In between, the
+pressure boils: the box rumbles, never the same way twice, and a side bulges here or there for
+a moment, more often and harder as the pressure builds. When the first part is over, the frame
 cracks, holds still for an instant and bursts into ten pieces, which are thrown off the screen
-with the small print and the notices. The sky and the field open out from the horizon in the
+with its top bar and tabs. The sky and the field open out from the horizon in the
 same moment, which is where the page goes from black and white to color, and the word runs out
 to its full width. Then the clouds rise out of where the box was, one after another, in their
 groups' own colors, and float in the sky, each with its name under it (seven of them on a wide
@@ -249,8 +241,8 @@ wording is in `liftoff/copy.ts` (`HOLDS`). On a phone the card comes up along th
 the cloud moves up to make room. In the next part it rides along the band of app names in
 "Surf the web, together.", and in the fifth, "Change hosts. Keep everyone.", it moves to
 another host, as in Orbit's fourth chapter. Two made-up hosts' plots of
-ground stand on one line. The cloud stands at the far end of the first while two notices like
-FriendCorp's are slapped on the near end, one after the other, saying why a group would leave:
+ground stand on one line. The cloud stands at the far end of the first while two notices are
+slapped on the near end, one after the other, saying why a group would leave:
 prices going up, and closing in March. Then it lifts off, goes up before it goes across, and
 lands in the middle of the second with a little hop, its shadow on the ground under it. The
 notices stay behind. The statement comes in a line at a time, the first as the group leaves
@@ -278,16 +270,16 @@ and smaller in its own time, so a cloud has some depth to it.
 Most of Liftoff's wording is borrowed. Its first two parts say what Orbit's first two chapters
 say, and its statements and doors are Breakout's, so a line changed in `breakout/copy.ts` or
 `orbit/data.ts` changes here too. The names on the box are Breakout's as well (`BOX` in
-`breakout/copy.ts`). What Liftoff adds is what FriendCorp does to the box (the
-lines of small print and the notices), the fifth part's statement, hosts and note, and the
+`breakout/copy.ts`). What Liftoff adds is the other tabs in FriendCorp's app, the fifth
+part's statement, hosts and note, and the
 wording of the section on apps under the doors, all in `liftoff/copy.ts` and all drafts. It
 also uses Breakout's frame and typeface, and Orbit's groups. On a phone each door has an
 arrow in its corner in place of "Read more", with its line over its name. On a touch screen
 that line is always showing, so the page measures whether each door has the room for it, and
 where one hasn't, both doors are down to their names. On a short phone the sentence under each
 statement gives way too, so the picture keeps its room. With reduced motion nothing plays by
-itself and nothing moves: the opening is the box at its worst, with all its small print and
-notices on it, until Next shows the group out, and each part after it is shown played and
+itself and nothing moves: the opening is the box at its fullest, the word filling it, until
+Next shows the group out, and each part after it is shown played and
 still. Without scripts the opening shows the group already out, and the parts after it their
 type, without the clouds.
 

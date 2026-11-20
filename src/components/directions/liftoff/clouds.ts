@@ -73,11 +73,6 @@ export interface Beat {
   story: number;
   /** Whether the clocks are stopped, by Pause. */
   held: boolean;
-  /** Seconds since the clouds began to leave the box, for a page that runs
-   *  that clock itself, from how far it has been scrolled. They rise as far
-   *  as it says, and sink back if it goes back. Without it they keep time
-   *  on their own. */
-  since?: number;
   /** How fast the clouds sway, breathe and bob, 1 at full speed. A part slows
    *  it to 0 as it comes to rest. */
   pace?: number;
@@ -741,11 +736,6 @@ export class Clouds {
     this.jump = true;
   }
 
-  /** How long the clouds take to rise out of the box, all of them, in seconds. */
-  get rising() {
-    return Math.max(0, this.groups.length - 1) * STAGGER + LIFT;
-  }
-
   // Picks out one of the four things the book club's account holds, by its
   // place in the notes, or none.
   focus(k: number | null) {
@@ -962,8 +952,7 @@ export class Clouds {
 
     // The clouds leave the box once it has burst.
     const released = scene > 1 || (scene === 1 && b.released);
-    if (b.since !== undefined) this.since = released ? b.since : 0;
-    else if (!released) this.since = 0;
+    if (!released) this.since = 0;
     else if (!b.held) this.since += dt;
 
     // Held, the fades from one part to the next stop where they are too.
@@ -1104,8 +1093,7 @@ export class Clouds {
         // Floating: it drifts a little round its place.
         tx += Math.sin(this.t * 0.13 + g.seed) * 4 * s;
         ty += Math.sin(this.t * 0.21 + g.seed * 2) * 3;
-        // Run by the page, how far it has risen is how long ago it left.
-        g.age = b.since === undefined ? g.age + dt : this.since - g.delay;
+        g.age += dt;
         if (g.age < LIFT) {
           // On its way up: a quick lift and a long float, up faster than
           // across, and a little over its size before it settles.

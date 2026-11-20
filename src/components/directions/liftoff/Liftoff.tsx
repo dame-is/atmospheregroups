@@ -14,9 +14,8 @@ import { Clouds, type Ground, setNight } from "./clouds";
 import { Every } from "./Every";
 import s from "./liftoff.module.css";
 import { Arrow, Onward } from "./Onward";
-import { type Drive, OpeningSwitch } from "./OpeningSwitch";
 import { Lasting, Move, makeWriter, Surf, Ways } from "./Parts";
-import { BURST_TIMES, Pressure } from "./pressure";
+import { Pressure } from "./pressure";
 import { hasSeen, markSeen } from "./seen";
 
 // Liftoff: Breakout and Orbit as one page. From Breakout it takes the poster:
@@ -27,28 +26,19 @@ import { hasSeen, markSeen } from "./seen";
 // (clouds.ts).
 //
 // The opening is one screen in two parts. First the groups are shut in
-// FriendCorp's box (Box.tsx), its app drawn as a window, which FriendCorp
-// makes worse while they're in it, until the pressure bursts it
-// (pressure.ts). Then the sky and the field
-// open out from the horizon and the groups rise out of where the box was, as
-// clouds. That plays on its own, once, and stays on the sky. Below it the
-// page scrolls like any other: the parts after the opening are sections in
-// its ordinary flow, a screen each, and each plays once as it comes into
-// view (Parts.tsx).
+// FriendCorp's box (Box.tsx), its app drawn as a window. It's an ordinary
+// app with nothing wrong in it, only too small: the group shoves at it,
+// harder and more often, until it bursts (pressure.ts). Then the sky and the
+// field open out from the horizon and the groups rise out of where the box
+// was, as clouds. That plays on its own, once, and stays on the sky. Below
+// it the page scrolls like any other: the parts after the opening are
+// sections in its ordinary flow, a screen each, and each plays once as it
+// comes into view (Parts.tsx).
 //
 // The first time someone comes to the page it opens on the box. Once they've
 // seen it burst, every visit after that opens on the sky, with the box
 // already gone and the clouds rising (seen.ts). That's off for now, while the
 // site is being worked on, so every visit opens on the box.
-//
-// For now the opening can also be scrolled through instead, to try how that
-// feels: a switch in the head (OpeningSwitch.tsx) picks Autoplay or Scroll.
-// Scrolled, the stage stays stuck to the top of the screen while the page
-// scrolls through a run below it, and how far down the run it has got is how
-// far the opening has got: the squeeze, the burst and the clouds rising out
-// of it all go forward and back with the scroll. Only the boiling in the box
-// and the clouds' drift keep their own time. Pause goes, and Next and Rewind
-// scroll to the end of the run and back to its top.
 //
 // Pause, Next and a way down the page sit in the bottom corner. Each part
 // after the opening has its own way down to the one after it (Onward.tsx),
@@ -61,15 +51,14 @@ import { hasSeen, markSeen } from "./seen";
 //
 // Most of its wording is borrowed. The two parts of the opening say what
 // Orbit's first two chapters say, and the statements and the doors are
-// Breakout's (its copy.ts). Its own are the tabs, the small print and the
-// notices in FriendCorp's app, and the fifth part, where the group moves to
-// another host, as in Orbit's fourth chapter (copy.ts). All of it is a draft
-// for Dame to rewrite.
+// Breakout's (its copy.ts). Its own are the tabs in FriendCorp's app, and the
+// fifth part, where the group moves to another host, as in Orbit's fourth
+// chapter (copy.ts). All of it is a draft for Dame to rewrite.
 
 // The opening's two parts. `ms` is how long the first is on screen before
 // the box bursts. The second stays.
 const PARTS = [
-  { label: "Boxed in", ms: 6500 },
+  { label: "Boxed in", ms: 5000 },
   { label: "Set free", ms: 0 },
 ] as const;
 const LAST = PARTS.length - 1;
@@ -77,20 +66,10 @@ const LAST = PARTS.length - 1;
 // What each part says, for anyone who can't see it play.
 const SAYS = [CHAPTERS[0].title, CHAPTERS[1].title] as const;
 
-// Scrolled, the shares of the run the squeeze and the burst take. What's
-// left at the bottom holds the clouds up in the sky before the page goes on.
-// The run's length is in liftoff.module.css (.track).
-const SQUEEZE = 0.58;
-const BURSTS = 0.34;
-// How far down the run Next scrolls to: the clouds up in the sky.
-const RISEN = SQUEEZE + BURSTS;
-// The opening's own key in localStorage, for the switch.
-const DRIVE_KEY = "liftoff-opening";
-
 // What the groups are doing in each part, for screen readers. A draft, like
 // the rest.
 const FIGURES = [
-  "The groups are shut in FriendCorp's app with the word, out of sight. The app is a window, and FriendCorp keeps making it worse: an ad and bars that sell upgrades come down over the word, notices pop up over it, and more small print comes up along the bottom, faster each time. The word has less and less room, and the window swells.",
+  "The groups are shut in FriendCorp's app with the word, out of sight. The app is a window with nothing in it but the word Groups, which shoves at it, harder and more often each time. With every shove the word grows, until it fills the window and pushes its sides out.",
   "The window has burst. The groups have risen out of it as clouds and float in the sky, each in its own color with its name under it.",
 ] as const;
 
@@ -100,7 +79,6 @@ const FIGURES = [
 type Mode = "play" | "pause";
 
 export function Liftoff({ prompt }: { prompt: string }) {
-  const trackRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<HTMLElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const openRef = useRef<HTMLDivElement>(null);
@@ -113,21 +91,14 @@ export function Liftoff({ prompt }: { prompt: string }) {
   // Whether the script is running. Until it is, the words of both parts can
   // be read: without scripts the group is shown already out.
   const [live, setLive] = useState(false);
-  // Whether the opening plays on its own or goes with the scroll.
-  const [drive, setDriveState] = useState<Drive>("play");
 
   // What the loop reads every frame.
   const partRef = useRef(0);
   const storyRef = useRef(0); // ms the current part has been on screen
   const modeRef = useRef<Mode>("play");
-  const driveRef = useRef<Drive>("play");
   const kick = useRef(() => {});
-  // Set up with the picture: changes how the opening goes, and scrolls to
-  // the top or the bottom of its run.
-  const swap = useRef((_: Drive) => {});
-  const toRun = useRef((_: number) => {});
 
-  const playing = !reduced && drive === "play" && mode === "play" && part < LAST;
+  const playing = !reduced && mode === "play" && part < LAST;
 
   // The loop reads the mode as soon as it changes, not at the next render.
   const setMode = useCallback((next: Mode) => {
@@ -152,48 +123,26 @@ export function Liftoff({ prompt }: { prompt: string }) {
   const toggle = () => setMode(mode === "pause" ? "play" : "pause");
 
   // Next bursts the box now, and Rewind shuts the group back in and plays the
-  // opening from the start. Either plays, even from Pause. Scrolled, they
-  // scroll there.
+  // opening from the start. Either plays, even from Pause.
   const go = (i: number) => {
-    if (driveRef.current === "scroll") {
-      toRun.current(i === LAST ? RISEN : 0);
-      return;
-    }
     setMode("play");
     open(i);
-  };
-
-  const choose = (next: Drive) => {
-    if (next !== driveRef.current) swap.current(next);
   };
 
   // The picture and the clock, set up once.
   // biome-ignore lint/correctness/useExhaustiveDependencies: set up once; open is stable
   useEffect(() => {
-    const track = trackRef.current;
     const stage = stageRef.current;
     const canvas = canvasRef.current;
     const opening = openRef.current;
     const crate = crateRef.current;
     const deck = deckRef.current;
-    if (!track || !stage || !canvas || !opening || !crate || !deck) return;
+    if (!stage || !canvas || !opening || !crate || !deck) return;
 
     const isReduced = prefersReducedMotion();
     const seen = hasSeen();
     setReduced(isReduced);
     setLive(true);
-    // Scrolled through, if that's what the switch was left on. Nothing goes
-    // with the scroll for a reader who has asked for less motion.
-    let stored: string | null = null;
-    try {
-      stored = localStorage.getItem(DRIVE_KEY);
-    } catch {
-      // Storage can be blocked. It plays on its own.
-    }
-    if (stored === "scroll" && !isReduced) {
-      driveRef.current = "scroll";
-      setDriveState("scroll");
-    }
     const family = getComputedStyle(stage).getPropertyValue("--font-flex").trim();
     const clouds = new Clouds(canvas, {
       font: `${family ? `${family}, ` : ""}Arial, sans-serif`,
@@ -212,13 +161,6 @@ export function Liftoff({ prompt }: { prompt: string }) {
     let onDeck = seen ? 1 : 0;
     let ready = false;
     let gone = false;
-    // Scrolled: where the run starts on the page, how long it is, and the
-    // clock it sets, which follows the scroll a little behind, so a wheel's
-    // steps come out smooth. `jump` puts it straight where the scroll is.
-    let runTop = 0;
-    let run = 0;
-    let clock = 0;
-    let jump = true;
 
     // What is behind a point at height y: the box's own paper until the sky
     // and the field, which open out from the horizon, have got there.
@@ -263,53 +205,13 @@ export function Liftoff({ prompt }: { prompt: string }) {
         },
       });
       deckY = deck.offsetTop + deck.offsetHeight / 2;
-      runTop = track.getBoundingClientRect().top + window.scrollY;
-      run = Math.max(0, track.offsetHeight - st.height);
     };
 
     let inView = true;
     let half = true;
     let pageVisible = document.visibilityState === "visible";
 
-    // Scrolled, the opening goes as far as the page has been scrolled down
-    // its run, and back again.
-    const scrolled = (dt: number) => {
-      const shut = PARTS[0].ms;
-      const burst = Math.max(BURST_TIMES.end, BURST_TIMES.release + clouds.rising * 1000);
-      const p = run > 0 ? Math.min(1, Math.max(0, (window.scrollY - runTop) / run)) : 0;
-      const to =
-        p < SQUEEZE ? (p / SQUEEZE) * shut : shut + Math.min(1, (p - SQUEEZE) / BURSTS) * burst;
-      clock = jump || !ready ? to : clock + (to - clock) * (1 - Math.exp(-dt / 70));
-      if (ready) jump = false;
-      pressure.scrub(clock, ready ? dt : 0);
-      sky = pressure.sky;
-      const tau = clock - shut;
-      const now = tau > 0 ? 1 : 0;
-      if (now !== partRef.current) {
-        partRef.current = now;
-        setPart(now);
-      }
-
-      const k = 1 - Math.exp(-dt / 90);
-      onDeck += ((groundAt(deckY) === "open" ? 1 : 0) - onDeck) * k;
-      write(stage, "--on", onDeck);
-
-      clouds.step(dt / 1000, {
-        scene: now,
-        released: pressure.released,
-        play: 0,
-        story: 1,
-        held: !ready,
-        groundAt,
-        since: Math.max(0, tau - BURST_TIMES.release) / 1000,
-      });
-    };
-
     const tick = (dt: number) => {
-      if (driveRef.current === "scroll") {
-        scrolled(dt);
-        return;
-      }
       const now = partRef.current;
       // The clocks stop for Pause, and until the typeface is in.
       const held = modeRef.current === "pause";
@@ -364,7 +266,6 @@ export function Liftoff({ prompt }: { prompt: string }) {
       start();
     });
     ro.observe(stage);
-    ro.observe(track);
     // It only plays while most of it is on screen, and only draws while any
     // of it is.
     const io = new IntersectionObserver(
@@ -394,7 +295,7 @@ export function Liftoff({ prompt }: { prompt: string }) {
     document.fonts?.ready.then(() => {
       if (gone) return;
       // Come late, the typeface throws out what was measured without it,
-      // such as where the box's small print has to wrap.
+      // such as how wide the word is at rest.
       if (ready) measure();
       else begin();
     });
@@ -424,40 +325,9 @@ export function Liftoff({ prompt }: { prompt: string }) {
     themed.observe(document.documentElement, { attributeFilter: ["data-theme"] });
     hour();
 
-    // Switched, the opening starts again from the top of the page, the box
-    // shut, either playing or waiting for the scroll.
-    swap.current = (next: Drive) => {
-      window.scrollTo({ top: 0, behavior: "instant" });
-      try {
-        if (next === "scroll") localStorage.setItem(DRIVE_KEY, next);
-        else localStorage.removeItem(DRIVE_KEY);
-      } catch {
-        // Storage can be blocked. The switch holds for this page view.
-      }
-      driveRef.current = next;
-      setDriveState(next);
-      pressure.reset();
-      clouds.settle();
-      jump = true;
-      if (next === "play") {
-        setMode("play");
-        open(0);
-      } else {
-        partRef.current = 0;
-        storyRef.current = 0;
-        setPart(0);
-        start();
-      }
-    };
-    // Next and Rewind, scrolled: to a share of the way down the run.
-    toRun.current = (at: number) => {
-      window.scrollTo({ top: runTop + run * at, behavior: "smooth" });
-    };
-
     measure();
     // Seen before, it opens just after the burst, with the clouds rising.
-    // Scrolled, it opens wherever the scroll is.
-    if (seen && driveRef.current === "play") {
+    if (seen) {
       pressure.skip();
       open(LAST);
     } else {
@@ -475,97 +345,78 @@ export function Liftoff({ prompt }: { prompt: string }) {
       stage.removeEventListener("pointermove", onMove);
       stage.removeEventListener("pointerleave", onLeave);
       kick.current = () => {};
-      swap.current = () => {};
-      toRun.current = () => {};
     };
   }, []);
 
   return (
     <main className={`${flex.variable} ${bo.root} ${s.root}`}>
       <Grid />
-      <Head
-        href="/"
-        toggle
-        prompt={prompt}
-        tools={
-          live && !reduced
-            ? (where) => (
-                <OpeningSwitch
-                  value={drive}
-                  onChange={choose}
-                  className={where === "head" ? s.drive : bo.switch}
-                />
-              )
-            : undefined
-        }
-      />
+      <Head href="/" toggle prompt={prompt} />
 
-      <div ref={trackRef} className={s.track} data-drive={drive}>
-        <section
-          ref={stageRef}
-          id="bo-top"
-          className={s.stage}
-          data-part={part}
-          data-live={live || undefined}
-        >
-          {/* The box, and what it opens onto. */}
-          <div ref={openRef} className={s.open}>
-            <h1 className={bo.srOnly}>
-              {site.name}: groups out of someone else's app and onto the open network.
-            </h1>
-            <div ref={crateRef} className={s.crate}>
-              <Box />
+      <section
+        ref={stageRef}
+        id="bo-top"
+        className={s.stage}
+        data-part={part}
+        data-live={live || undefined}
+      >
+        {/* The box, and what it opens onto. */}
+        <div ref={openRef} className={s.open}>
+          <h1 className={bo.srOnly}>
+            {site.name}: groups out of someone else's app and onto the open network.
+          </h1>
+          <div ref={crateRef} className={s.crate}>
+            <Box />
+          </div>
+          <div className={s.says}>
+            <div className={`${s.say} ${s.before}`} aria-hidden={live && part !== 0}>
+              <h2 className={s.title}>{CHAPTERS[0].title}</h2>
+              <p className={s.sub}>{CHAPTERS[0].body}</p>
             </div>
-            <div className={s.says}>
-              <div className={`${s.say} ${s.before}`} aria-hidden={live && part !== 0}>
-                <h2 className={s.title}>{CHAPTERS[0].title}</h2>
-                <p className={s.sub}>{CHAPTERS[0].body}</p>
-              </div>
-              <div className={`${s.say} ${s.after}`} aria-hidden={live && part === 0}>
-                <h2 className={s.title}>{CHAPTERS[1].title}</h2>
-                <p className={s.sub}>{CHAPTERS[1].body}</p>
-              </div>
+            <div className={`${s.say} ${s.after}`} aria-hidden={live && part === 0}>
+              <h2 className={s.title}>{CHAPTERS[1].title}</h2>
+              <p className={s.sub}>{CHAPTERS[1].body}</p>
             </div>
           </div>
+        </div>
 
-          <canvas
-            ref={canvasRef}
-            className={s.clouds}
-            role="img"
-            aria-label={`The groups in the picture. ${FIGURES[part]}`}
-          />
+        <canvas
+          ref={canvasRef}
+          className={s.clouds}
+          role="img"
+          aria-label={`The groups in the picture. ${FIGURES[part]}`}
+        />
 
-          <div ref={deckRef} className={s.deck}>
-            {reduced || drive === "scroll" ? null : (
-              <button
-                type="button"
-                className={s.btn}
-                onClick={toggle}
-                aria-label={mode === "pause" ? "Play" : "Pause"}
-              >
-                <Sign kind={mode === "pause" ? "play" : "pause"} />
-              </button>
-            )}
-            {part === LAST ? (
-              <button type="button" className={`${s.btn} ${s.wide}`} onClick={() => go(0)}>
-                <Sign kind="replay" />
-                Rewind
-              </button>
-            ) : (
-              <button type="button" className={`${s.btn} ${s.wide}`} onClick={() => go(LAST)}>
-                Next
-                <Arrow to="right" />
-              </button>
-            )}
-            <Onward to="lo-last" />
-          </div>
+        <div ref={deckRef} className={s.deck}>
+          {reduced ? null : (
+            <button
+              type="button"
+              className={s.btn}
+              onClick={toggle}
+              aria-label={mode === "pause" ? "Play" : "Pause"}
+            >
+              <Sign kind={mode === "pause" ? "play" : "pause"} />
+            </button>
+          )}
+          {part === LAST ? (
+            <button type="button" className={`${s.btn} ${s.wide}`} onClick={() => go(0)}>
+              <Sign kind="replay" />
+              Rewind
+            </button>
+          ) : (
+            <button type="button" className={`${s.btn} ${s.wide}`} onClick={() => go(LAST)}>
+              Next
+              <Arrow to="right" />
+            </button>
+          )}
+          <Onward to="lo-last" />
+        </div>
 
-          {/* Says each part aloud once it's still, or in the reader's hands. */}
-          <p className={bo.srOnly} aria-live="polite">
-            {playing ? "" : SAYS[part]}
-          </p>
-        </section>
-      </div>
+        {/* Says each part aloud once it's still, or in the reader's hands. */}
+        <p className={bo.srOnly} aria-live="polite">
+          {playing ? "" : SAYS[part]}
+        </p>
+      </section>
 
       <Lasting next="lo-surf" />
       <Surf next="lo-move" />

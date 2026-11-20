@@ -43,19 +43,6 @@ main.root {
   background: var(--paper);
 }
 
-/* The opening's track. Playing on its own, it's just the stage. Scrolled
-   through (OpeningSwitch.tsx), it's taller by the run the opening is
-   scrolled through, and the stage stays stuck to the top of the screen until
-   the run is over (Liftoff.tsx). */
-.track[data-drive="scroll"] {
-  height: calc(max(100svh, 560px) + 250svh);
-}
-
-.track[data-drive="scroll"] > .stage {
-  position: sticky;
-  top: 0;
-}
-
 /* Each part after the opening is a screen of its own too, in the page's
    ordinary flow, and its type goes by its own height in the same way. Like
    the stage, it has no padding, since cqh and the short-screen rules measure
@@ -159,50 +146,6 @@ main.root {
   z-index: 4;
   right: var(--m);
   bottom: var(--deck);
-}
-
-/* The switch in the head between the opening playing on its own and going
-   with the scroll, an experiment (OpeningSwitch.tsx). The one it's on is
-   filled with ink, as day and night are in the menu. */
-.drive {
-  display: inline-grid;
-  grid-auto-flow: column;
-  min-inline-size: 0;
-  margin: 0;
-  padding: 0;
-  border: 1px solid var(--ink);
-}
-
-.drive button {
-  height: 28px;
-  margin: 0;
-  padding: 0 11px;
-  border: 0;
-  border-radius: 0;
-  background: none;
-  color: inherit;
-  font: inherit;
-  font-size: 12.5px;
-  font-variation-settings:
-    "wdth" 100,
-    "wght" 520;
-  cursor: pointer;
-}
-
-.drive button + button {
-  border-left: 1px solid var(--ink);
-}
-
-.drive button[aria-pressed="true"] {
-  background: var(--ink);
-  color: var(--paper);
-  cursor: default;
-}
-
-@media (hover: hover) {
-  .drive button[aria-pressed="false"]:hover {
-    background: color-mix(in oklab, var(--ink) 12%, transparent);
-  }
 }
 
 /* ------------------------------------------- parts one and two: the box */
@@ -1311,13 +1254,13 @@ main.root {
     margin-left: auto;
   }
 
-  /* The window is small on a phone, so it has more room round the word in
-     proportion, for the bars to be read in. */
+  /* The window is small on a phone, so it has more room at the word's sides
+     in proportion, for its tabs to fit across it. */
   .open {
     --T: 2px;
     --L: 24px;
     --B: 22px;
-    --PT: calc(var(--fs) * 0.3);
+    --PT: calc(var(--fs) * 0.16);
     --PX: calc(var(--fs) * 0.62);
     --wEnd: 92;
     --em: 3.64;
