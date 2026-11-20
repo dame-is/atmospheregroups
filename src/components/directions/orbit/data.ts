@@ -192,8 +192,10 @@ export const CHAPTERS: {
 }[] = [
   {
     kicker: "Walled gardens",
-    title: "Hanging out with your people online keeps getting more and more frustrating.",
-    body: "The big tech platforms don't want you to leave, use other apps, or express yourself in your own unique way. They want you in their walled garden forever, doing things their way.",
+    // A draft for Dame. It says what a group is up against without naming
+    // anything done to it.
+    title: "Your group is bigger than one app.",
+    body: "A book club reads, meets up, talks and shares photos. Today it has to squeeze into one app, or start over in each one.",
     scene: 1,
     big: true,
     readout: [

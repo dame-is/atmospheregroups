@@ -176,13 +176,6 @@
   cursor: pointer;
 }
 
-/* Anything else the page puts in the head (Liftoff's switch for its
-   opening), just before the links. */
-.tools {
-  display: flex;
-  align-items: center;
-}
-
 @media (hover: hover) {
   .theme :global(.theme-toggle):hover {
     color: var(--signal-deep, var(--signal));
@@ -210,7 +203,6 @@
 .brand,
 .nav a,
 .theme,
-.tools,
 .menu {
   position: relative;
   z-index: 1;
@@ -476,8 +468,7 @@
 
 @media (max-width: 960px) {
   .nav,
-  .theme,
-  .tools {
+  .theme {
     display: none;
   }
 

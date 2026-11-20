@@ -34,20 +34,16 @@ export function Grid() {
 // screen the switch goes into the menu too, and the menu unrolls from the
 // head's rule as on the other pages. `prompt` adds the agent quick start to
 // the menu, as on the other pages (src/content/prompts.ts). Liftoff has it;
-// the directions kept for reference don't. `tools` is anything else the page
-// puts in the head, beside the links, and in the menu on a narrow screen; it's
-// asked for once for each place.
+// the directions kept for reference don't.
 export function Head({
   href,
   toggle,
   prompt,
-  tools,
   children,
 }: {
   href: string;
   toggle?: boolean;
   prompt?: string;
-  tools?: (where: "head" | "menu") => ReactNode;
   children?: ReactNode;
 }) {
   return (
@@ -67,7 +63,6 @@ export function Head({
           ) : null}
         </span>
       </Link>
-      {tools ? <span className={s.tools}>{tools("head")}</span> : null}
       <nav className={s.nav} aria-label="Main">
         {MAIN_LINKS.map((link) => (
           <Link key={link.href} href={link.href}>
@@ -95,7 +90,6 @@ export function Head({
           </nav>
           {prompt ? <MenuQuickStart prompt={prompt} className={s.ai} /> : null}
           {toggle ? <ThemeSwitch className={s.switch} /> : null}
-          {tools?.("menu")}
         </div>
       </Menu>
       {children}
