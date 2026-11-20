@@ -207,7 +207,7 @@ export const CHAPTERS: {
   {
     kicker: "Breakout",
     title: "Owned by their people, not by their apps.",
-    body: "With Atmospheric Groups, your squad gets its own account on an open network. Its data and social graph are controlled by the people in it, and the group can move seamlessly between apps (or install apps into their own space).",
+    body: "With Atmospheric Groups, your squad gets its own account on an open network, so it works in any app that supports the standard.",
     scene: 2,
     big: true,
     readout: [
