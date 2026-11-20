@@ -409,6 +409,19 @@
   border-left: 1px solid var(--line);
 }
 
+/* Each page's list comes in with the page, behind its title (OnThisPage.tsx). */
+@media (prefers-reduced-motion: no-preference) {
+  .toc ul {
+    animation: toc-in 0.4s 120ms ease-out backwards;
+  }
+}
+
+@keyframes toc-in {
+  from {
+    opacity: 0;
+  }
+}
+
 .toc a {
   display: block;
   margin-left: -1px;
