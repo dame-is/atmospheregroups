@@ -1,0 +1,363 @@
+/* The foot options (FootOptions.tsx). Each sits in the foot's own frame
+   (foot.module.css), which brings the ink, the margins and the gaps. */
+
+/* --------------------------------------------------------------- clouds */
+
+.art {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.back {
+  fill: color-mix(in srgb, currentColor 46%, var(--far));
+}
+
+.middle {
+  fill: color-mix(in srgb, currentColor 72%, var(--far));
+}
+
+.front {
+  fill: currentColor;
+}
+
+.ring {
+  fill: none;
+  stroke: var(--sky);
+  stroke-width: 0.42;
+}
+
+.dot {
+  fill: var(--sky);
+}
+
+/* A stretch of sky the clouds cross. --unit is how big a cloud of k 1 is.
+   It's a container, so a cloud can be sent all the way across it. */
+.air {
+  --unit: clamp(64px, 8.4vw, 140px);
+  position: relative;
+  overflow: clip;
+  container-type: inline-size;
+  pointer-events: none;
+}
+
+.cloud {
+  --w: calc(var(--k) * var(--unit));
+  position: absolute;
+  left: 0;
+  /* --y is where its top is, as a share of the room the air (--room tall)
+     leaves under a cloud this size, which is about two thirds as tall as it
+     is wide. */
+  top: calc(var(--y) * (var(--room) - 0.64 * var(--w)));
+  width: var(--w);
+  color: var(--c);
+  animation: cross var(--dur) linear infinite;
+  animation-delay: calc(-1 * var(--x) * var(--dur));
+}
+
+/* The sheets in front sway a little on their own, as on the landing page,
+   and the whole cloud bobs. */
+.cloud .art {
+  animation: bob 7s ease-in-out infinite alternate;
+  animation-delay: calc(-1 * var(--x) * 23s);
+}
+
+.cloud .middle {
+  animation: sway 9s ease-in-out infinite alternate;
+}
+
+.cloud .front {
+  animation: sway 6s ease-in-out infinite alternate-reverse;
+}
+
+@keyframes cross {
+  from {
+    translate: calc(-1 * var(--w)) 0;
+  }
+
+  to {
+    translate: 100cqw 0;
+  }
+}
+
+@keyframes bob {
+  from {
+    translate: 0 -3%;
+  }
+
+  to {
+    translate: 0 3%;
+  }
+}
+
+@keyframes sway {
+  from {
+    translate: -0.3px 0;
+  }
+
+  to {
+    translate: 0.3px 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cloud,
+  .cloud .art,
+  .cloud .middle,
+  .cloud .front {
+    animation: none;
+  }
+
+  .cloud {
+    translate: calc(var(--x) * (100cqw + var(--w)) - var(--w)) 0;
+  }
+}
+
+/* ------------------------------------------------- sky and field below */
+
+/* Out to the page's edges and down to its end, past the foot's margins. */
+.land {
+  display: grid;
+  margin: 0 calc(-1 * var(--m)) -20px;
+  container-type: inline-size;
+  color: var(--on-color);
+}
+
+.sky {
+  position: relative;
+  display: grid;
+  background: var(--sky);
+}
+
+.field {
+  display: grid;
+  align-content: end;
+  padding: clamp(40px, 5vw, 72px) var(--m) 0;
+  background: var(--field);
+}
+
+/* The last line, on the field. The rule over it goes: the horizon is
+   enough. */
+.field .onField {
+  border-top: 0;
+  color: rgb(241 238 230 / 0.86);
+}
+
+.field .onField a:hover {
+  color: var(--on-color);
+}
+
+/* ------------------------------------------------------- 1. open sky */
+
+.over {
+  --room: clamp(150px, 19vw, 300px);
+  height: var(--room);
+}
+
+/* The name stands with its feet on the horizon. Its box is its caps, so the
+   sky ends at the baseline and the tails of the p's hang into the field,
+   drawn over it. --em is its width at this setting, in em, measured. */
+.standing {
+  --em: 13.85;
+  position: relative;
+  z-index: 1;
+  margin: 0;
+  padding: 0 var(--m);
+  font-size: calc((100cqw - 2 * var(--m)) / var(--em));
+  line-height: 1;
+  white-space: nowrap;
+  color: var(--on-color);
+  font-variation-settings:
+    "wdth" 151,
+    "wght" 1000,
+    "opsz" 144;
+  text-box: trim-both cap alphabetic;
+}
+
+/* Without the trim, the box runs below the baseline; this is about as far. */
+@supports not (text-box: trim-both cap alphabetic) {
+  .standing {
+    margin-bottom: -0.22em;
+  }
+}
+
+/* ---------------------------------------------------- 2. over the apps */
+
+.tall {
+  --room: clamp(220px, 28vw, 420px);
+  height: var(--room);
+}
+
+.ground {
+  gap: clamp(36px, 5vw, 64px);
+  padding-top: 0;
+}
+
+/* The projects stand along the top of the field, just under the horizon. */
+.field .apps {
+  border-top: 0;
+  padding-top: clamp(16px, 2vw, 28px);
+}
+
+.field .apps > span {
+  color: rgb(241 238 230 / 0.86);
+}
+
+.field .apps ul a {
+  font-size: clamp(26px, 4.2cqw, 64px);
+}
+
+/* ----------------------------------------------------------- 3. gust */
+
+/* Each letter has a cell as wide as it is at full weight, so the line never
+   moves as the gust goes through it. At rest the letters are light and stand
+   apart in their cells. --em is the cells' width, in em, measured. */
+.gust {
+  --em: 13.85;
+  --rest: 260;
+  margin: 0;
+  font-size: calc(100cqw / var(--em));
+  line-height: 1;
+  white-space: nowrap;
+  text-box: trim-both cap alphabetic;
+  color: var(--on-color);
+  font-variation-settings:
+    "wdth" 151,
+    "wght" 1000,
+    "opsz" 144;
+}
+
+.cell {
+  display: inline-grid;
+  justify-items: center;
+}
+
+.cell > * {
+  grid-area: 1 / 1;
+}
+
+.hold {
+  visibility: hidden;
+}
+
+/* The gust takes a little over a second to cross, every nine seconds. */
+.live {
+  font-variation-settings:
+    "wdth" 151,
+    "wght" var(--rest),
+    "opsz" 144;
+  animation: gust 9s cubic-bezier(0.45, 0, 0.3, 1) infinite;
+  animation-delay: calc(var(--i) * 65ms);
+}
+
+@keyframes gust {
+  0%,
+  20%,
+  100% {
+    font-variation-settings:
+      "wdth" 151,
+      "wght" var(--rest),
+      "opsz" 144;
+  }
+
+  8% {
+    font-variation-settings:
+      "wdth" 151,
+      "wght" 1000,
+      "opsz" 144;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .live {
+    animation: none;
+    font-variation-settings:
+      "wdth" 151,
+      "wght" var(--still),
+      "opsz" 144;
+  }
+}
+
+/* --------------------------------------------------------- 4. lockup */
+
+/* The cloud stands on the baseline, a little taller than the caps, as in
+   the head. --em is the cloud, the space and the name, in em, measured. */
+.lockup {
+  --em: 14.85;
+  --far: var(--foot-ink);
+  display: flex;
+  align-items: flex-end;
+  gap: 0.3em;
+  margin: 0;
+  font-size: calc(100cqw / var(--em));
+  line-height: 1;
+  white-space: nowrap;
+  color: var(--on-color);
+  font-variation-settings:
+    "wdth" 151,
+    "wght" 900,
+    "opsz" 144;
+}
+
+.lockupName {
+  text-box: trim-both cap alphabetic;
+}
+
+.lockup .art {
+  flex: none;
+  width: auto;
+  height: 1.1cap;
+}
+
+.lockup .middle {
+  animation: part 8s ease-in-out infinite alternate;
+}
+
+.lockup .front {
+  animation: part2 8s ease-in-out infinite alternate;
+}
+
+.lockup .dot {
+  fill: var(--sky);
+}
+
+@keyframes part {
+  from {
+    translate: 0 0;
+  }
+
+  to {
+    translate: 0 -0.5px;
+  }
+}
+
+@keyframes part2 {
+  from {
+    translate: 0 0;
+  }
+
+  to {
+    translate: 0 -1.1px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lockup .middle,
+  .lockup .front {
+    animation: none;
+  }
+}
+
+/* --------------------------------------------------------- 5. strip */
+
+.thin {
+  --unit: clamp(34px, 3.6vw, 60px);
+  --room: clamp(72px, 9vw, 140px);
+  height: var(--room);
+}
+
+.hairline {
+  padding-top: 0;
+  border-top: 3px solid var(--on-color);
+}

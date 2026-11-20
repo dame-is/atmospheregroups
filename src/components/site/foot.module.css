@@ -206,7 +206,9 @@
      its padding. */
   --em: 13.85;
   margin: 0;
-  overflow: hidden;
+  /* Only across: above and below, the tops of h and i, the round letters'
+     overshoots and the p's tails stand past the box (.word span). */
+  overflow-x: clip;
   font-size: calc(100cqw / var(--em));
   line-height: 1;
   white-space: nowrap;
@@ -217,8 +219,18 @@
 }
 
 .word span {
+  /* --box is how tall the letters are trimmed to stand. Past it are the tops
+     of h and i, the round letters' overshoots and the tails of the p's, and
+     the background the letters are cut from only reaches as far as the box
+     does, so the box is padded out over them (--over and --under) and pulled
+     back by as much, and the name stands where it did. */
+  --box: 1em;
+  --over: 0.1em;
+  --under: 0.28em;
   display: block;
   text-box: trim-both cap alphabetic;
+  padding-block: var(--over) var(--under);
+  margin-block: calc(-1 * var(--over)) calc(-1 * var(--under));
   color: transparent;
   /* Two clouds cross the sky, seen through the letters: slowly enough to be
      noticed on a second look. They're layers of the same background the
@@ -232,9 +244,15 @@
      a box 1em tall. */
   --cloud-w: calc(150 / 84 * 1em);
   background:
-    var(--cloud) -20% 50% / calc(0.36 * var(--cloud-w)) 36% no-repeat,
-    var(--cloud) -20% 66% / calc(0.24 * var(--cloud-w)) 24% no-repeat,
-    linear-gradient(#2a5cf0 0 72%, #f1eee6 72% 75%, #14864a 75% 100%);
+    var(--cloud) -20% calc(var(--over) + 0.32 * var(--box)) / calc(0.36 * var(--cloud-w))
+    calc(0.36 * var(--box)) no-repeat,
+    var(--cloud) -20% calc(var(--over) + 0.5 * var(--box)) / calc(0.24 * var(--cloud-w))
+    calc(0.24 * var(--box)) no-repeat,
+    linear-gradient(
+      #2a5cf0 0 calc(var(--over) + 0.72 * var(--box)),
+      #f1eee6 0 calc(var(--over) + 0.75 * var(--box)),
+      #14864a 0
+    );
   -webkit-background-clip: text;
   background-clip: text;
   animation: drift 70s linear infinite;
@@ -251,6 +269,8 @@
   .word {
     --stretch: 2.2;
     height: calc(var(--stretch) * 1cap);
+    /* Room for the p's tails, which hang below the box, stretched too. */
+    margin-bottom: calc(0.2em * var(--stretch));
   }
 
   @container (max-width: 640px) {
@@ -263,9 +283,11 @@
      many times wider than its height calls for and comes out the right
      shape. The box is the name's caps, stretched. */
   .word span {
+    --box: 1cap;
     --cloud-w: calc(150 / 84 * var(--stretch) * 1cap);
     scale: 1 var(--stretch);
-    transform-origin: top;
+    /* From the top of the caps, not of the padding over them. */
+    transform-origin: 50% var(--over);
   }
 }
 
