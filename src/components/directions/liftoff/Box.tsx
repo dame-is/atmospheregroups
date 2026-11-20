@@ -4,6 +4,17 @@ import s from "./box.module.css";
 import { BANDS, POPUPS, SMALL_PRINT, TABS } from "./copy";
 import { CUTS } from "./pressure";
 
+// The hatching on an ad space: lines from top left to bottom right, 5px
+// apart measured across them, over more room than an ad space ever has.
+// They're drawn as lines and not as a CSS gradient, because the window's
+// inside is shown in strips (pressure.ts), and in at least one browser a
+// gradient came out of step from one strip to the next, with a dark line
+// where two met.
+const HATCH = Array.from(
+  { length: 24 },
+  (_, i) => `M${(i * 5 * Math.SQRT2 - 40).toFixed(2)} 0l40 40`,
+).join("");
+
 // Liftoff's box: FriendCorp's app, drawn as a window, with the word shut in
 // it and the sky and the field that open out behind it. A bar across the top
 // has the app's name, and under it are the tabs, the group's own first. What
@@ -88,6 +99,9 @@ export function Box() {
                       (_, k) => `${BANDS.indexOf(band)} ${k}`,
                     ).map((place) => (
                       <span key={place} className={s.ad} data-ad={place}>
+                        <svg className={s.hatch} aria-hidden="true">
+                          <path d={HATCH} />
+                        </svg>
                         <span className={s.mark}>Ad</span>
                       </span>
                     ))}
