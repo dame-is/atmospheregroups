@@ -50,7 +50,7 @@ export function DocsNav() {
     const first = !loaded.current;
     loaded.current = true;
     const link = nav.current?.querySelector<HTMLElement>('a[aria-current="page"]');
-    const pane = nav.current?.closest("aside");
+    const pane = nav.current?.closest<HTMLElement>("[data-scroll]");
     // On a narrow screen the list is in the fold, and the column doesn't scroll.
     if (!link || !pane || !link.offsetParent || pane.scrollHeight <= pane.clientHeight) return;
     const box = pane.getBoundingClientRect();

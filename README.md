@@ -444,9 +444,11 @@ a server.
   fresh, or reached from another part of the site, is just there.
 - **Day and night** (`turn` in `src/components/site/ThemeToggle.tsx`): the new theme opens
   out in a circle from the switch, where the browser has view transitions.
-- **The foot** (`.word` in `src/components/site/foot.module.css`): two clouds cross the sky,
-  seen through the letters of the name. Under it, between the address and the way back up,
-  a press sheet's color bar of the site's colors and a registration mark. It doesn't move.
+- **The foot** (`src/components/site/Foot.tsx`): it ends under open sky, as the landing
+  page's opening does. The name stands on the horizon, the first five groups from the landing
+  page drift across the sky over it (drawn by `src/components/cloud/Cloud.tsx`), and the
+  field under it holds the address, a press sheet's color bar of the site's colors and a
+  registration mark, and the way back up.
 - **The grid** (`src/components/motion/GridLight.tsx`): the column rules nearest the mouse
   darken a little.
 - **The rule under the head** (`.read` in `src/components/site/head.module.css`): on the
