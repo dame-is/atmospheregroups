@@ -153,15 +153,9 @@ main.root {
 /* The box is Liftoff's own (Box.tsx, box.module.css): FriendCorp's app, as a
    window. These are the sizes it reads: how thick its outline is, how tall
    its top bar and its tabs are, the padding round the word, the room over
-   the word once it's grown, how wide the word ends up, and the word's width
-   at full stretch, in em. And what's round the word: how wide the app is
-   inside at rest (--AW), how wide the menu down its left (--SW) and the
-   actions down its right (--RW) are, how tall the cover picture over the
-   word (--TH) and the place to write under it (--CH) are, the room between
-   them and the word at rest (--gap), how thin what it crushes gets
-   (--crush), and how heavy the word is at rest (--g0). The word starts as
-   big as fits among them. The script writes how far along it is: the
-   squeeze, and then the burst (pressure.ts). */
+   the word and at its sides while the window is at rest, how wide the word
+   ends up, and the word's width at full stretch, in em. The script writes how far
+   along it is: the squeeze, and then the burst (pressure.ts). */
 .open {
   --stretch: 0;
   --press: 0;
@@ -173,15 +167,8 @@ main.root {
   --L: 26px;
   --B: 24px;
   --P: clamp(4px, 0.5vw, 8px);
-  --PT: calc(var(--crush) + 3px);
-  --AW: calc(var(--fs) * 1.45);
-  --SW: clamp(40px, calc(var(--fs) * 0.2), 64px);
-  --RW: var(--SW);
-  --TH: clamp(24px, calc(var(--fs) * 0.11), 38px);
-  --CH: clamp(32px, calc(var(--fs) * 0.15), 48px);
-  --gap: clamp(5px, calc(var(--fs) * 0.025), 9px);
-  --crush: max(3px, calc(var(--P) * 0.7));
-  --g0: 480;
+  --PT: calc(var(--fs) * 0.085);
+  --PX: calc(var(--fs) * 0.26);
   --wEnd: 151;
   --em: 4.9;
   --fs: min(calc((100cqw - 2 * var(--m)) / var(--em)), 34cqh);
@@ -1267,18 +1254,14 @@ main.root {
     margin-left: auto;
   }
 
-  /* The window is small on a phone, so the app has more room round the word
-     in proportion, for its page to be read in, and its menu is only icons. */
+  /* The window is small on a phone, so it has more room round the word in
+     proportion, for the bars to be read in. */
   .open {
     --T: 2px;
     --L: 24px;
     --B: 22px;
-    --AW: calc(var(--fs) * 1.9);
-    --SW: 30px;
-    --RW: 0px;
-    --TH: 14px;
-    --CH: 22px;
-    --gap: 3px;
+    --PT: calc(var(--fs) * 0.3);
+    --PX: calc(var(--fs) * 0.62);
     --wEnd: 92;
     --em: 3.64;
     --fs: min(calc((100cqw - 2 * var(--m)) / var(--em)), 19cqh);

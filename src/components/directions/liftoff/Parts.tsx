@@ -21,6 +21,7 @@ import { Clouds, type Ground, type Places, type Rect, setNight, TRAVEL } from ".
 import { HOLDS, type HoldExample, MOVE, MOVE_LINE } from "./copy";
 import s from "./liftoff.module.css";
 import { Onward } from "./Onward";
+import { outBack } from "./pressure";
 
 // Liftoff's parts after the opening (Liftoff.tsx), one statement to a screen
 // in the page's ordinary flow, scrolled to like any page's sections:
@@ -84,10 +85,6 @@ const room = (root: HTMLElement, name: string) =>
   rectIn(root.querySelector(`[data-room="${name}"]`), root);
 
 type Put = (el: HTMLElement, name: string, value: number) => void;
-
-// Past its mark and back, like something slapped down: part five's notices
-// are slapped on with it.
-const outBack = (t: number, more: number) => 1 + (more + 1) * (t - 1) ** 3 + more * (t - 1) ** 2;
 
 // Writes a custom property only when it has changed, so a still picture
 // costs nothing to restyle.
