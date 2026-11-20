@@ -10,8 +10,9 @@ import { CUTS } from "./pressure";
 // side is the app's menu, open on Groups, and the page is the groups you're
 // in: a list, a button to start one, and a heading, which is the word. It's
 // an ordinary app with nothing wrong in it, only too small: the heading grows
-// until it has pushed the list down, the button off the edge and the menu
-// shut, and then it pushes the window out (pressure.ts).
+// and crushes everything else in the window against its sides, flatter with
+// every shove, and then pushes the window out (pressure.ts). Like the site,
+// nothing in it has rounded corners.
 //
 // Where Breakout's box is opened, this one bursts. So its outline is one
 // drawing: it swells as one, cracks, and breaks into the pieces drawn here.

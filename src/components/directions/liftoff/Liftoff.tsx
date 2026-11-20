@@ -29,7 +29,7 @@ import { hasSeen, markSeen } from "./seen";
 // FriendCorp's box (Box.tsx), its app drawn as a window, where the word is
 // the heading of the app's page of groups. It's an ordinary app with nothing
 // wrong in it, only too small: the heading shoves, harder and more often,
-// and grows until it has pushed everything else aside and the window bursts
+// and grows until it has crushed everything else in it and the window bursts
 // (pressure.ts). Then the sky and the
 // field open out from the horizon and the groups rise out of where the box
 // was, as clouds. That plays on its own, once, and stays on the sky. Below
@@ -71,7 +71,7 @@ const SAYS = [CHAPTERS[0].title, CHAPTERS[1].title] as const;
 // What the groups are doing in each part, for screen readers. A draft, like
 // the rest.
 const FIGURES = [
-  "The groups are shut in FriendCorp's app, out of sight. The app is a window with a menu down the side, open on Groups, and a page with a list of groups and a New group button. The page's heading is the word Groups, and it shoves, harder and more often each time. With every shove it grows: it pushes the list down and out, the button off the edge and the menu shut, until it fills the window and pushes its sides out.",
+  "The groups are shut in FriendCorp's app, out of sight. The app is a window with a menu down the side, open on Groups, and a page with a list of groups and a New group button. The page's heading is the word Groups, and it shoves, harder and more often each time. With every shove it grows, and crushes the rest of the app against the window's sides: the list flat along the bottom, the button against the right side and the menu against the left, until it fills the window and pushes its sides out.",
   "The window has burst. The groups have risen out of it as clouds and float in the sky, each in its own color with its name under it.",
 ] as const;
 

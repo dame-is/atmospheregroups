@@ -218,13 +218,16 @@ that's too small, and the group is what pushes, so the story holds up whatever a
 of their own group's app. The word is laid out where it will land, at its full size, and drawn
 smaller as the heading while it's shut in. While the first part plays, the heading shoves,
 sooner and harder each time, and after each shove it's bigger and heavier, and squeezed
-narrower to fit. The app is laid out round it as big as it is: it pushes the list down and out
-of the window, the button off the edge and the menu shut, and once it's the word's full size
-it pushes the window out with it. Each shove pushes the sides out for a moment. The app's
+narrower to fit. The app is laid out round it as big as it is, and nothing leaves the window:
+the heading pushes the list down against the bottom and crushes it flat there, crushes the
+button against the right side and then the menu against the left, each down to a sliver, and
+once it's the word's full size it pushes the window out with it. When the window bursts, what
+it crushed is thrown off with the frame. Like the rest of the site, the app has no rounded
+corners. Each shove pushes the sides out for a moment. The app's
 sizes are on the slide in `liftoff.module.css` (`--AW` and the rest), and what it says is in
 `liftoff/copy.ts` (`APP`), its groups and their members read from Orbit's list so they match
 the clouds. On a phone the menu is only icons and the page shows two groups. With reduced
-motion the still picture is the heading well on in the squeeze, with the app pushed aside.
+motion the still picture is the heading well on in the squeeze, with the app crushed round it.
 The frame is one drawing, not four walls, so all four sides bow out together. In between, the
 pressure boils: the box rumbles, never the same way twice, and a side bulges here or there for
 a moment, more often and harder as the pressure builds. When the first part is over, the frame

@@ -5,16 +5,19 @@
 // outside: the group is what pushes. It shoves, each time sooner after the
 // last and harder, and after each shove the heading is bigger and heavier,
 // and squeezed narrower to fit. At first it has the room. As it grows it
-// pushes the list under it down and out of the window, the button beside it
-// off the edge, and the menu down the side shut. Once it has filled the
-// window, at its full size, it pushes the window out, and the window's
-// outline bows, all four sides a little further each time. What's in the window bends with it: its bars arch to
-// the top and the bottom, and what's written in them keeps to its sides. In
+// pushes the list under it down against the window's bottom and crushes it
+// flat there, crushes the button beside it against the right side, and the
+// menu down the side against the left, each down to a sliver. Nothing leaves
+// the window. Once the heading has filled it, at its full size, it pushes the
+// window out, and the window's outline bows, all four sides a little further
+// each time. What's in the window bends with it: its bars arch to the top
+// and the bottom, and what's written in them keeps to its sides. In
 // between, the pressure boils in it: the box rumbles, and a side bulges here
 // and there, quick to come and go, more often and harder as the pressure
 // builds. When the story moves on it cracks like a screen, holds dead still
 // for an instant, and bursts: its outline in pieces, and the two halves of
-// its top bar and its toolbar each thrown as a piece of their own. Color opens
+// its top bar, its toolbar and what the heading crushed each thrown as a
+// piece of their own. Color opens
 // out from the horizon in the same moment, and the clouds rise out of it
 // (clouds.ts).
 //
@@ -269,6 +272,8 @@ export class Pressure {
   private tabs: HTMLElement;
   private gauge: HTMLElement;
   private action: HTMLElement | null;
+  private side: HTMLElement | null;
+  private feed: HTMLElement | null;
   private pane: SVGPathElement;
   private rim: SVGPathElement;
   private cracks: SVGPathElement[];
@@ -322,6 +327,10 @@ export class Pressure {
   private HS = 24;
   private k0 = 0.15;
   private actionW = 0;
+  // How thin what the word crushes gets, and how big the list is uncrushed.
+  private crush = 4;
+  private feedW = 1;
+  private feedH = 1;
   private actionH = 0;
   // How wide the word is at the moment the box bursts.
   private hold = 1;
@@ -363,6 +372,8 @@ export class Pressure {
     this.tabs = one("tabs");
     this.gauge = one("gauge");
     this.action = host.querySelector<HTMLElement>('[data-part="action"]');
+    this.side = host.querySelector<HTMLElement>('[data-part="side"]');
+    this.feed = host.querySelector<HTMLElement>('[data-part="feed"]');
     this.pane = one("pane");
     this.rim = one("rim");
     this.cracks = all("crack");
@@ -392,6 +403,9 @@ export class Pressure {
     this.k0 = clamp(this.HS / Math.max(1, this.cap), 0.04, 1);
     this.actionW = this.action?.offsetWidth ?? 0;
     this.actionH = this.action?.offsetHeight ?? 0;
+    this.crush = Number.parseFloat(app.marginLeft) || 0;
+    this.feedW = this.feed?.offsetWidth || 1;
+    this.feedH = this.feed?.offsetHeight || 1;
     // The word as it is at the burst, at its fullest.
     this.hold = this.posed(
       [
@@ -469,7 +483,7 @@ export class Pressure {
   }
 
   // Sets one thing on every part of that name, if it has changed.
-  private set(name: string, what: "translate" | "width", to: string) {
+  private set(name: string, what: "translate" | "width" | "scale", to: string) {
     const key = `${name} ${what}`;
     if (this.styled.get(key) === to) return;
     this.styled.set(key, to);
@@ -525,7 +539,7 @@ export class Pressure {
     const shut = this.opts.shut;
     if (this.opts.reduced) {
       // Nothing moves: the box well on in the squeeze, with the heading big
-      // and the app pushed aside, or the group out of it.
+      // and the app crushed round it, or the group out of it.
       this.at = opened ? shut + END : shut * STILL;
       this.over = 0;
     } else if (!held) {
@@ -609,9 +623,10 @@ export class Pressure {
   }
 
   // How wide the window is inside at its fullest: the app at rest, or the
-  // word at the burst with the padding round it.
+  // word at the burst with the padding round it and what it crushed at its
+  // sides.
   private get fullest() {
-    return Math.max(this.AW, this.hold + 2 * this.P);
+    return Math.max(this.AW, this.hold + 2 * this.P + 2 * this.crush);
   }
 
   // How far the window's sides bow out: more as the pressure builds, and
@@ -759,21 +774,40 @@ export class Pressure {
     const bows = boils.map((b) => bow + (1.5 + 6 * press) * this.big * b);
     const lean = boils.map((b, k) => clamp(3 * b) * noise(ms / 380, 40 + k));
 
-    // The app, laid out round the heading as big as it is. The page keeps
-    // some room round the heading, less as it grows. The menu has what the
-    // heading leaves, up to its own width, and the window is as wide as the
-    // app at rest until the heading needs more. `wide` is how wide the word
-    // is laid out, and the heading is that drawn smaller.
+    // The app, laid out round the heading as big as it is. Across, from the
+    // window's left side: the menu, some room, the heading, a gap, the button
+    // and some room again. The room and the gap are less as the heading
+    // grows. While it all fits, the window is as wide as the app at rest.
+    // When the heading needs more, it crushes the button against the right
+    // side first, down to a sliver, then the menu against the left side, and
+    // only then pushes the window out. `wide` is how wide the word is laid
+    // out, and the heading is that drawn smaller.
     const { P, PT, B, L } = this;
     const wide = burst ? this.hold : this.word.offsetWidth;
     const room = lerp(this.GAP, P, grow ** 2);
-    const inner = burst ? this.fullest : Math.max(this.AW, k * wide + 2 * room);
-    const menu = burst ? 0 : clamp(inner - k * wide - 2 * room, 0, this.SW);
+    const crush = this.crush;
+    const button = this.actionW > 0;
+    const gap = button ? room * (1 - grow) : 0;
+    let deficit = this.SW + 2 * room + k * wide + gap + this.actionW - this.AW;
+    let menu = this.SW;
+    let buttonW = this.actionW;
+    let inner = this.AW;
+    if (deficit > 0) {
+      buttonW = Math.max(button ? crush : 0, this.actionW - deficit);
+      deficit -= this.actionW - buttonW;
+      menu = Math.max(crush, this.SW - deficit);
+      deficit -= this.SW - menu;
+      inner = this.AW + Math.max(0, deficit);
+    }
+    if (burst) inner = this.fullest;
     const left0 = wide / 2 - inner / 2;
-    // Where the heading goes: beside the menu and the room. Once it's out,
-    // where it was laid out, running a little over its size as it lands.
+    // Where the heading goes: beside the menu and the room, and near the top
+    // of the page. Once it's out, where it was laid out, running a little
+    // over its size as it lands.
     const hx = burst ? 0 : left0 + menu + room;
+    const hy = burst ? 0 : lerp(room * 0.6 - PT, 0, grow);
     this.put("--wx", `${(hx + (k * wide * (1 - pop)) / 2).toFixed(2)}px`, this.word);
+    this.put("--wy", `${hy.toFixed(2)}px`, this.word);
     this.put("--wk", (k * pop).toFixed(4), this.word);
 
     // The outline, for the window as wide as it is, and how far each of its
@@ -796,8 +830,8 @@ export class Pressure {
     }
 
     // The menu, on the window's left side as wide as the heading has left
-    // it, and its color reaching past the side for as long as it's open, to
-    // fill the side where it bows. What's in it keeps to the side.
+    // it, and what's in it squeezed to fit. Its color reaches past the side,
+    // to fill the side where it bows, and what's in it keeps to the side.
     if (!burst) {
       // From the middle of the box, as the copies are placed.
       const px = (v: number) => `${Math.round(v * 2) / 2}px`;
@@ -807,12 +841,28 @@ export class Pressure {
       this.set("side", "translate", `${px(left0 - reach - mid)} 0px`);
       this.set("side", "width", px(menu + reach));
       this.set("menu", "translate", `${px(reach + middle)} 0px`);
-      // The list under the heading, pushed down as it grows, and the button
-      // beside it, pushed over and out of the window.
-      const below = k * (this.cap + this.dsc) + room * 0.8;
-      this.set("feed", "translate", `${px(hx - mid)} ${px(below)}`);
-      const ax = Math.max(left0 + inner - room - this.actionW, hx + k * wide + room);
-      this.set("action", "translate", `${px(ax - mid)} ${px((this.HS - this.actionH) / 2)}`);
+      this.set("menu", "scale", `${(menu / this.SW).toFixed(4)} 1`);
+      // The button, against the window's right side, squeezed as the
+      // heading crushes it there. It keeps to the side as it bows.
+      if (button) {
+        const edge = left0 + inner - room + bowAt(right, 1, hy + this.HS / 2);
+        this.set(
+          "action",
+          "translate",
+          `${px(edge - this.actionW - mid)} ${px(hy + (this.HS - this.actionH) / 2)}`,
+        );
+        this.set("action", "scale", `${(buttonW / this.actionW).toFixed(4)} 1`);
+      }
+      // The list, pushed down under the heading as it grows until it's
+      // against the window's bottom, and then crushed there, flatter with
+      // every shove. It's squeezed across too, if the window is narrower.
+      const floor = this.cap + this.dsc;
+      const top = hy + k * (this.cap + this.dsc) + room * 0.8;
+      const fits = floor - top >= this.feedH;
+      const tall = fits ? this.feedH : Math.max(crush, floor - top);
+      const across = clamp((left0 + inner - room - hx) / this.feedW, 0.2, 1);
+      this.set("feed", "translate", `${px(hx - mid)} ${px(fits ? top : floor - tall)}`);
+      this.set("feed", "scale", `${across.toFixed(4)} ${(tall / this.feedH).toFixed(4)}`);
     }
 
     this.drawParts(tau, shed, burst);
@@ -835,9 +885,9 @@ export class Pressure {
     };
   }
 
-  // What's in the window's bars. When the box bursts each is thrown as a
-  // piece of its own: each half of the top bar, and the toolbar. The menu and
-  // the page are gone by then: the word has pushed them out of the window.
+  // What's in the window. When the box bursts each is thrown as a piece of
+  // its own: each half of the top bar, the toolbar, and what the word
+  // crushed.
   private drawParts(tau: number, shed: number, burst: boolean) {
     // `lean` and `up` are how a piece stood when the window burst, where
     // that wasn't level: it leaves from there.
@@ -863,6 +913,11 @@ export class Pressure {
       fling(el, right ? 0.75 : -0.75, -0.66, right ? 34 : -42, right ? tip : -tip, arch / 2);
     });
     fling(this.tabs, 0.12, -1, 9);
+    // What the word crushed goes too: the menu off to the left, the button
+    // off to the right, and the list down under the word.
+    if (this.side) fling(this.side, -1, -0.15, -24);
+    if (this.action) fling(this.action, 1, -0.3, 40);
+    if (this.feed) fling(this.feed, 0.15, 0.9, 7);
   }
 
   // The window's outline, `inner` wide inside, round a word laid out `wide`

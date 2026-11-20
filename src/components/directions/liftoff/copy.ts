@@ -24,7 +24,7 @@ export const APP = {
   lede: "Groups you're in",
   action: "New group",
   // The page's list, by the names the clouds go by (Orbit's GROUPS).
-  groups: ["Overdue Book Club", "Matchbox Coffee", "Parents Night Out", "ATX Run Club", "Maple St"]
+  groups: ["Overdue Book Club", "Matchbox Coffee", "Parents Night Out", "ATX Run Club"]
     .map((short) => GROUPS.find((g) => g.short === short))
     .filter((g) => g !== undefined)
     .map((g, k) => ({ name: g.short, members: `${g.members} members`, roomy: k >= 2 })),
