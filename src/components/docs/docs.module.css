@@ -45,7 +45,8 @@
    button sits. The strip down its right edge stays clear of the fade, so a
    scrollbar there doesn't fade with it. Only on a wide screen: on a narrow
    one the contents are a bar over the page, and a mask would cut off the
-   list it opens. */
+   list it opens. DocsNav.tsx keeps the page you're on clear of these
+   fades, so it counts on their sizes. */
 @property --fade-top {
   syntax: "<length>";
   inherits: false;
