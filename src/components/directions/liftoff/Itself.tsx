@@ -13,6 +13,7 @@ import bo from "../breakout/breakout.module.css";
 import { BOX } from "../breakout/copy";
 import { easeInOut, prefersReducedMotion } from "../breakout/useScene";
 import { GROUPS } from "../orbit/data";
+import { HATCH } from "./Box";
 import { ITSELF, SMALL_PRINT } from "./copy";
 import i from "./itself.module.css";
 import { Onward } from "./Onward";
@@ -77,6 +78,9 @@ function Corp() {
         <span className={i.ads}>
           {AD_SPACES.map((k) => (
             <span key={k} className={i.ad}>
+              <svg className={i.hatch} aria-hidden="true">
+                <path d={HATCH} />
+              </svg>
               <span className={i.mark}>Ad</span>
             </span>
           ))}

@@ -1,4 +1,5 @@
-/* The foot: ink, whatever the time of day, with the name across it. */
+/* The foot: ink, whatever the time of day, opening out at the end onto the
+   sky and the field, with the name standing on the horizon. */
 
 .foot {
   --foot-ink: light-dark(#121211, #05070f);
@@ -9,7 +10,7 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: clamp(40px, 7vw, 96px);
-  padding: clamp(44px, 6vw, 72px) var(--m) 20px;
+  padding: clamp(44px, 6vw, 72px) var(--m) 0;
   background: var(--foot-ink);
   color: var(--foot-paper);
   font-size: 15px;
@@ -197,95 +198,124 @@
   }
 }
 
-/* The name, as wide as the page: sky over field, cut along the horizon.
-   EM is its width at full stretch, in em. */
+/* The sky and the field, out to the page's edges and down to its end, past
+   the foot's margins. It's a container, so the name can be measured against
+   the whole width. */
+.land {
+  display: grid;
+  margin: 0 calc(-1 * var(--m));
+  container-type: inline-size;
+  color: var(--on-color);
+}
+
+.sky {
+  position: relative;
+  display: grid;
+  background: var(--sky);
+}
+
+/* The room the groups fly in, over the name. --unit is how wide a cloud of
+   k 1 is. It's a container too, so a cloud can be sent all the way across. */
+.air {
+  --unit: clamp(64px, 8.4vw, 140px);
+  --room: clamp(150px, 19vw, 300px);
+  position: relative;
+  height: var(--room);
+  overflow: clip;
+  container-type: inline-size;
+  pointer-events: none;
+}
+
+/* Each group crosses from just off the left edge to just off the right, at
+   its own pace, starting partway along (--x), so the sky is never empty and
+   never looks the same twice. --y is where its top is, as a share of the
+   room the air leaves under a cloud of its size and shape. */
+.drift {
+  --w: calc(var(--k) * var(--unit));
+  position: absolute;
+  top: calc(var(--y) * (var(--room) - var(--tall) * var(--w)));
+  left: 0;
+  width: var(--w);
+  animation: cross var(--dur) linear infinite;
+  animation-delay: calc(-1 * var(--x) * var(--dur));
+}
+
+/* And bobs a little as it goes. */
+.cloud {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  animation: bob 7s ease-in-out infinite alternate;
+  animation-delay: calc(-1 * var(--x) * 23s);
+}
+
+@keyframes cross {
+  from {
+    translate: calc(-1 * var(--w)) 0;
+  }
+
+  to {
+    translate: 100cqw 0;
+  }
+}
+
+@keyframes bob {
+  from {
+    translate: 0 -3%;
+  }
+
+  to {
+    translate: 0 3%;
+  }
+}
+
+/* Held where each starts. */
+@media (prefers-reduced-motion: reduce) {
+  .drift,
+  .cloud {
+    animation: none;
+  }
+
+  .drift {
+    translate: calc(var(--x) * (100cqw + var(--w)) - var(--w)) 0;
+  }
+}
+
+/* The name stands with its feet on the horizon, as wide as the foot's
+   margins allow. Its box is its caps, so the sky ends at the baseline and
+   the tails of the p's hang down into the field, drawn over it. --em is its
+   width at this setting, in em: 13.8 at optical size 144, measured in a
+   browser, and a hair to spare. Measure it again when the name changes
+   (src/lib/site.ts). */
 .word {
-  /* The name is 13.8em at optical size 144, measured in a browser, and this
-     is a hair to spare. Measure it again when the name changes
-     (src/lib/site.ts). The foot is the container, and cqw is measured inside
-     its padding. */
   --em: 13.85;
+  position: relative;
+  z-index: 1;
   margin: 0;
-  overflow: hidden;
-  font-size: calc(100cqw / var(--em));
+  padding: 0 var(--m);
+  font-size: calc((100cqw - 2 * var(--m)) / var(--em));
   line-height: 1;
   white-space: nowrap;
+  color: var(--on-color);
   font-variation-settings:
     "wdth" 151,
     "wght" 1000,
     "opsz" 144;
-}
-
-.word span {
-  display: block;
   text-box: trim-both cap alphabetic;
-  color: transparent;
-  /* Two clouds cross the sky, seen through the letters: slowly enough to be
-     noticed on a second look. They're layers of the same background the
-     letters are cut from, so they need no script and no element. The horizon
-     sits low, so most of each small letter is sky, and the lower cloud rests
-     on it. */
-  --cloud: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 150 84' preserveAspectRatio='none' fill='%23f1eee6'><g opacity='.42'><circle cx='46' cy='50' r='30'/><circle cx='84' cy='36' r='36'/><circle cx='118' cy='56' r='26'/><path d='M46 56h74v26H46z'/></g><g opacity='.7'><circle cx='38' cy='58' r='24'/><circle cx='66' cy='50' r='26'/><circle cx='90' cy='64' r='18'/><path d='M38 60h52v22H38z'/></g><circle cx='84' cy='68' r='14'/><circle cx='104' cy='62' r='18'/><circle cx='124' cy='70' r='12'/><path d='M84 68h40v14H84z'/></svg>");
-  /* The drawing fills whatever box it's given, so each cloud's width is set
-     here rather than left to the drawing: --cloud-w is a cloud as tall as
-     the name, the right shape (150 by 84). Unstretched, the name stands in
-     a box 1em tall. */
-  --cloud-w: calc(150 / 84 * 1em);
-  background:
-    var(--cloud) -20% 50% / calc(0.36 * var(--cloud-w)) 36% no-repeat,
-    var(--cloud) -20% 66% / calc(0.24 * var(--cloud-w)) 24% no-repeat,
-    linear-gradient(#2a5cf0 0 72%, #f1eee6 72% 75%, #14864a 75% 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  animation: drift 70s linear infinite;
 }
 
-/* The name is drawn taller than the face draws it, so the sky and its clouds
-   have room to be seen: set this wide and heavy, the letters are short, and
-   the sky reads as a sliver. A phone gets the most, since that's where the
-   letters are smallest. --stretch is how many times its cap height the name
-   stands. The paragraph holds the space, since a scale takes up none. Only
-   where the name is trimmed to its caps: without the trim, the letters sit
-   lower in a taller box and the stretch would cut them off. */
-@supports (text-box: trim-both cap alphabetic) {
+/* Where the browser can't trim it, the box runs on below the baseline, by
+   about this much. */
+@supports not (text-box: trim-both cap alphabetic) {
   .word {
-    --stretch: 2.2;
-    height: calc(var(--stretch) * 1cap);
-  }
-
-  @container (max-width: 640px) {
-    .word {
-      --stretch: 2.8;
-    }
-  }
-
-  /* The clouds are pulled upward with the letters, so each is laid down that
-     many times wider than its height calls for and comes out the right
-     shape. The box is the name's caps, stretched. */
-  .word span {
-    --cloud-w: calc(150 / 84 * var(--stretch) * 1cap);
-    scale: 1 var(--stretch);
-    transform-origin: top;
+    margin-bottom: -0.22em;
   }
 }
 
-/* The second runs behind the first, so they're never side by side. Only
-   across: how high each flies is set once, in the background above. */
-@keyframes drift {
-  from {
-    background-position-x: -20%, -75%, 0;
-  }
-
-  to {
-    background-position-x: 160%, 105%, 0;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .word span {
-    animation: none;
-    background-position-x: 24%, 68%, 0;
-  }
+.field {
+  padding: clamp(40px, 5vw, 72px) var(--m) 0;
+  background: var(--field);
 }
 
 .bottom {
@@ -295,9 +325,8 @@
   align-items: center;
   gap: 0 24px;
   padding: 0 6px;
-  border-top: 1px solid rgb(241 238 230 / 0.2);
   font-size: 13.5px;
-  color: rgb(241 238 230 / 0.6);
+  color: rgb(241 238 230 / 0.86);
 }
 
 .bottom a,
@@ -310,7 +339,7 @@
 
 @media (hover: hover) {
   .bottom a:hover {
-    color: var(--foot-paper);
+    color: var(--on-color);
   }
 }
 
@@ -338,8 +367,8 @@
 }
 
 /* The color bar printed along the edge of a press sheet: the site's colors
-   as flat squares, then a registration mark. The day's colors, as the name
-   above uses, by day and night. */
+   as flat squares, then a registration mark. The day's colors, by day and
+   night. */
 .colorbar {
   display: inline-flex;
   align-items: center;

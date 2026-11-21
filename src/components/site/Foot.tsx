@@ -1,11 +1,13 @@
 import Link from "next/link";
+import type { CSSProperties } from "react";
+import { Cloud, cloudBox } from "@/components/cloud/Cloud";
 import { PROJECTS } from "@/content/projects";
 import { EXTERNAL } from "@/lib/nav";
 import { site } from "@/lib/site";
 import s from "./foot.module.css";
 import { Mark } from "./Mark";
 
-// The colors in the foot's color bar: the day's, as the name above them uses.
+// The colors in the foot's color bar: the day's, whatever the hour.
 const SWATCHES = [
   { name: "Ink", color: "#121211" },
   { name: "Paper", color: "#f1eee6" },
@@ -44,10 +46,30 @@ const COLUMNS = [
   },
 ];
 
-// The foot of every page: the ways on, a line of the projects that use the
-// standard (src/content/projects.ts), then the name set across the whole
-// width with the horizon running through it, sky over field. Under it, the
-// address, a press sheet's color bar of the site's colors, and the way back up.
+// The groups in the sky over the name: the first five that rise out of the
+// box on the landing page, in the shapes and colors they have there
+// (clouds.ts), the book club biggest. `y` is how far down the sky each flies
+// and `x` where along its way it starts, both 0 to 1, and `dur` how many
+// seconds it takes to cross.
+const GROUPS = [
+  { dots: 58, seed: 40, tint: "#eeb111", y: 0.34, x: 0.38, dur: 150 },
+  { dots: 30, seed: 57, tint: "#c9b8ff", y: 0.5, x: 0.7, dur: 170 },
+  { dots: 36, seed: 74, tint: "#f1eee6", y: 0.1, x: 0.08, dur: 190 },
+  { dots: 24, seed: 91, tint: "#93e6bb", y: 0.16, x: 0.9, dur: 210 },
+  { dots: 28, seed: 108, tint: "#ffa3c9", y: 0.42, x: 0.22, dur: 230 },
+].map((g) => ({
+  ...g,
+  // As wide as its size calls for, and as tall as its shape is for that.
+  k: 1.2 * Math.sqrt(g.dots / 58),
+  tall: 1 / cloudBox(g.dots, g.seed).aspect,
+}));
+
+// The foot of every page: the ways on and a line of the projects that use
+// the standard (src/content/projects.ts), on ink. Then it opens out under
+// the sky, as the landing page does: the groups drift over the name, which
+// stands on the horizon the way Groups does there, and the field under it
+// holds the address, a press sheet's color bar of the site's colors and the
+// way back up.
 export function Foot() {
   return (
     <footer className={s.foot}>
@@ -97,25 +119,57 @@ export function Foot() {
         </Link>
       </nav>
 
-      <p className={s.word} aria-hidden="true">
-        <span>{site.name}</span>
-      </p>
-
-      <div className={s.bottom}>
-        <span>{site.domain}</span>
-        <span className={s.colorbar} aria-hidden="true">
-          <span className={s.swatches}>
-            {SWATCHES.map((c) => (
-              <i key={c.name} title={c.name} style={{ background: c.color }} />
+      <div className={s.land}>
+        <div className={s.sky}>
+          <div className={s.air} aria-hidden="true">
+            {GROUPS.map((g) => (
+              <div
+                key={g.seed}
+                className={s.drift}
+                style={
+                  {
+                    "--k": g.k,
+                    "--tall": g.tall,
+                    "--y": g.y,
+                    "--x": g.x,
+                    "--dur": `${g.dur}s`,
+                  } as CSSProperties
+                }
+              >
+                <Cloud
+                  members={g.dots}
+                  seed={g.seed}
+                  on="sky"
+                  tint={g.tint}
+                  id={`foot-cloud-${g.seed}`}
+                  className={s.cloud}
+                />
+              </div>
             ))}
-          </span>
-          <svg viewBox="0 0 18 18" aria-hidden="true">
-            <circle cx="9" cy="9" r="5" fill="none" stroke="currentColor" />
-            <circle cx="9" cy="9" r="2.2" fill="currentColor" />
-            <path d="M9 0v18M0 9h18" stroke="currentColor" fill="none" />
-          </svg>
-        </span>
-        <a href="#top">Back to the top ↑</a>
+          </div>
+          <p className={s.word} aria-hidden="true">
+            {site.name}
+          </p>
+        </div>
+
+        <div className={s.field}>
+          <div className={s.bottom}>
+            <span>{site.domain}</span>
+            <span className={s.colorbar} aria-hidden="true">
+              <span className={s.swatches}>
+                {SWATCHES.map((c) => (
+                  <i key={c.name} title={c.name} style={{ background: c.color }} />
+                ))}
+              </span>
+              <svg viewBox="0 0 18 18" aria-hidden="true">
+                <circle cx="9" cy="9" r="5" fill="none" stroke="currentColor" />
+                <circle cx="9" cy="9" r="2.2" fill="currentColor" />
+                <path d="M9 0v18M0 9h18" stroke="currentColor" fill="none" />
+              </svg>
+            </span>
+            <a href="#top">Back to the top ↑</a>
+          </div>
+        </div>
       </div>
     </footer>
   );

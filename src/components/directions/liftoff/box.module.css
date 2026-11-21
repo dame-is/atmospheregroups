@@ -356,26 +356,34 @@
 }
 
 /* An ad space: hatched, as a space still to be filled is drawn, with an
-   "Ad" mark in its corner. A few wide ones, banners rather than buttons,
-   sharing the band between them. Where the band is too narrow for them all
-   to be at least --least wide, the rest wrap out of sight. */
+   "Ad" mark in its corner. The hatching is lines (Box.tsx), cut off at the
+   space's border. A few wide ones, banners rather than buttons, sharing the
+   band between them. Where the band is too narrow for them all to be at
+   least --least wide, the rest wrap out of sight. */
 .ad {
   --least: 7.5em;
   flex: 1 1 var(--least);
   max-width: 15em;
+  position: relative;
   box-sizing: border-box;
   height: 100%;
   border: 1px solid var(--ink);
-  background: repeating-linear-gradient(
-    45deg,
-    var(--ink) 0,
-    var(--ink) 1px,
-    var(--paper-2) 1px,
-    var(--paper-2) 5px
-  );
+  background: var(--paper-2);
+}
+
+.hatch {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1px;
 }
 
 .mark {
+  position: relative;
   display: block;
   width: max-content;
   padding: 1px 3px 2px;

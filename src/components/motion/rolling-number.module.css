@@ -1,0 +1,82 @@
+/* A number that rolls to a new one (RollingNumber.tsx). Each digit that
+   changes has a slot as tall as its line, clipped at the top and foot, and
+   the old digit leaves through one edge as the new one comes in through the
+   other, the two moving together like the wheel of a counter. Tabular
+   figures, so no digit changes the number's width. The number is drawn, not
+   written: like the numbers the styles set before headings, it can't be
+   selected. */
+
+.number {
+  /* Up: the old digit leaves through the top and the new one rises from the
+     foot. Down, the other way. */
+  --leave: -100%;
+  --enter: 100%;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  user-select: none;
+}
+
+.number:not([data-up]) {
+  --leave: 100%;
+  --enter: -100%;
+}
+
+.slot {
+  position: relative;
+  display: inline-block;
+  clip-path: inset(0 -0.2em);
+}
+
+.old,
+.new {
+  display: inline-block;
+}
+
+/* Gone once it has rolled out, and never there without motion. */
+.old {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .old,
+  .new {
+    animation-duration: 0.6s;
+    animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+    animation-delay: calc(var(--n, 0) * 60ms);
+    animation-fill-mode: backwards;
+  }
+
+  .old {
+    animation-name: leave;
+  }
+
+  .new {
+    animation-name: enter;
+  }
+}
+
+@keyframes leave {
+  from {
+    opacity: 1;
+    translate: 0 0;
+  }
+  to {
+    opacity: 0;
+    translate: 0 var(--leave);
+  }
+}
+
+@keyframes enter {
+  from {
+    opacity: 0;
+    translate: 0 var(--enter);
+  }
+}
+
+@media print {
+  .old {
+    display: none;
+  }
+}

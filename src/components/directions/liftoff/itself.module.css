@@ -214,23 +214,31 @@
   overflow: clip;
 }
 
-/* A few wide ones, as in the opening (box.module.css), sharing the band. */
+/* A few wide ones, as in the opening (box.module.css), sharing the band,
+   and hatched the same way, with lines (Box.tsx). */
 .ad {
+  position: relative;
   flex: 1 1 7.5em;
   max-width: 15em;
   box-sizing: border-box;
   height: 100%;
   border: 1px solid var(--ink);
-  background: repeating-linear-gradient(
-    45deg,
-    var(--ink) 0,
-    var(--ink) 1px,
-    var(--paper-2) 1px,
-    var(--paper-2) 5px
-  );
+  background: var(--paper-2);
+}
+
+.hatch {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1px;
 }
 
 .mark {
+  position: relative;
   display: block;
   width: max-content;
   padding: 1px 3px 2px;
