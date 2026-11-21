@@ -43,9 +43,9 @@ const FROM = 97;
 const SWEEP = 1700;
 const WAIT = 350;
 
-// Enough ad spaces to run the width of the widest window. What doesn't fit
-// wraps onto a second row, out of sight.
-const AD_SPACES = Array.from({ length: 32 }, (_, k) => k);
+// The ad spaces along the band: a few wide ones, sharing it. On a narrow
+// window what doesn't fit wraps onto a second row, out of sight.
+const AD_SPACES = Array.from({ length: 6 }, (_, k) => k);
 
 const ROWS = ITSELF.groups.map((g) => ({ ...g, ...GROUPS[g.group] }));
 

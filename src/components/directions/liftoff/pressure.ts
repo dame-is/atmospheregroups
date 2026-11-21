@@ -65,7 +65,7 @@ const EVENTS_SMALL = [700, 2100, 3400, 4500, 5500];
 // The ad spaces on an ad (copy.ts) pop in this long after it starts to come
 // down, which takes 320 ms, and this far apart. They're all an ad has on it,
 // so they start while it's still coming down, and it never shows blank.
-const AD_SPACES = { wait: 180, step: 110 };
+const AD_SPACES = { wait: 180, step: 160 };
 
 // What it does at them: a line of small print comes up, then a notice comes,
 // taking turns for as long as there are both (copy.ts). Each takes the next

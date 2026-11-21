@@ -355,12 +355,15 @@
   overflow: clip;
 }
 
-/* An ad space, all the same size: hatched, as a space still to be filled
-   is drawn, with an "Ad" mark in its corner. */
+/* An ad space: hatched, as a space still to be filled is drawn, with an
+   "Ad" mark in its corner. A few wide ones, banners rather than buttons,
+   sharing the band between them. Where the band is too narrow for them all
+   to be at least --least wide, the rest wrap out of sight. */
 .ad {
-  flex: none;
+  --least: 7.5em;
+  flex: 1 1 var(--least);
+  max-width: 15em;
   box-sizing: border-box;
-  width: 4.6em;
   height: 100%;
   border: 1px solid var(--ink);
   background: repeating-linear-gradient(

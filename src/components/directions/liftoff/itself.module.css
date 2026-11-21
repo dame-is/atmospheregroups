@@ -214,10 +214,11 @@
   overflow: clip;
 }
 
+/* A few wide ones, as in the opening (box.module.css), sharing the band. */
 .ad {
-  flex: none;
+  flex: 1 1 7.5em;
+  max-width: 15em;
   box-sizing: border-box;
-  width: 4.6em;
   height: 100%;
   border: 1px solid var(--ink);
   background: repeating-linear-gradient(

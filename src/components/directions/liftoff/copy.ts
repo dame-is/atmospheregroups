@@ -53,7 +53,7 @@ export interface Popup {
 
 // The notices, in the order they come.
 export const NOTICES: (Band | Popup)[] = [
-  { kind: "band", look: "ad", spaces: 8 },
+  { kind: "band", look: "ad", spaces: 3 },
   { kind: "band", look: "bar", text: "Pay to reach your own members.", action: "Upgrade" },
   {
     kind: "popup",
