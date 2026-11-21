@@ -4,9 +4,11 @@
 // it is here. Lines of small print come up in the bar along the bottom, and
 // notices come: bands that come down from under the tabs, and pop-ups over the
 // window. They take turns, a line and then a notice, for as long as there are
-// both, and come faster each time (pressure.ts). Then the wording of the fifth
-// part, where the group moves to another host. The rest of Liftoff's wording
-// is Breakout's and Orbit's. All of it is a draft for Dame to rewrite.
+// both, and come faster each time (pressure.ts). Then the wording of the part
+// after the opening, where the reader drags a line between FriendCorp's app
+// and the open network, and of the fifth part, where the group moves to
+// another host. The rest of Liftoff's wording is Breakout's and Orbit's. All
+// of it is a draft for Dame to rewrite.
 
 // A small box, as on a phone, has room for fewer of these, set bigger. A line
 // or a notice marked `roomy` only comes where the box has room for them all.
@@ -24,17 +26,13 @@ export const SMALL_PRINT: { text: string; roomy?: boolean }[] = [
 export const TABS = ["Members", "Events", "Export"];
 
 // A band comes down from under the tabs and takes room from the group: an ad,
-// or a bar with something to buy on it. `action` is what its button says. On
-// an ad, `spaces` is how many ad spaces pop in along it once it's down, as
-// many as the window has room for.
-export interface Band {
-  kind: "band";
-  look: "ad" | "bar";
-  text: string;
-  action?: string;
-  spaces?: number;
-  roomy?: boolean;
-}
+// or a bar with something to buy on it. An ad says nothing: it's a row of ad
+// spaces, and `spaces` is how many pop in along it once it's down, as many as
+// the window has room for. A bar says `text`, and `action` is what its button
+// says.
+export type Band =
+  | { kind: "band"; look: "ad"; spaces: number; roomy?: boolean }
+  | { kind: "band"; look: "bar"; text: string; action?: string; roomy?: boolean };
 
 // A pop-up comes up over the window. `x` and `y` are where its middle goes:
 // across from the middle of the word in word widths, and down from the top of
@@ -55,7 +53,7 @@ export interface Popup {
 
 // The notices, in the order they come.
 export const NOTICES: (Band | Popup)[] = [
-  { kind: "band", look: "ad", text: "Now with ads.", spaces: 3 },
+  { kind: "band", look: "ad", spaces: 3 },
   { kind: "band", look: "bar", text: "Pay to reach your own members.", action: "Upgrade" },
   {
     kind: "popup",
@@ -78,6 +76,36 @@ export const NOTICES: (Band | Popup)[] = [
 ];
 export const BANDS = NOTICES.filter((n): n is Band => n.kind === "band");
 export const POPUPS = NOTICES.filter((n): n is Popup => n.kind === "popup");
+
+// Between the opening and "No more starting over.": the same six groups
+// twice, with a line between that the reader drags (Itself.tsx). On one
+// side they're in FriendCorp's app, each in the same grey card. On the other
+// they're out under the sky, each drawn its own way, in a place where an app
+// might show it that way. The groups are Orbit's, the ones whose clouds rise
+// out of the box in the opening (`group` is their place in its GROUPS), so
+// they're made up, and so are the apps. `looks` is how each is drawn, read
+// out for anyone who can't see it. The note follows the docs as they stand:
+// a group's data is in spaces under its own account (core concepts), but
+// what members write there is stored on their own servers (what travels),
+// so it says "its own spaces", not "its own account".
+export const ITSELF = {
+  flat: "In FriendCorp's app, every group looks the same.",
+  loud: "Out here, each one can look like itself.",
+  note: "A group's members, roles, events and photos live in its own spaces on the open network, not inside one company's app. So a group can build on its own data: a site of its own, or an app made for the way it meets.",
+  groups: [
+    { key: "book", group: 0, place: "In a reading app", looks: "a book with a mustard cover" },
+    {
+      key: "choir",
+      group: 5,
+      place: "In a calendar",
+      looks: "a concert poster, lilac on black, with notes on a staff",
+    },
+    { key: "game", group: 6, place: "In a group chat", looks: "a playing card" },
+    { key: "run", group: 2, place: "In a running app", looks: "a race bib with the number 38" },
+    { key: "coffee", group: 1, place: "On its own site", looks: "a pink matchbox" },
+    { key: "tenants", group: 3, place: "In a neighborhood app", looks: "a yard sign" },
+  ],
+} as const;
 
 // The fifth part: moving day. The group lifts off one host's plot and lands
 // on another's. The statement is set a line at a time, without its full

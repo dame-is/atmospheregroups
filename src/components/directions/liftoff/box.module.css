@@ -334,21 +334,16 @@
   white-space: nowrap;
 }
 
-/* An ad: a bar like the others, with what it says at its start and, where
-   a bar has its button, the ad spaces. They pop in one after another once
-   it's down (pressure.ts). */
+/* An ad: a bar like the others, with nothing written on it, only ad spaces
+   from end to end. Seeing them is enough to know what it is. They pop in
+   one after another once it's down (pressure.ts). */
 .band[data-look="ad"] {
   min-height: var(--ad);
   padding-block: 2.5px;
 }
 
-.label {
-  flex: none;
-  white-space: nowrap;
-}
-
 /* As many as fit in the room the window has when the band comes down
-   (pressure.ts), at the end of it. The rest wrap onto a second row, out of
+   (pressure.ts), from its start. The rest wrap onto a second row, out of
    sight. */
 .ads {
   flex: 1 1 0;
@@ -356,19 +351,21 @@
   height: calc(var(--ad) - 6px);
   display: flex;
   flex-wrap: wrap;
-  justify-content: flex-end;
   gap: 8px 5px;
   overflow: clip;
 }
 
-/* An ad space, all the same size: hatched, as a space still to be filled
-   is drawn, with an "Ad" mark in its corner. The hatching is lines (Box.tsx),
-   cut off at the space's border. */
+/* An ad space: hatched, as a space still to be filled is drawn, with an
+   "Ad" mark in its corner. The hatching is lines (Box.tsx), cut off at the
+   space's border. A few wide ones, banners rather than buttons, sharing the
+   band between them. Where the band is too narrow for them all to be at
+   least --least wide, the rest wrap out of sight. */
 .ad {
-  flex: none;
+  --least: 7.5em;
+  flex: 1 1 var(--least);
+  max-width: 15em;
   position: relative;
   box-sizing: border-box;
-  width: 4.6em;
   height: 100%;
   border: 1px solid var(--ink);
   background: var(--paper-2);

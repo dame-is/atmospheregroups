@@ -12,6 +12,7 @@ import { Box } from "./Box";
 import { Built, SHOWN } from "./Built";
 import { Clouds, type Ground, setNight } from "./clouds";
 import { Every } from "./Every";
+import { Itself } from "./Itself";
 import s from "./liftoff.module.css";
 import { Arrow, Onward } from "./Onward";
 import { Lasting, Move, makeWriter, Surf, Ways } from "./Parts";
@@ -32,7 +33,9 @@ import { hasSeen, markSeen } from "./seen";
 // the groups rise out of where the box was, as clouds. That plays on its own, once, and stays on the sky. Below
 // it the page scrolls like any other: the parts after the opening are
 // sections in its ordinary flow, a screen each, and each plays once as it
-// comes into view (Parts.tsx).
+// comes into view (Parts.tsx). The first of them is the same groups twice,
+// in FriendCorp's app and out under the sky, with a line between them to
+// drag (Itself.tsx).
 //
 // The first time someone comes to the page it opens on the box. Once they've
 // seen it burst, every visit after that opens on the sky, with the box
@@ -409,7 +412,7 @@ export function Liftoff({ prompt }: { prompt: string }) {
               <Arrow to="right" />
             </button>
           )}
-          <Onward to="lo-last" />
+          <Onward to="lo-itself" />
         </div>
 
         {/* Says each part aloud once it's still, or in the reader's hands. */}
@@ -418,6 +421,7 @@ export function Liftoff({ prompt }: { prompt: string }) {
         </p>
       </section>
 
+      <Itself next="lo-last" />
       <Lasting next="lo-surf" />
       <Surf next="lo-move" />
       <Move next="lo-ways" />
