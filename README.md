@@ -243,8 +243,8 @@ wording is in `liftoff/copy.ts` (`HOLDS`). On a phone the card comes up along th
 the cloud moves up to make room. In the next part it rides along the band of app names in
 "Surf the web, together." Once the ride is over, a mouse over the part draws the cloud along
 the band until it's under the mouse, where it stays when the mouse goes; on a phone it stays
-at the end of its ride. In the fifth, "Change hosts. Keep everyone.", it moves to
-another host, as in Orbit's fourth chapter. Two made-up hosts' plots of
+at the end of its ride. In the fifth, "Change hosts. Keep everyone.", back on paper between the
+sky before it and the doors after it, it moves to another host, as in Orbit's fourth chapter. Two made-up hosts' plots of
 ground stand on one line. The cloud stands at the far end of the first while two notices like
 FriendCorp's are slapped on the near end, one after the other, saying why a group would leave:
 prices going up, and closing in March. Then it lifts off, goes up before it goes across, and
