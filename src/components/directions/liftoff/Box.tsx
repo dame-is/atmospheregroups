@@ -6,11 +6,10 @@ import { CUTS } from "./pressure";
 
 // The hatching on an ad space: lines from top left to bottom right, 5px
 // apart measured across them, over more room than an ad space ever has (at
-// most 15em wide, under 200px, here and in the slider, Itself.tsx).
-// They're drawn as lines and not as a CSS gradient, because the window's
-// inside is shown in strips (pressure.ts), and in at least one browser a
-// gradient came out of step from one strip to the next, with a dark line
-// where two met.
+// most 15em wide, under 200px, here and in the slider, Itself.tsx). They
+// were a CSS gradient once, blamed for a dark line where two of the strips
+// the window is bent in (pressure.ts) met. The line stayed when they became
+// lines, so the gradient wasn't it (see .ad in box.module.css).
 export const HATCH = Array.from(
   { length: 56 },
   (_, i) => `M${(i * 5 * Math.SQRT2 - 40).toFixed(2)} 0l40 40`,

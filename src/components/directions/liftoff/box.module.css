@@ -356,10 +356,16 @@
 }
 
 /* An ad space: hatched, as a space still to be filled is drawn, with an
-   "Ad" mark in its corner. The hatching is lines (Box.tsx), cut off at the
-   space's border. A few wide ones, banners rather than buttons, sharing the
-   band between them. Where the band is too narrow for them all to be at
-   least --least wide, the rest wrap out of sight. */
+   "Ad" mark in its corner. A few wide ones, banners rather than buttons,
+   sharing the band between them. Where the band is too narrow for them all
+   to be at least --least wide, the rest wrap out of sight.
+
+   Its frame isn't a border. The space is ink, and the hatching (Box.tsx)
+   lies over it on paper a pixel in from each side, so the ink shows round
+   it. With a border, Firefox drew an ink line down the space at every seam
+   between the strips the window is bent in (pressure.ts), as if each strip
+   gave its piece of the space sides of its own. The space was the one thing
+   in the window with a border at its sides. */
 .ad {
   --least: 7.5em;
   flex: 1 1 var(--least);
@@ -367,16 +373,17 @@
   position: relative;
   box-sizing: border-box;
   height: 100%;
-  border: 1px solid var(--ink);
-  background: var(--paper-2);
+  padding: 1px;
+  background: var(--ink);
 }
 
 .hatch {
   position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
+  inset: 1px;
+  width: calc(100% - 2px);
+  height: calc(100% - 2px);
   overflow: hidden;
+  background: var(--paper-2);
   fill: none;
   stroke: var(--ink);
   stroke-width: 1px;

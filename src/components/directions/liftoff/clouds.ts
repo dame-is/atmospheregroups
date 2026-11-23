@@ -285,6 +285,11 @@ const TETHER = [
 const BEAD = 2.6;
 const SPACING = [30, 38] as const;
 const RUN = 30;
+// Once it has ridden the band, the book club drifts along it toward a mouse:
+// how quickly it's drawn there (the higher, the quicker it gets going and
+// the sooner it arrives), and how fast it can go, in px a second.
+const DRAW = 1.5;
+const DRIFT = 320;
 
 const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
@@ -643,6 +648,13 @@ export class Clouds {
   // Where the book club rests, held still, before it hovers: the notes stay
   // put by it while the cloud hovers.
   private rest = Number.NaN;
+  // Riding the band: where along it a mouse has drawn the book club to, as a
+  // share of the picture's width (NaN until a mouse has been over it), and
+  // where along the band the cloud has got to, 0 to 1, and how fast it's
+  // going, in px a second.
+  private drawn = Number.NaN;
+  private along = Number.NaN;
+  private speed = 0;
   // Where the notes go, how big their names are, and what can be pointed at,
   // as last drawn.
   private noteAt: Note[] = [];
@@ -684,6 +696,13 @@ export class Clouds {
   // left edge, 0.5 at the right. The sheets lean toward it.
   point(x: number) {
     this.pointer = clamp(x, -0.5, 0.5);
+  }
+
+  // Where a mouse is across the picture, in px from its left edge. Once the
+  // book club has ridden the band, it drifts along the band until it's under
+  // there, and stays where it last was drawn to when the mouse goes.
+  follow(x: number) {
+    if (this.W) this.drawn = clamp(x / this.W);
   }
 
   // The next step puts every cloud straight where it should be, with no
@@ -886,6 +905,33 @@ export class Clouds {
     return lerp(0.1, 0.9, smooth(0, 1, story));
   }
 
+  // Where along the band the book club is, 0 to 1, given where the cloud's
+  // middle can go along it, in px. It rides from one end toward the other as
+  // its story runs. Once it has, and a mouse has been over the picture, it
+  // drifts toward the mouse, like a weight on a spring that doesn't bounce:
+  // it gets going, then slows as it gets there. Settled, it's there at once.
+  private alongBand(story: number, left: number, right: number, snap: boolean, dt: number) {
+    const ride = this.rideAt(story);
+    const span = right - left;
+    if (story < 1 || !Number.isFinite(this.drawn) || span < 1) {
+      this.along = ride;
+      this.speed = 0;
+      return ride;
+    }
+    const to = clamp((this.drawn * this.W - left) / span);
+    if (snap) {
+      this.along = to;
+      this.speed = 0;
+      return to;
+    }
+    if (!Number.isFinite(this.along)) this.along = ride;
+    const gap = (to - this.along) * span;
+    const pull = DRAW * DRAW * gap - 2 * DRAW * this.speed;
+    this.speed = clamp(this.speed + pull * dt, -DRIFT, DRIFT);
+    this.along = clamp(this.along + (this.speed * dt) / span);
+    return this.along;
+  }
+
   // How far along its trip to the new host the book club is, 0 to 1, and how
   // far through the hop it gives as it lands.
   private tripAt(play: number) {
@@ -971,9 +1017,11 @@ export class Clouds {
           const wide = (P.ride.w * 0.44) / (g.hw * 2);
           s = clamp(Math.min(wide, high), 0.5, 2.1);
           const tether = clamp(P.ride.h - 12 - g.hh * 2 * s, least, most);
-          const u = still ? 0.5 : this.rideAt(b.story);
+          const left = P.ride.x + g.hw * s + 6;
+          const right = P.ride.x + P.ride.w - g.hw * s - 6;
+          const u = still ? 0.5 : this.alongBand(b.story, left, right, snap, dt);
           const bob = still ? 0 : Math.sin(this.t * 1.7) * BOB;
-          tx = lerp(P.ride.x + g.hw * s + 6, P.ride.x + P.ride.w - g.hw * s - 6, u);
+          tx = lerp(left, right, u);
           ty = P.ride.y + P.ride.h - tether - g.hh * s + bob;
         } else if (scene === 4 && P.move) {
           // Moving day: standing at the far end of the first host's plot,
@@ -1293,7 +1341,11 @@ export class Clouds {
     const width = g.hw * 2 * g.s;
     const pad = (this.small ? 9 : 13) * (1 + (g.s - 1) * 0.4);
     const round = outline(g, g.s, pad, this.t);
-    const ink = hour.ink;
+    // On paper the lines are ink, and paper where they cross a dark sheet. On
+    // a color they're paper, and the color where they cross a pale sheet.
+    const ground = b.groundAt(g.y);
+    const ink = this.inkAt(g.y, b);
+    const across = ground === "paper" ? hour.paper : ground === "field" ? hour.field : hour.sky;
     const lit = this.lit;
     const any = Math.max(...lit);
     const middle = g.shape.sheets[0];
@@ -1380,8 +1432,9 @@ export class Clouds {
       });
     };
     leaders(ink);
-    // Over a dark sheet a leader is drawn in paper, to show. Back to front, so
-    // each sheet's own color wins where it stands in front.
+    // Over a sheet the color of the lines, a leader is drawn in the ground's
+    // color, to show. Back to front, so each sheet's own color wins where it
+    // stands in front.
     const tones = this.tones(0);
     for (let n = 0; n < 3; n++) {
       if (tones[n] > 0.5 && n === 0) continue;
@@ -1391,7 +1444,7 @@ export class Clouds {
       this.sheet(c, g, n, this.swell);
       c.clip();
       c.translate(-g.x, -g.y);
-      leaders(tones[n] > 0.5 ? ink : hour.paper);
+      leaders(tones[n] > 0.5 ? ink : across);
       c.restore();
     }
 
