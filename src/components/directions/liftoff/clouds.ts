@@ -1336,7 +1336,11 @@ export class Clouds {
     const width = g.hw * 2 * g.s;
     const pad = (this.small ? 9 : 13) * (1 + (g.s - 1) * 0.4);
     const round = outline(g, g.s, pad, this.t);
-    const ink = hour.ink;
+    // On paper the lines are ink, and paper where they cross a dark sheet. On
+    // a color they're paper, and the color where they cross a pale sheet.
+    const ground = b.groundAt(g.y);
+    const ink = this.inkAt(g.y, b);
+    const across = ground === "paper" ? hour.paper : ground === "field" ? hour.field : hour.sky;
     const lit = this.lit;
     const any = Math.max(...lit);
     const middle = g.shape.sheets[0];
@@ -1423,8 +1427,9 @@ export class Clouds {
       });
     };
     leaders(ink);
-    // Over a dark sheet a leader is drawn in paper, to show. Back to front, so
-    // each sheet's own color wins where it stands in front.
+    // Over a sheet the color of the lines, a leader is drawn in the ground's
+    // color, to show. Back to front, so each sheet's own color wins where it
+    // stands in front.
     const tones = this.tones(0);
     for (let n = 0; n < 3; n++) {
       if (tones[n] > 0.5 && n === 0) continue;
@@ -1434,7 +1439,7 @@ export class Clouds {
       this.sheet(c, g, n, this.swell);
       c.clip();
       c.translate(-g.x, -g.y);
-      leaders(tones[n] > 0.5 ? ink : hour.paper);
+      leaders(tones[n] > 0.5 ? ink : across);
       c.restore();
     }
 

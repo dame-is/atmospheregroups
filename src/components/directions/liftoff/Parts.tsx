@@ -130,7 +130,7 @@ interface Spec {
 // No more starting over: a wave of weight through the type, then the notes.
 const LASTING: Spec = {
   scene: 2,
-  ground: "paper",
+  ground: "field",
   play: 2400,
   ms: 8500,
   idle: true,
