@@ -254,8 +254,8 @@ and the second as it lands. A sheet swells a little as its note
 comes on, and all three as the cloud lands. A cloud is drawn by what's behind it: ink on
 paper, its group's color on the opening's sky, and paper on the sky and the field of the
 later parts. The controls in the opening go from ink to paper as the sky and the field open
-out under them. The last part is the two doors, with the standard's links on the paper
-under them.
+out under them. The last part is the two doors, under their title on a band of ink and with
+the standard's links on the paper under them.
 
 Under the doors the page goes on to the same group in one app after another (`Every.tsx`),
 Flight's idea in Liftoff's look. The book club's cloud stays put in the sky, drawn as SVG from

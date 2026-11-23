@@ -956,19 +956,22 @@ main.root {
 
 /* ------------------------------------------------ part six: the doors */
 
-/* Breakout's two doors, the sky over the field. Under them, on paper, the
-   standard itself. */
+/* Breakout's two doors, the sky over the field. Over them their title, on a
+   band of ink that takes the room under the head too, so the paper of moving
+   day doesn't run on into it. Under them, on paper, the standard itself. */
 .ways {
   display: flex;
   flex-direction: column;
-  padding: var(--head) 0 calc(var(--deck) + 60px);
+  padding: 0 0 calc(var(--deck) + 60px);
   background: var(--paper);
 }
 
 .waysTitle {
   margin: 0;
-  padding: clamp(34px, 5cqh, 46px) var(--m) clamp(12px, 2cqh, 18px);
+  padding: calc(var(--head) + clamp(34px, 5cqh, 46px)) var(--m) clamp(12px, 2cqh, 18px);
   padding-left: calc(var(--m) + 6px);
+  background: var(--ink);
+  color: var(--paper);
   font-size: clamp(24px, 2.6cqw, 40px);
   font-weight: 400;
   line-height: 1;
@@ -1203,7 +1206,7 @@ main.root {
   }
 
   .waysTitle {
-    padding-top: clamp(16px, 3cqh, 30px);
+    padding-top: calc(var(--head) + clamp(16px, 3cqh, 30px));
   }
 
   .sub {
