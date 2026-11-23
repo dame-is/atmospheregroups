@@ -267,7 +267,8 @@ later parts. The controls in the opening go from ink to paper as the sky and the
 out under them. The last part is the two doors, under their title on a band of ink and with
 the standard's links on the paper under them.
 
-Under the doors come the projects and Breakout's ending. The section that showed the same
+Under the doors come the projects, on ink so they stand apart from the paper on either side,
+and Breakout's ending. The section that showed the same
 group in one app after another used to sit between them; it's on the organizers' page now
 (see Status, above).
 
