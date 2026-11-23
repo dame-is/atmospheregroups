@@ -182,7 +182,7 @@ const WHY_AT = [0.1, 0.18];
 const SLAP = 0.028;
 const MOVING: Spec = {
   scene: 4,
-  ground: "field",
+  ground: "paper",
   play: 6000,
   ms: 11000,
   place: (root) => ({
