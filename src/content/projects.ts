@@ -1,14 +1,14 @@
 // The curated directory. The team, and later the stewards, decide what goes
-// here. These entries are placeholders until they do: every one is marked
-// draft and the page says so.
+// here. Only confirmed projects belong in it; so far that's Grain. Mark one
+// `draft` if it's here before it's confirmed, and the page says so.
 //
-// Besides the directory, the landing page shows the ones marked `landing`
-// (only Grain is confirmed so far), then fills the row of three with
-// OPENINGS, places that ask the next project in. The foot lists them all by name, and each lexicon's page lists the projects
-// whose `uses` name it.
+// Besides the directory, the landing page shows the ones marked `landing`,
+// then fills the row of three with OPENINGS, places that ask the next project
+// in. The foot lists them all by name, and each lexicon's page lists the
+// projects whose `uses` name it.
 
 import { EXTERNAL } from "@/lib/nav";
-import { BOOK_CLUB, COFFEE_SHOP, type ExampleGroup } from "./groups";
+import { BOOK_CLUB, type ExampleGroup } from "./groups";
 
 /** How a project uses a schema. Shown beside its name on the schema's page. */
 export type Use = "reads" | "writes" | "calls" | "serves";
@@ -46,7 +46,6 @@ export const PROJECTS: Project[] = [
     url: "https://grain.social",
     kind: "App",
     summary: "Photo sharing on the atmosphere, with atmospheric groups.",
-    draft: true,
     landing: true,
     screen: { sketch: "photos", group: BOOK_CLUB },
     // From Adding groups to an existing app (/docs/build/existing-app/),
@@ -88,57 +87,6 @@ export const PROJECTS: Project[] = [
         note: "Starts a group for someone without sending them to sign in again.",
       },
     ],
-  },
-  {
-    name: "opensocial.fyi",
-    url: "https://opensocial.fyi",
-    kind: "Group host",
-    summary:
-      "The reference host for atmospheric groups. Start a group and manage its members and roles.",
-    draft: true,
-    screen: { sketch: "host", group: COFFEE_SHOP },
-    // From the docs' build guides and the schemas' own descriptions.
-    uses: [
-      {
-        nsid: "fyi.opensocial.declaration",
-        how: "writes",
-        note: "Writes one when it makes a group, which is how apps learn the account is a group.",
-      },
-      {
-        nsid: "fyi.opensocial.membership",
-        how: "writes",
-        note: "Writes one when a group admits someone, with the roles they hold.",
-      },
-      {
-        nsid: "fyi.opensocial.requestJoin",
-        how: "serves",
-        note: "Admits the person, or holds their request, by the group's join policy.",
-      },
-      {
-        nsid: "fyi.opensocial.leaveGroup",
-        how: "serves",
-        note: "Takes the person out of the group.",
-      },
-      {
-        nsid: "fyi.opensocial.listGroups",
-        how: "serves",
-        note: "Lists the groups it hosts, for visitors who aren't signed in.",
-      },
-      {
-        nsid: "fyi.opensocial.provisionGroup",
-        how: "serves",
-        note: "Makes a group for an app on its list, and gives the app a session for it.",
-      },
-    ],
-  },
-  {
-    name: "atmosphere.online",
-    url: "https://atmosphere.online",
-    kind: "Experiment",
-    summary:
-      "A playful home for groups. Invites arrive as discs, and each group gets a desktop of apps.",
-    draft: true,
-    screen: { sketch: "desktop", group: BOOK_CLUB },
   },
 ];
 
