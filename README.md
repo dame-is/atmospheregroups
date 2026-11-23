@@ -36,7 +36,17 @@ picked (see below), is the home page at `/`. Behind it:
   drawn as a cloud the way Liftoff draws them. App makers' is the exception at the top: no
   name across it, and a picture of its own (`src/components/audience/Squad.tsx`), an app
   that opens empty until Nia signs in and her groups come into it. What you get comes
-  straight after it there, before the story.
+  straight after it there, before the story. Community organizers' follows its story with
+  "Same group, every app." (`src/components/audience/EveryApp.tsx`), which used to be on
+  the home page: a phone on the field, with five made-up apps wiping across its screen one
+  after another behind a line of the signal mustard. Each has its own name, mark, colors and
+  layout (an events app, a photos app, a book tracker, a chat app and a fitness tracker,
+  drawn in `apps.tsx` and listed in `src/content/demo-apps.ts`), and Matchbox Coffee Shop's
+  row (its picture, name and regulars) is drawn in the same place in every one, so it's the
+  one thing on the screen that doesn't move. Labels beside the phone point at the group and
+  name the app. It plays while it's in view, with a bar under each app's name, like
+  Liftoff's sections. The apps' names are placeholders that haven't been checked against
+  real apps yet.
 - **The docs** (`/docs/`), adapted from [docs.opensocial.fyi](https://docs.opensocial.fyi),
   which Chad Miller wrote. Each page says where it came from and credits him. They were
   checked against the proposal and the schemas published on 2026-11-13, and the stale lines
@@ -243,8 +253,8 @@ wording is in `liftoff/copy.ts` (`HOLDS`). On a phone the card comes up along th
 the cloud moves up to make room. In the next part it rides along the band of app names in
 "Surf the web, together." Once the ride is over, a mouse over the part draws the cloud along
 the band until it's under the mouse, where it stays when the mouse goes; on a phone it stays
-at the end of its ride. In the fifth, "Change hosts. Keep everyone.", it moves to
-another host, as in Orbit's fourth chapter. Two made-up hosts' plots of
+at the end of its ride. In the fifth, "Change hosts. Keep everyone.", back on paper between the
+sky before it and the doors after it, it moves to another host, as in Orbit's fourth chapter. Two made-up hosts' plots of
 ground stand on one line. The cloud stands at the far end of the first while two notices like
 FriendCorp's are slapped on the near end, one after the other, saying why a group would leave:
 prices going up, and closing in March. Then it lifts off, goes up before it goes across, and
@@ -254,18 +264,12 @@ and the second as it lands. A sheet swells a little as its note
 comes on, and all three as the cloud lands. A cloud is drawn by what's behind it: ink on
 paper, its group's color on the opening's sky, and paper on the sky and the field of the
 later parts. The controls in the opening go from ink to paper as the sky and the field open
-out under them. The last part is the two doors, with the standard's links on the paper
-under them.
+out under them. The last part is the two doors, under their title on a band of ink and with
+the standard's links on the paper under them.
 
-Under the doors the page goes on to the same group in one app after another (`Every.tsx`),
-Flight's idea in Liftoff's look. The book club's cloud stays put in the sky, drawn as SVG from
-the same shape as on the canvas (`cloudPaths` in `clouds.ts`), while made-up apps on `.example`
-domains stand on the horizon under it: a reading app, a calendar, a chat app and a photos app.
-Each draws the group its own way, with the same picture, name and 214 members, and a line of
-the signal mustard runs from the cloud's account to the group's picture in the app in front.
-One app sinks into the field and the next comes up out of it, so nothing crosses the group. It
-plays while it's in view, with a bar under each app's name that fills as it plays; picking an
-app stops it there, and Play starts it again. Then come the projects and Breakout's ending.
+Under the doors come the projects and Breakout's ending. The section that showed the same
+group in one app after another used to sit between them; it's on the organizers' page now
+(see Status, above).
 
 A cloud's sheets aren't stuck together. The two in front sway a little, trail behind when
 the cloud moves and lean toward a mouse over the picture, and each sheet gets a touch bigger
@@ -275,8 +279,8 @@ Most of Liftoff's wording is borrowed. Its first two parts say what Orbit's firs
 say, and its statements and doors are Breakout's, so a line changed in `breakout/copy.ts` or
 `orbit/data.ts` changes here too. The names on the box are Breakout's as well (`BOX` in
 `breakout/copy.ts`). What Liftoff adds is what FriendCorp does to the box (the
-lines of small print and the notices), the fifth part's statement, hosts and note, and the
-wording of the section on apps under the doors, all in `liftoff/copy.ts` and all drafts. It
+lines of small print and the notices), and the fifth part's statement, hosts and note, all
+in `liftoff/copy.ts` and all drafts. It
 also uses Breakout's frame and typeface, and Orbit's groups. On a phone each door has an
 arrow in its corner in place of "Read more", with its line over its name. On a touch screen
 that line is always showing, so the page measures whether each door has the room for it, and

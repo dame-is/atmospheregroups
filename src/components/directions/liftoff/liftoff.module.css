@@ -793,7 +793,9 @@ main.root {
    statement comes in a line at a time, widening along its width and weight
    as Breakout's numbers did: the first as the group leaves, the second as it
    lands. Before it leaves, notices go up on the old host's plot. The script
-   writes how far along each is. */
+   writes how far along each is. It's on paper, between the sky of the part
+   before it and the doors' sky and field after it, and the cloud is drawn in
+   ink (clouds.ts). */
 .move {
   --t1: 1;
   --t2: 1;
@@ -807,8 +809,8 @@ main.root {
   grid-template-rows: minmax(0, 1fr) auto;
   row-gap: clamp(18px, 3cqh, 34px);
   padding: calc(var(--head) + 44px) var(--m) var(--deck);
-  background: var(--field);
-  color: var(--on-color);
+  background: var(--paper);
+  color: var(--ink);
 }
 
 .yard {
@@ -840,11 +842,12 @@ main.root {
   display: block;
   height: clamp(16px, 2.4cqh, 26px);
   margin-bottom: 10px;
-  border-top: 1.5px solid var(--on-color);
-  background: rgb(6 40 22 / 0.3);
+  border-top: 1.5px solid var(--ink);
+  background: var(--paper-2);
 }
 
-/* Where the group lands, a line of the signal mustard. */
+/* Where the group lands, a line of the signal mustard, the deeper one, as
+   it's a small mark on the paper. */
 .host:last-child .plot::before {
   content: "";
   position: absolute;
@@ -852,7 +855,7 @@ main.root {
   right: 0;
   top: -3px;
   height: 4.5px;
-  background: var(--signal);
+  background: var(--signal-deep);
   transform: scaleX(var(--land));
 }
 
@@ -902,7 +905,7 @@ main.root {
 }
 
 .hostAt {
-  color: color-mix(in srgb, var(--on-color) 80%, transparent);
+  color: var(--ink-soft);
 }
 
 /* The statement, and the note beside it on a wide screen, stand well clear
@@ -930,7 +933,7 @@ main.root {
   font-variation-settings:
     "wdth" calc(25 + 126 * var(--r)),
     "wght" calc(200 + 800 * var(--r));
-  color: color-mix(in oklab, var(--on-color) calc(22% + 78% * var(--r)), transparent);
+  color: color-mix(in oklab, var(--ink) calc(22% + 78% * var(--r)), transparent);
 }
 
 .moveLine + .moveLine {
@@ -953,19 +956,22 @@ main.root {
 
 /* ------------------------------------------------ part six: the doors */
 
-/* Breakout's two doors, the sky over the field. Under them, on paper, the
-   standard itself. */
+/* Breakout's two doors, the sky over the field. Over them their title, on a
+   band of ink that takes the room under the head too, so the paper of moving
+   day doesn't run on into it. Under them, on paper, the standard itself. */
 .ways {
   display: flex;
   flex-direction: column;
-  padding: var(--head) 0 calc(var(--deck) + 60px);
+  padding: 0 0 calc(var(--deck) + 60px);
   background: var(--paper);
 }
 
 .waysTitle {
   margin: 0;
-  padding: clamp(34px, 5cqh, 46px) var(--m) clamp(12px, 2cqh, 18px);
+  padding: calc(var(--head) + clamp(34px, 5cqh, 46px)) var(--m) clamp(12px, 2cqh, 18px);
   padding-left: calc(var(--m) + 6px);
+  background: var(--ink);
+  color: var(--paper);
   font-size: clamp(24px, 2.6cqw, 40px);
   font-weight: 400;
   line-height: 1;
@@ -1200,7 +1206,7 @@ main.root {
   }
 
   .waysTitle {
-    padding-top: clamp(16px, 3cqh, 30px);
+    padding-top: calc(var(--head) + clamp(16px, 3cqh, 30px));
   }
 
   .sub {
