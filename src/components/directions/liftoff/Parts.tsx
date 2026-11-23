@@ -40,9 +40,11 @@ import { outBack } from "./pressure";
 // as long as the part was on screen when the landing page played as a set of
 // stories, then slows to a stop and stays still. Its clock only runs while
 // it's on screen, so it waits for anyone who scrolls away part way through.
-// Part three is the one that doesn't stop: held still, the book club hovers
-// in place for as long as it's on screen, and each of the four things its
-// account holds can be picked out, with a card that says what it is.
+// Parts three and four don't stop. Held still, the book club hovers in place
+// for as long as it's on screen, and each of the four things its account
+// holds can be picked out, with a card that says what it is. Riding the band,
+// it bobs and the dots keep running along its lines for as long as it's on
+// screen, and once the ride is over a mouse draws it along the band.
 // A part that's already on screen or above it when the page loads, as after
 // a reload half way down, is shown played and at rest. With reduced motion
 // every part is shown that way and nothing moves. Without scripts the CSS
@@ -153,13 +155,16 @@ const LASTING: Spec = {
 };
 
 // Surf the web, together: the two halves of the line from either side. The
-// band coasts in, then drifts under the group riding it, and slows to a stop
-// with it.
+// band coasts in, then drifts under the group riding it, and comes to a stop
+// as the ride ends. The group doesn't: it bobs, and the dots keep running
+// down and up its lines, for as long as it's on screen. On a computer it
+// then drifts along the band toward the mouse (RIDING, below).
 const SURFING: Spec = {
   scene: 3,
   ground: "sky",
   play: 2600,
   ms: 9500,
+  idle: true,
   place: (root) => ({ ride: room(root, "ride") }),
   write: (slide, put, p, fill) => {
     put(slide, "--a", easeOut(span(p, 0, 0.55)));
@@ -293,9 +298,12 @@ function usePart(spec: Spec, hooks?: Hooks) {
 
     // It plays once most of it is on screen, or most of the screen if it's
     // taller than that.
+    // The browser can hand over more than one change at a time, oldest first,
+    // so it goes by the last one.
     const steps = Array.from({ length: 21 }, (_, i) => i / 20);
     const io = new IntersectionObserver(
-      ([entry]) => {
+      (entries) => {
+        const entry = entries[entries.length - 1];
         inView = entry.isIntersecting;
         const share = Math.min(0.6, (0.6 * window.innerHeight) / Math.max(1, root.offsetHeight));
         if (elapsed === null && entry.intersectionRatio >= share - 0.01) elapsed = 0;
@@ -697,10 +705,39 @@ function Example({ example }: { example: HoldExample }) {
   );
 }
 
-// Part four: surf the web, together.
+// Part four: surf the web, together. Once the book club has ridden the band,
+// a mouse over the part draws it along the band to under the mouse, and when
+// the mouse goes it stays where it got to (Clouds.follow). Most people get
+// here scrolling with the mouse standing still, which moves no pointer, so a
+// scroll with a wheel or a trackpad over the part says where the mouse is
+// too. A finger doesn't draw it: on a phone it stays at the end of its ride.
+// Nor does anything with reduced motion, where the cloud stays in the middle.
+const RIDING: Hooks = {
+  start: (clouds, root) => {
+    if (prefersReducedMotion()) return () => {};
+    const at = (e: MouseEvent) => clouds.follow(e.clientX - root.getBoundingClientRect().left);
+    const onMove = (e: PointerEvent) => {
+      if (e.pointerType !== "touch") at(e);
+    };
+    root.addEventListener("pointermove", onMove);
+    root.addEventListener("wheel", at, { passive: true });
+    return () => {
+      root.removeEventListener("pointermove", onMove);
+      root.removeEventListener("wheel", at);
+    };
+  },
+};
+
 export function Surf({ next }: { next: string }) {
   return (
-    <Part id="lo-surf" next={next} spec={SURFING} className={s.surf} figure={FIGURES.surf}>
+    <Part
+      id="lo-surf"
+      next={next}
+      spec={SURFING}
+      className={s.surf}
+      figure={FIGURES.surf}
+      hooks={RIDING}
+    >
       <h2 id="lo-surf-h" className={s.surfType} aria-label={SURF_LINE}>
         <span className={`${s.surfLine} ${s.surfFirst}`} aria-hidden="true">
           <span className={s.surfWord}>{SURF.lead}</span>{" "}

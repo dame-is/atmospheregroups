@@ -184,7 +184,8 @@ like any other, with nothing taking over the scroll: the four parts after the op
 sections in the page's ordinary flow, a screen each (`Parts.tsx`). Each of the first three
 plays once when most of it has scrolled into view, keeps moving for as long as the part was
 on screen when the whole page played as a set of stories, then slows to a stop (except "No
-more starting over.", whose cloud keeps hovering in place while it's on screen). Its clock
+more starting over.", whose cloud keeps hovering in place while it's on screen, and "Surf the
+web, together.", where the cloud keeps bobbing and the dots keep running along its lines). Its clock
 only runs while it's on screen, so it waits for anyone who scrolls away part way through, and
 a part that's already on screen or above it when the page loads is shown played. Pause, Next
 and a way down the page sit in the opening's bottom corner, as far up from the bottom as the
@@ -239,7 +240,9 @@ out (its sheet darkens and swells, the rest fade back), and picking it opens a c
 with what it is, how it looks in the book club and a link to the docs page on it. The cards'
 wording is in `liftoff/copy.ts` (`HOLDS`). On a phone the card comes up along the bottom and
 the cloud moves up to make room. In the next part it rides along the band of app names in
-"Surf the web, together.", and in the fifth, "Change hosts. Keep everyone.", it moves to
+"Surf the web, together." Once the ride is over, a mouse over the part draws the cloud along
+the band until it's under the mouse, where it stays when the mouse goes; on a phone it stays
+at the end of its ride. In the fifth, "Change hosts. Keep everyone.", it moves to
 another host, as in Orbit's fourth chapter. Two made-up hosts' plots of
 ground stand on one line. The cloud stands at the far end of the first while two notices like
 FriendCorp's are slapped on the near end, one after the other, saying why a group would leave:

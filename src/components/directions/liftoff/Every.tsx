@@ -295,10 +295,12 @@ export function Every({ next }: { next: string }) {
     setReduced(prefersReducedMotion());
     setLive(true);
     // It plays only while most of it is on screen and the page is showing.
+    // Given more than one change at a time, the last is the latest.
     let inView = false;
     const update = () => setSeen(inView && document.visibilityState === "visible");
     const io = new IntersectionObserver(
-      ([entry]) => {
+      (entries) => {
+        const entry = entries[entries.length - 1];
         inView = entry.intersectionRatio >= 0.5;
         update();
       },
