@@ -270,9 +270,10 @@ export function Liftoff({ prompt }: { prompt: string }) {
     });
     ro.observe(stage);
     // It only plays while most of it is on screen, and only draws while any
-    // of it is.
+    // of it is. Given more than one change at a time, the last is the latest.
     const io = new IntersectionObserver(
-      ([entry]) => {
+      (entries) => {
+        const entry = entries[entries.length - 1];
         inView = entry.isIntersecting;
         half = entry.intersectionRatio >= 0.5;
         start();

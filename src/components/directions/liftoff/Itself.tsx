@@ -235,8 +235,10 @@ export function Itself({ next }: { next: string }) {
     setX(FROM);
     let raf = 0;
     let wait = 0;
+    // Given more than one change at a time, the last is the latest.
     const io = new IntersectionObserver(
-      ([entry]) => {
+      (entries) => {
+        const entry = entries[entries.length - 1];
         if (!entry?.isIntersecting || entry.intersectionRatio < 0.6) return;
         io.disconnect();
         wait = window.setTimeout(() => {
