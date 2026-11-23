@@ -46,7 +46,9 @@ projects that use it. Background: https://discourse.atmosphere.community/t/websi
   project's `uses` (which schemas it reads, writes, calls or serves) are claims about a real
   project, so take them only from something public, like the docs or the project itself. The
   agent quick start's prompts are in `src/content/prompts.ts`; they're public copy too, and
-  every link in them is a page on the site.
+  every link in them is a page on the site. The apps on the organizers' page are made up,
+  in `src/content/demo-apps.ts`; their names are placeholders until someone checks them
+  against real apps.
 - **Lexicons come from the network.** Don't edit `lexicons/` or `lexicons.json` by hand.
   Use `pnpm lexicons add <nsid>` or `pnpm lexicons update`. Show them as
   `org.atmosphericgroups.*`; they're published as `fyi.opensocial.*`, and the proposal's

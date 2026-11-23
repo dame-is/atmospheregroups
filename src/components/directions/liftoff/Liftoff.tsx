@@ -11,7 +11,6 @@ import { CHAPTERS } from "../orbit/data";
 import { Box } from "./Box";
 import { Built, SHOWN } from "./Built";
 import { Clouds, type Ground, setNight } from "./clouds";
-import { Every } from "./Every";
 import { Itself } from "./Itself";
 import s from "./liftoff.module.css";
 import { Arrow, Onward } from "./Onward";
@@ -425,8 +424,7 @@ export function Liftoff({ prompt }: { prompt: string }) {
       <Lasting next="lo-surf" />
       <Surf next="lo-move" />
       <Move next="lo-ways" />
-      <Ways prompt={prompt} next="lo-every" />
-      <Every next={SHOWN.length ? "lo-built" : "bo-end"} />
+      <Ways prompt={prompt} next={SHOWN.length ? "lo-built" : "bo-end"} />
       <Built next="bo-end" />
       <Ending plays projects prompt={prompt} top={<Onward to="top" className={s.corner} />} />
     </main>

@@ -278,8 +278,7 @@
 /* --------------------------------------------------------- the lines */
 
 /* From each cloud's account down to the group's picture in the app. Each
-   comes down as its group arrives, then the signal runs along it, as along
-   the line on the landing page (every.module.css). */
+   comes down as its group arrives, then the signal runs along it. */
 .lines {
   position: absolute;
   top: 0;

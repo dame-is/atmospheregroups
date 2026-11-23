@@ -563,49 +563,6 @@ function shapeOf(pick: number): Shape {
   return shape;
 }
 
-// One of the clouds as SVG, for a picture drawn outside the canvas (the
-// landing page's section on apps, Every.tsx): its three sheets, back to
-// front, as paths round the middle of the cloud in a box `w` by `h`, and
-// where its account is, with the radius of the ring round it. Drawn still,
-// with no breathing and no lean.
-export function cloudPaths(pick = 0) {
-  const shape = shapeOf(pick);
-  const unit = 100;
-  const { lobes, cx, cy } = shape;
-  const arcs = arcsOf(
-    lobes.map((l) => ({
-      x: (l.x - cx) * unit,
-      y: (-l.r * l.lift - cy) * unit,
-      r: l.r * unit,
-    })),
-  );
-  const base = -cy * unit;
-  const w = shape.hw * 2 * unit;
-  const h = shape.hh * 2 * unit;
-  const n = (v: number) => v.toFixed(2);
-  // As trace() draws it: shrunk by `k` toward the base and moved `dx` across.
-  const path = (k: number, dx: number) => {
-    const dy = base * (1 - k);
-    let d = `M${n(arcs[0].x * k + dx)} ${n(base)}`;
-    for (const q of arcs) {
-      const x = q.x * k + dx;
-      const y = q.y * k + dy;
-      const r = q.r * k;
-      const sweep = (q.a1 <= q.a0 ? q.a1 + TAU : q.a1) - q.a0;
-      d += `L${n(x + r * Math.cos(q.a0))} ${n(y + r * Math.sin(q.a0))}`;
-      d += `A${n(r)} ${n(r)} 0 ${sweep > Math.PI ? 1 : 0} 1 ${n(x + r * Math.cos(q.a1))} ${n(y + r * Math.sin(q.a1))}`;
-    }
-    return `${d}Z`;
-  };
-  const [middle, front] = shape.sheets;
-  return {
-    w,
-    h,
-    sheets: [path(1, 0), path(middle.k, middle.dx * w), path(front.k, front.dx * w)] as const,
-    account: { x: front.dx * w, y: (h / 2) * (1 - front.k), r: w * 0.045 },
-  };
-}
-
 // A cloud's outline at a scale, measured from the middle of the cloud: the
 // arc of each lobe between where it crosses its neighbors, pushed out by
 // `pad`. The lobes breathe a little with the time, unless `breath` is 0.
