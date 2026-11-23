@@ -4,6 +4,18 @@ import s from "./box.module.css";
 import { BANDS, POPUPS, SMALL_PRINT, TABS } from "./copy";
 import { CUTS } from "./pressure";
 
+// The hatching on an ad space: lines from top left to bottom right, 5px
+// apart measured across them, over more room than an ad space ever has (at
+// most 15em wide, under 200px, here and in the slider, Itself.tsx).
+// They're drawn as lines and not as a CSS gradient, because the window's
+// inside is shown in strips (pressure.ts), and in at least one browser a
+// gradient came out of step from one strip to the next, with a dark line
+// where two met.
+export const HATCH = Array.from(
+  { length: 56 },
+  (_, i) => `M${(i * 5 * Math.SQRT2 - 40).toFixed(2)} 0l40 40`,
+).join("");
+
 // Liftoff's box: FriendCorp's app, drawn as a window, with the word shut in
 // it and the sky and the field that open out behind it. A bar across the top
 // has the app's name, and under it are the tabs, the group's own first. What
@@ -69,30 +81,28 @@ export function Box() {
         <div className={s.bands} data-row="bands">
           {[...BANDS].reverse().map((band) => (
             <p
-              key={band.text}
+              key={band.look === "ad" ? `ad ${BANDS.indexOf(band)}` : band.text}
               className={s.band}
               data-box="band"
               data-look={band.look}
               data-roomy={band.roomy ? "" : undefined}
             >
               {band.look === "ad" ? (
-                <>
-                  <span className={s.label} data-side="start">
-                    {band.text}
-                  </span>
-                  {/* The ad spaces that pop in at its end. Each is marked
-                      with its band and its place, for the script. */}
-                  <span className={s.ads} data-side="end" data-fit="">
-                    {Array.from(
-                      { length: band.spaces ?? 0 },
-                      (_, k) => `${BANDS.indexOf(band)} ${k}`,
-                    ).map((place) => (
+                // The ad spaces that pop in along it, and nothing else: they
+                // say what it is. Each is marked with its band and its
+                // place, for the script.
+                <span className={s.ads} data-side="start" data-fit="">
+                  {Array.from({ length: band.spaces }, (_, k) => `${BANDS.indexOf(band)} ${k}`).map(
+                    (place) => (
                       <span key={place} className={s.ad} data-ad={place}>
+                        <svg className={s.hatch} aria-hidden="true">
+                          <path d={HATCH} />
+                        </svg>
                         <span className={s.mark}>Ad</span>
                       </span>
-                    ))}
-                  </span>
-                </>
+                    ),
+                  )}
+                </span>
               ) : (
                 <>
                   <span className={s.text} data-side="start" data-fit="">

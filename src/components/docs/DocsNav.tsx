@@ -2,8 +2,10 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
+import { RollingNumber } from "@/components/motion/RollingNumber";
 import { DOC_PAGES, DOCS, findDoc } from "@/content/docs";
+import { lastShown } from "./DocArticle";
 import { DocsSearch } from "./DocsSearch";
 import s from "./docs.module.css";
 
@@ -14,7 +16,8 @@ const CLEAR_TOP = 48;
 const CLEAR_BOTTOM = 112;
 
 // The docs' contents, down the left on a wide screen. On a narrow one it
-// folds into a bar over the page that says where you are and opens the list.
+// folds into a bar over the page that says where you are and opens the list,
+// its number rolling to the next page's as the title's does (DocTitle.tsx).
 // The search box leads the list in both. Each part and page carries its
 // number (src/content/docs.ts).
 export function DocsNav() {
@@ -31,6 +34,10 @@ export function DocsNav() {
   useEffect(() => {
     if (fold.current) fold.current.open = false;
   }, [pathname]);
+
+  // The number the bar showed before, when this frame took over from another
+  // (DocArticle.tsx). After that, the bar's number keeps track of its own.
+  const [from] = useState(() => lastShown()?.number);
 
   // The page you're on, in sight in the column. A page far down the list
   // opens with the column scrolled to the top, so if its link is out of
@@ -90,7 +97,7 @@ export function DocsNav() {
           <span>
             {here ? (
               <>
-                <span className={s.foldNo}>{here.number}</span>
+                <RollingNumber className={s.foldNo} value={here.number} from={from} />
                 {here.title}
               </>
             ) : (

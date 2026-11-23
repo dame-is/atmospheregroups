@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { DocsFrame } from "@/components/docs/DocsFrame";
+import { DocTitle } from "@/components/docs/DocTitle";
 import prose from "@/components/docs/prose.module.css";
 import { Breath } from "@/components/motion/Breath";
 import { Nsid } from "@/components/Nsid";
@@ -33,9 +34,9 @@ export default function LexiconsIndex() {
 
   return (
     <DocsFrame>
-      <h1>
+      <DocTitle>
         <Breath>Lexicons</Breath>
-      </h1>
+      </DocTitle>
       <p>Every schema behind the standard, one page each, generated from the published records.</p>
       <p>
         These pages name the standard's lexicons <code>{STANDARD_PREFIX}*</code>, after this site's

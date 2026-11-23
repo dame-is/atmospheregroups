@@ -63,8 +63,9 @@ const SPAN = 6500;
 const EVENTS = [700, 1650, 2500, 3260, 3940, 4540, 5060, 5510, 5900, 6240];
 const EVENTS_SMALL = [700, 2100, 3400, 4500, 5500];
 // The ad spaces on an ad (copy.ts) pop in this long after it starts to come
-// down, which takes 320 ms, and this far apart.
-const AD_SPACES = { wait: 430, step: 140 };
+// down, which takes 320 ms, and this far apart. They're all an ad has on it,
+// so they start while it's still coming down, and it never shows blank.
+const AD_SPACES = { wait: 180, step: 160 };
 
 // What it does at them: a line of small print comes up, then a notice comes,
 // taking turns for as long as there are both (copy.ts). Each takes the next
@@ -916,7 +917,8 @@ export class Pressure {
     // Once an ad is down, its ad spaces pop in one after another, each with
     // a little bounce, as the pop-ups do.
     this.plan.bandAt.forEach((at, j) => {
-      const spaces = BANDS[j].spaces ?? 0;
+      const band = BANDS[j];
+      const spaces = band.look === "ad" ? band.spaces : 0;
       for (let k = 0; k < spaces; k++) {
         const from = at + AD_SPACES.wait + k * AD_SPACES.step;
         const on = Number.isFinite(at) ? span(t, from, from + 170) : 0;

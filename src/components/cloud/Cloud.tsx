@@ -11,8 +11,9 @@ import { arcsOf, type Lobe, lobesFor, sheetsFor } from "@/components/directions/
 // group's own mustard, which is too light for paper white, and paper on the
 // sky and the field. `on` says which. A cloud can also be drawn in a group's
 // own color, as Liftoff's are once they're out under the sky: `tint` is its
-// front sheet, the back two go off toward paper white, and the account is a
-// hole in it, the color of what's behind.
+// front sheet, the back two go off toward paper white (or, for a paper white
+// one, into what's behind), and the account is a hole in it, the color of
+// what's behind.
 
 type Ground = "paper" | "sky" | "field" | "signal";
 
@@ -123,7 +124,7 @@ export function Cloud({
   const behind = { paper: PAPER, sky: SKY, field: FIELD, signal: SIGNAL }[on];
   const body = tint ?? (on === "paper" || on === "signal" ? INK : PAPER);
   // A color goes off into paper white; white and ink go off into what's behind.
-  const far = tint ? PAPER : behind;
+  const far = tint && tint !== PAPER ? PAPER : behind;
   const id = name ?? `cloud-${members}-${seed}-${on}${tint ? `-${tint.slice(1)}` : ""}`;
 
   return (

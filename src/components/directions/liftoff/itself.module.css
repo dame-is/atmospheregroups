@@ -1,0 +1,1053 @@
+/* The same six groups twice, with a line to drag between them (Itself.tsx).
+   A screen of its own, like the parts round it: the statement at the top in
+   two halves, one over each side of the picture, the picture under it, and
+   the note and the way on along the bottom. The statement's halves are the
+   point in small: one typeface, set plain and grey for FriendCorp, and as
+   wide and heavy as it goes for out here.
+
+   FriendCorp's side is the opening's window (box.module.css): ink bars, its
+   tabs, an ad, small print along the bottom, and the paper and greys of the
+   page, so it turns over with them by night. The open side is sky over
+   field, and the groups on it keep their own colors, day or night, as the
+   clouds do (clouds.ts). */
+
+.itself {
+  position: relative;
+  box-sizing: border-box;
+  height: max(100svh, 640px);
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  row-gap: clamp(16px, 3svh, 28px);
+  padding: calc(var(--head) + clamp(24px, 6svh, 56px)) var(--m) var(--deck);
+  background: var(--paper);
+  color: var(--ink);
+}
+
+/* --------------------------------------------------------- the statement */
+
+.title {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: end;
+  margin: 0;
+  font-weight: 400;
+}
+
+.flat {
+  max-width: 17em;
+  padding: 0 24px 0 6px;
+  font-size: clamp(20px, 2.1vw, 30px);
+  line-height: 1.16;
+  color: var(--ink-soft);
+  font-variation-settings:
+    "wdth" 100,
+    "wght" 400;
+  text-wrap: balance;
+}
+
+.loud {
+  padding-left: 6px;
+  font-size: clamp(26px, 3.3vw, 50px);
+  line-height: 0.96;
+  letter-spacing: -0.012em;
+  font-variation-settings:
+    "wdth" 151,
+    "wght" 920;
+  text-wrap: balance;
+}
+
+/* ------------------------------------------------------------ the picture */
+
+/* Both sides are laid out alike, so each group stands in the same place on
+   both: the bars of FriendCorp's window take the same room on the open side
+   too, where it's sky. --x is where the line is, which the script writes. */
+.frame {
+  --T: 3px;
+  --lid: 28px;
+  --tabs: 30px;
+  --band: 32px;
+  --floor: 28px;
+  --gap: clamp(10px, 1.5vw, 22px);
+  --top: calc(var(--lid) + var(--tabs) + var(--band));
+  position: relative;
+  min-height: 0;
+  overflow: hidden;
+  container: frame / size;
+  cursor: ew-resize;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: pan-y;
+}
+
+.corp,
+.open {
+  position: absolute;
+  inset: 0;
+}
+
+.cells {
+  position: absolute;
+  top: calc(var(--top) + var(--gap));
+  bottom: calc(var(--floor) + var(--gap));
+  left: calc(var(--T) + var(--gap));
+  right: calc(var(--T) + var(--gap));
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  gap: var(--gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cell {
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+}
+
+/* -------------------------------------------------- FriendCorp's window */
+
+.corp {
+  z-index: 1;
+  background: var(--paper-2);
+  color: var(--ink);
+  font-size: 12.5px;
+  line-height: 1;
+  font-variation-settings:
+    "wdth" 100,
+    "wght" 520;
+  clip-path: inset(0 calc(100% - var(--x)) 0 0);
+}
+
+/* The outline, over everything in the window. */
+.corp::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: var(--T) solid var(--ink);
+  pointer-events: none;
+}
+
+.lid,
+.tabs,
+.band,
+.floor {
+  position: absolute;
+  left: 0;
+  right: 0;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  margin: 0;
+  padding: 0 calc(var(--T) + 10px);
+  white-space: nowrap;
+  overflow: clip;
+}
+
+.lid {
+  top: 0;
+  height: var(--lid);
+  justify-content: space-between;
+  background: var(--ink);
+  color: color-mix(in srgb, var(--paper) 86%, transparent);
+  font-size: 13px;
+}
+
+.dots {
+  display: flex;
+  gap: 6px;
+}
+
+.dots i {
+  width: 7px;
+  height: 7px;
+  box-sizing: border-box;
+  border: 1.5px solid currentColor;
+}
+
+.tabs {
+  top: var(--lid);
+  height: var(--tabs);
+  align-items: stretch;
+  gap: 18px;
+  border-bottom: 1px solid var(--ink);
+  background: var(--paper);
+}
+
+.tabs span {
+  display: flex;
+  align-items: center;
+  color: var(--ink-soft);
+}
+
+.tabs [data-on] {
+  color: var(--ink);
+  box-shadow: inset 0 -2.5px 0 var(--ink);
+  font-variation-settings:
+    "wdth" 100,
+    "wght" 680;
+}
+
+/* The ad, as the opening's first band: ad spaces still to fill, from end to
+   end, and nothing written on it. */
+.band {
+  top: calc(var(--lid) + var(--tabs));
+  height: var(--band);
+  justify-content: space-between;
+  gap: 10px;
+  padding-block: 4px;
+  border-bottom: 1px solid var(--ink);
+  background: var(--paper);
+  font-variation-settings:
+    "wdth" 100,
+    "wght" 660;
+}
+
+.ads {
+  flex: 1 1 0;
+  min-width: 0;
+  align-self: stretch;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 5px;
+  overflow: clip;
+}
+
+/* A few wide ones, as in the opening (box.module.css), sharing the band,
+   and hatched the same way, with lines (Box.tsx). */
+.ad {
+  position: relative;
+  flex: 1 1 7.5em;
+  max-width: 15em;
+  box-sizing: border-box;
+  height: 100%;
+  border: 1px solid var(--ink);
+  background: var(--paper-2);
+}
+
+.hatch {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1px;
+}
+
+.mark {
+  position: relative;
+  display: block;
+  width: max-content;
+  padding: 1px 3px 2px;
+  background: var(--ink);
+  color: var(--paper);
+  font-size: 0.72em;
+  line-height: 1;
+}
+
+.floor {
+  bottom: 0;
+  height: var(--floor);
+  background: var(--ink);
+  color: color-mix(in srgb, var(--paper) 86%, transparent);
+}
+
+/* One card for every group: a grey picture, a grey face, the name cut to
+   fit and the same button. */
+.card {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px;
+  background: var(--paper);
+  container: card / inline-size;
+}
+
+.cover {
+  flex: 1 1 0;
+  min-height: 0;
+  background: color-mix(in oklab, var(--paper-2), var(--ink) 9%);
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.avatar {
+  flex: none;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: color-mix(in oklab, var(--paper-2), var(--ink) 16%);
+}
+
+.text {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.text > * {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.text b {
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--ink-soft);
+  font-variation-settings:
+    "wdth" 100,
+    "wght" 600;
+}
+
+.text span {
+  font-size: 11.5px;
+  color: color-mix(in srgb, var(--ink) 45%, transparent);
+  font-variation-settings:
+    "wdth" 100,
+    "wght" 440;
+}
+
+/* A narrow card, as with six in a row on a smaller screen, has no room for
+   the grey face beside the name and the count. FriendCorp cuts the name
+   short on purpose (squeeze in Itself.tsx), but the count should read. */
+@container card (width < 180px) {
+  .avatar {
+    display: none;
+  }
+}
+
+.button {
+  padding: 6px;
+  background: var(--paper-2);
+  color: var(--ink-soft);
+  font-size: 12px;
+  text-align: center;
+}
+
+/* ------------------------------------------------------- the open side */
+
+/* Sky over field, the horizon between the rows. */
+.open {
+  --horizon: calc(var(--top) + (100% - var(--top) - var(--floor)) / 2);
+  background: linear-gradient(var(--sky) 0 var(--horizon), var(--field) var(--horizon) 100%);
+}
+
+/* Each group, drawn as big as its place allows, and under it where it is.
+   Everything in a drawing is measured in em, a tenth of the drawing's
+   height (--u). Its type sets its optical size itself, 96 for the names
+   and 18 for the small print, rather than following the size it's drawn
+   at: left to the browser, the same word is wider in a smaller drawing, as
+   on a phone, and what fits on one screen runs over the edge on another. */
+.out {
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  container-type: size;
+}
+
+.thing {
+  --u: min(calc((100cqh - 28px) / 9.4), calc(100cqw / 11.6));
+  display: grid;
+  place-items: center;
+  height: calc(var(--u) * 10);
+  font-size: var(--u);
+  line-height: 1;
+}
+
+.place {
+  color: var(--on-color);
+  font-size: clamp(11px, 7.6cqw, 13px);
+  line-height: 1.1;
+  white-space: nowrap;
+  font-variation-settings:
+    "wdth" 100,
+    "wght" 540;
+}
+
+/* The book club: a book, its title stacked up the cover. */
+.book {
+  position: relative;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  width: 7.2em;
+  height: 9.4em;
+  padding: 0.8em 0.7em 0.75em 1.15em;
+  background: #eeb111;
+  color: #121211;
+  rotate: -5deg;
+}
+
+.book::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 0.5em;
+  background: rgb(18 18 17 / 0.16);
+}
+
+.bookTitle {
+  font-size: 2.7em;
+  font-weight: 400;
+  line-height: 0.78;
+  letter-spacing: -0.01em;
+  font-variation-settings:
+    "wdth" 25,
+    "wght" 1000,
+    "opsz" 96;
+}
+
+.bookSub {
+  margin-top: auto;
+  font-size: 0.8em;
+  line-height: 1.1;
+  font-variation-settings:
+    "wdth" 151,
+    "wght" 600,
+    "opsz" 18;
+}
+
+.stamp {
+  position: absolute;
+  right: -1.8em;
+  top: 8.2em;
+  display: grid;
+  place-items: center;
+  width: 4.6em;
+  height: 4.6em;
+  border-radius: 50%;
+  background: #f1eee6;
+  color: #121211;
+  font-size: 0.6em;
+  line-height: 0.95;
+  text-align: center;
+  rotate: 18deg;
+  font-variation-settings:
+    "wdth" 120,
+    "wght" 800,
+    "opsz" 18;
+}
+
+/* The choir: a concert poster, lilac on black, with notes on a staff. */
+.choir {
+  position: relative;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  width: 8.2em;
+  height: 9.6em;
+  padding: 0.7em 0.75em 0.9em;
+  background: #121211;
+  color: #c9b8ff;
+  rotate: 3deg;
+}
+
+.staff {
+  position: absolute;
+  top: 1.1em;
+  left: 0.75em;
+  right: 0.75em;
+  height: calc(3em + 1px);
+  background: repeating-linear-gradient(
+    to bottom,
+    rgb(201 184 255 / 0.5) 0 1px,
+    transparent 1px 0.75em
+  );
+}
+
+.staff i {
+  position: absolute;
+  left: calc(10% + var(--n) * 22%);
+  top: calc(var(--at) * 0.75em - 0.24em);
+  width: 0.64em;
+  height: 0.48em;
+  border-radius: 50%;
+  background: #eeb111;
+  rotate: -20deg;
+}
+
+.staff i::after {
+  content: "";
+  position: absolute;
+  right: 0.02em;
+  bottom: 50%;
+  width: 0.09em;
+  height: 1.7em;
+  background: #eeb111;
+  rotate: 20deg;
+  transform-origin: 50% 100%;
+}
+
+.choirSub {
+  font-size: 0.78em;
+  line-height: 1.1;
+  font-variation-settings:
+    "wdth" 151,
+    "wght" 500,
+    "opsz" 18;
+}
+
+.choirTitle {
+  margin-top: 0.08em;
+  font-size: 2.3em;
+  font-weight: 400;
+  line-height: 0.86;
+  letter-spacing: -0.02em;
+  font-variation-settings:
+    "wdth" 151,
+    "wght" 140,
+    "opsz" 96;
+}
+
+/* Game night: a playing card face up, on one face down. */
+.game {
+  position: relative;
+  width: 6.7em;
+  height: 9.3em;
+}
+
+.cardBack,
+.cardFace {
+  position: absolute;
+  inset: 0;
+  box-sizing: border-box;
+  border-radius: 0.55em;
+}
+
+.cardBack {
+  border: 0.4em solid #c9b8ff;
+  background:
+    repeating-linear-gradient(45deg, #121211 0 0.07em, transparent 0.07em 0.6em),
+    repeating-linear-gradient(-45deg, #121211 0 0.07em, transparent 0.07em 0.6em) #c9b8ff;
+  rotate: -8deg;
+  translate: -0.9em -0.15em;
+}
+
+.cardFace {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  padding: 0.45em 0.5em;
+  background: #f1eee6;
+  color: #121211;
+  rotate: 7deg;
+}
+
+.pip {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: max-content;
+  font-size: 1.05em;
+  line-height: 1;
+  font-variation-settings:
+    "wdth" 100,
+    "wght" 800,
+    "opsz" 18;
+}
+
+.pip i {
+  width: 0.5em;
+  height: 0.5em;
+  margin-top: 0.22em;
+  background: #ff6fae;
+  rotate: 45deg;
+}
+
+.turned {
+  justify-self: end;
+  rotate: 180deg;
+}
+
+.gameName {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  isolation: isolate;
+  line-height: 0.84;
+  text-align: center;
+}
+
+/* The big diamond behind the name. */
+.gameName::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: 50%;
+  left: 50%;
+  width: 4em;
+  height: 4em;
+  background: #ffa3c9;
+  translate: -50% -50%;
+  rotate: 45deg;
+}
+
+.gameName small {
+  margin-bottom: 0.2em;
+  font-size: 0.78em;
+  font-variation-settings:
+    "wdth" 110,
+    "wght" 600,
+    "opsz" 18;
+}
+
+.gameName b {
+  font-size: 1.65em;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  font-variation-settings:
+    "wdth" 100,
+    "wght" 960,
+    "opsz" 96;
+}
+
+/* The run club: a race bib, pinned on at its corners. */
+.bib {
+  position: relative;
+  box-sizing: border-box;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  width: 10.4em;
+  height: 7.6em;
+  background: #f1eee6;
+  color: #121211;
+  rotate: -3deg;
+}
+
+.bibTop {
+  padding: 0.4em 0.5em 0.35em;
+  background: #2a5cf0;
+  color: #f1eee6;
+  font-size: 0.82em;
+  text-align: center;
+  font-variation-settings:
+    "wdth" 130,
+    "wght" 760,
+    "opsz" 18;
+}
+
+.bibNo {
+  display: grid;
+  place-items: center;
+  font-size: 4.6em;
+  font-weight: 400;
+  line-height: 0.8;
+  letter-spacing: -0.03em;
+  font-variation-settings:
+    "wdth" 151,
+    "wght" 1000,
+    "opsz" 96;
+}
+
+.bibFoot {
+  padding-bottom: 0.5em;
+  font-size: 0.72em;
+  text-align: center;
+  font-variation-settings:
+    "wdth" 100,
+    "wght" 560,
+    "opsz" 18;
+}
+
+.pin {
+  position: absolute;
+  box-sizing: border-box;
+  width: 0.44em;
+  height: 0.44em;
+  border-radius: 50%;
+  border: 0.09em solid #121211;
+  background: #f1eee6;
+}
+
+.pin[data-at="tl"],
+.pin[data-at="tr"] {
+  top: 0.3em;
+}
+
+.pin[data-at="bl"],
+.pin[data-at="br"] {
+  bottom: 0.3em;
+}
+
+.pin[data-at="tl"],
+.pin[data-at="bl"] {
+  left: 0.3em;
+}
+
+.pin[data-at="tr"],
+.pin[data-at="br"] {
+  right: 0.3em;
+}
+
+/* The coffee shop: a matchbox, with its striker along the bottom. */
+.match {
+  position: relative;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  width: 11em;
+  height: 6.6em;
+  padding: 0.6em 0.9em 1.4em 0.85em;
+  background: #ffa3c9;
+  color: #121211;
+  rotate: 5deg;
+}
+
+/* A lit match: the stick and its head in ink, and the flame in the signal
+   with an ink outline and a pale core. The signal on its own is about as
+   light as the pink, so without the ink it hardly shows. */
+.flame {
+  flex: none;
+  width: 1.22em;
+  height: 4.44em;
+  overflow: visible;
+}
+
+.fire {
+  fill: #eeb111;
+  stroke: #121211;
+  stroke-width: 1.8;
+  stroke-linejoin: round;
+}
+
+.core {
+  fill: #f1eee6;
+}
+
+.stick {
+  fill: #121211;
+}
+
+.matchName {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 0.82;
+}
+
+.matchName b {
+  font-size: 1.9em;
+  font-weight: 400;
+  font-variation-settings:
+    "wdth" 25,
+    "wght" 960,
+    "opsz" 96;
+}
+
+.matchName span {
+  margin-top: 0.1em;
+  font-size: 1.3em;
+  font-variation-settings:
+    "wdth" 151,
+    "wght" 280,
+    "opsz" 96;
+}
+
+.strike {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 0.8em;
+  background: radial-gradient(circle, #6a4b3a 0 28%, transparent 32%) 0 0 / 0.26em 0.26em #121211;
+}
+
+/* The tenants: a sign stuck in the grass. */
+.sign {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  height: 9.4em;
+}
+
+.board {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  width: 10.6em;
+  height: 6.8em;
+  padding: 0.5em 0.75em;
+  background: #93e6bb;
+  color: #121211;
+  rotate: -2deg;
+}
+
+.signSub {
+  font-size: 0.95em;
+  font-variation-settings:
+    "wdth" 151,
+    "wght" 760,
+    "opsz" 18;
+}
+
+.signTitle {
+  margin: 0.06em 0 0.12em;
+  font-size: 2.5em;
+  font-weight: 400;
+  line-height: 0.86;
+  letter-spacing: -0.02em;
+  font-variation-settings:
+    "wdth" 60,
+    "wght" 1000,
+    "opsz" 96;
+}
+
+.signFoot {
+  font-size: 0.72em;
+  font-variation-settings:
+    "wdth" 100,
+    "wght" 560,
+    "opsz" 18;
+}
+
+.legs {
+  width: 6.4em;
+  height: 2.6em;
+  background:
+    linear-gradient(#121211, #121211) 18% 0 / 0.16em 100% no-repeat,
+    linear-gradient(#121211, #121211) 82% 0 / 0.16em 100% no-repeat;
+}
+
+/* ------------------------------------------------------------ the line */
+
+/* The line runs where the cut is, all the way to either edge. The knob on it
+   stays inside the picture, so it can always be taken hold of. Only the knob
+   takes a finger, so the page still scrolls under one. */
+.handle {
+  --k: 44px;
+  position: absolute;
+  z-index: 5;
+  inset: 0;
+  pointer-events: none;
+}
+
+.handle::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--x);
+  width: 3px;
+  margin-left: -1.5px;
+  background: var(--signal);
+}
+
+.knob {
+  position: absolute;
+  top: 50%;
+  left: clamp(calc(var(--k) / 2), var(--x), calc(100% - var(--k) / 2));
+  pointer-events: auto;
+  touch-action: none;
+  cursor: ew-resize;
+  display: grid;
+  place-items: center;
+  width: var(--k);
+  height: var(--k);
+  translate: -50% -50%;
+  background: var(--signal);
+  color: #121211;
+  transition: scale 0.2s ease;
+}
+
+.knob svg {
+  stroke-width: 1.6;
+}
+
+@media (hover: hover) {
+  .handle:hover .knob {
+    scale: 1.06;
+  }
+}
+
+.handle:active .knob {
+  scale: 1.06;
+}
+
+.frame .handle:focus-visible {
+  outline: none;
+}
+
+.frame .handle:focus-visible .knob {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+
+/* ------------------------------------------------------------- the foot */
+
+.foot {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.note {
+  margin: 0;
+  padding-left: 6px;
+  max-width: 40ch;
+  font-size: clamp(16px, 1.3vw, 19px);
+  line-height: 1.26;
+  font-variation-settings:
+    "wdth" 100,
+    "wght" 460;
+  text-wrap: pretty;
+}
+
+.onward {
+  flex: none;
+}
+
+/* ------------------------------------------- other shapes of picture */
+
+/* Narrow and tall, as on a phone or a tablet stood up: two across and three
+   down, the bottom row on the field. */
+@container frame (aspect-ratio < 1.2) {
+  .cells {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: repeat(3, minmax(0, 1fr));
+  }
+
+  .open {
+    --horizon: calc(var(--top) + (100% - var(--top) - var(--floor)) * 2 / 3);
+  }
+}
+
+/* Wide and low, as on most computer screens: all six in a row, on the
+   horizon. Over about twice as wide as it's tall, that gives each group more
+   room than two rows would. */
+@container frame (aspect-ratio > 2.1) {
+  .cells {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    grid-template-rows: minmax(0, 1fr);
+  }
+
+  .open {
+    --horizon: calc(var(--top) + (100% - var(--top) - var(--floor)) * 0.62);
+  }
+}
+
+@media (max-width: 760px) {
+  .title {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+
+  .flat {
+    padding-right: 6px;
+  }
+}
+
+@media (max-width: 560px) {
+  .itself {
+    height: max(100svh, 760px);
+    padding-top: calc(var(--head) + 28px);
+  }
+
+  .frame {
+    --T: 2px;
+    --lid: 24px;
+    --tabs: 26px;
+    --band: 28px;
+    --floor: 24px;
+    --gap: 8px;
+  }
+
+  .corp {
+    font-size: 11.5px;
+  }
+
+  .lid {
+    font-size: 12px;
+  }
+
+  .tabs {
+    gap: 14px;
+  }
+
+  .floor {
+    font-size: 11px;
+  }
+
+  .card {
+    gap: 6px;
+    padding: 6px;
+  }
+
+  .avatar {
+    width: 20px;
+    height: 20px;
+  }
+
+  .row {
+    gap: 6px;
+  }
+
+  .text b {
+    font-size: 12px;
+  }
+
+  .text span {
+    font-size: 10.5px;
+  }
+
+  .button {
+    display: none;
+  }
+
+  .out {
+    gap: 5px;
+  }
+
+  .thing {
+    --u: min(calc((100cqh - 18px) / 9.4), calc(100cqw / 11.6));
+  }
+
+  .place {
+    font-size: clamp(10.5px, 7.6cqw, 11.5px);
+  }
+
+  .handle {
+    --k: 40px;
+  }
+
+  .note {
+    font-size: 16px;
+  }
+}
+
+/* Without scripts the line can't be moved, so it stands at the middle with
+   no knob on it. */
+@media (scripting: none) {
+  .knob {
+    display: none;
+  }
+
+  .frame {
+    cursor: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .knob {
+    transition: none;
+  }
+}
