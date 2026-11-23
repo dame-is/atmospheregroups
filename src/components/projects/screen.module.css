@@ -280,6 +280,44 @@
   }
 }
 
+/* ---------------------------------------------------- an empty window */
+
+/* A place no project has taken yet: the window's outline in dashes, with the
+   sky showing through a thin wash of paper, and a plus in the middle. */
+.empty {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 16 / 10;
+  box-sizing: border-box;
+  background: color-mix(in oklab, var(--paper, #f1eee6) 22%, transparent);
+  border: 2px dashed var(--paper, #f1eee6);
+}
+
+.plus {
+  position: relative;
+  width: 14%;
+  aspect-ratio: 1;
+}
+
+.plus::before,
+.plus::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  background: var(--paper, #f1eee6);
+}
+
+.plus::before {
+  width: 100%;
+  height: 2px;
+}
+
+.plus::after {
+  width: 2px;
+  height: 100%;
+}
+
 /* --------------------------------------------- a picture the size of a stamp */
 
 /* For a row of them in a line of text: the horizon and a plain window, with

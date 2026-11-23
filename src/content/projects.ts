@@ -2,10 +2,12 @@
 // here. These entries are placeholders until they do: every one is marked
 // draft and the page says so.
 //
-// Besides the directory, the landing page shows the ones marked `landing`,
-// the foot lists them all by name, and each lexicon's page lists the projects
+// Besides the directory, the landing page shows the ones marked `landing`
+// (only Grain is confirmed so far), then fills the row of three with
+// OPENINGS, places that ask the next project in. The foot lists them all by name, and each lexicon's page lists the projects
 // whose `uses` name it.
 
+import { EXTERNAL } from "@/lib/nav";
 import { BOOK_CLUB, COFFEE_SHOP, type ExampleGroup } from "./groups";
 
 /** How a project uses a schema. Shown beside its name on the schema's page. */
@@ -94,7 +96,6 @@ export const PROJECTS: Project[] = [
     summary:
       "The reference host for atmospheric groups. Start a group and manage its members and roles.",
     draft: true,
-    landing: true,
     screen: { sketch: "host", group: COFFEE_SHOP },
     // From the docs' build guides and the schemas' own descriptions.
     uses: [
@@ -137,10 +138,43 @@ export const PROJECTS: Project[] = [
     summary:
       "A playful home for groups. Invites arrive as discs, and each group gets a desktop of apps.",
     draft: true,
-    landing: true,
     screen: { sketch: "desktop", group: BOOK_CLUB },
   },
 ];
+
+/** How many places the landing page has for projects. */
+export const LANDING_PLACES = 3;
+
+/**
+ * The empty places on the landing page, after the projects marked `landing`,
+ * in this order, as many as it takes to fill LANDING_PLACES. Each asks the
+ * next project in. A draft for Dame to rewrite.
+ */
+export interface Opening {
+  name: string;
+  meta: string;
+  href: string;
+}
+
+export const OPENINGS: Opening[] = [
+  {
+    name: "Your app here",
+    meta: "Add groups to the app you already have",
+    href: "/docs/build/existing-app/",
+  },
+  {
+    name: "Your project here",
+    meta: "Building with groups? Tell us on the forum",
+    href: EXTERNAL.forumThread,
+  },
+];
+
+/** The landing page's places: the projects marked `landing`, then openings. */
+export function landingPlaces() {
+  const shown = PROJECTS.filter((p) => p.landing).slice(0, LANDING_PLACES);
+  const open = OPENINGS.slice(0, Math.max(0, LANDING_PLACES - shown.length));
+  return { shown, open };
+}
 
 /** The projects that use a schema, by its published NSID, each with how. */
 export function projectsUsing(nsid: string) {
