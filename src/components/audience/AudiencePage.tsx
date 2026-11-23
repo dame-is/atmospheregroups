@@ -8,18 +8,20 @@ import { COPY, NAME } from "@/components/prompt/words";
 import { type Audience, audienceHref, WAYS_IN } from "@/content/audiences";
 import { wayInPrompt } from "@/content/prompts";
 import s from "./audience.module.css";
+import { EveryApp } from "./EveryApp";
 import { Squad } from "./Squad";
 
 // One page per audience, from src/content/audiences.ts. It opens the way the
 // door on the landing page does when you go through it: the page is the
 // door's color, with its name across the top as wide as it will go. Then the
 // story, told through one made-up group drawn as Liftoff draws them, what you
-// get, how to start, and the other door. A page
-// can leave the name off and have a picture of its own beside its title, as
-// the app makers' does (Squad.tsx), and can put what you get before the story.
-// Each
-// way in can also start with an AI agent: beside "Getting started", a button
-// copies the agent quick start for that way in (src/content/prompts.ts).
+// get, how to start, and the other door. A page can leave the name off and
+// have a picture of its own beside its title, as the app makers' does
+// (Squad.tsx), and can put what you get before the story. A page can follow
+// the story with the same group in one app after another, on a phone, as the
+// organizers' does (EveryApp.tsx). Each way in can also start with an AI
+// agent: beside "Getting started", a button copies the agent quick start for
+// that way in (src/content/prompts.ts).
 
 const ON: Record<Audience["tone"], "sky" | "field" | "signal"> = {
   sky: "sky",
@@ -107,6 +109,8 @@ export function AudiencePage({ audience: a }: { audience: Audience }) {
           ))}
         </ol>
       </section>
+
+      {a.apps ? <EveryApp apps={a.apps} group={a.group} cloud={a.cloud} /> : null}
 
       {a.gets.first ? null : gets}
 

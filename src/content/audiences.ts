@@ -51,6 +51,13 @@ export interface Audience {
     /** Put what you get straight under the opening, before the story. */
     first?: boolean;
   };
+  /**
+   * The same group in one app after another, on a phone, after the story
+   * (src/components/audience/EveryApp.tsx). Only the organizers' page has it.
+   * The apps are in src/content/demo-apps.ts. `stays` is said beside the
+   * phone, by the group's row.
+   */
+  apps?: { title: string; lede: string; stays: string };
   start: {
     steps: { title: string; text: string; href?: string; link?: string }[];
     note: string;
@@ -182,6 +189,11 @@ export const AUDIENCES: Audience[] = [
           text: "The group is an account like anyone's, so it isn't tied to the host it started on. Moving to another one, members and roles and all, is part of the design.",
         },
       ],
+    },
+    apps: {
+      title: "Same group, every app.",
+      lede: "Matchbox Coffee Shop is its own account on the network, so any app that supports the standard can show it. Each app draws it its own way. The regulars and their roles come along, and nobody has to join again.",
+      stays: "The same picture, name and regulars in every app.",
     },
     gets: {
       title: "What you get as an organizer",

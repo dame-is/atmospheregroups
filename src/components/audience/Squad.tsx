@@ -11,8 +11,7 @@ import s from "./squad.module.css";
 // way Liftoff's are once they're out, and one at a time a line comes down
 // from each cloud's account and the group shows up in the app, with its
 // people and the role she holds in it. The clouds stay in the sky: the group
-// lives on its own account, and the app shows it, as on the landing page
-// (Every.tsx).
+// lives on its own account, and the app shows it.
 //
 // It plays once, by CSS alone, as the page opens (squad.module.css). With
 // reduced motion, on paper and before the styles load, it's the end of it:
