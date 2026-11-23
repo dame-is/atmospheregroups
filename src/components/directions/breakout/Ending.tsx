@@ -6,7 +6,7 @@ import { Icon } from "@/components/Icon";
 import { Stamp } from "@/components/projects/Screen";
 import { CopyPrompt } from "@/components/prompt/CopyPrompt";
 import { COPY, NAME } from "@/components/prompt/words";
-import { PROJECTS } from "@/content/projects";
+import { landingPlaces } from "@/content/projects";
 import { site } from "@/lib/site";
 import s from "./ending.module.css";
 import { easeInOut, setVars, span, useScene } from "./useScene";
@@ -51,7 +51,7 @@ function Lines({ lines }: { lines: Line[] }) {
 // reached through them. With `prompt` (Liftoff's), the next row copies the
 // agent quick start (src/content/prompts.ts) for someone to paste into their
 // AI app. With `projects` (Liftoff's too), the last goes to the projects,
-// with a stamp-sized picture for each one the landing page shows. With `top`
+// with a stamp-sized picture for each place the landing page has for them. With `top`
 // (Liftoff's as well), that's the way back to the top, in place of the foot's
 // link.
 export function Ending({
@@ -65,7 +65,8 @@ export function Ending({
   prompt?: string;
   top?: ReactNode;
 }) {
-  const stamps = PROJECTS.filter((p) => p.landing).slice(0, 3);
+  const places = landingPlaces();
+  const stamps = places.shown.length + places.open.length;
   const ref = useScene<HTMLElement>(
     plays ? "plays" : "end",
     (p, el) => {
@@ -131,8 +132,9 @@ export function Ending({
             <Link href="/projects/">
               <span className={s.label}>See what's been built</span>
               <span className={`${s.where} ${s.stamps}`}>
-                {stamps.map((p, i) => (
-                  <Stamp key={p.name} ground={i % 2 ? "high" : "low"} />
+                {Array.from({ length: stamps }, (_, i) => (
+                  // biome-ignore lint/suspicious/noArrayIndexKey: a fixed row of stamps
+                  <Stamp key={i} ground={i % 2 ? "high" : "low"} />
                 ))}
               </span>
               <span className={s.arrow} aria-hidden="true">
