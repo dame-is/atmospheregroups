@@ -26,6 +26,29 @@ export function Picture({
   );
 }
 
+// The horizon and a window still to be filled, outlined in dashes, for a
+// place on the landing page that no project has taken yet.
+export function Empty({
+  ground = "low",
+  className,
+}: {
+  ground?: "low" | "high";
+  className?: string;
+}) {
+  return (
+    <div
+      className={`${s.picture} ${ground === "high" ? s.high : ""} ${className ?? ""}`}
+      aria-hidden="true"
+    >
+      <div className={s.window}>
+        <div className={s.empty}>
+          <span className={s.plus} />
+        </div>
+      </div>
+    </div>
+  );
+}
+
 // The horizon and an empty window, the size of a stamp, for a row of them in
 // a line of text.
 export function Stamp({ ground = "low" }: { ground?: "low" | "high" }) {
