@@ -15,7 +15,8 @@ import { Squad } from "./Squad";
 // door on the landing page does when you go through it: the page is the
 // door's color, with its name across the top as wide as it will go. Then the
 // story, told through one made-up group drawn as Liftoff draws them, what you
-// get, how to start, and the other door. A page can leave the name off and
+// get, how to start, and the other door, with the parts in between taking
+// turns on paper and on ink. A page can leave the name off and
 // have a picture of its own beside its title, as the app makers' does
 // (Squad.tsx), and can put what you get before the story. A page can follow
 // the story with the same group in one app after another, on a phone, as the
@@ -29,6 +30,25 @@ const ON: Record<Audience["tone"], "sky" | "field" | "signal"> = {
   sunrise: "signal",
 };
 
+// The parts between the hero and the doors take turns on paper and on ink
+// (.on-ink, in site.css), so no two in a row share a color on the way down:
+// the hero is the door's color, and the doors after them are another. The
+// same group in one app after another opens and closes on paper around its
+// field, so where a page has it, the turns are counted from it.
+type Part = "gets" | "story" | "apps" | "start";
+
+function inkedParts(a: Audience): Set<Part> {
+  const order: Part[] = [
+    ...(a.gets.first ? (["gets"] as const) : []),
+    "story",
+    ...(a.apps ? (["apps"] as const) : []),
+    ...(a.gets.first ? [] : (["gets"] as const)),
+    "start",
+  ];
+  const from = Math.max(order.indexOf("apps"), 0);
+  return new Set(order.filter((_, i) => (i - from) % 2 !== 0));
+}
+
 export function AudiencePage({ audience: a }: { audience: Audience }) {
   // The other ways in: the other door, or both for the page without one.
   const others = WAYS_IN.some((w) => w.slug === a.slug)
@@ -37,9 +57,12 @@ export function AudiencePage({ audience: a }: { audience: Audience }) {
   const word = { "--em": a.word.em, "--wdth": a.word.wdth, "--wght": a.word.wght } as CSSProperties;
   const quick = wayInPrompt(a.slug);
   const named = a.hero.word !== false;
+  const inked = inkedParts(a);
+  const tone = (part: Part, className: string) =>
+    inked.has(part) ? `${className} on-ink` : className;
 
   const gets = (
-    <section className={s.gets} aria-labelledby="gets">
+    <section className={tone("gets", s.gets)} aria-labelledby="gets">
       <h2 id="gets" className={s.h2}>
         {a.gets.title}
       </h2>
@@ -91,7 +114,7 @@ export function AudiencePage({ audience: a }: { audience: Audience }) {
 
       {a.gets.first ? gets : null}
 
-      <section className={s.story} aria-labelledby="story">
+      <section className={tone("story", s.story)} aria-labelledby="story">
         <div className={s.storyHead}>
           <h2 id="story" className={s.h2}>
             {a.story.title}
@@ -114,7 +137,7 @@ export function AudiencePage({ audience: a }: { audience: Audience }) {
 
       {a.gets.first ? null : gets}
 
-      <section className={s.start} aria-labelledby="start">
+      <section className={tone("start", s.start)} aria-labelledby="start">
         <h2 id="start" className={s.h2}>
           Getting started
         </h2>

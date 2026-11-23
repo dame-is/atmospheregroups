@@ -1,4 +1,6 @@
-/* An audience page. The door's color first, then paper, on the grid. */
+/* An audience page. The door's color first, then parts that take turns on
+   paper and on ink (AudiencePage.tsx), on the grid, and the other door. Each
+   part is padded top and bottom, so its color has room round what's in it. */
 
 /* ------------------------------------------------------------- the hero */
 
@@ -153,7 +155,7 @@
 .start {
   display: grid;
   grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
-  padding: clamp(64px, 9vw, 128px) var(--m) 0;
+  padding: clamp(56px, 7.5vw, 112px) var(--m);
 }
 
 .h2 {
@@ -448,7 +450,6 @@
 .doors {
   display: flex;
   flex-direction: column;
-  margin-top: clamp(80px, 11vw, 160px);
 }
 
 .door {
