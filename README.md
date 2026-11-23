@@ -46,7 +46,10 @@ picked (see below), is the home page at `/`. Behind it:
   one thing on the screen that doesn't move. Labels beside the phone point at the group and
   name the app. It plays while it's in view, with a bar under each app's name, like
   Liftoff's sections. The apps' names are placeholders that haven't been checked against
-  real apps yet.
+  real apps yet. Between the hero and the doors at the bottom, the parts take turns on
+  paper and on ink, so no two in a row share a color; "Same group, every app." is always on
+  paper, and the turns are counted from it. A part on ink swaps the paper and ink tokens
+  (`.on-ink` in `src/app/site.css`), so by night it's the light one.
 - **The docs** (`/docs/`), adapted from [docs.opensocial.fyi](https://docs.opensocial.fyi),
   which Chad Miller wrote. Each page says where it came from and credits him. They were
   checked against the proposal and the schemas published on 2026-11-13, and the stale lines
@@ -267,7 +270,8 @@ later parts. The controls in the opening go from ink to paper as the sky and the
 out under them. The last part is the two doors, under their title on a band of ink and with
 the standard's links on the paper under them.
 
-Under the doors come the projects and Breakout's ending. The section that showed the same
+Under the doors come the projects, on ink so they stand apart from the paper on either side,
+and Breakout's ending. The section that showed the same
 group in one app after another used to sit between them; it's on the organizers' page now
 (see Status, above).
 

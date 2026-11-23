@@ -12,7 +12,9 @@
   display: grid;
   grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
   row-gap: 22px;
-  padding: clamp(64px, 9vw, 128px) var(--m) 0;
+  /* Padded under the apps' names too, as the parts round it are, since the
+     part after it can be on ink (AudiencePage.tsx). */
+  padding: clamp(56px, 7.5vw, 112px) var(--m);
 }
 
 .h2 {
