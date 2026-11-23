@@ -1,0 +1,1438 @@
+/* "Same group, every app." on the organizers page (EveryApp.tsx): a phone
+   on the field, with one app after another wiping across its screen. The
+   title and the words beside it are set like the page's other sections
+   (audience.module.css).
+
+   The phone is drawn in its own pixels, 316 by 612, and zoomed to size by
+   --k, so everything in it, and the five apps in apps.tsx, scale as one. The
+   labels beside it are the page's own size, and find the phone's parts by
+   --k too. */
+
+.every {
+  display: grid;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  row-gap: 22px;
+  padding: clamp(64px, 9vw, 128px) var(--m) 0;
+}
+
+.h2 {
+  grid-column: 1 / span 6;
+  align-self: end;
+  margin: 0;
+  padding-left: 6px;
+  font-size: clamp(32px, 3.8vw, 58px);
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: -0.015em;
+  font-variation-settings:
+    "wdth" 112,
+    "wght" 800;
+  text-wrap: balance;
+}
+
+.lede {
+  grid-column: 8 / span 5;
+  align-self: end;
+  margin: 0;
+  padding-left: 6px;
+  max-width: 44ch;
+  font-size: 18px;
+  line-height: 1.4;
+  color: var(--ink-soft);
+}
+
+/* ------------------------------------------------------------ the picture */
+
+/* The field, with the phone in the middle and a label either side. */
+.picture {
+  --k: 1;
+  --gap: clamp(16px, 3vw, 56px);
+  grid-column: 1 / -1;
+  margin-top: clamp(6px, 1.5vw, 20px);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  column-gap: var(--gap);
+  align-items: start;
+  padding: clamp(24px, 4vw, 56px) clamp(12px, 3vw, 40px);
+  background: var(--field);
+  color: var(--on-color);
+}
+
+@media (min-width: 1400px) {
+  .picture {
+    --k: 1.1;
+  }
+}
+
+.label {
+  position: relative;
+  z-index: 1;
+  grid-row: 1;
+  display: grid;
+  gap: 6px;
+  max-width: 24ch;
+  font-size: 15px;
+  line-height: 1.3;
+}
+
+.label > b {
+  font-size: 17px;
+  font-weight: 400;
+  line-height: 1.2;
+  font-variation-settings:
+    "wdth" 108,
+    "wght" 720;
+}
+
+.label > span {
+  color: color-mix(in srgb, var(--on-color) 84%, transparent);
+}
+
+/* The group's label, level with its row on the screen, 123 down. */
+.forGroup {
+  grid-column: 3;
+  justify-self: start;
+  margin-top: calc(var(--k) * 123px - 10px);
+}
+
+/* The app's, level with what the app shows, and which app it is. */
+.forApp {
+  grid-column: 1;
+  justify-self: end;
+  justify-items: end;
+  text-align: right;
+  margin-top: calc(var(--k) * 330px - 10px);
+}
+
+.appNow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-align: left;
+}
+
+.picture[data-moving] .appNow {
+  animation: arrive 0.35s ease 0.4s both;
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+  }
+}
+
+.appNow > span:last-child {
+  display: grid;
+  gap: 1px;
+}
+
+.appNow b {
+  font-size: 17px;
+  font-weight: 400;
+  color: var(--on-color);
+  font-variation-settings:
+    "wdth" 108,
+    "wght" 740;
+}
+
+.appNow small {
+  font-size: 14px;
+}
+
+.tile {
+  flex: none;
+  box-sizing: border-box;
+  display: grid;
+  width: 38px;
+  height: 38px;
+  overflow: hidden;
+  border-radius: 10px;
+}
+
+/* A line from each label to what it's about, ending on a dot of the signal
+   on the phone's screen. */
+.lead {
+  position: absolute;
+  top: 10px;
+  height: 0;
+  border-top: 1px solid var(--on-color);
+}
+
+.lead::after {
+  content: "";
+  position: absolute;
+  top: -4px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--signal);
+}
+
+.forGroup .lead {
+  right: 100%;
+  width: calc(var(--gap) + var(--k) * 46px);
+}
+
+.forGroup .lead::after {
+  left: -3px;
+}
+
+.forApp .lead {
+  left: 100%;
+  width: calc(var(--gap) + var(--k) * 22px);
+}
+
+.forApp .lead::after {
+  right: -3px;
+}
+
+/* ---------------------------------------------------------------- the phone */
+
+.phone {
+  grid-column: 2;
+  grid-row: 1;
+  zoom: var(--k);
+  box-sizing: border-box;
+  width: 316px;
+  height: 612px;
+  padding: 9px;
+  border-radius: 46px;
+  background: #121211;
+  font-family: var(--flex);
+}
+
+.screen {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  isolation: isolate;
+  border-radius: 37px;
+  font-size: 12.5px;
+  line-height: 1.25;
+  font-variation-settings:
+    "wdth" 100,
+    "wght" 440;
+}
+
+/* One app. The one that's up fills the screen. The next comes over it from
+   the right, cut off at the line, while what's in it slides in a little and
+   what's in the last slides off a little. The group's row in each doesn't
+   slide, so it stays where it is. The rest wait out of sight. The timing is
+   WIPE's in EveryApp.tsx. */
+.layer {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  visibility: hidden;
+  background: var(--a-bg);
+  color: var(--a-ink);
+}
+
+.layer[data-s="here"],
+.layer[data-s="out"] {
+  z-index: 2;
+  visibility: visible;
+}
+
+.layer[data-s="enter"],
+.layer[data-s="in"] {
+  z-index: 3;
+  visibility: visible;
+}
+
+.layer[data-s="enter"] {
+  clip-path: inset(0 0 0 100%);
+}
+
+.layer[data-s="in"] {
+  clip-path: inset(0 0 0 0);
+  transition: clip-path 0.95s cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+.move {
+  position: absolute;
+  inset: 0;
+  transition: transform 0.95s cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+.layer[data-s="enter"] .move {
+  transform: translateX(80px);
+  transition: none;
+}
+
+.layer[data-s="out"] .move {
+  transform: translateX(-50px);
+}
+
+.wipe {
+  position: absolute;
+  z-index: 4;
+  top: 0;
+  bottom: 0;
+  left: 100%;
+  width: 3px;
+  margin-left: -1.5px;
+  background: var(--signal);
+  opacity: 0;
+}
+
+.wipe[data-step="enter"] {
+  opacity: 1;
+}
+
+.wipe[data-step="in"] {
+  left: 0%;
+  opacity: 1;
+  transition: left 0.95s cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+/* The group's row: the same in every app, in the same place. */
+.group {
+  position: absolute;
+  z-index: 2;
+  left: 20px;
+  top: 92px;
+  width: 258px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--g-ink, var(--a-ink));
+}
+
+.av {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  overflow: hidden;
+  border-radius: var(--crop, 50%);
+  background: #14864a;
+}
+
+.avCloud {
+  flex: none;
+  width: 78%;
+  height: auto;
+}
+
+.groupText {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+
+.groupText b {
+  font-size: 15.5px;
+  font-weight: 400;
+  line-height: 1.1;
+  white-space: nowrap;
+  font-variation-settings:
+    "wdth" 100,
+    "wght" 760;
+}
+
+.groupText > span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11.5px;
+  white-space: nowrap;
+  color: var(--a-soft);
+  font-variation-settings:
+    "wdth" 100,
+    "wght" 460;
+}
+
+.faces {
+  display: inline-flex;
+}
+
+.faces i {
+  width: 14px;
+  height: 14px;
+  margin-left: -5px;
+  border: 2px solid var(--face, var(--a-bg));
+  border-radius: 50%;
+}
+
+.faces i:first-child {
+  margin-left: 0;
+}
+
+.group .faces {
+  --face: var(--g-bg);
+}
+
+/* ------------------------------------------- what every app has: the
+   status bar, a head under it, and the app's body under the group. */
+
+.status {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 30px;
+  box-sizing: border-box;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  padding: 0 26px 3px 30px;
+  font-size: 11.5px;
+  color: var(--a-status, var(--a-ink));
+  font-variation-settings:
+    "wdth" 100,
+    "wght" 660;
+}
+
+.battery {
+  width: 21px;
+  height: 10px;
+  box-sizing: border-box;
+  padding: 1.5px;
+  border: 1.5px solid currentColor;
+  border-radius: 3px;
+  opacity: 0.85;
+}
+
+.battery i {
+  display: block;
+  width: 70%;
+  height: 100%;
+  border-radius: 1px;
+  background: currentColor;
+}
+
+.head {
+  position: absolute;
+  top: 30px;
+  left: 0;
+  right: 0;
+  height: 50px;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 0 16px;
+}
+
+.mark {
+  display: block;
+  flex: none;
+  width: 28px;
+  height: 28px;
+}
+
+.ico {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.body {
+  position: absolute;
+  top: 156px;
+  left: 0;
+  right: 0;
+  bottom: 0;
+}
+
+.role {
+  padding: 0 4px;
+  font-size: 0.92em;
+  font-style: normal;
+  border: 1px solid var(--a-acc);
+  color: var(--a-acc);
+}
+
+.going {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* ------------------------------------------------ Showbill: events. Round,
+   blue, wide and heavy, with a tab bar. */
+
+.layer[data-app="showbill"] {
+  --a-bg: #fbfaf6;
+  --a-ink: #131a33;
+  --a-soft: rgb(19 26 51 / 0.6);
+  --a-acc: #2a5cf0;
+  --g-bg: #e6edfd;
+  --crop: 50%;
+}
+
+.sbWord {
+  font-size: 21px;
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: -0.01em;
+  font-variation-settings:
+    "wdth" 140,
+    "wght" 920,
+    "opsz" 36;
+}
+
+.sbHead .ico {
+  margin-left: auto;
+}
+
+.sbCard {
+  position: absolute;
+  top: 84px;
+  left: 10px;
+  right: 10px;
+  height: 62px;
+  border-radius: 18px;
+  background: var(--g-bg);
+}
+
+.sbBody {
+  display: grid;
+  align-content: start;
+  gap: 12px;
+  padding: 0 14px;
+}
+
+.sbSeg {
+  justify-self: start;
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 20px;
+  background: #ebeae4;
+  font-size: 12px;
+  font-variation-settings:
+    "wdth" 112,
+    "wght" 620;
+}
+
+.sbSeg span {
+  padding: 5px 12px;
+  border-radius: 16px;
+  color: var(--a-soft);
+}
+
+.sbSeg [data-on] {
+  background: var(--a-acc);
+  color: #ffffff;
+}
+
+.sbEvent {
+  display: flex;
+  gap: 12px;
+  padding: 12px;
+  border: 1px solid rgb(19 26 51 / 0.1);
+  border-radius: 18px;
+  background: #ffffff;
+  --face: #ffffff;
+}
+
+.sbDate {
+  flex: none;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  width: 58px;
+  padding: 8px 0;
+  border-radius: 12px;
+  background: var(--a-acc);
+  color: #ffffff;
+  font-size: 11px;
+  line-height: 1.05;
+  font-variation-settings:
+    "wdth" 120,
+    "wght" 600;
+}
+
+.sbDate b {
+  font-size: 30px;
+  font-weight: 400;
+  font-variation-settings:
+    "wdth" 130,
+    "wght" 940,
+    "opsz" 36;
+}
+
+.sbText {
+  display: grid;
+  align-content: start;
+  gap: 4px;
+  min-width: 0;
+}
+
+.sbText > b {
+  font-size: 18px;
+  font-weight: 400;
+  line-height: 1.02;
+  font-variation-settings:
+    "wdth" 132,
+    "wght" 880,
+    "opsz" 36;
+}
+
+.sbText small,
+.sbText .going {
+  font-size: 11.5px;
+}
+
+.sbText small {
+  color: var(--a-soft);
+}
+
+.sbGo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 11.5px;
+  color: var(--a-soft);
+}
+
+.sbButton {
+  padding: 8px 16px;
+  border-radius: 20px;
+  background: var(--a-acc);
+  color: #ffffff;
+  font-size: 13px;
+  font-variation-settings:
+    "wdth" 120,
+    "wght" 760;
+}
+
+.sbLater {
+  padding: 10px 12px;
+  border-style: dashed;
+  background: transparent;
+}
+
+.sbLater .sbDate {
+  width: 46px;
+  padding: 5px 0;
+  background: var(--g-bg);
+  color: var(--a-acc);
+}
+
+.sbTabs {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 60px;
+  box-sizing: border-box;
+  display: flex;
+  justify-content: space-around;
+  padding: 11px 10px 0;
+  border-top: 1px solid rgb(19 26 51 / 0.08);
+  background: #fbfaf6;
+  color: rgb(19 26 51 / 0.42);
+}
+
+.sbTabs [data-on] {
+  color: var(--a-acc);
+}
+
+/* ---------------------------------------------- Pinhole: photos. White,
+   square, light and wide, with the photos to the edge. */
+
+.layer[data-app="pinhole"] {
+  --a-bg: #ffffff;
+  --a-ink: #111111;
+  --a-soft: rgb(17 17 17 / 0.55);
+  --a-acc: #7b5cff;
+  --g-bg: #ffffff;
+  --crop: 0;
+}
+
+.phHead {
+  justify-content: space-between;
+}
+
+.phWord {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 19px;
+  letter-spacing: 0.06em;
+  font-variation-settings:
+    "wdth" 125,
+    "wght" 250,
+    "opsz" 36;
+}
+
+.phWord .mark {
+  width: 24px;
+  height: 24px;
+}
+
+.phRule {
+  position: absolute;
+  top: 147px;
+  left: 0;
+  right: 0;
+  border-top: 1px solid rgb(17 17 17 / 0.12);
+}
+
+.phBody {
+  display: grid;
+  align-content: start;
+  gap: 12px;
+}
+
+.phTitle {
+  display: grid;
+  gap: 3px;
+  padding: 0 16px;
+}
+
+.phTitle b {
+  font-size: 22px;
+  font-weight: 400;
+  line-height: 1.05;
+  font-variation-settings:
+    "wdth" 112,
+    "wght" 290,
+    "opsz" 36;
+}
+
+.phTitle small {
+  font-size: 11.5px;
+  color: var(--a-soft);
+}
+
+.phGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 2px;
+}
+
+/* A latte from above, on a table. */
+.phGrid i {
+  position: relative;
+  display: block;
+  aspect-ratio: 1;
+  background:
+    radial-gradient(circle, #f6eddf 0 16%, #9a6a48 17% 29%, #f6f3ec 30% 36%, transparent 37%),
+    var(--t);
+}
+
+.phGrid [data-voted] {
+  box-shadow: inset 0 0 0 3px var(--a-acc);
+}
+
+.phCheck {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--a-acc);
+  color: #ffffff;
+}
+
+.phCheck .ico {
+  width: 12px;
+  height: 12px;
+  stroke-width: 3;
+}
+
+.phAdd {
+  position: absolute;
+  right: 18px;
+  bottom: 22px;
+  display: grid;
+  place-items: center;
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  background: var(--a-acc);
+  color: #ffffff;
+}
+
+/* ------------------------------------------------ Dogear: books. Cream
+   paper and brick red, set narrow, with a bookplate round the group. */
+
+.layer[data-app="dogear"] {
+  --a-bg: #f5efe3;
+  --a-ink: #2b2118;
+  --a-soft: rgb(43 33 24 / 0.6);
+  --a-acc: #b4442f;
+  --g-bg: #f5efe3;
+  --crop: 6px;
+}
+
+.dgWord {
+  font-size: 23px;
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: -0.01em;
+  font-variation-settings:
+    "wdth" 82,
+    "wght" 560,
+    "opsz" 72;
+}
+
+.dgHead .ico {
+  margin-left: auto;
+  color: var(--a-acc);
+}
+
+/* A bookplate: two rules round the group's row. */
+.dgPlate {
+  position: absolute;
+  top: 84px;
+  left: 10px;
+  right: 10px;
+  height: 62px;
+  border: 1px solid var(--a-acc);
+  outline: 1px solid var(--a-acc);
+  outline-offset: -5px;
+}
+
+.dgBody {
+  display: grid;
+  align-content: start;
+  gap: 12px;
+  padding: 0 16px;
+}
+
+.dgPick {
+  display: flex;
+  gap: 14px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid rgb(43 33 24 / 0.14);
+}
+
+.dgCover {
+  flex: none;
+  box-sizing: border-box;
+  display: flex;
+  align-items: flex-end;
+  width: 62px;
+  height: 92px;
+  padding: 7px 6px;
+  border-radius: 2px 4px 4px 2px;
+  box-shadow: inset 4px 0 rgb(0 0 0 / 0.16);
+  color: #f5efe3;
+  font-size: 9.5px;
+  line-height: 1.1;
+  font-variation-settings:
+    "wdth" 80,
+    "wght" 700;
+}
+
+.dgPick .dgCover {
+  width: 70px;
+  height: 104px;
+  font-size: 11px;
+}
+
+.dgText {
+  flex: 1;
+  display: grid;
+  align-content: start;
+  gap: 4px;
+  min-width: 0;
+}
+
+.dgText b {
+  font-size: 20px;
+  font-weight: 400;
+  line-height: 1.05;
+  font-variation-settings:
+    "wdth" 82,
+    "wght" 640,
+    "opsz" 72;
+}
+
+.dgText small {
+  font-size: 11.5px;
+  color: var(--a-soft);
+}
+
+.dgBar {
+  display: block;
+  height: 5px;
+  margin: 4px 0 1px;
+  border-radius: 3px;
+  background: rgb(43 33 24 / 0.12);
+}
+
+.dgBar i {
+  display: block;
+  width: 62%;
+  height: 100%;
+  border-radius: 3px;
+  background: var(--a-acc);
+}
+
+.dgShelfTitle {
+  font-size: 14px;
+  font-weight: 400;
+  font-variation-settings:
+    "wdth" 82,
+    "wght" 640;
+}
+
+.dgShelf {
+  display: flex;
+  justify-content: space-between;
+}
+
+.dgTabs {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 56px;
+  display: flex;
+  justify-content: space-around;
+  align-items: flex-start;
+  padding-top: 14px;
+  box-sizing: border-box;
+  border-top: 1px solid rgb(43 33 24 / 0.14);
+  font-size: 13px;
+  color: var(--a-soft);
+  font-variation-settings:
+    "wdth" 82,
+    "wght" 520;
+}
+
+.dgTabs [data-on] {
+  color: var(--a-acc);
+  box-shadow: inset 0 -2px var(--a-acc);
+  padding-bottom: 4px;
+}
+
+/* -------------------------------------------------- Natter: chat. Dark,
+   round and mustard. */
+
+.layer[data-app="natter"] {
+  --a-bg: #151a2c;
+  --a-ink: #eeebe3;
+  --a-soft: rgb(238 235 227 / 0.6);
+  --a-acc: #eeb111;
+  --g-bg: #151a2c;
+  --crop: 50%;
+}
+
+.ntWord {
+  font-size: 20px;
+  font-weight: 400;
+  line-height: 1;
+  font-variation-settings:
+    "wdth" 96,
+    "wght" 720,
+    "opsz" 36;
+}
+
+.ntHead .ico:last-child {
+  margin-left: auto;
+}
+
+.ntRule {
+  position: absolute;
+  top: 147px;
+  left: 0;
+  right: 0;
+  border-top: 1px solid rgb(238 235 227 / 0.1);
+}
+
+.ntBody {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 0 12px 14px;
+}
+
+.ntDay {
+  align-self: center;
+  padding: 2px 10px;
+  border-radius: 10px;
+  background: rgb(238 235 227 / 0.08);
+  font-size: 10.5px;
+  color: var(--a-soft);
+}
+
+.ntMessage {
+  display: flex;
+  align-items: flex-end;
+  gap: 7px;
+}
+
+.ntMessage > i {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  color: #121211;
+  font-size: 11px;
+  font-style: normal;
+  font-variation-settings:
+    "wdth" 100,
+    "wght" 760;
+}
+
+.ntMessage p {
+  max-width: 76%;
+  margin: 0;
+  padding: 7px 11px;
+  border-radius: 18px 18px 18px 5px;
+  background: #262c42;
+  font-size: 13px;
+  line-height: 1.25;
+}
+
+.ntWho {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-bottom: 2px;
+  font-size: 10.5px;
+  font-weight: 400;
+  color: var(--a-soft);
+  font-variation-settings:
+    "wdth" 100,
+    "wght" 700;
+}
+
+.ntMine {
+  justify-content: flex-end;
+}
+
+.ntMine p {
+  border-radius: 18px 18px 5px 18px;
+  background: var(--a-acc);
+  color: #121211;
+}
+
+.ntCompose {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 6px;
+  padding: 5px 5px 5px 14px;
+  border: 1px solid rgb(238 235 227 / 0.12);
+  border-radius: 22px;
+  background: #0f1424;
+  font-size: 12px;
+  color: var(--a-soft);
+}
+
+.ntSend {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--a-acc);
+  color: #121211;
+}
+
+.ntSend .ico {
+  width: 16px;
+  height: 16px;
+  stroke-width: 2.4;
+}
+
+/* ---------------------------------------------- Legwork: fitness. Orange
+   and black, with narrow, heavy numbers. */
+
+.layer[data-app="legwork"] {
+  --a-bg: #ff5b24;
+  --a-ink: #fff7f0;
+  --a-soft: rgb(255 247 240 / 0.8);
+  --a-acc: #14110f;
+  --g-bg: #ff5b24;
+  --crop: 30%;
+}
+
+.lwWord {
+  font-size: 26px;
+  font-weight: 400;
+  line-height: 1;
+  font-variation-settings:
+    "wdth" 30,
+    "wght" 1000,
+    "opsz" 36;
+}
+
+.lwHead .ico {
+  margin-left: auto;
+}
+
+.lwBody {
+  display: grid;
+  align-content: start;
+  gap: 10px;
+  padding: 0 14px;
+}
+
+.lwRun {
+  display: grid;
+  gap: 8px;
+  padding: 12px 14px 12px;
+  border-radius: 16px;
+  background: #14110f;
+  color: #fff7f0;
+}
+
+.lwRunHead {
+  display: grid;
+  gap: 2px;
+}
+
+.lwRunHead b {
+  font-size: 18px;
+  font-weight: 400;
+  line-height: 1;
+  font-variation-settings:
+    "wdth" 60,
+    "wght" 900,
+    "opsz" 36;
+}
+
+.lwRunHead small {
+  font-size: 11.5px;
+  color: rgb(255 247 240 / 0.7);
+}
+
+.lwMap {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.lwRoute {
+  fill: none;
+  stroke: #ff5b24;
+  stroke-width: 3.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.lwStart {
+  fill: #fff7f0;
+}
+
+.lwStats {
+  display: flex;
+  gap: 16px;
+  align-items: baseline;
+  font-size: 11.5px;
+  color: rgb(255 247 240 / 0.75);
+}
+
+.lwStats b {
+  font-size: 24px;
+  font-weight: 400;
+  color: #fff7f0;
+  font-variation-settings:
+    "wdth" 40,
+    "wght" 1000,
+    "opsz" 36;
+}
+
+.lwBoardTitle {
+  margin-top: 2px;
+  font-size: 15px;
+  font-weight: 400;
+  font-variation-settings:
+    "wdth" 60,
+    "wght" 900;
+}
+
+.lwBoard {
+  display: grid;
+  gap: 7px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lwBoard li {
+  display: grid;
+  grid-template-columns: 22px 44px minmax(0, 1fr) 34px;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+}
+
+.lwBoard i {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  color: #121211;
+  font-size: 10px;
+  font-style: normal;
+  font-variation-settings:
+    "wdth" 100,
+    "wght" 760;
+}
+
+.lwBar {
+  display: block;
+  height: 8px;
+  border-radius: 4px;
+  background: rgb(20 17 15 / 0.18);
+}
+
+.lwBar span {
+  display: block;
+  height: 100%;
+  border-radius: 4px;
+  background: #fff7f0;
+}
+
+.lwBoard b {
+  font-size: 17px;
+  font-weight: 400;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  font-variation-settings:
+    "wdth" 40,
+    "wght" 1000;
+}
+
+.lwGo {
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: 18px;
+  display: grid;
+  place-items: center;
+  height: 46px;
+  border-radius: 24px;
+  background: #14110f;
+  color: #fff7f0;
+  font-size: 15px;
+  font-variation-settings:
+    "wdth" 70,
+    "wght" 900;
+}
+
+/* --------------------------------------------- set after the rest, so
+   they win over the plainer rules for the same elements above. */
+
+/* A mark beside the phone, filling its tile. */
+.tile .mark {
+  width: 100%;
+  height: 100%;
+}
+
+/* Showbill's later event, smaller than the next one. */
+.sbLater .sbDate b {
+  font-size: 20px;
+}
+
+.sbLater .sbText > b {
+  font-size: 14px;
+}
+
+/* ---------------------------------------------------- the row of apps */
+
+/* Each app's name over a bar that fills while it's up, as Liftoff's
+   sections do. */
+.switch {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  column-gap: 10px;
+  align-items: start;
+  margin: -8px 0 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.pick {
+  appearance: none;
+  display: grid;
+  align-content: start;
+  min-height: 44px;
+  margin: 0;
+  padding: 0 0 6px;
+  border: 0;
+  background: none;
+  color: var(--ink-soft);
+  font: inherit;
+  font-size: clamp(14px, 1.1vw, 17px);
+  line-height: 1.2;
+  text-align: left;
+  cursor: pointer;
+  font-variation-settings:
+    "wdth" 100,
+    "wght" 480;
+}
+
+.pick[aria-pressed="true"] {
+  color: var(--ink);
+}
+
+.pick[aria-pressed="true"] .pickName {
+  font-variation-settings:
+    "wdth" 100,
+    "wght" 680;
+}
+
+.pick small {
+  font-size: 0.85em;
+  color: var(--ink-soft);
+}
+
+.track {
+  display: block;
+  height: 3px;
+  margin-bottom: 10px;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--ink) 14%, transparent);
+}
+
+.fill {
+  display: block;
+  height: 100%;
+  background: var(--signal-deep);
+  transform-origin: left;
+  transform: scaleX(0);
+}
+
+.pick[aria-pressed="true"] .fill {
+  transform: scaleX(1);
+}
+
+.fill[data-run] {
+  animation: fill linear forwards;
+}
+
+.fill[data-run="held"] {
+  animation-play-state: paused;
+}
+
+@keyframes fill {
+  from {
+    transform: scaleX(0);
+  }
+
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@media (hover: hover) {
+  .pick:hover {
+    color: var(--ink);
+  }
+}
+
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ----------------------------------------------------------------- smaller */
+
+@media (max-width: 960px) {
+  .h2,
+  .lede {
+    grid-column: 1 / -1;
+  }
+}
+
+/* A phone: the phone alone, a little smaller, and the two labels side by side
+   under it, without their lines. */
+@media (max-width: 720px) {
+  .picture {
+    --k: 0.9;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 20px;
+    row-gap: 22px;
+  }
+
+  .phone {
+    grid-column: 1 / -1;
+    justify-self: center;
+  }
+
+  .label {
+    grid-row: 2;
+    margin-top: 0;
+  }
+
+  .forApp {
+    grid-column: 1;
+    justify-self: start;
+    justify-items: start;
+    text-align: left;
+  }
+
+  .forGroup {
+    grid-column: 2;
+  }
+
+  .lead {
+    display: none;
+  }
+
+  .switch {
+    column-gap: 6px;
+  }
+
+  .pick {
+    font-size: 13.5px;
+  }
+}
+
+@media (max-width: 380px) {
+  .picture {
+    --k: 0.8;
+  }
+}
+
+/* Without scripts the first app stands alone, with nothing to pick. */
+@media (scripting: none) {
+  .switch {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .layer,
+  .move,
+  .wipe {
+    transition: none;
+  }
+
+  .picture .appNow {
+    animation: none;
+  }
+}
+
+/* On paper the field and the apps' colors don't print, so the picture and
+   the row under it are for the screen. */
+@media print {
+  .picture,
+  .switch {
+    display: none;
+  }
+}

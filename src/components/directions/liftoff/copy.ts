@@ -127,41 +127,6 @@ export const MOVE = {
 };
 export const MOVE_LINE = MOVE.lines.map((line) => `${line}.`).join(" ");
 
-// Under the doors, before the projects: the same group in one app after
-// another, while its cloud stays put over them (Every.tsx). The apps are made
-// up, each on its own .example domain, and so is everything in them. `says`
-// is what each one shows, read out for anyone who can't see it.
-export const EVERY = {
-  title: "Same group, every app.",
-  lede: "The group is its own account on the network, so any app that supports the standard can show it. Each app draws it its own way. The members, their roles and the rules come along, and nobody has to join again.",
-  apps: [
-    {
-      key: "books",
-      label: "Reading app",
-      at: "books.example",
-      says: "In a reading app: the club's book for Thursday, and 131 of its 214 members have finished it.",
-    },
-    {
-      key: "calendar",
-      label: "Calendar",
-      at: "calendar.example",
-      says: "In a calendar: book night on Thursday at 7 pm, hosted by the club, with 23 going.",
-    },
-    {
-      key: "chat",
-      label: "Chat",
-      at: "chat.example",
-      says: "In a chat app: the club's 214 members talking about Thursday.",
-    },
-    {
-      key: "photos",
-      label: "Photos",
-      at: "photos.example",
-      says: "In a photos app: the club's summer picnic, 38 photos.",
-    },
-  ],
-} as const;
-
 // Under "No more starting over.": what each of the four things the group's
 // account holds is, for the card that opens when one of them is picked on
 // the book club's cloud (Parts.tsx). Keyed by the names on the cloud

@@ -1,0 +1,236 @@
+"use client";
+
+import { useCallback, useEffect, useRef, useState } from "react";
+import { Cloud } from "@/components/cloud/Cloud";
+import type { Audience } from "@/content/audiences";
+import { DEMO_APPS } from "@/content/demo-apps";
+import { Faces, MARKS, SCREENS, TILES } from "./apps";
+import s from "./everyapp.module.css";
+
+// "Same group, every app." on the organizers page, after the story: a phone
+// on the field, with one made-up app after another wiping across its screen
+// behind a line of the signal mustard (apps.tsx draws them). Each app has its
+// own name, mark, colors and way of laying things out. The group's row, its
+// picture, name and regulars, is drawn in the same place in every one, so as
+// the line passes it changes color and doesn't move. The rest of the app
+// slides a little as the next one comes over it.
+//
+// Beside the phone, on a wide screen, one label points at the group's row,
+// which stays, and one at the app, and says which app it is. On a phone both
+// go under it.
+//
+// It plays on its own while most of it is on screen, an app every few
+// seconds, round and round, with a bar under each app's name that fills as it
+// plays. Picking an app puts it up and it goes on from there. With reduced
+// motion it doesn't play by itself and nothing slides. Without scripts the
+// first app stands alone.
+//
+// The apps and everything in them are made up (src/content/demo-apps.ts), and
+// the words here are a draft for Dame to rewrite.
+
+// How long each app stays up while it plays, and how long the wipe takes, in
+// ms. everyapp.module.css has the same wipe.
+const DWELL = 3800;
+const WIPE = 950;
+
+type Step = "enter" | "in";
+
+export function EveryApp({
+  apps,
+  group,
+  cloud,
+}: {
+  apps: NonNullable<Audience["apps"]>;
+  group: Audience["group"];
+  cloud: Audience["cloud"];
+}) {
+  const atRef = useRef(0);
+  const reducedRef = useRef(false);
+  const pictureRef = useRef<HTMLDivElement>(null);
+
+  const [at, setAt] = useState(0);
+  // The app wiping in over the last one, and where the wipe is: set at the
+  // right edge, then running to the left.
+  const [wipe, setWipe] = useState<{ from: number; step: Step } | null>(null);
+  // The run of the bar under the app that's up, so it starts again each time.
+  const [run, setRun] = useState(0);
+  const [seen, setSeen] = useState(false);
+  const [reduced, setReduced] = useState(false);
+  const [live, setLive] = useState(false);
+
+  const moving = live && !reduced;
+
+  const show = useCallback((i: number) => {
+    const n = DEMO_APPS.length;
+    const next = ((i % n) + n) % n;
+    if (next === atRef.current) return;
+    const from = atRef.current;
+    atRef.current = next;
+    setAt(next);
+    setRun((r) => r + 1);
+    setWipe(reducedRef.current ? null : { from, step: "enter" });
+  }, []);
+
+  // Set up once: whether it moves, and whether it's in view.
+  useEffect(() => {
+    const picture = pictureRef.current;
+    if (!picture) return;
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    reducedRef.current = still;
+    setReduced(still);
+    setLive(true);
+    // It plays only while most of it is on screen and the page is showing.
+    // Given more than one change at a time, the last is the latest.
+    let inView = false;
+    const update = () => setSeen(inView && document.visibilityState === "visible");
+    const io = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[entries.length - 1];
+        inView = entry.intersectionRatio >= 0.5;
+        update();
+      },
+      { threshold: [0, 0.5] },
+    );
+    io.observe(picture);
+    document.addEventListener("visibilitychange", update);
+    return () => {
+      io.disconnect();
+      document.removeEventListener("visibilitychange", update);
+    };
+  }, []);
+
+  // The wipe: the new app is laid over the last one, cut off at the right
+  // edge. Once that's been drawn the cut runs to the left; once it's there,
+  // the last app goes.
+  useEffect(() => {
+    if (!wipe) return;
+    if (wipe.step === "enter") {
+      let second = 0;
+      const first = requestAnimationFrame(() => {
+        second = requestAnimationFrame(() =>
+          setWipe((w) => (w ? { from: w.from, step: "in" } : w)),
+        );
+      });
+      return () => {
+        cancelAnimationFrame(first);
+        cancelAnimationFrame(second);
+      };
+    }
+    const t = window.setTimeout(() => setWipe(null), WIPE + 50);
+    return () => window.clearTimeout(t);
+  }, [wipe]);
+
+  const stateOf = (i: number) => {
+    if (i === at) return wipe ? wipe.step : "here";
+    if (wipe && i === wipe.from) return "out";
+    return "off";
+  };
+
+  const app = DEMO_APPS[at];
+  const tile = TILES[app.key];
+
+  return (
+    <section className={s.every} aria-labelledby="every-app" data-live={live || undefined}>
+      <h2 id="every-app" className={s.h2}>
+        {apps.title}
+      </h2>
+      <p className={s.lede}>{apps.lede}</p>
+
+      <div
+        ref={pictureRef}
+        className={s.picture}
+        role="img"
+        aria-label={`A phone. One app after another wipes across its screen: ${DEMO_APPS.map((a) => `${a.name}, ${a.kind.toLowerCase()}`).join("; ")}. At the top of each, ${group.name}'s picture, name and ${group.detail} stay in the same place.`}
+        data-moving={moving || undefined}
+      >
+        <div className={`${s.label} ${s.forApp}`}>
+          <i className={s.lead} />
+          <b>The app</b>
+          <span key={at} className={s.appNow}>
+            <span className={s.tile} style={tile ? { background: tile, padding: 4 } : undefined}>
+              {MARKS[app.key]}
+            </span>
+            <span>
+              <b>{app.name}</b>
+              <small>{app.kind}</small>
+            </span>
+          </span>
+        </div>
+
+        <div className={s.phone}>
+          <div className={s.screen}>
+            {DEMO_APPS.map((a, i) => {
+              const Screen = SCREENS[a.key];
+              return (
+                <div key={a.key} className={s.layer} data-app={a.key} data-s={stateOf(i)}>
+                  <div className={s.move}>
+                    <Screen people={group.people} />
+                  </div>
+                  <div className={s.group}>
+                    <span className={s.av}>
+                      <Cloud
+                        members={cloud.members}
+                        seed={cloud.seed}
+                        on="field"
+                        id={`every-app-${a.key}`}
+                        className={s.avCloud}
+                      />
+                    </span>
+                    <span className={s.groupText}>
+                      <b>{group.name}</b>
+                      <span>
+                        <Faces people={group.people} />
+                        {group.detail}
+                      </span>
+                    </span>
+                  </div>
+                </div>
+              );
+            })}
+            <i className={s.wipe} data-step={wipe?.step} />
+          </div>
+        </div>
+
+        <div className={`${s.label} ${s.forGroup}`}>
+          <i className={s.lead} />
+          <b>The group</b>
+          <span>{apps.stays}</span>
+        </div>
+      </div>
+
+      <fieldset className={s.switch}>
+        <legend className={s.sr}>Apps</legend>
+        {DEMO_APPS.map((a, i) => {
+          const up = i === at;
+          return (
+            <button
+              key={a.key}
+              type="button"
+              className={s.pick}
+              aria-pressed={up}
+              onClick={() => show(i)}
+            >
+              <span className={s.track} aria-hidden="true">
+                <span
+                  key={up ? run : undefined}
+                  className={s.fill}
+                  data-run={up && moving ? (seen ? "on" : "held") : undefined}
+                  style={{ animationDuration: `${DWELL}ms` }}
+                  onAnimationEnd={up ? () => show(i + 1) : undefined}
+                />
+              </span>
+              <span className={s.pickName}>{a.name}</span>
+              <small>{a.short}</small>
+            </button>
+          );
+        })}
+      </fieldset>
+
+      {/* Says which app is up when it doesn't play by itself, so it isn't
+          heard every few seconds. */}
+      <p className={s.sr} aria-live="polite">
+        {moving ? "" : app.says}
+      </p>
+    </section>
+  );
+}
