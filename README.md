@@ -232,7 +232,8 @@ first, and a return visit starts the clock just after the burst.
 
 In the parts after that Overdue Book Club carries on alone, coming down into its place as each
 one comes into view: held still
-under "No more starting over.", with a note on each thing its account holds pointing at the
+under "No more starting over.", on the field so it doesn't run on from the paper of the part
+before it, with a note on each thing its account holds pointing at the
 sheet that stands for it, and a dashed line round the cloud for its rules. There it hovers
 slowly in place while the names of the notes stay put, and the dashed line creeps round it.
 Each name is a button: pointing at a name or at the part of the cloud it names picks that part

@@ -304,7 +304,10 @@ main.root {
 /* --------------------------------- part three: no more starting over */
 
 /* A wave of weight, as in Breakout: every letter starts as a hairline sketch
-   and fills to black as the wave passes. Under it, the group that lasts. */
+   and fills in as the wave passes. Under it, the group that lasts. It stands
+   on the field, as moving day does, so it doesn't run on from the paper of
+   the part before it (Itself.tsx): the type is paper, and the cloud is drawn
+   as on a color (clouds.ts). */
 .lasting {
   --w: 1;
   --note: 1;
@@ -312,7 +315,8 @@ main.root {
   grid-template-rows: auto minmax(0, 1fr);
   row-gap: clamp(14px, 3cqh, 30px);
   padding: calc(var(--head) + 52px) var(--m) var(--deck);
-  background: var(--paper);
+  background: var(--field);
+  color: var(--on-color);
 }
 
 .lastingType {
@@ -342,7 +346,7 @@ main.root {
   font-variation-settings:
     "wdth" 100,
     "wght" calc(100 + 900 * var(--t));
-  color: color-mix(in oklab, var(--ink) calc(32% + 68% * var(--t)), transparent);
+  color: color-mix(in oklab, var(--on-color) calc(32% + 68% * var(--t)), transparent);
   transform: translateY(calc(sin(var(--t) * 3.1416) * -0.05em));
 }
 
@@ -401,7 +405,7 @@ main.root {
   border: 0;
   border-radius: 0;
   background: none;
-  color: var(--ink);
+  color: inherit;
   font: inherit;
   font-size: calc(var(--fs) * 1px);
   line-height: 1;
@@ -419,11 +423,13 @@ main.root {
   pointer-events: auto;
 }
 
+/* The mustard on the field, as where the group lands on moving day; on the
+   card's paper it's the deeper one (.cardTitle .keyMark). */
 .keyMark {
   flex: none;
   width: 8px;
   height: 8px;
-  background: var(--signal-deep);
+  background: var(--signal);
   scale: calc(1 + 0.4 * var(--lit, 0));
 }
 
@@ -497,6 +503,7 @@ main.root {
 .cardTitle .keyMark {
   width: 10px;
   height: 10px;
+  background: var(--signal-deep);
 }
 
 .cardClose {
