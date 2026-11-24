@@ -47,10 +47,10 @@ function Lines({ lines }: { lines: Line[] }) {
   );
 }
 
-// The ways on start with the docs. The lexicons are part of the docs, and are
-// reached through them. With `prompt` (Liftoff's), the next row copies the
-// agent quick start (src/content/prompts.ts) for someone to paste into their
-// AI app. With `projects` (Liftoff's too), the last goes to the projects,
+// The ways on. With `prompt` (Liftoff's), the first row copies the agent quick
+// start (src/content/prompts.ts) for someone to paste into their AI app. Then
+// the docs; the lexicons are part of the docs, and are reached through them.
+// With `projects` (Liftoff's too), the last goes to the projects,
 // with a stamp-sized picture for each place the landing page has for them. With `top`
 // (Liftoff's as well), that's the way back to the top, in place of the foot's
 // link.
@@ -95,15 +95,6 @@ export function Ending({
       </h2>
 
       <ul className={s.links}>
-        <li>
-          <Link href="/docs/">
-            <span className={s.label}>Read the docs</span>
-            <span className={s.where}>The spec, how to build with it and every lexicon</span>
-            <span className={s.arrow} aria-hidden="true">
-              →
-            </span>
-          </Link>
-        </li>
         {prompt ? (
           <li>
             <CopyPrompt
@@ -127,6 +118,15 @@ export function Ending({
             </CopyPrompt>
           </li>
         ) : null}
+        <li>
+          <Link href="/docs/">
+            <span className={s.label}>Read the docs</span>
+            <span className={s.where}>The spec, how to build with it and every lexicon</span>
+            <span className={s.arrow} aria-hidden="true">
+              →
+            </span>
+          </Link>
+        </li>
         {projects && (
           <li>
             <Link href="/projects/">
