@@ -1,13 +1,15 @@
-# Working on the Atmospheric Groups site
+# Working on the Atmosphere Groups site
 
-The site for Atmospheric Groups, a proposed standard for groups on atproto, at
-atmosphericgroups.org. It was called Open Social, at opensocial.group, until 2026-11-17.
+The site for Atmosphere Groups, a proposed standard for groups on atproto, at
+atmosphericgroups.org. It was called Open Social, at opensocial.group, until 2026-11-17,
+and Atmospheric Groups until 2026-11-24; the domain and the lexicon prefix still carry that
+name.
 Dame (dame-is) owns it and sets the design, layout and content. The README covers the
 stack and commands.
 
 ## What the site is
 
-The home of the Atmospheric Groups standard, at the base domain of its lexicons, modeled on
+The home of the Atmosphere Groups standard, at the base domain of its lexicons, modeled on
 standard.site. It documents the standard. It isn't an app or a host, so any one host,
 including the reference host at opensocial.fyi, shows up as one implementation among
 others, not as the standard. Three parts: the standard (spec, lexicons, how to build),

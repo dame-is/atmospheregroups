@@ -30,7 +30,7 @@ export const WORLD: Record<WorldId, { name: string; kind: string }> = {
   daybreak: { name: "Daybreak", kind: "events" },
   matinee: { name: "Matinee", kind: "films" },
   albedo: { name: "Albedo", kind: "photos" },
-  open: { name: "Atmospheric Groups", kind: "the standard" },
+  open: { name: "Atmosphere Groups", kind: "the standard" },
 };
 
 export interface Host {

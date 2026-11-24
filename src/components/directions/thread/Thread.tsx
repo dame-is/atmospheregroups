@@ -403,7 +403,7 @@ export function Thread() {
     >
       {/* The page's heading, for screen readers: the header and the chat
           already show the group, so there's no title card in the chat. */}
-      <h1 className={s.vh}>Atmospheric Groups, a proposed standard for groups on atproto</h1>
+      <h1 className={s.vh}>Atmosphere Groups, a proposed standard for groups on atproto</h1>
       <p id="th-react-hint" className={s.vh}>
         Press to react with a heart.
       </p>

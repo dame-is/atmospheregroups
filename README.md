@@ -1,13 +1,14 @@
-# Atmospheric Groups site
+# Atmosphere Groups site
 
-The site for Atmospheric Groups, a proposed standard for groups on atproto. It will live at
+The site for Atmosphere Groups, a proposed standard for groups on atproto. It will live at
 [atmosphericgroups.org](https://atmosphericgroups.org). It was called Open Social, at
-opensocial.group, until 2026-11-17. The name, the domain and the prefix the lexicons are
+opensocial.group, until 2026-11-17, and Atmospheric Groups until 2026-11-24; the domain and
+the lexicon prefix still carry that name. The name, the domain and the prefix the lexicons are
 shown under are each set once, in `src/lib/site.ts`, since none of them is final.
 
 ## What the site is for
 
-atmosphericgroups.org is the home of the Atmospheric Groups standard, at the base domain of its
+atmosphericgroups.org is the home of the Atmosphere Groups standard, at the base domain of its
 lexicons. The idea comes from Bryan Newbold's
 [proposal on the atmosphere community forum](https://discourse.atmosphere.community/t/website-for-opensocial-group/1308)
 (2026-10-02), with [standard.site](https://standard.site) as the model: docs and
@@ -281,7 +282,7 @@ comes on, and all three as the cloud lands. A cloud is drawn by what's behind it
 paper, its group's color on the opening's sky, and paper on the sky and the field of the
 later parts. The controls in the opening go from ink to paper as the sky and the field open
 out under them. The last part is the two doors, under their title on a band of ink, "Add
-Atmospheric Groups to your app.": the agent quick start on the sky and Read the docs on the
+Atmosphere Groups to your app.": the agent quick start on the sky and Read the docs on the
 field. They're Breakout's doors with other words in them, in `WAYS` in `liftoff/copy.ts`.
 The quick start's door is a button that copies the prompt, and turns signal mustard for as
 long as it says it has; the docs' goes to the docs. Both words are set at the old doors'

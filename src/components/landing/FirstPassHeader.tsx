@@ -30,7 +30,7 @@ export function FirstPassHeader() {
 
   return (
     <header className={s.header} data-scrolled={scrolled || undefined}>
-      <Link href="/" className={s.home} aria-label="Atmospheric Groups, home">
+      <Link href="/" className={s.home} aria-label="Atmosphere Groups, home">
         <Logo />
       </Link>
 

@@ -29,7 +29,7 @@ function LinkCard() {
       <SkyArt className={c.linkArt} />
       <span className={c.linkBody}>
         <span className={c.domain}>atmosphericgroups.org</span>
-        <span className={c.title}>Atmospheric Groups</span>
+        <span className={c.title}>Atmosphere Groups</span>
         <span className={c.desc}>
           A proposed standard that gives a group its own account on the open network, with its
           members and roles. Any app can work with the group.

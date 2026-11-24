@@ -159,13 +159,13 @@ export function Owned() {
       id="dl-owned"
       tone="sky"
       title="Groups that are owned and managed by their people, not by their platform."
-      lede="On a platform there is always one more name on the list, above the people who run the group. With Atmospheric Groups the list is the group's own. Change a role or how people join, and watch the apps follow."
+      lede="On a platform there is always one more name on the list, above the people who run the group. With Atmosphere Groups the list is the group's own. Change a role or how people join, and watch the apps follow."
     >
       <div className={o.stage}>
         <CorpList />
 
         <div className={o.open}>
-          <p className={o.where}>On Atmospheric Groups</p>
+          <p className={o.where}>On Atmosphere Groups</p>
           <ul className={o.list}>
             {PEOPLE.map((p) => (
               <li key={p.id}>

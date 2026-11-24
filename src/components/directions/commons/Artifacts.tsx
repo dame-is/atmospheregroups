@@ -31,7 +31,7 @@ export function Poster() {
       </div>
       <div className={a.posterFoot}>
         <p>
-          With Atmospheric Groups, a group has its own account and its own home on the open network.
+          With Atmosphere Groups, a group has its own account and its own home on the open network.
           Its members and roles come along to any app.
         </p>
         <Link href="/docs/" className={a.posterLink} draggable={false}>
@@ -163,7 +163,7 @@ export function SpecSheet() {
     <article className={a.spec}>
       <Pin color="blue" style={{ left: "12%" }} />
       <Pin color="blue" style={{ left: "88%" }} />
-      <h2 className={a.specTitle}>Atmospheric Groups</h2>
+      <h2 className={a.specTitle}>Atmosphere Groups</h2>
       <p className={a.specLede}>A proposed open standard for groups on atproto.</p>
       <dl className={a.specTable}>
         <div>

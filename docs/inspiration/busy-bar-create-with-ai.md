@@ -71,5 +71,5 @@ About 160 lines, addressed to the agent. It has:
 
 ## What it leaves open for us
 
-The questions it raises for Atmospheric Groups are in
+The questions it raises for Atmosphere Groups are in
 [building-with-agents.md](../building-with-agents.md), to answer when we build that path.

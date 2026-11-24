@@ -10,7 +10,7 @@ import { allLexicons, isExtension, type Lexicon, STANDARD_PREFIX } from "@/lib/l
 export const metadata: Metadata = {
   title: "Lexicons",
   description:
-    "Every schema behind Atmospheric Groups, one page each, generated from the published lexicons.",
+    "Every schema behind Atmosphere Groups, one page each, generated from the published lexicons.",
 };
 
 // The reference sits in the docs' frame, as their last section.

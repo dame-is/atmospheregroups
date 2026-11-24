@@ -48,7 +48,7 @@ the right first project, and whether it needs a page of its own, is still open.
 ### What does the agent start from?
 
 BUSY points the agent at a scaffolding tool (`busy-tools`) and a fixed list of device APIs.
-As far as this repo knows, Atmospheric Groups has no starter project or CLI yet. Either one gets
+As far as this repo knows, Atmosphere Groups has no starter project or CLI yet. Either one gets
 made, or the instructions pick existing atproto libraries and say how to use them.
 
 For now the prompts start the agent from the docs: `/llms.txt` (the docs) or `/llms-full.txt`

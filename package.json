@@ -1,6 +1,6 @@
 {
   "name": "atmosphericgroups-site",
-  "description": "The site for Atmospheric Groups, a proposed standard for groups on atproto.",
+  "description": "The site for Atmosphere Groups, a proposed standard for groups on atproto.",
   "private": true,
   "type": "module",
   "packageManager": "pnpm@10.28.0",

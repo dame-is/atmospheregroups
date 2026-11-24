@@ -26,7 +26,7 @@ interface Line {
 }
 
 const LINES: Line[] = [
-  { text: "Atmospheric", em: 8.6, descends: true },
+  { text: "Atmosphere", em: 8.25, descends: true },
   { text: "Groups", em: 4.92, descends: true },
 ];
 
