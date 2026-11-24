@@ -9,16 +9,14 @@ import { site } from "@/lib/site";
 import s from "./head.module.css";
 import { Mark } from "./Mark";
 import { Menu } from "./Menu";
-import { MotionSwitch, MotionToggle } from "./MotionToggle";
 import { ThemeSwitch, ThemeToggle } from "./ThemeToggle";
 
 // The running head, as on the landing page: a strip of paper over the top of
 // every page, ruled off underneath like a printed manual's. The name has the
 // site's tagline beside it, or under it on a phone. The section you're in is
-// marked by a piece of the rule in signal mustard. At the end are two
-// switches, for moving or still (MotionToggle.tsx) and for day or night. On a
-// phone the links fold into a menu, with both switches and a button that
-// copies the agent quick start (`prompt`, from src/content/prompts.ts). The menu unrolls
+// marked by a piece of the rule in signal mustard. On a phone the links fold
+// into a menu, with the day and night switch and a button that copies the
+// agent quick start (`prompt`, from src/content/prompts.ts). The menu unrolls
 // from the head's rule and rolls back up into it (Menu.tsx). On a wide
 // screen, after the links, Get started opens the landing page at its two
 // doors (GET_STARTED in src/lib/nav.ts).
@@ -63,7 +61,6 @@ export function Head({ prompt }: { prompt: string }) {
       </Link>
 
       <div className={s.end}>
-        <MotionToggle />
         <ThemeToggle />
         <Menu className={s.menu}>
           <summary>
@@ -83,7 +80,6 @@ export function Head({ prompt }: { prompt: string }) {
             </nav>
             <MenuQuickStart prompt={prompt} className={s.ai} />
             <ThemeSwitch className={s.switch} />
-            <MotionSwitch className={`${s.switch} ${s.motion}`} />
           </div>
         </Menu>
       </div>

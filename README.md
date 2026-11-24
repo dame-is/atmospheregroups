@@ -111,9 +111,8 @@ organizers' "Same group, every app." and the app makers' opening. Behind it:
   standards working group's category on the atmosphere community forum. The foot links
   there too. After them, on a wide screen, is Get started, the one button in the head in
   signal mustard. On the landing page it scrolls down to the two doors; from any other page
-  it opens the landing page there (`GET_STARTED` in `src/lib/nav.ts`). At its end are two
-  switches, moving or still and day or night (under How it's put together). On a phone the menu
-  has the agent quick start instead, and the two switches under it.
+  it opens the landing page there (`GET_STARTED` in `src/lib/nav.ts`). On a phone the menu
+  has the agent quick start instead.
 - **The projects directory** (`/projects/`). The projects listed are placeholders until the
   team picks them. The same list shows in three other places: a few of them on the landing
   page under the doors, each a picture standing on the horizon, with a third way on in the
@@ -460,8 +459,7 @@ src/app/                    routes
   directions/               the landing page directions, kept for reference
   not-found.tsx, robots.ts, sitemap.ts
 src/components/
-  site/                     running head, foot, mark, the day and night and the motion
-                            switches, the frame pages sit in
+  site/                     running head, foot, mark, theme toggle, the frame pages sit in
   prompt/                   the agent quick start: the button that copies a prompt, and a
                             prompt shown in full for the quick start page
   docs/                     the docs' frame: contents, on this page, notes, prose styles
@@ -523,17 +521,15 @@ Off the landing page the site moves in a few small ways, each taken from the lan
 story. All of them, and the landing page, stand still when the reader has asked for less
 motion, and none needs a server.
 
-A reader can ask in two ways: with their browser's or their system's setting
-(`prefers-reduced-motion`), or with the switch beside day and night in the running head (in the
-menu, on a phone or a narrow window). The switch starts at the browser's setting and goes
-either way from there; a choice that differs from the browser's is kept in `localStorage`.
-A script in `<head>` marks `<html>` with `data-motion`, `reduce` or `full`, before the first
-paint, and the styles and scripts go by the mark rather than the media query, so the switch
-reaches all of them (`src/lib/motion.ts`). Changed while a page is open, the landing page
-sets its pictures up again, still or moving, at the part they were on. Without scripts
-there's no switch and no mark, and `globals.css` falls back on the browser's setting, holding
-every animation and transition still. The directions and the first pass, kept for
-reference, go by the browser's setting alone.
+A reader asks with their browser's or their system's setting (`prefers-reduced-motion`).
+There's no switch for it on the site for now; for a while there was one beside day and night.
+A script in `<head>` marks `<html>` with `data-motion`, `reduce` or `full`, from that setting
+before the first paint, and the styles and scripts go by the mark rather than the media
+query, so one place decides and a switch could come back without touching them
+(`src/lib/motion.ts`). If the setting changes while a page is open, the landing page sets its
+pictures up again, still or moving, at the part they were on. Without scripts there's no
+mark, and `globals.css` falls back on the media query, holding every animation and transition
+still. The directions and the first pass, kept for reference, go by the media query alone.
 
 - **The mark** (`src/components/site/mark.module.css`): the cloud's three sheets rise into
   place one after another as a page arrives, and lift apart a little when you point at the

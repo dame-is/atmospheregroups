@@ -57,9 +57,9 @@ import { hasSeen, markSeen } from "./seen";
 // reduced motion it opens on the second part, the group already out of the
 // box, as it does for a reader who has seen the box burst, and nothing
 // moves: Rewind and Next step between the two still pictures. Asked for
-// while the page is open, from the switch in the head (src/lib/motion.ts),
-// it goes to the second part the same way. Motion asked for again leaves it
-// at the part it was on.
+// while the page is open, by a change in the browser's setting
+// (src/lib/motion.ts), it goes to the second part the same way. Motion
+// allowed again leaves it at the part it was on.
 //
 // Most of its wording is borrowed. The two parts of the opening say what
 // Orbit's first two chapters say, and the statements and the doors are

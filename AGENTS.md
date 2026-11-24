@@ -41,8 +41,8 @@ https://discourse.atmosphere.community/t/website-for-opensocial-group/1308
   No all-caps labels, no small eyebrow labels over headings, and no second monospace face
   for numbers and notes. Monospace is for code only, as in the docs and the lexicon
   reference.
-- **Less motion.** A reader can ask for it with their browser's setting or with the switch in
-  the running head, and `<html>` carries the result as `data-motion` (`src/lib/motion.ts`).
+- **Less motion.** A reader asks for it with their browser's setting, and `<html>` carries it
+  as `data-motion` (`src/lib/motion.ts`). There's no switch for it on the site for now.
   Write motion against that mark, not the `prefers-reduced-motion` media query:
   `:where(:root[data-motion="reduce"])` for what changes when still, and
   `:where(:root:not([data-motion="reduce"]))` for motion that only plays otherwise. In scripts

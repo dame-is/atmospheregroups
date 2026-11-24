@@ -80,9 +80,8 @@ html {
 }
 
 /* Less motion. The script in <head> marks <html> with data-motion, "reduce"
-   or "full", from the reader's choice on the site or else their browser's
-   setting, and the styles go by the mark (src/lib/motion.ts). Still, the
-   page jumps instead of gliding. */
+   or "full", from the reader's browser's setting, and the styles go by the
+   mark (src/lib/motion.ts). Still, the page jumps instead of gliding. */
 html:where([data-motion="reduce"]) {
   scroll-behavior: auto;
 }

@@ -168,8 +168,7 @@
   margin-right: -13px;
 }
 
-.theme :global(.theme-toggle),
-.theme :global(.motion-toggle) {
+.theme :global(.theme-toggle) {
   display: inline-grid;
   place-items: center;
   width: 44px;
@@ -182,8 +181,7 @@
 }
 
 @media (hover: hover) {
-  .theme :global(.theme-toggle):hover,
-  .theme :global(.motion-toggle):hover {
+  .theme :global(.theme-toggle):hover {
     color: var(--signal-deep, var(--signal));
   }
 }
@@ -450,12 +448,6 @@
 
 .root .switch {
   --n: 6;
-}
-
-/* Moving and still, just under day and night. */
-.root .motion {
-  --n: 7;
-  margin-top: 12px;
 }
 
 /* None of it while still (src/lib/motion.ts). */

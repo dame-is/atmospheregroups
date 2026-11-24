@@ -68,7 +68,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         {/* biome-ignore lint/security/noDangerouslySetInnerHtml: a fixed script with no user input */}
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
         {/* Moving or still, before the first paint too, from the reader's
-            choice or their browser's setting (src/lib/motion.ts). */}
+            browser's setting (src/lib/motion.ts). */}
         {/* biome-ignore lint/security/noDangerouslySetInnerHtml: a fixed script with no user input */}
         <script dangerouslySetInnerHTML={{ __html: motionScript }} />
         {/* Before the first paint too: whether the landing page's box has burst
