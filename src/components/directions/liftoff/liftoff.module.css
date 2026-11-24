@@ -312,7 +312,7 @@ div.root.lent {
 /* A wave of weight, as in Breakout: every letter starts as a hairline sketch
    and fills in as the wave passes. Under it, the group that lasts. It stands
    on the field, as moving day does, so it doesn't run on from the paper of
-   the part before it (Itself.tsx): the type is paper, and the cloud is drawn
+   the part before it (EveryApp.tsx): the type is paper, and the cloud is drawn
    as on a color (clouds.ts). */
 .lasting {
   --w: 1;
@@ -1006,7 +1006,7 @@ div.root.lent {
 
 .waysTitle {
   grid-column: 1 / -1;
-  margin: 0;
+  margin: 0 0 clamp(10px, 2cqh, 22px);
   padding: 0 6px;
   font-size: clamp(40px, min(6cqw, 10cqh), 96px);
   font-weight: 400;
@@ -1019,20 +1019,6 @@ div.root.lent {
 
 .waysStop {
   color: var(--signal-deep);
-}
-
-.waysLede {
-  grid-column: 1 / span 7;
-  margin: 0 0 clamp(10px, 2cqh, 22px);
-  padding: 0 6px;
-  max-width: 40ch;
-  color: var(--ink-soft);
-  font-size: clamp(18px, 1.6cqw, 24px);
-  line-height: 1.25;
-  font-variation-settings:
-    "wdth" 100,
-    "wght" 440;
-  text-wrap: pretty;
 }
 
 .doors {
@@ -1192,10 +1178,6 @@ button.door {
     grid-column: 1 / span 4;
     grid-row: 3;
     margin-top: 0;
-  }
-
-  .waysLede {
-    grid-column: 1 / -1;
   }
 }
 

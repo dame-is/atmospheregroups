@@ -84,10 +84,9 @@ export const NOTICES: (Band | Popup)[] = [
 export const BANDS = NOTICES.filter((n): n is Band => n.kind === "band");
 export const POPUPS = NOTICES.filter((n): n is Popup => n.kind === "popup");
 
-// Between the opening and "No more starting over.": the same six groups
-// twice, with a line between that the reader drags (Itself.tsx). On one
-// side they're in FriendCorp's app, each in the same grey card. On the other
-// they're out under the sky, each drawn its own way, in a place where an app
+// After "No more starting over.": the same six groups twice, with a line
+// between that the reader drags (Itself.tsx). On one side they're in
+// FriendCorp's app, each in the same grey card. On the other they're out under the sky, each drawn its own way, in a place where an app
 // might show it that way. The groups are Orbit's, the ones whose clouds rise
 // out of the box in the opening (`group` is their place in its GROUPS), so
 // they're made up, and so are the apps. `looks` is how each is drawn, read
@@ -234,27 +233,26 @@ export const HOLDS: Record<
   },
 };
 
-// The two parts before the doors, one for each of the ways in, whose own
-// pages aren't part of the launch. Each is borrowed from its page
-// (src/content/audiences.ts), so a change there shows here too. They're a
-// pair: one group in every app, and then one person's groups coming into one
-// app.
+// The two parts for the ways in, whose own pages aren't part of the launch.
+// Each is borrowed from its page (src/content/audiences.ts), so a change
+// there shows here too. One group in every app, and one person's groups
+// coming into one app.
 //
-// First, after "Surf the web, together.", which it shows, the community
-// organizers' "Same group, every app.": Matchbox Coffee Shop in one app after
-// another, on a phone (EveryApp.tsx). Its words, the group and the group's
+// First of all the parts after the opening, the community organizers' "Same
+// group, every app.": Matchbox Coffee Shop in one app after another, on a
+// phone (EveryApp.tsx). Its words, the group and the group's
 // cloud are that page's, and the apps are in src/content/demo-apps.ts.
 const organizers = getAudience("organizers");
 if (!organizers?.apps) throw new Error('No "organizers" with apps in src/content/audiences.ts');
 export const EVERY = { apps: organizers.apps, group: organizers.group, cloud: organizers.cloud };
 
-// Then, just before the doors, the opening of the app makers' page: its
+// Then, just before Get started, the opening of the app makers' page: its
 // title and lede, and the picture beside them (Squad.tsx).
 const makers = getAudience("makers");
 if (!makers) throw new Error('No audience "makers" in src/content/audiences.ts');
 export const BRING = { title: makers.hero.title, lede: makers.hero.lede };
 
-// Part five: get started, with the two ways to do it side by side, the sky's
+// The last part: get started, with the two ways to do it side by side, the sky's
 // and the field's (Ways in Parts.tsx). The sky's copies the agent quick start
 // (src/content/prompts.ts), which has someone's AI app read the spec and its
 // lexicons with them; the field's goes to the spec. Until 2026-11-24 they were
@@ -271,7 +269,6 @@ export const BRING = { title: makers.hero.title, lede: makers.hero.lede };
 // Dame to rewrite.
 export const WAYS = {
   title: "Get started",
-  lede: "Two ways in: build with your agent, or read the spec yourself.",
   agent: {
     name: "Build with your agent",
     line: "Copy a prompt for your AI app. It reads the spec and its lexicons, asks what you're making, and helps you build it.",

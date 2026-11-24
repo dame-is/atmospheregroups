@@ -19,7 +19,7 @@ import i from "./itself.module.css";
 import { LOOKS } from "./Looks";
 import { Onward } from "./Onward";
 
-// Between the opening and "No more starting over." (Parts.tsx): the same six
+// After "No more starting over." (Parts.tsx): the same six
 // groups twice, one picture over the other, and a line between them that the
 // reader drags. It's the slider from Commons (direction 5) in Liftoff's look.
 //

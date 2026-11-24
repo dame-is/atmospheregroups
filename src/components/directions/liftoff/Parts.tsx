@@ -33,25 +33,29 @@ import { Onward } from "./Onward";
 import { outBack } from "./pressure";
 
 // Liftoff's parts after the opening (Liftoff.tsx), one statement to a screen
-// in the page's ordinary flow, scrolled to like any page's sections. Between
-// the opening and part three is the slider, the groups in FriendCorp's app
-// and out under the sky (Itself.tsx), which has a file of its own:
+// in the page's ordinary flow, scrolled to like any page's sections. Since
+// 2026-11-24 the organizers' "Same group, every app." comes first
+// (EveryApp.tsx), and then the ones here, with others in files of their own
+// between them:
 //
-//   three: no more starting over, the book club held still with a note on
-//     each thing its account holds
-//   four: surf the web, together, the book club riding a band of the kinds
-//     of groups there are
-//   five: get started, with two ways to do it: build with your agent, which
-//     copies the agent quick start, and read the spec
+//   no more starting over, the book club held still with a note on each
+//     thing its account holds
+//   then the slider, the groups in FriendCorp's app and out under the sky
+//     (Itself.tsx)
+//   surf the web, together, the book club riding a band of the kinds of
+//     groups there are
+//   then the app makers' part (Bring.tsx)
+//   get started, with two ways to do it: build with your agent, which copies
+//     the agent quick start, and read the spec
 //
 // Moving day, change hosts, keep everyone, the book club moving to another
 // host, was the fourth until 2026-11-24. The launch took it off the landing
 // page, and it's lent to the community organizers' page now (MovingDay.tsx),
 // so it stays here as Move.
 //
-// Between four and five are the two parts for the ways in, each from its own
-// page: the same group in one app after another, for community organizers
-// (EveryApp.tsx), and the part for app makers (Bring.tsx).
+// The two parts for the ways in are each from its own page: the same group
+// in one app after another, for community organizers (EveryApp.tsx), and the
+// part for app makers (Bring.tsx).
 //
 // Each of the first three plays once, when most of it has scrolled into
 // view: its type comes in, and the book club comes down into its place on
@@ -867,7 +871,7 @@ export function Move({ next }: { next: string }) {
   );
 }
 
-// Part five: get started (WAYS in copy.ts), with its two ways side by side,
+// The last part: get started (WAYS in copy.ts), with its two ways side by side,
 // the sky's and the field's, at a size that sits with the page's other
 // statements. The sky's copies the agent quick start, `prompt`
 // (src/content/prompts.ts), for someone to paste into their AI app; the
@@ -881,7 +885,6 @@ export function Ways({ prompt, next }: { prompt: string; next: string }) {
           {WAYS.title}
           <span className={s.waysStop}>.</span>
         </h2>
-        <p className={s.waysLede}>{WAYS.lede}</p>
         <ul className={s.doors}>
           <li className={s.sky}>
             <CopyPrompt

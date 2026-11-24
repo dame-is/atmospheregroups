@@ -197,7 +197,7 @@ export const AUDIENCES: Audience[] = [
         },
       ],
     },
-    // The landing page shows this too, after "Surf the web, together.", since
+    // The landing page shows this too, right after its opening, since
     // this page isn't part of the launch (EVERY in liftoff/copy.ts).
     apps: {
       title: "Same group, every app.",
