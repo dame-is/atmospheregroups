@@ -69,8 +69,13 @@
   box-sizing: border-box;
 }
 
+/* Safari on iOS lays a grey box over whatever you tap that opens or goes
+   somewhere, the size of the whole element. On the docs' contents bar that's
+   the whole bar, a <summary>, so it flashed dark. Inherited, so this covers
+   every link, button and summary on the site. */
 html {
   -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
   scroll-behavior: smooth;
 }
 
