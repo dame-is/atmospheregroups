@@ -4,10 +4,13 @@
 // anything the site says its own name or address with should read these
 // rather than spell them out. The tagline is the line that sits beside the
 // name in the running head. A version, if set, follows it there, as
-// "An open standard, v0.1". It's empty for now, at Dame's ask (2026-11-24):
-// the head says only "An open standard" until the stewards number the
-// standard. `about` is the line under the name in the foot, which the share
-// picture carries too (src/lib/share.ts).
+// "An open standard, v0.1". It's empty for now, at Dame's ask (2026-11-24),
+// until the stewards number the standard. `stage` is a small chip after the
+// tagline that says how far along the standard is ("Beta", as the working
+// group agreed on 2026-11-24: ready for production use, with breaking changes
+// still possible). Leave it empty to drop the chip. `about` is the line under
+// the name in the foot, which the share picture carries too
+// (src/lib/share.ts).
 //
 // SITE_URL      the canonical origin. If unset on Vercel, the project's
 //               production domain (VERCEL_PROJECT_PRODUCTION_URL, which
@@ -29,6 +32,7 @@ export const site = {
   name: "Atmosphere Groups",
   tagline: "An open standard",
   version: "",
+  stage: "Beta",
   about: "A proposed open standard for groups on atproto.",
   domain,
   description:

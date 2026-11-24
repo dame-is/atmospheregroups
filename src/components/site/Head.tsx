@@ -13,7 +13,8 @@ import { ThemeSwitch, ThemeToggle } from "./ThemeToggle";
 
 // The running head, as on the landing page: a strip of paper over the top of
 // every page, ruled off underneath like a printed manual's. The name has the
-// site's tagline beside it, or under it on a phone. The section you're in is
+// site's tagline beside it, or under it on a phone, with the stage chip
+// ("Beta") after the tagline. The section you're in is
 // marked by a piece of the rule in signal mustard. On a phone the links fold
 // into a menu, with the day and night switch and a button that copies the
 // agent quick start (`prompt`, from src/content/prompts.ts). The menu unrolls
@@ -45,6 +46,7 @@ export function Head({ prompt }: { prompt: string }) {
               ,<span className={s.version}> v{site.version}</span>
             </>
           ) : null}
+          {site.stage ? <span className={s.stage}>{site.stage}</span> : null}
         </span>
       </Link>
 
