@@ -3,10 +3,10 @@
    in units, 440 to the picture's width, so it scales as one. The units in
    Squad.tsx are the same.
 
-   It plays once as the page opens. Each part's own styles are where it ends
-   up, and its animation starts it from where it was, holding that until its
-   turn, so with reduced motion, and on paper, it's the end: her groups in
-   the app. */
+   It plays once as the page opens, or, held, once it comes into view. Each
+   part's own styles are where it ends up, and its animation starts it from
+   where it was, holding that until its turn, so with reduced motion, and on
+   paper, it's the end: her groups in the app. */
 
 .squad {
   container-type: inline-size;
@@ -369,6 +369,14 @@
   font-variation-settings:
     "wdth" 100,
     "wght" 600;
+}
+
+/* Held at its start, further down a page, until it comes into view
+   (Squad.tsx). Only with scripts, which let it go. */
+@media (scripting: enabled) {
+  .squad[data-held] .picture * {
+    animation-play-state: paused;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -9,6 +9,7 @@ import { flex } from "../breakout/fonts";
 import { prefersReducedMotion } from "../breakout/useScene";
 import { CHAPTERS } from "../orbit/data";
 import { Box } from "./Box";
+import { Bring } from "./Bring";
 import { Built, SHOWN } from "./Built";
 import { Clouds, type Ground, setNight } from "./clouds";
 import { Itself } from "./Itself";
@@ -34,7 +35,8 @@ import { hasSeen, markSeen } from "./seen";
 // sections in its ordinary flow, a screen each, and each plays once as it
 // comes into view (Parts.tsx). The first of them is the same groups twice,
 // in FriendCorp's app and out under the sky, with a line between them to
-// drag (Itself.tsx).
+// drag (Itself.tsx). Before the doors near the end is a part for app makers,
+// the opening of their page, which isn't part of the launch (Bring.tsx).
 //
 // The first time someone comes to the page it opens on the box. Once they've
 // seen it burst, every visit after that opens on the sky, with the box
@@ -54,7 +56,8 @@ import { hasSeen, markSeen } from "./seen";
 // Orbit's first two chapters say, and the statements and the doors are
 // Breakout's (its copy.ts). Its own are the tabs, the small print and the
 // notices in FriendCorp's app, and the fifth part, where the group moves to
-// another host, as in Orbit's fourth chapter (copy.ts). All of it is a draft
+// another host, as in Orbit's fourth chapter (copy.ts). The part for app
+// makers is their page's (src/content/audiences.ts). All of it is a draft
 // for Dame to rewrite.
 
 // The opening's two parts. `ms` is how long the first is on screen before
@@ -424,7 +427,8 @@ export function Liftoff({ prompt }: { prompt: string }) {
       <Itself next="lo-last" />
       <Lasting next="lo-surf" />
       <Surf next="lo-move" />
-      <Move next="lo-ways" />
+      <Move next="lo-bring" />
+      <Bring next="lo-ways" />
       <Ways prompt={prompt} next={SHOWN.length ? "lo-built" : "bo-end"} />
       <Built next="bo-end" />
       <Ending plays projects prompt={prompt} top={<Onward to="top" className={s.corner} />} />

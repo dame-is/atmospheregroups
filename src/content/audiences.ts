@@ -250,6 +250,8 @@ export const AUDIENCES: Audience[] = [
     },
     word: { text: "App makers", wdth: 151, wght: 1000, em: 8.1 },
     cloud: { members: 24, seed: 74 },
+    // The landing page shows this opening too, before its doors, since this
+    // page isn't part of the launch (BRING in liftoff/copy.ts).
     hero: {
       title: "Let your users bring their squad with them.",
       lede: `By implementing the ${site.name} standard into your app, you'll widen your potential user base and become a digital third space for anyone who spends time online with their friends.`,
