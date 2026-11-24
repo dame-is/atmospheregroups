@@ -15,7 +15,10 @@ import s from "./squad.module.css";
 //
 // It plays once, by CSS alone, as the page opens (squad.module.css). With
 // reduced motion, on paper and before the styles load, it's the end of it:
-// her groups in the app.
+// her groups in the app. Further down a page, as on the landing page
+// (Liftoff's Bring.tsx), it can be `held` at its start, the app empty and
+// the sky clear, until the page lets it go as it comes into view. Without
+// scripts nothing would let it go, so there it plays as the page opens.
 //
 // Nia, her groups and their roles are made up, like the rest of
 // src/content/groups.ts, and the words in the app are a draft for Dame.
@@ -96,9 +99,9 @@ const PLACED = ARRIVALS.map((a, i) => {
 
 const LABEL = `An app's groups page, drawn as a window under an open sky. At first it's empty: no groups yet, start one and invite your friends. Then Nia signs in, and her three groups come into the app one at a time, each joined by a line to its own cloud in the sky above: ${ARRIVALS.map((a) => `${a.group.name}, ${a.group.detail}, where she's ${a.role === "Member" ? "a member" : `the ${a.role.toLowerCase()}`}`).join("; ")}.`;
 
-export function Squad({ className }: { className?: string }) {
+export function Squad({ className, held }: { className?: string; held?: boolean }) {
   return (
-    <figure className={`${s.squad} ${className ?? ""}`}>
+    <figure className={`${s.squad} ${className ?? ""}`} data-held={held || undefined}>
       <div className={s.picture} role="img" aria-label={LABEL}>
         <div className={s.sky}>
           {PLACED.map((a, i) => (

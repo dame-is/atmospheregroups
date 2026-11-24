@@ -28,7 +28,8 @@ It has three parts:
 
 A first pass at the whole site in Liftoff's look. Liftoff, the landing page direction that was
 picked (see below), is the home page at `/`. Its last part asks people to add the standard to
-their app, with two doors: the agent quick start and the docs. Behind it:
+their app, with two doors: the agent quick start and the docs. Just before the doors, a part
+for app makers brings in the opening of their page, since that page is kept back. Behind it:
 
 - **Two ways in, kept back from the launch.** The launch leans on the landing page, so the
   pages for each way in aren't linked from anywhere, are marked noindex and are left out of
@@ -40,7 +41,8 @@ their app, with two doors: the agent quick start and the docs. Behind it:
   in its door's color, with the door's name across the top, and follows one made-up group,
   drawn as a cloud the way Liftoff draws them. App makers' is the exception at the top: no
   name across it, and a picture of its own (`src/components/audience/Squad.tsx`), an app
-  that opens empty until Nia signs in and her groups come into it. What you get comes
+  that opens empty until Nia signs in and her groups come into it. The landing page shows
+  that opening too, title, lede and picture, before its doors. What you get comes
   straight after it there, before the story. Community organizers' follows its story with
   "Same group, every app." (`src/components/audience/EveryApp.tsx`), which used to be on
   the home page: a phone on the field, with five made-up apps wiping across its screen one
@@ -270,7 +272,7 @@ the cloud moves up to make room. In the next part it rides along the band of app
 "Surf the web, together." Once the ride is over, a mouse over the part draws the cloud along
 the band until it's under the mouse, where it stays when the mouse goes; on a phone it stays
 at the end of its ride. In the fifth, "Change hosts. Keep everyone.", back on paper between the
-sky before it and the doors after it, it moves to another host, as in Orbit's fourth chapter. Two made-up hosts' plots of
+sky before it and the part for app makers after it, it moves to another host, as in Orbit's fourth chapter. Two made-up hosts' plots of
 ground stand on one line. The cloud stands at the far end of the first while two notices like
 FriendCorp's are slapped on the near end, one after the other, saying why a group would leave:
 prices going up, and closing in March. Then it lifts off, goes up before it goes across, and
@@ -280,7 +282,15 @@ and the second as it lands. A sheet swells a little as its note
 comes on, and all three as the cloud lands. A cloud is drawn by what's behind it: ink on
 paper, its group's color on the opening's sky, and paper on the sky and the field of the
 later parts. The controls in the opening go from ink to paper as the sky and the field open
-out under them. The last part is the two doors, under their title on a band of ink, "Add
+out under them. After moving day comes the part for app makers (`Bring.tsx`), the opening of
+their page brought onto the landing page while that page is kept back: "Let your users bring
+their squad with them." and its lede at the left, and at the right the same picture of Nia
+signing in and her groups coming into an app (`Squad.tsx`). It's on the sky, as it is there,
+and at least a screen tall, growing where it needs to, as on a phone, where the words stand
+over the picture. Both wait until most of the part is in view: the title lets its breath out
+and the picture plays, once. The title and lede are borrowed from the makers' page in
+`src/content/audiences.ts` (`BRING` in `liftoff/copy.ts`), so a change there shows here too.
+The last part is the two doors, under their title on a band of ink, "Add
 Atmospheric Groups to your app.": the agent quick start on the sky and Read the docs on the
 field. They're Breakout's doors with other words in them, in `WAYS` in `liftoff/copy.ts`.
 The quick start's door is a button that copies the prompt, and turns signal mustard for as
@@ -306,7 +316,8 @@ says what the network is where the group is first set free and not only in the e
 names on the box are Breakout's as well (`BOX` in
 `breakout/copy.ts`). What Liftoff adds is what FriendCorp does to the box (the
 lines of small print and the notices), the fifth part's statement, hosts and note, and the
-doors' words, all in `liftoff/copy.ts` and all drafts. It
+doors' words, all in `liftoff/copy.ts` and all drafts. The part for app makers is their
+page's opening. It
 also uses Breakout's frame and typeface, and Orbit's groups. On a phone each door's name
 wraps a piece to a line ("Agent" over "quick start", "Read the" over "docs"), and a sign in
 its corner stands in for what it does (an arrow for the docs, the copy icon for the quick

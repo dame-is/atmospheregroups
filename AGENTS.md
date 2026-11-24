@@ -43,7 +43,8 @@ https://discourse.atmosphere.community/t/website-for-opensocial-group/1308
 - **Content lives in data files.** The audience pages read `src/content/audiences.ts`, and
   the landing page's words, its doors among them, are in
   `src/components/directions/liftoff/copy.ts` and the Breakout and Orbit files it borrows
-  from; the directory reads `src/content/projects.ts`, which the team (later the stewards)
+  from, and its part for app makers borrows the makers page's opening from `audiences.ts`;
+  the directory reads `src/content/projects.ts`, which the team (later the stewards)
   curates, and so do the landing page, the foot and the lexicon pages.
   Don't add projects on your own; the examples in `src/content/groups.ts` are made up. A
   project's `uses` (which schemas it reads, writes, calls or serves) are claims about a real
