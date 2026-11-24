@@ -789,7 +789,8 @@ main.root {
 /* ------------------------------------------------ part four: moving day */
 
 /* The group moves to another host. Two hosts' plots of ground stand on one
-   line, with the room over them for the cloud's trip (clouds.ts). The
+   line, with the room over them for the cloud's trip (clouds.ts), and in
+   that room more hosts further off, each with a group on it. The
    statement comes in a line at a time, widening along its width and weight
    as Breakout's numbers did: the first as the group leaves, the second as it
    lands. Before it leaves, notices go up on the old host's plot. The script
@@ -814,12 +815,36 @@ main.root {
 }
 
 .yard {
+  /* How wide Host A's and Host B's plots are, for the hosts further off. */
+  --near: calc(100% * 4 / 12);
+  position: relative;
   grid-column: 1 / -1;
   grid-row: 1;
   min-height: 0;
   display: grid;
   grid-template-columns: repeat(var(--cols), 1fr);
   align-items: end;
+}
+
+/* The hosts further off, behind the two (FAR in Parts.tsx): each plot as
+   wide and as deep as Host A's would be that far away, and as pale as the
+   group the canvas draws on it (HAZE in clouds.ts). --x and --y are where
+   it is in the yard, and --d how near it is. */
+.far {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.farPlot {
+  position: absolute;
+  left: calc(var(--x) * 1%);
+  top: calc(var(--y) * 1%);
+  width: calc(var(--near) * var(--d));
+  height: calc(clamp(16px, 2.4cqh, 26px) * var(--d));
+  border-top: 1px solid var(--ink);
+  background: var(--paper-2);
+  opacity: calc(1 - 0.75 * (1 - var(--d)));
 }
 
 .host {
@@ -829,11 +854,11 @@ main.root {
   line-height: 1.3;
 }
 
-.host:first-child {
+.host:first-of-type {
   grid-column: 1 / span 4;
 }
 
-.host:last-child {
+.host:last-of-type {
   grid-column: 9 / span 4;
 }
 
@@ -848,7 +873,7 @@ main.root {
 
 /* Where the group lands, a line of the signal mustard, the deeper one, as
    it's a small mark on the paper. */
-.host:last-child .plot::before {
+.host:last-of-type .plot::before {
   content: "";
   position: absolute;
   left: 0;
@@ -957,9 +982,9 @@ main.root {
 /* ------------------------------------------------ part six: the doors */
 
 /* Breakout's two doors, the sky over the field: the agent quick start, which
-   copies a prompt, and the docs. Over them their title, on a band of ink that
-   takes the room under the head too and carries on the ink of the part for
-   app makers before it (Bring.tsx), so no other color meets the quick
+   copies a prompt, and the proposal. Over them their title, on a band of ink
+   that takes the room under the head too and carries on the ink of the part
+   for app makers before it (Bring.tsx), so no other color meets the quick
    start's sky. Under them, on paper, two smaller ways on. */
 .ways {
   display: flex;
@@ -1027,7 +1052,7 @@ main.root {
 }
 
 /* The quick start's door is a button, which copies, so it's set the way the
-   docs' link is. */
+   proposal's link is. */
 button.door {
   width: 100%;
   margin: 0;
@@ -1233,11 +1258,11 @@ button.door {
     grid-template-rows: minmax(0, 1fr) auto auto;
   }
 
-  .host:first-child {
+  .host:first-of-type {
     grid-column: 1 / span 2;
   }
 
-  .host:last-child {
+  .host:last-of-type {
     grid-column: 5 / span 2;
   }
 
@@ -1433,12 +1458,16 @@ button.door {
   }
 
   /* Side by side, a column each, with a gap down the middle. */
-  .host:first-child {
+  .yard {
+    --near: 50%;
+  }
+
+  .host:first-of-type {
     grid-column: 1 / span 2;
     margin-right: 5px;
   }
 
-  .host:last-child {
+  .host:last-of-type {
     grid-column: 3 / span 2;
     margin-left: 5px;
   }

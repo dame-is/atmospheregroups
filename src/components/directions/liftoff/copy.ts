@@ -228,7 +228,9 @@ export const BRING = { title: makers.hero.title, lede: makers.hero.lede };
 
 // Part six: the two doors, the sky over the field, under a title that asks
 // people to add the standard to their app. The sky's copies the agent quick
-// start (src/content/prompts.ts) and the field's goes to the docs. They used
+// start (src/content/prompts.ts) and the field's goes to the proposal, which
+// is the place to read first while the docs are being written
+// (docs/proposal.md). It went to the docs until then. They used
 // to be the two ways in, app makers and community organizers, which have
 // pages of their own that aren't part of the launch.
 //
@@ -238,7 +240,8 @@ export const BRING = { title: makers.hero.title, lede: makers.hero.lede };
 // size 144, which the giant words are pinned to, with a hair to spare, so a
 // change to a word means measuring again. EM is the same as the old doors',
 // so the words are the same size they were. At rest "Agent quick start" is
-// three quarters of the width and "Read the docs" three fifths.
+// three quarters of the width and "Read the proposal" four fifths, and at
+// full stretch both are at the same weight.
 //
 // `word` is in pieces that don't break inside: on a phone, where the words
 // wrap, each piece is a line. `line` shows when a door is pointed at, and
@@ -246,7 +249,8 @@ export const BRING = { title: makers.hero.title, lede: makers.hero.lede };
 // quick start says something else for a few seconds once it has copied, or
 // if the browser didn't let it. The note under the quick start's line follows
 // the prompt as it stands: it reads the docs, then asks about the app.
-// The docs' line names atproto, so the page doesn't leave it to the end.
+// The proposal's line names atproto, so the page doesn't leave it to the
+// end, and follows what the proposal's page says it holds.
 export const WAYS = {
   title: `Add ${site.name} to your app.`,
   em: 8.2,
@@ -265,12 +269,12 @@ export const WAYS = {
       go: "Couldn't copy it",
     },
   },
-  docs: {
-    href: "/docs/",
-    word: ["Read the", "docs"],
-    wdth: 120,
-    wght: 970,
-    line: "What a group is on atproto, how your app talks to one in code, and a page for every lexicon.",
+  proposal: {
+    href: "/proposal/",
+    word: ["Read the", "proposal"],
+    wdth: 77,
+    wght: 880,
+    line: "The whole proposal: what a group is on atproto, how apps and group hosts work with one, and the draft lexicons they share.",
     go: "Start reading",
   },
   // On the paper under the doors, smaller: the prompt to read before copying

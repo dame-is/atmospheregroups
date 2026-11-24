@@ -101,7 +101,7 @@ organizers' "Same group, every app." and the app makers' opening. Behind it:
 - **The agent quick start**: a short Markdown prompt that one tap copies, for someone to
   paste into whatever AI app they use. It says what the standard is, points the agent at
   the pages it needs and tells it what to ask first. The one the site copies is for adding
-  groups to an app. The landing page has it as one of its two doors, beside Read the docs,
+  groups to an app. The landing page has it as one of its two doors, beside Read the proposal,
   and again in its ending, and the running head has it in the menu on a phone, on every
   page. The quick start page (`/docs/quick-start/`) shows it in full and says what the agent
   reads. The organizers' page has a prompt of its own beside its Getting started. The
@@ -292,7 +292,10 @@ ground stand on one line. The cloud stands at the far end of the first while two
 FriendCorp's are slapped on the near end, one after the other, saying why a group would leave:
 prices going up, and closing in March. Then it lifts off, goes up before it goes across, and
 lands in the middle of the second with a little hop, its shadow on the ground under it. The
-notices stay behind. The statement comes in a line at a time, the first as the group leaves
+notices stay behind. Further off, in the room over the two, are six more hosts' plots without
+names, each with another of the opening's groups on it, smaller, paler and higher up the
+further away it is (`FAR` in `Parts.tsx` and in `clouds.ts`). They come up out of the paper
+as the part begins, and the book club flies in front of them. The statement comes in a line at a time, the first as the group leaves
 and the second as it lands. In the fifth it rides along the band of app names in "Surf the
 web, together." Once the ride is over, a mouse over the part draws the cloud along the band
 until it's under the mouse, where it stays when the mouse goes; on a phone it stays at the
@@ -323,12 +326,12 @@ over the picture. Both wait until most of the part is in view: the title lets it
 and the picture plays, once. The title and lede are borrowed from the makers' page in
 `src/content/audiences.ts` (`BRING` in `liftoff/copy.ts`), so a change there shows here too.
 The last part is the two doors, under their title on a band of ink, "Add
-Atmosphere Groups to your app.": the agent quick start on the sky and Read the docs on the
-field. They're Breakout's doors with other words in them, in `WAYS` in `liftoff/copy.ts`.
+Atmosphere Groups to your app.": the agent quick start on the sky and Read the proposal on
+the field, since the proposal is the place to read first while the docs are being written. They're Breakout's doors with other words in them, in `WAYS` in `liftoff/copy.ts`.
 The quick start's door is a button that copies the prompt, and turns signal mustard for as
-long as it says it has; the docs' goes to the docs. Both words are set at the old doors'
-size: "Agent quick start" is three quarters of the width at rest and "Read the docs" three
-fifths, and each opens out to fill its field when you point at it. On the paper under them
+long as it says it has; the other goes to the proposal. Both words are set at the old doors'
+size: "Agent quick start" is three quarters of the width at rest and "Read the proposal" four
+fifths, and each opens out to fill its field when you point at it, both at the same weight. On the paper under them
 are two smaller links, the prompt to read before copying it and the guide for an app
 that's already running.
 
