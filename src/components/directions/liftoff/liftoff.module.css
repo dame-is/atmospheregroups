@@ -1128,9 +1128,9 @@ main.root {
   display: none;
 }
 
-/* The other two ways on, on the paper under the doors: the docs, and the
-   agent quick start, which copies a prompt for someone's AI. The quick start
-   is the one thing on the paper in signal mustard. Once it has copied, it
+/* The other two ways on, on the paper under the doors: the agent quick
+   start, which copies a prompt for someone's AI, and then the docs. The quick
+   start is the one thing on the paper in signal mustard. Once it has copied, it
    turns to ink and says so. */
 .std {
   position: absolute;
