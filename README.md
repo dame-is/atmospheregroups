@@ -55,6 +55,17 @@ their app, with two doors: the agent quick start and the docs. Behind it:
   paper and on ink, so no two in a row share a color; "Same group, every app." is always on
   paper, and the turns are counted from it. A part on ink swaps the paper and ink tokens
   (`.on-ink` in `src/app/site.css`), so by night it's the light one.
+- **The proposal** (`/proposal/`): the proposal for the standard in full, from a copy of its
+  repository on tangled (`proposal/`, made by `pnpm proposal update`), as written: its
+  README and `proposal.md` on one page, with its sections numbered the way a spec numbers
+  them and each lexicon's name linked to its page. While the docs are being written, it and
+  its lexicons are the place to read what the standard is, so the running head lists it
+  first. Each of its draft lexicons has a page under `/proposal/lexicons/`, made by the same
+  component as the published schemas', which says where the proposal names it and links to
+  the reference host's schema of the same name. Its pages sit in the docs' frame, with their
+  own contents down the left: the text, then the lexicons by kind, in the order of the
+  proposal's own tables. What the site does to the text, and what's still open, is in
+  `docs/proposal.md`.
 - **The docs** (`/docs/`), adapted from [docs.opensocial.fyi](https://docs.opensocial.fyi),
   which Chad Miller wrote. Each page says where it came from and credits him. They were
   checked against the proposal and the schemas published on 2026-11-13, and the stale lines
@@ -77,10 +88,11 @@ their app, with two doors: the agent quick start and the docs. Behind it:
   share picture's fonts, and committed. They spell out the site's name, so the build stops
   if the name in `src/lib/site.ts` changes until they're drawn again (`src/lib/badge.ts`).
   A draft: nobody checks yet whether an app that shows it works with groups.
-- **The lexicon reference** (`/reference/lexicons/`): a page per schema, now the standard's
-  records, spaces and methods and the host's extensions (see `docs/lexicons.md`). It's part
-  of the docs: the head and the landing page link to Docs, and the lexicons are in the docs'
-  contents.
+- **The lexicon reference** (`/reference/lexicons/`): a page per published schema, now the
+  standard's records, spaces and methods and the host's extensions (see `docs/lexicons.md`).
+  It's part of the docs: the head and the landing page link to Docs, and the lexicons are in
+  the docs' contents. Each page links to the proposal's draft of the same name, where there
+  is one.
 - **The agent quick start**: a short Markdown prompt that one tap copies, for someone to
   paste into whatever AI app they use. It says what the standard is, points the agent at
   the pages it needs and tells it what to ask first. The one the site copies is for adding
@@ -90,7 +102,7 @@ their app, with two doors: the agent quick start and the docs. Behind it:
   reads. The organizers' page has a prompt of its own beside its Getting started. The
   prompts are in `src/content/prompts.ts`; what's still open is in
   `docs/building-with-agents.md`.
-- **The running head** has Docs, Projects and Discuss, which goes to the community
+- **The running head** has Proposal, Docs, Projects and Discuss, which goes to the community
   standards working group's category on the atmosphere community forum. The foot links
   there too. After them, on a wide screen, is Get started, the one button in the head in
   signal mustard. On the landing page it scrolls down to the two doors; from any other page
@@ -104,10 +116,12 @@ their app, with two doors: the agent quick start and the docs. Behind it:
   Until the team adds screenshots, each project's picture is drawn
   (`src/components/projects/Screen.tsx`). What Grain and the reference host do with each
   schema is taken from the docs.
-- **`/llms.txt` and `/llms-full.txt`**: the docs as one Markdown file, and with every schema,
-  generated from the same MDX as the pages (`src/lib/llms.ts`).
+- **`/llms.txt` and `/llms-full.txt`**: the proposal and the docs as one Markdown file, and
+  with every schema, published and drafted, generated from the same sources as the pages
+  (`src/lib/llms.ts`).
 
-- **Search** over the docs and the lexicon reference, at the head of the docs' contents.
+- **Search** over the docs, the lexicon reference and the proposal's pages, at the head of
+  the docs' contents.
   [Pagefind](https://pagefind.app) builds the index from the finished pages after
   `next build` (`scripts/postbuild.mjs`), and the browser reads it, so it needs no server.
   It isn't there under `pnpm dev`; use `pnpm build && pnpm preview` to try it.
@@ -400,9 +414,10 @@ src/app/                    routes
                             the audience pages, from src/content/audiences.ts, kept
                             back from the launch
     projects/               the directory
+    proposal/               the proposal and its draft lexicons, from proposal/
     docs/                   the docs, in MDX
     reference/lexicons/     the lexicon reference, generated from lexicons/
-  llms.txt/, llms-full.txt/ the docs as plain Markdown, for agents
+  llms.txt/, llms-full.txt/ the proposal and the docs as plain Markdown, for agents
   for/[slug]/               the audience pages' old addresses, sending people on, also
                             kept back from the launch
   first-pass/               the first pass at a landing page, kept for reference
@@ -413,22 +428,26 @@ src/components/
   prompt/                   the agent quick start: the button that copies a prompt, and a
                             prompt shown in full for the quick start page
   docs/                     the docs' frame: contents, on this page, notes, prose styles
+  proposal/                 the proposal's text, its contents and its frame
   audience/                 the audience page template
   projects/                 a project's picture: its screenshot, or a drawing until there is one
   cloud/                    a group drawn as Liftoff's cloud, standing still, in SVG
-  LexiconDoc.tsx            one schema as a reference page
+  LexiconDoc.tsx            one schema as a reference page, published or drafted
   landing/, sky/            the first pass's sections, header, footer and sky
 src/content/                audiences, the docs' order, projects, example groups and the
                             agent quick start's prompts
 src/lib/site.ts             site name, URL, and whether search engines may index it
 src/lib/fonts.ts            Roboto Flex and Roboto Mono
 src/lib/lexicons.ts         loads the schemas for the reference pages
-src/lib/llms.ts             makes llms.txt and llms-full.txt from the docs' MDX
+src/lib/proposal.ts         reads the proposal's copy: its text, as one page, and its drafts
+src/lib/llms.ts             makes llms.txt and llms-full.txt from the proposal and the docs
 src/lib/share.ts            the share picture's words, from the copy, and how they fit
 src/lib/badge.ts            the works-with badge's files and the HTML to show one
 src/mdx-components.tsx      components every MDX page gets
 lexicons.json, lexicons/    pinned lexicon schemas (see docs/lexicons.md)
 scripts/lexicons.mjs        fetches them from the network
+proposal/                   a copy of the proposal's repository at one commit (see docs/proposal.md)
+scripts/proposal.mjs        copies it from tangled
 assets/share/               the share picture's fonts (scripts/share-fonts.py makes them)
 public/badge/               the works-with badge (scripts/badge.py draws it)
 docs/                       notes for people working on the site
@@ -490,7 +509,7 @@ a server.
 - **The grid** (`src/components/motion/GridLight.tsx`): the column rules nearest the mouse
   darken a little.
 - **The rule under the head** (`ReadingRule` in `src/components/site/Head.tsx`): on the
-  docs and the lexicon reference it fills as the page is read.
+  proposal, the docs and the lexicon reference it fills as the page is read.
 - **The page for a missing address** (`src/app/not-found.tsx`): the box with its lid up,
   and the group out over it.
 
@@ -513,6 +532,16 @@ pnpm lexicons add fyi.opensocial.invite
 ```
 
 How that works, and what it found, in [docs/lexicons.md](docs/lexicons.md).
+
+## The proposal
+
+The proposal's pages read a copy of its repository in `proposal/`. To bring it up to date:
+
+```sh
+pnpm proposal update
+```
+
+What the site changes in it, and what to check after, in [docs/proposal.md](docs/proposal.md).
 
 ## Background
 

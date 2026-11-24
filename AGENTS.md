@@ -52,6 +52,11 @@ https://discourse.atmosphere.community/t/website-for-opensocial-group/1308
   every link in them is a page on the site. The apps on the organizers' page are made up,
   in `src/content/demo-apps.ts`; their names are placeholders until someone checks them
   against real apps.
+- **The proposal comes from tangled.** The site shows the proposal and its draft lexicons
+  under `/proposal/`, from a copy in `proposal/`. Don't edit the copy by hand; use
+  `pnpm proposal update`. It's someone else's document, so its words, names and headings
+  stay as written, and what the site does to it is listed in `src/lib/proposal.ts`. See
+  `docs/proposal.md`.
 - **Lexicons come from the network.** Don't edit `lexicons/` or `lexicons.json` by hand.
   Use `pnpm lexicons add <nsid>` or `pnpm lexicons update`. Show them as
   `org.atmosphericgroups.*`; they're published as `fyi.opensocial.*`, and the proposal's
@@ -72,6 +77,7 @@ https://discourse.atmosphere.community/t/website-for-opensocial-group/1308
 
 - `docs/hosting.md`: how it deploys, environment variables, moving hosts
 - `docs/lexicons.md`: the lexicon pipeline and open questions about the schemas
+- `docs/proposal.md`: how the proposal is copied and shown, and open questions about it
 - `docs/inspiration/`: things other projects did that we may borrow from, with notes on
   what fits and what doesn't
 - `docs/building-with-agents.md`: open questions for a path that helps people build with

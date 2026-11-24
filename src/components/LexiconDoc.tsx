@@ -1,6 +1,11 @@
 // Renders one lexicon schema as a reference page: each def in turn, with
 // tables for fields and parameters. It sits in the docs' frame and takes the
 // docs' prose styles; the bits only it has are in lexicon.module.css.
+//
+// It renders both sets: the schemas on the network, under
+// /reference/lexicons/, and the proposal's drafts, under /proposal/lexicons/
+// (src/lib/proposal.ts). Each links its refs within its own set, says where
+// it comes from, and points to the other set's schema of the same name.
 
 import Link from "next/link";
 import type { ReactNode } from "react";
@@ -8,6 +13,14 @@ import { Pre } from "@/components/docs/Pre";
 import { Picture } from "@/components/projects/Screen";
 import { projectsUsing, type Use } from "@/content/projects";
 import { isExtension, type LexDef, type Lexicon, refHref, STANDARD_PREFIX } from "@/lib/lexicons";
+import {
+  draftRefHref,
+  inProposal,
+  onHost,
+  PROPOSAL_HREF,
+  PROPOSAL_LEXICONS_HREF,
+  type ProposalSection,
+} from "@/lib/proposal";
 import s from "./lexicon.module.css";
 import { breakable } from "./Nsid";
 
@@ -21,40 +34,117 @@ const KIND: Record<string, string> = {
   defs: "Shared definitions",
 };
 
-export function LexiconDoc({ lexicon }: { lexicon: Lexicon }) {
+export function LexiconDoc({
+  lexicon,
+  mentions = [],
+}: {
+  lexicon: Lexicon;
+  /** For a draft, the sections of the proposal that name it. */
+  mentions?: ProposalSection[];
+}) {
   const { doc } = lexicon;
+  const draft = lexicon.set === "proposal";
   const names = Object.keys(doc.defs).sort((a, b) =>
     a === "main" ? -1 : b === "main" ? 1 : a.localeCompare(b),
   );
+  const ctx: Ctx = {
+    fromId: lexicon.id,
+    href: (ref) => (draft ? draftRefHref(ref, lexicon.id) : refHref(ref, lexicon.id)),
+  };
 
   return (
     <>
       <h1 className={s.title}>{breakable(lexicon.id)}</h1>
       <p className={s.desc}>{lexicon.description ?? KIND[lexicon.kind] ?? lexicon.kind}</p>
-      <Facts lexicon={lexicon} />
-      <UsedBy lexicon={lexicon} />
+      {draft ? <DraftFacts lexicon={lexicon} mentions={mentions} /> : <Facts lexicon={lexicon} />}
+      {draft ? null : <UsedBy lexicon={lexicon} />}
 
       {names.map((name) => (
-        <Def key={name} name={name} def={doc.defs[name]} lexicon={lexicon} />
+        <Def key={name} name={name} def={doc.defs[name]} ctx={ctx} />
       ))}
 
       <details data-pagefind-ignore>
-        <summary>The schema as published</summary>
+        <summary>{draft ? "The schema as drafted" : "The schema as published"}</summary>
         <Pre>
           <code>{JSON.stringify(lexicon.published, null, 2)}</code>
         </Pre>
       </details>
 
       <p className={s.back}>
-        <Link href="/reference/lexicons/">All lexicons</Link>
+        {draft ? (
+          <Link href={PROPOSAL_LEXICONS_HREF}>All of the proposal's lexicons</Link>
+        ) : (
+          <Link href="/reference/lexicons/">All lexicons</Link>
+        )}
       </p>
     </>
+  );
+}
+
+// What a draft is, where it's drafted, where the proposal names it, and the
+// reference host's schema of the same name, which may differ.
+function DraftFacts({ lexicon, mentions }: { lexicon: Lexicon; mentions: ProposalSection[] }) {
+  const host = onHost(lexicon);
+  return (
+    <dl className={s.facts} data-pagefind-ignore>
+      <div>
+        <dt>Kind</dt>
+        <dd>{KIND[lexicon.kind] ?? lexicon.kind}</dd>
+      </div>
+      <div>
+        <dt>Part of</dt>
+        <dd>
+          <Link href={PROPOSAL_HREF}>The proposal</Link>, as a draft
+        </dd>
+      </div>
+      {mentions.length > 0 && (
+        <div>
+          <dt>Named in</dt>
+          <dd>
+            <ul className={s.named}>
+              {mentions.map((m) => (
+                <li key={m.id}>
+                  <Link href={`${PROPOSAL_HREF}#${m.id}`}>
+                    <span className={s.namedNo}>{m.number}</span>
+                    {m.title}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </dd>
+        </div>
+      )}
+      {lexicon.source && (
+        <div>
+          <dt>Drafted in</dt>
+          <dd>
+            <a href={lexicon.source}>
+              <code>{breakable(`lexicons/${lexicon.id.replaceAll(".", "/")}.json`)}</code>
+            </a>{" "}
+            on tangled
+          </dd>
+        </div>
+      )}
+      {host && (
+        <div>
+          <dt>On the reference host</dt>
+          <dd>
+            <Link href={host.href}>
+              <code>{breakable(host.id)}</code>
+            </Link>
+            , published as <code>{breakable(host.publishedId)}</code>. It may differ from this
+            draft.
+          </dd>
+        </div>
+      )}
+    </dl>
   );
 }
 
 // What it is, where it's from, and whether it's the standard.
 function Facts({ lexicon }: { lexicon: Lexicon }) {
   const renamed = lexicon.publishedId !== lexicon.id;
+  const draft = inProposal(lexicon);
   return (
     <dl className={s.facts} data-pagefind-ignore>
       <div>
@@ -86,6 +176,17 @@ function Facts({ lexicon }: { lexicon: Lexicon }) {
           <dt>Record</dt>
           <dd>
             <code>{lexicon.resolution.uri}</code>
+          </dd>
+        </div>
+      )}
+      {draft && (
+        <div>
+          <dt>In the proposal</dt>
+          <dd>
+            <Link href={draft.href}>
+              <code>{breakable(draft.id)}</code>
+            </Link>
+            , its draft of the same name. It may differ from this schema.
           </dd>
         </div>
       )}
@@ -162,8 +263,7 @@ export function UsedByCard({ lexicon }: { lexicon: Lexicon }) {
   );
 }
 
-function Def({ name, def, lexicon }: { name: string; def: LexDef; lexicon: Lexicon }) {
-  const ctx = { fromId: lexicon.id };
+function Def({ name, def, ctx }: { name: string; def: LexDef; ctx: Ctx }) {
   const heading = name === "main" ? "main" : `#${name}`;
   return (
     <section id={name}>
@@ -231,7 +331,9 @@ function Def({ name, def, lexicon }: { name: string; def: LexDef; lexicon: Lexic
   );
 }
 
-type Ctx = { fromId: string };
+// The schema a def belongs to, and where a ref from it links: within the
+// same set, published or drafted.
+type Ctx = { fromId: string; href: (ref: string) => string | null };
 
 function Body({ title, body, ctx }: { title: string; body: LexDef; ctx: Ctx }) {
   return (
@@ -291,7 +393,7 @@ function Fields({ schema, ctx }: { schema: LexDef; ctx: Ctx }) {
 }
 
 function Ref({ refName, ctx }: { refName: string; ctx: Ctx }) {
-  const href = refHref(refName, ctx.fromId);
+  const href = ctx.href(refName);
   const [nsid, def] = refName.split("#");
   const label = (
     <code>

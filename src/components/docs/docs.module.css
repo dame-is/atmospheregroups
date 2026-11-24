@@ -287,6 +287,12 @@
   grid-template-columns: 2.6em minmax(0, 1fr);
 }
 
+/* A page without a number, like a lexicon in the proposal's list, takes the
+   whole width. */
+.navSection a.unnumbered {
+  display: block;
+}
+
 .navNo,
 .tocNo {
   color: var(--ink-faint);

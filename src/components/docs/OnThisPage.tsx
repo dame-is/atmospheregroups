@@ -15,7 +15,8 @@ interface Heading {
 // reading marked. Read from the page once it's there, so MDX pages need
 // nothing extra. On a page in the docs' list, each of the article's own
 // sections carries its number, counted the way the prose styles count them
-// (src/content/docs.ts).
+// (src/content/docs.ts). On a page whose article counts its sections from 1
+// (data-sections, as the proposal's does), they carry those numbers.
 //
 // Read before the page is painted, so the last page's list is never seen
 // beside this one, and each page's list fades in with the page
@@ -32,6 +33,7 @@ export function OnThisPage() {
     const article = document.querySelector("[data-doc]");
     if (!article) return;
     const page = findDoc(pathname)?.page.number;
+    const counted = article.hasAttribute("data-sections");
     const own = Array.from(article.children).filter((el) => el.tagName === "H2");
     const found = Array.from(article.querySelectorAll<HTMLHeadingElement>("h2[id]"));
     setToc({
@@ -41,7 +43,7 @@ export function OnThisPage() {
         return {
           id: h.id,
           text: h.textContent ?? "",
-          number: page && i >= 0 ? `${page}.${i + 1}` : undefined,
+          number: i < 0 ? undefined : page ? `${page}.${i + 1}` : counted ? `${i + 1}` : undefined,
         };
       }),
     });

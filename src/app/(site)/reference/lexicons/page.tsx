@@ -45,8 +45,8 @@ export default function LexiconsIndex() {
         host. Each page says where its schema is published.
       </p>
       <p>
-        The proposal's own drafts differ from these in places. Which set this reference shows is
-        still being settled.
+        <Link href="/proposal/lexicons/">The proposal's own drafts</Link> differ from these in
+        places. Which set this reference shows is still being settled.
       </p>
 
       {KINDS.map((k) => {

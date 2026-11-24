@@ -1,6 +1,7 @@
-// llms.txt and llms-full.txt: the docs as one plain Markdown file each, for
-// people's agents, generated at build time from the same MDX as the pages.
-// llms-full.txt adds every schema as published. Runs at build time only.
+// llms.txt and llms-full.txt: the proposal and the docs as one plain
+// Markdown file each, for people's agents, generated at build time from the
+// same sources as the pages. llms-full.txt adds every schema, the published
+// ones and the proposal's drafts. Runs at build time only.
 
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -8,6 +9,15 @@ import { DOC_PAGES } from "@/content/docs";
 import { agentPrompt, isPromptName } from "@/content/prompts";
 import { badgeHtml, badges } from "./badge";
 import { allLexicons } from "./lexicons";
+import { EXTERNAL } from "./nav";
+import {
+  draftLexicons,
+  PROPOSAL_HREF,
+  proposalHref,
+  proposalMarkdown,
+  proposalSections,
+  proposalSource,
+} from "./proposal";
 import { site } from "./site";
 
 const DOCS_DIR = join(process.cwd(), "src", "app", "(site)", "docs");
@@ -80,6 +90,38 @@ function toMarkdown(mdx: string, number: string): string {
     .trim();
 }
 
+// The proposal as its page shows it (src/lib/proposal.ts): each heading
+// pushed down under the proposal's own and numbered as the page numbers it,
+// and each link written out in full.
+async function proposalForAgents(): Promise<string> {
+  const sections = await proposalSections();
+  const anchors = new Set(sections.map((s) => s.id));
+  let fenced = false;
+  let i = 0;
+  const lines = proposalMarkdown()
+    .split("\n")
+    .map((line) => {
+      if (line.startsWith("```")) fenced = !fenced;
+      const heading = !fenced && line.match(/^(#{2,3}) (.*)$/);
+      if (!heading) return line;
+      const section = sections[i++];
+      return `#${heading[1]} ${section?.number ?? ""} ${heading[2]}`;
+    });
+  if (i !== sections.length) {
+    throw new Error(
+      "The proposal's headings and its page's sections don't line up (src/lib/llms.ts)",
+    );
+  }
+  return lines
+    .join("\n")
+    .replace(/\]\(([^)\s]+)\)/g, (_, href: string) => {
+      const to = proposalHref(href, anchors);
+      if (to.startsWith("#")) return `](${site.url}${PROPOSAL_HREF}${to})`;
+      return `](${to.startsWith("/") ? site.url : ""}${to})`;
+    })
+    .trim();
+}
+
 const HEAD = `# ${site.name}
 
 > ${site.description}
@@ -88,11 +130,20 @@ A proposed standard for groups on atproto. A group is an account (a DID) with a 
 
 These docs name the standard's lexicons \`org.atmosphericgroups.*\`, after this site's domain, which doesn't publish them yet. The proposal's drafts call them \`group.opensocial.*\`, from its earlier name. The reference host publishes the same schemas as \`fyi.opensocial.*\`. Use \`fyi.opensocial.*\` when you call a real host (https://opensocial.fyi): method NSIDs, space types, record \`$type\`s and OAuth scopes. The host's own extensions keep their \`fyi.opensocial.*\` names everywhere.
 
-These docs are adapted from docs.opensocial.fyi, which Chad Miller wrote. The proposal itself is at https://tangled.org/opensocial.group/proposal, under its earlier name.`;
+The proposal comes first, as written, under its earlier name. The docs follow. They are adapted from docs.opensocial.fyi, which Chad Miller wrote. The proposal itself is at ${EXTERNAL.proposal}.`;
 
-export function llmsText({ full }: { full: boolean }): string {
+export async function llmsText({ full }: { full: boolean }): Promise<string> {
   const parts = [HEAD];
-  if (!full) parts.push(`Everything below plus every lexicon schema: ${site.url}/llms-full.txt`);
+  if (!full) {
+    parts.push(
+      `Everything below plus every lexicon schema, published and drafted: ${site.url}/llms-full.txt`,
+    );
+  }
+
+  const { commit } = proposalSource();
+  parts.push(
+    `## The proposal\n\n${site.url}${PROPOSAL_HREF}\n\nFrom ${EXTERNAL.proposal} at commit ${commit.slice(0, 7)}.\n\n${await proposalForAgents()}`,
+  );
 
   for (const page of DOC_PAGES) {
     const file = sourceOf(page.href);
@@ -108,6 +159,13 @@ export function llmsText({ full }: { full: boolean }): string {
     );
     parts.push(
       `## Lexicon schemas\n\nEvery schema the reference pages are made from, exactly as published under \`fyi.opensocial.*\` and the other namespaces they refer to.\n\n${schemas.join("\n\n")}`,
+    );
+    const drafts = draftLexicons().map(
+      (l) =>
+        `### ${l.id}\n\n${site.url}${l.href}\n\n\`\`\`json\n${JSON.stringify(l.published, null, 2)}\n\`\`\``,
+    );
+    parts.push(
+      `## The proposal's draft schemas\n\nEvery schema the proposal defines, exactly as drafted in its repository under \`group.opensocial.*\`. The published schemas above may differ from them.\n\n${drafts.join("\n\n")}`,
     );
   }
 
