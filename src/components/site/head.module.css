@@ -121,7 +121,7 @@
 }
 
 /* The rule fills as the page is read: its length is how far down the page
-   you are. Drawn by the browser from the scroll position, where it can. */
+   you are, set from the scroll position (ReadingRule in Head.tsx). */
 .read {
   display: none;
   position: absolute;
@@ -135,19 +135,9 @@
   pointer-events: none;
 }
 
-@supports (animation-timeline: scroll()) {
-  @media (prefers-reduced-motion: no-preference) {
-    .read {
-      display: block;
-      animation: read linear both;
-      animation-timeline: scroll(root block);
-    }
-  }
-}
-
-@keyframes read {
-  to {
-    transform: scaleX(1);
+@media (prefers-reduced-motion: no-preference) {
+  .read {
+    display: block;
   }
 }
 
@@ -186,15 +176,21 @@
   display: inline;
 }
 
+/* The sheet reaches a little past the left edge of the screen, with its
+   rows set back by as much, so it looks the same. Safari on iOS 26 colors the
+   space around its toolbar from a fixed layer at the bottom of the screen,
+   and keeps the first color it found for one about the screen's size. A
+   little wider, and Safari reads the paper again each time it changes, so
+   switching between day and night here turns the bar with it. */
 .sheet {
   position: fixed;
   top: var(--head);
-  left: 0;
+  left: -10vw;
   right: 0;
   bottom: 0;
   display: flex;
   flex-direction: column;
-  padding: 12px var(--m) 32px;
+  padding: 12px var(--m) 32px calc(var(--m) + 10vw);
   overflow-y: auto;
   background: var(--paper);
 }

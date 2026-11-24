@@ -1,5 +1,6 @@
 /* The same six groups twice, with a line to drag between them (Itself.tsx).
-   A screen of its own, like the parts round it: the statement at the top in
+   A screen of its own, like the parts round it (on a phone a little more,
+   so the groups have room; see the bottom): the statement at the top in
    two halves, one over each side of the picture, the picture under it, and
    the note and the way on along the bottom. The statement's halves are the
    point in small: one typeface, set plain and grey for FriendCorp, and as
@@ -11,7 +12,17 @@
    field, and the groups on it keep their own colors, day or night, as the
    clouds do (clouds.ts). */
 
+/* The picture's measures are set here, on the part, rather than on the
+   picture, so that on a phone the part can give the picture's row a least
+   height made from them (at the bottom). The picture takes them from here. */
 .itself {
+  --T: 3px;
+  --lid: 28px;
+  --tabs: 30px;
+  --band: 32px;
+  --floor: 28px;
+  --gap: clamp(10px, 1.5vw, 22px);
+  --top: calc(var(--lid) + var(--tabs) + var(--band));
   position: relative;
   box-sizing: border-box;
   height: max(100svh, 640px);
@@ -60,15 +71,9 @@
 
 /* Both sides are laid out alike, so each group stands in the same place on
    both: the bars of FriendCorp's window take the same room on the open side
-   too, where it's sky. --x is where the line is, which the script writes. */
+   too, where it's sky. Their measures are the part's (.itself). --x is where
+   the line is, which the script writes. */
 .frame {
-  --T: 3px;
-  --lid: 28px;
-  --tabs: 30px;
-  --band: 32px;
-  --floor: 28px;
-  --gap: clamp(10px, 1.5vw, 22px);
-  --top: calc(var(--lid) + var(--tabs) + var(--band));
   position: relative;
   min-height: 0;
   overflow: hidden;
@@ -349,8 +354,14 @@
    height (--u). Its type sets its optical size itself, 96 for the names
    and 18 for the small print, rather than following the size it's drawn
    at: left to the browser, the same word is wider in a smaller drawing, as
-   on a phone, and what fits on one screen runs over the edge on another. */
+   on a phone, and what fits on one screen runs over the edge on another.
+   --say is the room the place under it takes, with the gap over it, and
+   --tall how many units of the rest the drawing is sized to: under its ten,
+   as here, it may run a little over its place, which the wide gaps between
+   the groups on a computer leave room for. */
 .out {
+  --say: 28px;
+  --tall: 9.4;
   flex-direction: column;
   align-items: center;
   justify-content: center;
@@ -359,7 +370,7 @@
 }
 
 .thing {
-  --u: min(calc((100cqh - 28px) / 9.4), calc(100cqw / 11.6));
+  --u: min(calc((100cqh - var(--say)) / var(--tall)), calc(100cqw / 11.6));
   display: grid;
   place-items: center;
   height: calc(var(--u) * 10);
@@ -919,11 +930,18 @@
 /* ------------------------------------------- other shapes of picture */
 
 /* Narrow and tall, as on a phone or a tablet stood up: two across and three
-   down, the bottom row on the field. */
+   down, the bottom row on the field. Three rows are short, so each drawing
+   is sized to its ten units and one more, half a unit clear over it and
+   half under its place. Otherwise one row's place runs into the drawing
+   under it. */
 @container frame (aspect-ratio < 1.2) {
   .cells {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     grid-template-rows: repeat(3, minmax(0, 1fr));
+  }
+
+  .out {
+    --tall: 11;
   }
 
   .open {
@@ -956,19 +974,29 @@
   }
 }
 
+/* On a phone the statement and the note take up much of the screen, and
+   what's left of it gave the three rows too little room. So the picture's
+   row keeps rows of at least --row, a share of the width, and the part runs
+   a little past one screen where it has to rather than shrink the groups.
+   The least height goes on the row, not the picture: set on the picture,
+   Chrome sizes the picture's insides as if it were wide and low, and puts
+   all six groups in a row. */
 @media (max-width: 560px) {
   .itself {
-    height: max(100svh, 760px);
-    padding-top: calc(var(--head) + 28px);
-  }
-
-  .frame {
     --T: 2px;
     --lid: 24px;
-    --tabs: 26px;
+    --tabs: 0px;
     --band: 28px;
     --floor: 24px;
     --gap: 8px;
+    --row: clamp(108px, 30.5vw, 136px);
+    height: auto;
+    min-height: max(100svh, 760px);
+    grid-template-rows:
+      auto
+      minmax(calc(var(--top) + var(--floor) + 4 * var(--gap) + 3 * var(--row)), 1fr)
+      auto;
+    padding-top: calc(var(--head) + 28px);
   }
 
   .corp {
@@ -979,8 +1007,11 @@
     font-size: 12px;
   }
 
+  /* The window's bars take the same room on the open side, where it's only
+     sky, and over three rows on a phone that's a lot of it. So the window
+     goes without its tabs here: its name and the ads say enough. */
   .tabs {
-    gap: 14px;
+    display: none;
   }
 
   .floor {
@@ -1014,11 +1045,8 @@
   }
 
   .out {
+    --say: 18px;
     gap: 5px;
-  }
-
-  .thing {
-    --u: min(calc((100cqh - 18px) / 9.4), calc(100cqw / 11.6));
   }
 
   .place {

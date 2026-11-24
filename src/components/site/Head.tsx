@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useEffect, useRef } from "react";
 import { MenuQuickStart } from "@/components/prompt/MenuQuickStart";
 import { MAIN_LINKS } from "@/lib/nav";
 import { site } from "@/lib/site";
@@ -76,7 +77,44 @@ export function Head({ prompt }: { prompt: string }) {
           </div>
         </Menu>
       </div>
-      {reading ? <span className={s.read} aria-hidden="true" /> : null}
+      {reading ? <ReadingRule /> : null}
     </header>
   );
+}
+
+// The rule under the head fills as the page is read: its length is how far
+// down the page you are. It's set from the scroll position whenever the page
+// moves or changes length, straight on the element rather than through a
+// render. Not a scroll-driven animation in the stylesheet: Safari on a phone
+// drew one at the right length while a finger moved the page and cut it back
+// to a fraction of that when the page came to rest, so it jumped back and
+// forth on every swipe.
+function ReadingRule() {
+  const rule = useRef<HTMLSpanElement>(null);
+
+  useEffect(() => {
+    const el = rule.current;
+    if (!el) return;
+
+    const draw = () => {
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      const read = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+      el.style.transform = `scaleX(${read})`;
+    };
+
+    draw();
+    window.addEventListener("scroll", draw, { passive: true });
+    window.addEventListener("resize", draw);
+    // The page's length changes too: another page, or fonts and code
+    // coming in after it.
+    const watch = new ResizeObserver(draw);
+    watch.observe(document.documentElement);
+    return () => {
+      window.removeEventListener("scroll", draw);
+      window.removeEventListener("resize", draw);
+      watch.disconnect();
+    };
+  }, []);
+
+  return <span ref={rule} className={s.read} aria-hidden="true" />;
 }

@@ -8,6 +8,16 @@
   inset: 0;
   z-index: 200;
   pointer-events: none;
+  visibility: hidden;
+}
+
+/* Hidden between page changes, not only flat. Safari on iOS 26 colors the
+   status bar and the space around its toolbar from a fixed layer at the
+   screen's edge, and a layer that covers the whole screen keeps the first
+   color Safari gave it. Left showing, the cover held the bars to the paper
+   the page loaded with, through every switch between day and night. */
+.horizon[data-moving] {
+  visibility: visible;
 }
 
 .horizon[data-shut] {
