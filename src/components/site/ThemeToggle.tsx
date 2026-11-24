@@ -14,6 +14,10 @@ const KEY = "theme";
 const LABEL: Record<Theme, string> = { light: "Day", dark: "Night" };
 
 // What the browser's own bars are tinted, by day and by night: the paper.
+// Chrome on Android and Safari before 26 read it from theme-color. Safari 26
+// ignores the tag and takes the color from the page itself, which is why the
+// fixed layers (the horizon, the landing page's grid, the menu sheet) are
+// built so that Safari reads the head and the paper instead of them.
 const BAR: Record<Theme, string> = { light: "#f1eee6", dark: "#0c1020" };
 
 // The theme is read off <html>, so every switch on the page shows the same
