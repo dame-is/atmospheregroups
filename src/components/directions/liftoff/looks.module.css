@@ -1,0 +1,275 @@
+/* The six groups' drawings (Looks.tsx). Each is an SVG ten units to the em
+   of the place it's drawn in, so the sizes of its type here are in those
+   units: a title 24 high is 2.4em of the drawing.
+
+   The colors are the page's six, the ones the groups have as clouds
+   (clouds.ts), and the drawings keep them day or night. A deeper shade of a
+   color is only for the side of a thing that has one, and the edges of the
+   book's pages.
+
+   The type sets its optical size itself rather than following the size it's
+   drawn at, so a word is the same shape in a small drawing as in a big one
+   and what fits on a computer fits on a phone. The names are heavy, but
+   they stop short of the heaviest and the narrowest the typeface goes,
+   where the letters close up and stop reading. */
+
+.look {
+  --k: #121211;
+  --p: #f1eee6;
+  --p-deep: #d5d0c2;
+  --gold: #eeb111;
+  --gold-deep: #c08a00;
+  --lilac: #c9b8ff;
+  --lilac-deep: #a48fe8;
+  --mint: #93e6bb;
+  --pink: #ffa3c9;
+  --pink-hot: #ff6fae;
+  display: block;
+  flex: none;
+  overflow: visible;
+  text-rendering: geometricPrecision;
+}
+
+.look text {
+  fill: var(--k);
+  font-weight: 400;
+}
+
+.ink {
+  fill: var(--k);
+}
+
+.paper {
+  fill: var(--p);
+}
+
+.paperDeep {
+  fill: var(--p-deep);
+}
+
+.gold {
+  fill: var(--gold);
+}
+
+.goldDeep {
+  fill: var(--gold-deep);
+}
+
+.lilac {
+  fill: var(--lilac);
+}
+
+.lilacDeep {
+  fill: var(--lilac-deep);
+}
+
+.mint {
+  fill: var(--mint);
+}
+
+.pink {
+  fill: var(--pink);
+}
+
+.pinkHot {
+  fill: var(--pink-hot);
+}
+
+/* ------------------------------------------------------------ the book */
+
+.leaves {
+  fill: none;
+  stroke: var(--p-deep);
+  stroke-width: 0.7;
+}
+
+.bookTitle {
+  font-size: 23.5px;
+  font-variation-settings:
+    "wdth" 64,
+    "wght" 780,
+    "opsz" 60;
+}
+
+.bookSub {
+  font-size: 7.6px;
+  font-variation-settings:
+    "wdth" 140,
+    "wght" 640,
+    "opsz" 18;
+}
+
+.sticker {
+  font-size: 6.2px;
+  text-anchor: middle;
+  font-variation-settings:
+    "wdth" 112,
+    "wght" 760,
+    "opsz" 18;
+}
+
+/* ----------------------------------------------------------- the choir */
+
+.staff {
+  fill: none;
+  stroke: var(--lilac);
+  stroke-width: 0.7;
+  opacity: 0.6;
+}
+
+.look .choirSub {
+  fill: var(--lilac);
+  font-size: 7.4px;
+  font-variation-settings:
+    "wdth" 140,
+    "wght" 520,
+    "opsz" 18;
+}
+
+.look .choirTitle {
+  fill: var(--lilac);
+  font-size: 23px;
+  letter-spacing: -0.01em;
+  font-variation-settings:
+    "wdth" 128,
+    "wght" 700,
+    "opsz" 60;
+}
+
+/* ------------------------------------------------------- the game night */
+
+.lattice {
+  fill: none;
+  stroke: var(--k);
+  stroke-width: 0.6;
+}
+
+.cardIndex {
+  font-size: 10.5px;
+  text-anchor: middle;
+  font-variation-settings:
+    "wdth" 100,
+    "wght" 800,
+    "opsz" 24;
+}
+
+.gameSub {
+  font-size: 8px;
+  text-anchor: middle;
+  font-variation-settings:
+    "wdth" 110,
+    "wght" 620,
+    "opsz" 18;
+}
+
+.gameTitle {
+  font-size: 17px;
+  text-anchor: middle;
+  font-variation-settings:
+    "wdth" 100,
+    "wght" 800,
+    "opsz" 60;
+}
+
+/* -------------------------------------------------------- the run club */
+
+.look .bibTop {
+  fill: var(--p);
+  font-size: 8px;
+  text-anchor: middle;
+  font-variation-settings:
+    "wdth" 128,
+    "wght" 720,
+    "opsz" 18;
+}
+
+.bibNo {
+  font-size: 46px;
+  text-anchor: middle;
+  letter-spacing: -0.02em;
+  font-variation-settings:
+    "wdth" 151,
+    "wght" 900,
+    "opsz" 96;
+}
+
+.bibStrip {
+  fill: var(--pink);
+}
+
+.tear {
+  fill: none;
+  stroke: var(--k);
+  stroke-width: 0.6;
+  stroke-dasharray: 1.6 2;
+}
+
+.bibFoot {
+  font-size: 6.6px;
+  text-anchor: middle;
+  font-variation-settings:
+    "wdth" 100,
+    "wght" 560,
+    "opsz" 18;
+}
+
+/* ------------------------------------------------------ the coffee shop */
+
+.keyline {
+  fill: none;
+  stroke: var(--k);
+  stroke-width: 0.8;
+}
+
+.matchTitle {
+  font-size: 15.4px;
+  text-anchor: middle;
+  font-variation-settings:
+    "wdth" 48,
+    "wght" 760,
+    "opsz" 60;
+}
+
+.matchSub {
+  font-size: 8.4px;
+  text-anchor: middle;
+  letter-spacing: 0.06em;
+  font-variation-settings:
+    "wdth" 151,
+    "wght" 500,
+    "opsz" 24;
+}
+
+/* --------------------------------------------------------- the tenants */
+
+.wire {
+  fill: none;
+  stroke: var(--k);
+  stroke-width: 2.2;
+}
+
+.look .signSub {
+  fill: var(--mint);
+  font-size: 8.6px;
+  font-variation-settings:
+    "wdth" 140,
+    "wght" 700,
+    "opsz" 18;
+}
+
+.signTitle {
+  font-size: 28px;
+  letter-spacing: -0.01em;
+  font-variation-settings:
+    "wdth" 68,
+    "wght" 800,
+    "opsz" 60;
+}
+
+.signFoot {
+  font-size: 6.8px;
+  font-variation-settings:
+    "wdth" 100,
+    "wght" 560,
+    "opsz" 18;
+}
