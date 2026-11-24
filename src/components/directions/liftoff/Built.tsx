@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Empty, Picture } from "@/components/projects/Screen";
 import { hostOf, landingPlaces } from "@/content/projects";
+import { site } from "@/lib/site";
 import s from "./built.module.css";
 import { Onward } from "./Onward";
 
@@ -23,7 +24,7 @@ export function Built({ next }: { next: string }) {
   return (
     <section id="lo-built" className={s.built} aria-labelledby="lo-built-h">
       <h2 id="lo-built-h" className={s.title}>
-        Already working with groups.
+        Already working with {site.name}.
       </h2>
       <p className={s.lede}>
         The first projects using the standard, and room for the next ones. The team picks what's
