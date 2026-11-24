@@ -123,6 +123,31 @@ export const ITSELF = {
   ],
 } as const;
 
+// The fifth part: surf the web, together. The line itself is Breakout's
+// (SURF in ../breakout/copy.ts), but where Breakout's band names kinds of
+// apps, Liftoff's names kinds of groups: the part after it, "Same group,
+// every app." (EVERY, below), already shows one group in app after app. The
+// band shows only a few at a time as it drifts, so the first ones are the
+// ones most people see, and they're mixed: close, local, by interest, around
+// a creator, around work. The note under the line says the same in a
+// sentence.
+export const SURF_KINDS = [
+  "Friends",
+  "Neighborhoods",
+  "Book clubs",
+  "Fandoms",
+  "Run clubs",
+  "Open source projects",
+  "Families",
+  "Creator communities",
+  "Co-ops",
+  "Community gardens",
+  "Study groups",
+  "Choirs",
+];
+export const SURF_KINDS_NOTE =
+  "From a few friends to a whole neighborhood, any group can take its members into every app that supports the standard.";
+
 // The fourth part: moving day. The group lifts off one host's plot and lands
 // on another's. The statement is set a line at a time, without its full
 // stops, which are drawn in the signal mustard. The hosts are made up, and so

@@ -6,7 +6,7 @@
 // the opening, all of them on one canvas, they rise out of the box when it
 // bursts, one after another, and float in the sky. In each of the parts the
 // page scrolls on to (Parts.tsx) the book club is on its own canvas, alone:
-// it holds still, rides along the band of apps, and moves from one host's
+// it holds still, rides along the band of kinds of groups, and moves from one host's
 // plot of ground to another's, with other groups standing on hosts further
 // off behind it.
 //
@@ -42,7 +42,7 @@ export interface Places {
   sky?: Rect;
   /** Where the book club sits under "No more starting over." */
   hold?: Rect;
-  /** The room over the band of apps, which the book club rides along. */
+  /** The room over the band of kinds of groups, which the book club rides along. */
   ride?: Rect;
   /** Moving day: the room the book club travels through, and the two hosts'
    *  plots it stands on, the one it leaves and the one it lands on. `far`
@@ -1523,13 +1523,14 @@ export class Clouds {
     }));
   }
 
-  // Riding the band: the group and its apps as weather. Two lines run from
-  // under the cloud down into the band, with the group's own color running
-  // along them. On the right, under the account, it runs down out of the
-  // cloud into the app under it; on the left it runs up out of the app under
-  // it into the cloud. The band drifts from right to left, so each app gets
-  // the group from the cloud as it comes in under it, and sends something
-  // back up as it goes. The dots are evenly spaced and run at an even speed,
+  // Riding the band: the group and the web under it as weather. The band
+  // was a row of app names and now names kinds of groups (SURF_KINDS in
+  // copy.ts). Two lines run from under the cloud down into the band, with
+  // the group's own color running along them. On the right, under the
+  // account, it runs down out of the cloud into the band; on the left it runs
+  // up out of the band into the cloud. The band drifts from right to left,
+  // so each name gets something from the cloud as it comes in under it, and
+  // sends something back up as it goes. The dots are evenly spaced and run at an even speed,
   // counted from the band so the cloud's bob doesn't move them, and they show
   // only between the cloud and the band, so none starts, stops or jumps where
   // it can be seen. Each line starts a little inside the cloud, which is

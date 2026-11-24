@@ -109,7 +109,7 @@
 }
 
 /* The projects, in one line of names, with a square of signal mustard
-   between each, the way the band of app names runs in Liftoff. The square
+   between each, the way the band of group kinds runs in Liftoff. The square
    follows its name, so a line that wraps doesn't start with one. */
 .names {
   display: flex;

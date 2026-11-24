@@ -691,7 +691,8 @@ main.root {
 /* ------------------------------ part five: surf the web, together */
 
 /* The two halves of the line come in from either side, as in Breakout's
-   playing version. Between them the group rides along a band of app names. */
+   playing version. Between them the group rides along a band naming kinds of
+   groups. */
 .surf {
   --a: 1;
   --a2: 1;
