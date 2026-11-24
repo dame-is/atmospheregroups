@@ -121,7 +121,7 @@
 }
 
 /* The rule fills as the page is read: its length is how far down the page
-   you are. Drawn by the browser from the scroll position, where it can. */
+   you are, set from the scroll position (ReadingRule in Head.tsx). */
 .read {
   display: none;
   position: absolute;
@@ -135,19 +135,9 @@
   pointer-events: none;
 }
 
-@supports (animation-timeline: scroll()) {
-  @media (prefers-reduced-motion: no-preference) {
-    .read {
-      display: block;
-      animation: read linear both;
-      animation-timeline: scroll(root block);
-    }
-  }
-}
-
-@keyframes read {
-  to {
-    transform: scaleX(1);
+@media (prefers-reduced-motion: no-preference) {
+  .read {
+    display: block;
   }
 }
 
