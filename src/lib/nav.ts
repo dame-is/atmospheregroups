@@ -25,6 +25,13 @@ export const MAIN_LINKS = [
   { href: EXTERNAL.workingGroup, label: "Discuss" },
 ];
 
+// The one button in the running head, on a wide screen: it goes to the
+// landing page's two doors, the agent quick start and the docs. `id` is
+// that section's (Ways, in src/components/directions/liftoff/Parts.tsx), so
+// on the landing page it scrolls down to them, and from any other page it
+// opens the landing page there.
+export const GET_STARTED = { label: "Get started", id: "lo-ways" };
+
 // The first pass at a landing page keeps the header and footer it had, with
 // a door for each of its three audiences (src/app/first-pass/).
 export const FIRST_PASS_AUDIENCES = [

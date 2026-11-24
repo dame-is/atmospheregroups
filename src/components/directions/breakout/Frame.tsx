@@ -4,7 +4,7 @@ import { MenuQuickStart } from "@/components/prompt/MenuQuickStart";
 import { Mark } from "@/components/site/Mark";
 import { Menu } from "@/components/site/Menu";
 import { ThemeSwitch, ThemeToggle } from "@/components/site/ThemeToggle";
-import { MAIN_LINKS } from "@/lib/nav";
+import { GET_STARTED, MAIN_LINKS } from "@/lib/nav";
 import { site } from "@/lib/site";
 import s from "./breakout.module.css";
 
@@ -34,16 +34,21 @@ export function Grid() {
 // screen the switch goes into the menu too, and the menu unrolls from the
 // head's rule as on the other pages. `prompt` adds the agent quick start to
 // the menu, as on the other pages (src/content/prompts.ts). Liftoff has it;
-// the directions kept for reference don't.
+// the directions kept for reference don't. `start` adds Get started after the
+// links on a wide screen, which scrolls down to the landing page's two doors
+// (GET_STARTED in src/lib/nav.ts). Liftoff has it; Breakout has no doors of
+// that kind, so it doesn't.
 export function Head({
   href,
   toggle,
   prompt,
+  start,
   children,
 }: {
   href: string;
   toggle?: boolean;
   prompt?: string;
+  start?: boolean;
   children?: ReactNode;
 }) {
   return (
@@ -70,6 +75,11 @@ export function Head({
           </Link>
         ))}
       </nav>
+      {start ? (
+        <a className={s.start} href={`#${GET_STARTED.id}`}>
+          {GET_STARTED.label}
+        </a>
+      ) : null}
       {toggle ? (
         <span className={s.theme}>
           <ThemeToggle />
