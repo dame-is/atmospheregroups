@@ -17,16 +17,25 @@ writes everything to `out/`:
 - the JS and CSS under `_next/`
 - the search index under `pagefind/`
 
-The post-build step does two things to the finished pages. It runs
-[Pagefind](https://pagefind.app) over the docs and the lexicon reference to write the
-search index, which the docs' search box reads in the browser. And on the launch build
-(`SITE_INDEXABLE=true`) it removes the pages kept for reference, `/directions/` and
-`/first-pass/`, and the audience pages, which aren't part of the launch: `/makers/`,
-`/organizers/`, `/friends/` and their old addresses under `/for/`. They stay in the repo and
-in previews but aren't on atmospheregroups.org. Nothing on the site links to the audience
-pages, and they're marked noindex and left out of the sitemap, so the launch build loses no
-link by taking them out. To bring them back, take them off the list in
-`scripts/postbuild.mjs` and link them again (`src/lib/nav.ts`, the foot and the sitemap).
+The post-build step does two things to the finished pages. On the launch build
+(`SITE_INDEXABLE=true`) it first removes the pages kept for reference, `/directions/` and
+`/first-pass/`, and the pages that aren't part of the launch: the audience pages,
+`/makers/`, `/organizers/`, `/friends/` and their old addresses under `/for/`, and the
+docs, `/docs/`. They stay in the repo and in previews but aren't on atmospheregroups.org.
+Nothing on the site links to them, and they're marked noindex and left out of the sitemap,
+so the launch build loses no link by taking them out. Then it runs
+[Pagefind](https://pagefind.app) over what's left, the spec, its lexicons and the lexicon
+reference (and the docs in a preview), to write the search index, which the search box in
+their frame reads in the browser.
+
+The docs came off the site for the launch on 2026-11-24, when the site started pointing
+people at the spec and its lexicons instead, and the landing page's agent prompt with them.
+`DOCS_SHOWN` in `src/content/docs.ts` is the switch: while it's false, the docs are noindex
+and out of the sitemap and `llms.txt`. To bring them back, set it to true, take `out/docs`
+off the list in `scripts/postbuild.mjs`, and link them again (`MAIN_LINKS` in
+`src/lib/nav.ts`, the foot's columns in `src/components/site/Foot.tsx`, the landing page's
+ending in `src/components/directions/breakout/Ending.tsx`, and the 404 page). To bring the
+audience pages back, take them off the same list and link them in the same places.
 A host has to run `pnpm build`, not `next build` on its own, or the site has no search.
 
 Nothing runs on a server at request time. `pnpm preview` serves `out/` locally the way a
@@ -39,7 +48,7 @@ Both are read at build time, so changing one needs a rebuild.
 | Variable | Default | What it does |
 | --- | --- | --- |
 | `SITE_URL` | see below | The canonical origin, used in metadata and the sitemap |
-| `SITE_INDEXABLE` | unset | `true` marks the launch build: it lets search engines in, and leaves out the directions, the first pass and the audience pages. Anything else adds `noindex, nofollow` to every page and makes `robots.txt` disallow everything |
+| `SITE_INDEXABLE` | unset | `true` marks the launch build: it lets search engines in, and leaves out the directions, the first pass, the audience pages and the docs. Anything else adds `noindex, nofollow` to every page and makes `robots.txt` disallow everything |
 
 If `SITE_URL` is unset, a build on Vercel uses the project's production domain
 (`VERCEL_PROJECT_PRODUCTION_URL`): the `vercel.app` address until atmospheregroups.org is
@@ -126,12 +135,14 @@ replaces the location when a link inside the site leads there. That moves with t
 needs no host config, but it's a page that sends the browser on rather than an HTTP
 redirect, so crawlers and link previews see a page first. The audience pages' old
 addresses use it (`/for/builders/` and the rest, in `src/app/for/[slug]/page.tsx`), and so
-did the docs, reference, audience and projects addresses while they sent people to
+do the spec's old addresses under `/proposal/` (`src/app/proposal/`), which it moved from
+to `/spec/` on 2026-11-24. So did the docs, reference, audience and projects addresses while they sent people to
 docs.opensocial.fyi. Next's own `redirect()` doesn't do this in a static export:
 it writes an empty page that only moves once its JS has loaded.
 
-`/llms.txt` and `/llms-full.txt` are route handlers marked `force-static`
-(`src/app/llms.txt/route.ts`), so the build writes them as plain files like any page. So is
+`/llms.txt`, `/llms-full.txt` and `/prompt.txt` (the landing page's agent prompt) are
+route handlers marked `force-static` (`src/app/llms.txt/route.ts`), so the build writes
+them as plain files like any page. So is
 `/share.png` (`src/app/share.png/route.tsx`), the share picture, drawn from the copy at
 build time. It's a route with a file extension rather than Next's `opengraph-image`
 convention, which writes a file with no extension: a static host can't serve that as a

@@ -18,12 +18,14 @@ import {
 import { STANDARD_PREFIX, site } from "@/lib/site";
 
 export const metadata: Metadata = {
-  title: "The proposal",
-  description: `The proposal for ${site.name} in full: what a group is, how apps and group hosts work with one, and the lexicons they share.`,
+  title: "The spec",
+  description: `The spec for ${site.name} in full: what a group is, how apps and group hosts work with one, and the lexicons they share.`,
 };
 
-// The proposal, read from the copy in proposal/ (src/lib/proposal.ts): the
-// title, the proposal's own first paragraph as the lede, what this copy is,
+// The spec, read from the copy of the proposal in proposal/
+// (src/lib/proposal.ts). The site calls it the spec, while its own text, on
+// tangled, still calls itself a proposal. The title, the proposal's own first
+// paragraph as the lede, what this copy is,
 // then the rest of its text with its sections numbered.
 export default async function ProposalPage() {
   const { repo, commit } = proposalSource();
@@ -31,7 +33,7 @@ export default async function ProposalPage() {
   return (
     <ProposalFrame href={PROPOSAL_HREF} numbered>
       <DocTitle>
-        <Breath>The proposal</Breath>
+        <Breath>The spec</Breath>
       </DocTitle>
       <ProposalText part="lede" />
       <dl className={facts.facts} data-pagefind-ignore>
@@ -60,8 +62,9 @@ export default async function ProposalPage() {
         <div>
           <dt>Names</dt>
           <dd>
-            The proposal still uses the standard's earlier name, so its lexicons are{" "}
-            <code>{PROPOSAL_PREFIX}*</code>. The docs call them <code>{STANDARD_PREFIX}*</code>.
+            The spec's text still uses the standard's earlier name, so its lexicons are{" "}
+            <code>{PROPOSAL_PREFIX}*</code>. The rest of this site calls them{" "}
+            <code>{STANDARD_PREFIX}*</code>.
           </dd>
         </div>
       </dl>

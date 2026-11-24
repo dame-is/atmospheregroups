@@ -32,12 +32,12 @@ export function Grid() {
 // fold into a menu. `toggle` adds the day and night switch, for a page that
 // has a night to switch to: Liftoff does, Breakout doesn't. On a narrow
 // screen the switch goes into the menu too, and the menu unrolls from the
-// head's rule as on the other pages. `prompt` adds the agent quick start to
-// the menu, as on the other pages (src/content/prompts.ts). Liftoff has it;
-// the directions kept for reference don't. `start` adds Get started after the
-// links on a wide screen, which scrolls down to the landing page's two doors
-// (GET_STARTED in src/lib/nav.ts). Liftoff has it; Breakout has no doors of
-// that kind, so it doesn't.
+// head's rule as on the other pages. `prompt` adds the agent quick start,
+// Build with your agent, to the menu, as on the other pages
+// (src/content/prompts.ts). Liftoff has it; the directions kept for reference
+// don't. `start` adds Get started after the links on a wide screen, which
+// scrolls down to the landing page's Get started (GET_STARTED in
+// src/lib/nav.ts). Liftoff has it; Breakout has no such part, so it doesn't.
 export function Head({
   href,
   toggle,

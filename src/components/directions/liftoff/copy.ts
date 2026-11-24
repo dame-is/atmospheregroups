@@ -1,4 +1,5 @@
 import { getAudience } from "@/content/audiences";
+import { SPEC_HREF } from "@/lib/nav";
 import { site } from "@/lib/site";
 
 // What FriendCorp does to its app while the group is shut in it, in Liftoff's
@@ -9,9 +10,9 @@ import { site } from "@/lib/site";
 // window. They take turns, a line and then a notice, for as long as there are
 // both, and come faster each time (pressure.ts). Then the wording of the part
 // after the opening, where the reader drags a line between FriendCorp's app
-// and the open network, and of the fourth part, where the group moves to
-// another host, and the two doors near the end, which ask people to add
-// groups to their app. The rest of Liftoff's wording is Breakout's and
+// and the open network, and of moving day, where the group moves to another
+// host, which the organizers' page has now (MovingDay.tsx), and Get started
+// near the end. The rest of Liftoff's wording is Breakout's and
 // Orbit's, and the two parts before the doors, one for community organizers
 // and one for app makers, are borrowed from their pages (EVERY and BRING,
 // below). All of it is a draft for Dame to rewrite.
@@ -83,10 +84,9 @@ export const NOTICES: (Band | Popup)[] = [
 export const BANDS = NOTICES.filter((n): n is Band => n.kind === "band");
 export const POPUPS = NOTICES.filter((n): n is Popup => n.kind === "popup");
 
-// Between the opening and "No more starting over.": the same six groups
-// twice, with a line between that the reader drags (Itself.tsx). On one
-// side they're in FriendCorp's app, each in the same grey card. On the other
-// they're out under the sky, each drawn its own way, in a place where an app
+// After "No more starting over.": the same six groups twice, with a line
+// between that the reader drags (Itself.tsx). On one side they're in
+// FriendCorp's app, each in the same grey card. On the other they're out under the sky, each drawn its own way, in a place where an app
 // might show it that way. The groups are Orbit's, the ones whose clouds rise
 // out of the box in the opening (`group` is their place in its GROUPS), so
 // they're made up, and so are the apps. `looks` is how each is drawn, read
@@ -148,7 +148,7 @@ export const SURF_KINDS = [
 export const SURF_KINDS_NOTE =
   "From a few friends to a whole neighborhood, any group can take its members into every app that supports the standard.";
 
-// The fourth part: moving day. The group lifts off one host's plot and lands
+// Moving day, lent to the organizers' page. The group lifts off one host's plot and lands
 // on another's. The statement is set a line at a time, without its full
 // stops, which are drawn in the signal mustard. The hosts are made up, and so
 // is their .example domain, so no real host reads as the one being left.
@@ -173,8 +173,10 @@ export const MOVE_LINE = MOVE.lines.map((line) => `${line}.`).join(" ");
 // the book club's cloud (Parts.tsx). Keyed by the names on the cloud
 // (ONCE.made in ../breakout/copy.ts). Each says what it is, shows it in the
 // book club, which is made up like everything in it, and links to where the
-// docs say more. The claims follow the docs as they stand: core concepts,
-// membership, roles and access, and presence and discovery.
+// spec says more, by its sections' anchors on /spec/: The model, Roles &
+// Access, and Presence & Discoverability. The claims were written from the
+// docs, and checked against those sections on 2026-11-24, when the links
+// moved from the docs to the spec.
 export type HoldExample =
   | { kind: "handle"; handle: string; note: string }
   | { kind: "people"; count: number; note: string }
@@ -192,7 +194,7 @@ export const HOLDS: Record<
       handle: "@overduebooks.example",
       note: "The same handle in every app that supports the standard.",
     },
-    more: { href: "/docs/core-concepts/#the-group-is-an-account", label: "How the account works" },
+    more: { href: `${SPEC_HREF}#the-model`, label: "What a group is" },
   },
   Members: {
     text: "Who's in the group. Joining takes two records: the group writes one to let someone in, and they write one of their own to say they belong.",
@@ -201,7 +203,7 @@ export const HOLDS: Record<
       count: 214,
       note: "Each of them joined once, and is a member in every app the club is in.",
     },
-    more: { href: "/docs/membership/", label: "How membership works" },
+    more: { href: `${SPEC_HREF}#roles--access`, label: "How membership works" },
   },
   Roles: {
     text: "Names for what people can do, like owner or moderator. A member can hold more than one, and can do whatever any of their roles allows.",
@@ -214,7 +216,7 @@ export const HOLDS: Record<
       ],
       note: "Two owners, so the club never depends on one person's account.",
     },
-    more: { href: "/docs/roles-and-access/", label: "How roles work" },
+    more: { href: `${SPEC_HREF}#roles--access`, label: "How roles work" },
   },
   Rules: {
     text: "Kept with the group's profile, where every app can read them. Each rule is a record of its own, so a moderator's label can point to the exact rule.",
@@ -227,85 +229,63 @@ export const HOLDS: Record<
       ],
       note: "Every app the club is in reads the same three.",
     },
-    more: { href: "/docs/presence-and-discovery/#rules", label: "How rules work" },
+    more: { href: `${SPEC_HREF}#presence--discoverability`, label: "Where rules are kept" },
   },
 };
 
-// The two parts before the doors, one for each of the ways in, whose own
-// pages aren't part of the launch. Each is borrowed from its page
-// (src/content/audiences.ts), so a change there shows here too. They're a
-// pair: one group in every app, and then one person's groups coming into one
-// app.
+// The two parts for the ways in, whose own pages aren't part of the launch.
+// Each is borrowed from its page (src/content/audiences.ts), so a change
+// there shows here too. One group in every app, and one person's groups
+// coming into one app.
 //
-// First, after "Surf the web, together.", which it shows, the community
-// organizers' "Same group, every app.": Matchbox Coffee Shop in one app after
-// another, on a phone (EveryApp.tsx). Its words, the group and the group's
+// First of all the parts after the opening, the community organizers' "Same
+// group, every app.": Matchbox Coffee Shop in one app after another, on a
+// phone (EveryApp.tsx). Its words, the group and the group's
 // cloud are that page's, and the apps are in src/content/demo-apps.ts.
 const organizers = getAudience("organizers");
 if (!organizers?.apps) throw new Error('No "organizers" with apps in src/content/audiences.ts');
 export const EVERY = { apps: organizers.apps, group: organizers.group, cloud: organizers.cloud };
 
-// Then, just before the doors, the opening of the app makers' page: its
+// Then, just before Get started, the opening of the app makers' page: its
 // title and lede, and the picture beside them (Squad.tsx).
 const makers = getAudience("makers");
 if (!makers) throw new Error('No audience "makers" in src/content/audiences.ts');
 export const BRING = { title: makers.hero.title, lede: makers.hero.lede };
 
-// Part six: the two doors, the sky over the field, under a title that asks
-// people to add the standard to their app. The sky's copies the agent quick
-// start (src/content/prompts.ts) and the field's goes to the proposal, which
-// is the place to read first while the docs are being written
-// (docs/proposal.md). It went to the docs until then. They used
-// to be the two ways in, app makers and community organizers, which have
-// pages of their own that aren't part of the launch.
+// The last part: get started, with the two ways to do it side by side, the sky's
+// and the field's (Ways in Parts.tsx). The sky's copies the agent quick start
+// (src/content/prompts.ts), which has someone's AI app read the spec and its
+// lexicons with them; the field's goes to the spec. Until 2026-11-24 they were
+// two doors the height of the screen, with "Agent quick start" and "Read the
+// proposal" in giant type, and two smaller links under them, to the prompt
+// on the quick start page and to the guide for an app that's already
+// running. The launch keeps people off the docs, so those went, and the doors
+// came down to a size that doesn't make the page read as an AI product.
 //
-// Both words are set at one size, the size at which each fills its field at
-// its full stretch: EM is that width, in em, and `wdth` and `wght` are where
-// a word ends up. They're measured in Roboto Flex in a browser at optical
-// size 144, which the giant words are pinned to, with a hair to spare, so a
-// change to a word means measuring again. EM is the same as the old doors',
-// so the words are the same size they were. At rest "Agent quick start" is
-// three quarters of the width and "Read the proposal" four fifths, and at
-// full stretch both are at the same weight.
-//
-// `word` is in pieces that don't break inside: on a phone, where the words
-// wrap, each piece is a line. `line` shows when a door is pointed at, and
-// always on a touch screen, and `go` beside it says what the door does. The
-// quick start says something else for a few seconds once it has copied, or
-// if the browser didn't let it. The note under the quick start's line follows
-// the prompt as it stands: it reads the docs, then asks about the app.
-// The proposal's line names atproto, so the page doesn't leave it to the
-// end, and follows what the proposal's page says it holds.
+// `go` says what a way does. The agent's says something else for a few
+// seconds once it has copied, or if the browser didn't let it; then it points
+// to the prompt as a plain file, /prompt.txt (src/app/prompt.txt/route.ts).
+// The spec's line follows what the spec's page says it holds. A draft for
+// Dame to rewrite.
 export const WAYS = {
-  title: `Add ${site.name} to your app.`,
-  em: 8.2,
-  quick: {
-    word: ["Agent", "quick start"],
-    wdth: 86,
-    wght: 880,
-    line: "Copy a prompt for your AI app. It reads the docs, asks what your app does and helps you add groups to it.",
+  title: "Get started",
+  agent: {
+    name: "Build with your agent",
+    line: "Copy a prompt for your AI app. It reads the spec and its lexicons, asks what you're making, and helps you build it.",
     go: "Copy the prompt",
     copied: {
-      line: "Copied. Now paste it into your AI app, and it starts from the docs.",
+      line: "Copied. Paste it into your AI app to start.",
       go: "Copied",
     },
     failed: {
-      line: "Your browser didn't let it copy. The quick start page has the prompt to copy by hand.",
+      line: `Your browser didn't let it copy. The prompt is at ${site.domain}/prompt.txt, to copy by hand.`,
       go: "Couldn't copy it",
     },
   },
-  proposal: {
-    href: "/proposal/",
-    word: ["Read the", "proposal"],
-    wdth: 77,
-    wght: 880,
-    line: "The whole proposal: what a group is on atproto, how apps and group hosts work with one, and the draft lexicons they share.",
+  spec: {
+    href: SPEC_HREF,
+    name: "Read the spec",
+    line: "What a group is on atproto, how apps and group hosts work with one, and the lexicons they share.",
     go: "Start reading",
   },
-  // On the paper under the doors, smaller: the prompt to read before copying
-  // it, and the guide for an app that's already running.
-  more: [
-    { href: "/docs/quick-start/", label: "Read the prompt first" },
-    { href: "/docs/build/existing-app/", label: "Already have an app?" },
-  ],
 } as const;

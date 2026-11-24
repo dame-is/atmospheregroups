@@ -17,13 +17,14 @@ import { EVERY } from "./copy";
 import { Itself } from "./Itself";
 import s from "./liftoff.module.css";
 import { Arrow, Onward } from "./Onward";
-import { Lasting, Move, makeWriter, Surf, Ways } from "./Parts";
+import { Lasting, makeWriter, Surf, Ways } from "./Parts";
 import { Pressure } from "./pressure";
 import { hasSeen, markSeen } from "./seen";
 
 // Liftoff: Breakout and Orbit as one page. From Breakout it takes the poster:
 // the box that gives onto sky and field, one big statement to a screen, the
-// grid, the type that moves along its width and weight, and the two doors.
+// grid, the type that moves along its width and weight, and the two ways to
+// get started.
 // From Orbit it takes its opening, which plays on its own, and who is in the
 // picture: Orbit's groups, acting out each statement. Each is a cloud
 // (clouds.ts).
@@ -35,13 +36,17 @@ import { hasSeen, markSeen } from "./seen";
 // the groups rise out of where the box was, as clouds. That plays on its own, once, and stays on the sky. Below
 // it the page scrolls like any other: the parts after the opening are
 // sections in its ordinary flow, a screen each, and each plays once as it
-// comes into view (Parts.tsx). The first of them is the same groups twice,
-// in FriendCorp's app and out under the sky, with a line between them to
-// drag (Itself.tsx). Before the doors near the end are two parts for the
-// ways in, borrowed from their own pages, which aren't part of the launch:
-// the same group in one app after another, for community organizers
-// (EveryApp.tsx), and then one person's groups coming into one app, for app
-// makers (Bring.tsx).
+// comes into view (Parts.tsx). Two of them are borrowed from the pages for
+// the ways in, which aren't part of the launch. The first part of all is
+// the community organizers' one group in one app after another
+// (EveryApp.tsx), then "No more starting over." (Lasting in Parts.tsx), then
+// the same groups twice, in FriendCorp's app and out under the sky, with a
+// line between them to drag (Itself.tsx), then "Surf the web, together.",
+// and just before Get started the app makers' one person's groups coming
+// into one app (Bring.tsx). Dame put the organizers' part first on
+// 2026-11-24, with "No more starting over." after it. Moving day, where the group changes hosts and keeps
+// everyone, was a part here until the launch took it off (2026-11-24). It's
+// on the community organizers' page now (MovingDay.tsx), kept for later.
 //
 // The first time someone comes to the page it opens on the box. Once they've
 // seen it burst, every visit after that opens on the sky, with the box
@@ -62,10 +67,9 @@ import { hasSeen, markSeen } from "./seen";
 // allowed again leaves it at the part it was on.
 //
 // Most of its wording is borrowed. The two parts of the opening say what
-// Orbit's first two chapters say, and the statements and the doors are
-// Breakout's (its copy.ts). Its own are the tabs, the small print and the
-// notices in FriendCorp's app, and the fourth part, where the group moves to
-// another host, as in Orbit's fourth chapter (copy.ts). The two parts for
+// Orbit's first two chapters say, and the statements are Breakout's (its
+// copy.ts). Its own are the tabs, the small print and the notices in
+// FriendCorp's app, and Get started (copy.ts). The two parts for
 // the ways in are their pages' (src/content/audiences.ts). All of it is a draft
 // for Dame to rewrite.
 
@@ -427,7 +431,7 @@ export function Liftoff({ prompt }: { prompt: string }) {
               <Arrow to="right" />
             </button>
           )}
-          <Onward to="lo-itself" />
+          <Onward to="lo-every" />
         </div>
 
         {/* Says each part aloud once it's still, or in the reader's hands. */}
@@ -436,13 +440,12 @@ export function Liftoff({ prompt }: { prompt: string }) {
         </p>
       </section>
 
-      <Itself next="lo-last" />
-      <Lasting next="lo-move" />
-      <Move next="lo-surf" />
-      <Surf next="lo-every" />
       <EveryApp id="lo-every" part {...EVERY}>
-        <Onward to="lo-bring" className={s.corner} />
+        <Onward to="lo-last" className={s.corner} />
       </EveryApp>
+      <Lasting next="lo-itself" />
+      <Itself next="lo-surf" />
+      <Surf next="lo-bring" />
       <Bring next="lo-ways" />
       <Ways prompt={prompt} next={SHOWN.length ? "lo-built" : "bo-end"} />
       <Built next="bo-end" />

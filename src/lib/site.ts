@@ -4,11 +4,12 @@
 // anything the site says its own name or address with should read these
 // rather than spell them out. The tagline is the line that sits beside the
 // name in the running head. A version, if set, follows it there, as
-// "An open standard, v0.1". It's empty for now, at Dame's ask (2026-11-24),
+// "An open spec, v0.1". It's empty for now, at Dame's ask (2026-11-24),
 // until the stewards number the standard. `stage` is a small chip after the
 // tagline that says how far along the standard is ("Beta", as the working
 // group agreed on 2026-11-24: ready for production use, with breaking changes
-// still possible). Leave it empty to drop the chip. `about` is the line under
+// still possible). Leave it empty to drop the chip. The tagline said "An open
+// standard" until 2026-11-24, when the site started calling it a spec. `about` is the line under
 // the name in the foot, which the share picture carries too
 // (src/lib/share.ts).
 //
@@ -30,10 +31,10 @@ export const STANDARD_PREFIX = "org.atmospheregroups.";
 
 export const site = {
   name: "Atmosphere Groups",
-  tagline: "An open standard",
+  tagline: "An open spec",
   version: "",
   stage: "Beta",
-  about: "A proposed open standard for groups on atproto.",
+  about: "An open spec for groups on atproto.",
   domain,
   description:
     "Atmosphere Groups gives a group a home of its own on the atmosphere, so it keeps its name, members and roles in every app that supports the standard.",

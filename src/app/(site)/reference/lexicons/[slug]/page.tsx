@@ -1,15 +1,15 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { DocsFrame } from "@/components/docs/DocsFrame";
 import { LexiconDoc, UsedByCard } from "@/components/LexiconDoc";
+import { ProposalFrame } from "@/components/proposal/ProposalFrame";
 import { PROJECTS } from "@/content/projects";
 import { allLexicons, getLexiconBySlug, slugOf } from "@/lib/lexicons";
 
 type Props = { params: Promise<{ slug: string }> };
 
 // One page per schema in lexicons/, built ahead of time. Any other name 404s.
-// Each sits in the docs' frame, with a card down the right when a project in
-// the directory uses the schema.
+// Each sits in the spec's frame (ProposalFrame.tsx), with a card down the right
+// when a project in the directory uses the schema.
 export const dynamicParams = false;
 
 export function generateStaticParams() {
@@ -39,8 +39,8 @@ export default async function LexiconPage({ params }: Props) {
   const lexicon = getLexiconBySlug((await params).slug);
   if (!lexicon) notFound();
   return (
-    <DocsFrame rail={<UsedByCard lexicon={lexicon} />}>
+    <ProposalFrame href={lexicon.href} rail={<UsedByCard lexicon={lexicon} />} published>
       <LexiconDoc lexicon={lexicon} />
-    </DocsFrame>
+    </ProposalFrame>
   );
 }

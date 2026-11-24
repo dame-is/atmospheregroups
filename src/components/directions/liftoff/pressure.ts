@@ -149,7 +149,7 @@ const span = (v: number, a: number, b: number) => clamp((v - a) / (b - a));
 const easeOut = (t: number) => 1 - (1 - t) ** 3;
 const outQuart = (t: number) => 1 - (1 - t) ** 4;
 const outExpo = (t: number) => (t >= 1 ? 1 : 1 - 2 ** (-10 * t));
-// Past its mark and back, like something slapped down. Part five's notices
+// Past its mark and back, like something slapped down. Moving day's notices
 // (Parts.tsx) are slapped on with it too.
 export const outBack = (t: number, more: number) =>
   1 + (more + 1) * (t - 1) ** 3 + more * (t - 1) ** 2;

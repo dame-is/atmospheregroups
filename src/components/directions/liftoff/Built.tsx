@@ -5,7 +5,7 @@ import { site } from "@/lib/site";
 import s from "./built.module.css";
 import { Onward } from "./Onward";
 
-// Under the doors, before the ending: a few of the projects that use the
+// Under Get started, before the ending: a few of the projects that use the
 // standard, each one's picture standing on the horizon. They're the ones
 // marked `landing` in src/content/projects.ts, then the openings there, empty
 // windows that ask the next project in, so the row stays three across. The

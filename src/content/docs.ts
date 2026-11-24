@@ -26,6 +26,14 @@ export interface DocSection {
 
 const OLD = "https://docs.opensocial.fyi/docs";
 
+// Whether the docs are part of the site. They aren't for the launch
+// (2026-11-24): the site points people at the spec and its lexicons instead.
+// While this is false, nothing links to the docs, they're marked noindex and
+// left out of the sitemap and llms.txt, and the launch build takes them out
+// (scripts/postbuild.mjs). They stay in the repo, and in every preview build,
+// for when they come back (docs/hosting.md).
+export const DOCS_SHOWN = false;
+
 // The day the docs were last read against the proposal and the published
 // schemas. Each page says so at its foot. Change it when they're checked
 // again, not when a page's wording changes.

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
 import { MenuQuickStart } from "@/components/prompt/MenuQuickStart";
-import { GET_STARTED, MAIN_LINKS } from "@/lib/nav";
+import { GET_STARTED, MAIN_LINKS, PUBLISHED_HREF, SPEC_HREF } from "@/lib/nav";
 import { site } from "@/lib/site";
 import s from "./head.module.css";
 import { Mark } from "./Mark";
@@ -19,20 +19,21 @@ import { ThemeSwitch, ThemeToggle } from "./ThemeToggle";
 // into a menu, with the day and night switch and a button that copies the
 // agent quick start (`prompt`, from src/content/prompts.ts). The menu unrolls
 // from the head's rule and rolls back up into it (Menu.tsx). On a wide
-// screen, after the links, Get started opens the landing page at its two
-// doors (GET_STARTED in src/lib/nav.ts).
+// screen, after the links, Get started opens the landing page at its Get
+// started, with its two ways in (GET_STARTED in src/lib/nav.ts).
 export function Head({ prompt }: { prompt: string }) {
   const pathname = usePathname();
 
-  // The lexicon reference is part of the docs, so Docs is marked there too.
+  // The published lexicons are read in the spec's frame, so Spec is marked
+  // there too.
   const current = (href: string) =>
-    pathname.startsWith(href) || (href === "/docs/" && pathname.startsWith("/reference/"))
+    pathname.startsWith(href) || (href === SPEC_HREF && pathname.startsWith(PUBLISHED_HREF))
       ? ("page" as const)
       : undefined;
 
-  // On the proposal, the docs and the lexicon reference, the rule under the
-  // head fills as the page is read.
-  const reading = ["/proposal/", "/docs/", "/reference/"].some((p) => pathname.startsWith(p));
+  // On the spec, the docs and the lexicon reference, the rule under the head
+  // fills as the page is read.
+  const reading = [SPEC_HREF, "/docs/", "/reference/"].some((p) => pathname.startsWith(p));
 
   return (
     <header className={s.head}>

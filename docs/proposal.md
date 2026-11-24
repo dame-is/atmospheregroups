@@ -1,8 +1,12 @@
 # The proposal
 
-The site shows the proposal for Atmosphere Groups at `/proposal/`, and each of its draft
-lexicons on a page of its own under `/proposal/lexicons/`. While the docs are being written,
-these are the place to read what the standard is, so the running head lists Proposal first.
+The site shows the proposal for Atmosphere Groups at `/spec/`, and each of its draft
+lexicons on a page of its own under `/spec/lexicons/`. The site calls it the spec, at Dame's
+ask (2026-11-24), while its own text still calls itself a proposal. It was at `/proposal/`
+until then, and the old addresses send people on (`src/app/proposal/`). With the docs off
+the site for the launch (see [hosting.md](hosting.md)), the spec and its lexicons are the
+place to read what the standard is, so the running head lists Spec first. The published
+lexicons sit in the spec's frame too, after its own.
 
 The proposal is written on tangled, at
 [tangled.org/opensocial.group/proposal](https://tangled.org/opensocial.group/proposal),

@@ -1,11 +1,13 @@
-// llms.txt and llms-full.txt: the proposal and the docs as one plain
-// Markdown file each, for people's agents, generated at build time from the
-// same sources as the pages. llms-full.txt adds every schema, the published
-// ones and the proposal's drafts. Runs at build time only.
+// llms.txt and llms-full.txt: the spec (which calls itself a proposal)
+// and the docs as one plain Markdown file each, for people's agents,
+// generated at build time from the same sources as the pages. llms-full.txt
+// adds every schema, the published ones and the spec's drafts. While the docs
+// aren't part of the site (DOCS_SHOWN in src/content/docs.ts), they're left
+// out, which leaves the spec and the schemas. Runs at build time only.
 
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { DOC_PAGES } from "@/content/docs";
+import { DOC_PAGES, DOCS_SHOWN } from "@/content/docs";
 import { agentPrompt, isPromptName } from "@/content/prompts";
 import { badgeHtml, badges } from "./badge";
 import { allLexicons } from "./lexicons";
@@ -122,15 +124,27 @@ async function proposalForAgents(): Promise<string> {
     .trim();
 }
 
-const HEAD = `# ${site.name}
+const NAMES = `The spec's drafts name the standard's lexicons \`group.opensocial.*\`, from its earlier name. This site shows them as \`org.atmospheregroups.*\`, after its domain, which doesn't publish them yet. The reference host publishes the same schemas as \`fyi.opensocial.*\`. Use \`fyi.opensocial.*\` when you call a real host (https://opensocial.fyi): method NSIDs, space types, record \`$type\`s and OAuth scopes. The host's own extensions keep their \`fyi.opensocial.*\` names everywhere.`;
+
+const HEAD = DOCS_SHOWN
+  ? `# ${site.name}
 
 > ${site.description}
 
-A proposed standard for groups on atproto. A group is an account (a DID) with a set of permissioned spaces under it: its own identity, members, roles and rules, the same in every app that supports the standard.
+An open spec for groups on atproto. A group is an account (a DID) with a set of permissioned spaces under it: its own identity, members, roles and rules, the same in every app that supports the standard.
 
-These docs name the standard's lexicons \`org.atmospheregroups.*\`, after this site's domain, which doesn't publish them yet. The proposal's drafts call them \`group.opensocial.*\`, from its earlier name. The reference host publishes the same schemas as \`fyi.opensocial.*\`. Use \`fyi.opensocial.*\` when you call a real host (https://opensocial.fyi): method NSIDs, space types, record \`$type\`s and OAuth scopes. The host's own extensions keep their \`fyi.opensocial.*\` names everywhere.
+${NAMES}
 
-The proposal comes first, as written, under its earlier name. The docs follow. They are adapted from docs.opensocial.fyi, which Chad Miller wrote. The proposal itself is at ${EXTERNAL.proposal}.`;
+The spec comes first, as written, under its earlier name. The docs follow. They are adapted from docs.opensocial.fyi, which Chad Miller wrote. The spec itself is at ${EXTERNAL.proposal}.`
+  : `# ${site.name}
+
+> ${site.description}
+
+An open spec for groups on atproto. A group is an account (a DID) with a set of permissioned spaces under it: its own identity, members, roles and rules, the same in every app that supports the standard.
+
+${NAMES}
+
+The spec follows, as written, under its earlier name. It calls itself a proposal. It is kept at ${EXTERNAL.proposal}.`;
 
 export async function llmsText({ full }: { full: boolean }): Promise<string> {
   const parts = [HEAD];
@@ -142,10 +156,10 @@ export async function llmsText({ full }: { full: boolean }): Promise<string> {
 
   const { commit } = proposalSource();
   parts.push(
-    `## The proposal\n\n${site.url}${PROPOSAL_HREF}\n\nFrom ${EXTERNAL.proposal} at commit ${commit.slice(0, 7)}.\n\n${await proposalForAgents()}`,
+    `## The spec\n\n${site.url}${PROPOSAL_HREF}\n\nFrom ${EXTERNAL.proposal} at commit ${commit.slice(0, 7)}.\n\n${await proposalForAgents()}`,
   );
 
-  for (const page of DOC_PAGES) {
+  for (const page of DOCS_SHOWN ? DOC_PAGES : []) {
     const file = sourceOf(page.href);
     if (!file) continue;
     const body = toMarkdown(readFileSync(file, "utf8"), page.number);
@@ -165,7 +179,7 @@ export async function llmsText({ full }: { full: boolean }): Promise<string> {
         `### ${l.id}\n\n${site.url}${l.href}\n\n\`\`\`json\n${JSON.stringify(l.published, null, 2)}\n\`\`\``,
     );
     parts.push(
-      `## The proposal's draft schemas\n\nEvery schema the proposal defines, exactly as drafted in its repository under \`group.opensocial.*\`. The published schemas above may differ from them.\n\n${drafts.join("\n\n")}`,
+      `## The spec's draft schemas\n\nEvery schema the spec defines, exactly as drafted in its repository under \`group.opensocial.*\`. The published schemas above may differ from them.\n\n${drafts.join("\n\n")}`,
     );
   }
 

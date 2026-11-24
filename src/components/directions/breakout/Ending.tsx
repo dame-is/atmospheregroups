@@ -7,6 +7,7 @@ import { Stamp } from "@/components/projects/Screen";
 import { CopyPrompt } from "@/components/prompt/CopyPrompt";
 import { COPY, NAME } from "@/components/prompt/words";
 import { landingPlaces } from "@/content/projects";
+import { SPEC_HREF } from "@/lib/nav";
 import { site } from "@/lib/site";
 import s from "./ending.module.css";
 import { easeInOut, setVars, span, useScene } from "./useScene";
@@ -49,7 +50,8 @@ function Lines({ lines }: { lines: Line[] }) {
 
 // The ways on. With `prompt` (Liftoff's), the first row copies the agent quick
 // start (src/content/prompts.ts) for someone to paste into their AI app. Then
-// the docs; the lexicons are part of the docs, and are reached through them.
+// the spec, whose lexicons are reached through it. It went to the docs until
+// 2026-11-24, when the launch took them off the site (docs/hosting.md).
 // With `projects` (Liftoff's too), the last goes to the projects,
 // with a stamp-sized picture for each place the landing page has for them. With `top`
 // (Liftoff's as well), that's the way back to the top, in place of the foot's
@@ -86,8 +88,7 @@ export function Ending({
       data-plays={plays || undefined}
     >
       <p className={s.lede}>
-        {site.name} is a proposed open standard for groups on atproto. Read it and tell us what's
-        missing.
+        {site.name} is an open spec for groups on atproto. Read it and tell us what's missing.
       </p>
 
       <h2 id="bo-end-h" className={s.type} aria-label={site.name} data-cue>
@@ -119,9 +120,9 @@ export function Ending({
           </li>
         ) : null}
         <li>
-          <Link href="/docs/">
-            <span className={s.label}>Read the docs</span>
-            <span className={s.where}>The spec, how to build with it and every lexicon</span>
+          <Link href={SPEC_HREF}>
+            <span className={s.label}>Read the spec</span>
+            <span className={s.where}>The whole spec, and every lexicon it defines</span>
             <span className={s.arrow} aria-hidden="true">
               →
             </span>
