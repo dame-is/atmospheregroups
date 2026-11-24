@@ -601,11 +601,13 @@
   display: none;
 }
 
-/* For a reader who has seen the box burst before (seen.ts), the box is
-   already gone until the script has drawn it once (liftoff.module.css opens
-   the sky). After that the script has the box as it is, which lets Play it
-   again shut the group back in. */
-:global(html[data-liftoff-seen]) .box:not([data-live]) :is(.inside, .chrome) {
+/* For a reader who has seen the box burst before (seen.ts), or who has
+   asked for less motion (src/lib/motion.ts), the box is already gone until
+   the script has drawn it once (liftoff.module.css opens the sky). After
+   that the script has the box as it is, which lets Play it again shut the
+   group back in. */
+:global(html[data-liftoff-seen]) .box:not([data-live]) :is(.inside, .chrome),
+:global(html[data-motion="reduce"]) .box:not([data-live]) :is(.inside, .chrome) {
   visibility: hidden;
 }
 

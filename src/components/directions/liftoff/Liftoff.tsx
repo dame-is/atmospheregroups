@@ -54,10 +54,12 @@ import { hasSeen, markSeen } from "./seen";
 // the whole picture where it is: the box, the clouds and the type. Next
 // bursts the box straight away. Once it has burst, Next gives way to Rewind,
 // which shuts the group back in and plays the opening from the start. With
-// reduced motion it doesn't play by itself and nothing moves: Next and Rewind
-// step between the two still pictures. Changed while the page is open, from
-// the switch in the head (src/lib/motion.ts), the picture is set up again,
-// still or moving, at the part it was on.
+// reduced motion it opens on the second part, the group already out of the
+// box, as it does for a reader who has seen the box burst, and nothing
+// moves: Rewind and Next step between the two still pictures. Asked for
+// while the page is open, from the switch in the head (src/lib/motion.ts),
+// it goes to the second part the same way. Motion asked for again leaves it
+// at the part it was on.
 //
 // Most of its wording is borrowed. The two parts of the opening say what
 // Orbit's first two chapters say, and the statements and the doors are
@@ -155,8 +157,8 @@ export function Liftoff({ prompt }: { prompt: string }) {
     if (still === null || !stage || !canvas || !opening || !crate || !deck) return;
 
     const isReduced = still;
-    // Set up again with the box already burst, it stays burst.
-    const seen = hasSeen() || partRef.current === LAST;
+    // Still, or set up again with the box already burst, it opens burst.
+    const seen = isReduced || hasSeen() || partRef.current === LAST;
     setLive(true);
     const family = getComputedStyle(stage).getPropertyValue("--font-flex").trim();
     const clouds = new Clouds(canvas, {
