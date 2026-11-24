@@ -9,27 +9,27 @@ import { draftGroups, onTangled, PROPOSAL_HREF, PROPOSAL_LEXICONS_HREF } from "@
 import { site } from "@/lib/site";
 
 export const metadata: Metadata = {
-  title: "The proposal's lexicons",
-  description: `Every schema the proposal for ${site.name} defines, one page each, from its draft files.`,
+  title: "The spec's lexicons",
+  description: `Every schema the spec for ${site.name} defines, one page each, from its draft files.`,
 };
 
-// The proposal's drafts by kind, in the order its tables give them
+// The spec's draft lexicons by kind, in the order its tables give them
 // (draftGroups in src/lib/proposal.ts).
 export default async function ProposalLexicons() {
   const groups = await draftGroups();
   return (
     <ProposalFrame href={PROPOSAL_LEXICONS_HREF}>
       <DocTitle>
-        <Breath>The proposal's lexicons</Breath>
+        <Breath>The spec's lexicons</Breath>
       </DocTitle>
       <p>
-        Every schema <Link href={PROPOSAL_HREF}>the proposal</Link> defines, one page each, from the
+        Every schema <Link href={PROPOSAL_HREF}>the spec</Link> defines, one page each, from the
         drafts in <a href={onTangled("lexicons/")}>its repository</a>.
       </p>
       <p>
-        The reference host publishes its own versions of most of them, which differ in places. The
-        docs list those under <Link href="/reference/lexicons/">Lexicons</Link>, and each page here
-        links to the one with the same name.
+        The reference host publishes its own versions of most of them, which differ in places.
+        They're under <Link href="/reference/lexicons/">Published lexicons</Link>, and each page
+        here links to the one with the same name.
       </p>
 
       {groups.map((g) => (

@@ -1,5 +1,6 @@
-// The proposal for Atmosphere Groups, as the site shows it under /proposal/:
-// its text and its draft lexicons, from the copy in proposal/ (made by
+// The proposal for Atmosphere Groups, which the site calls the spec and shows
+// under /spec/ (it was at /proposal/ until 2026-11-24, and src/app/proposal/
+// sends old links on): its text and its draft lexicons, from the copy in proposal/ (made by
 // `pnpm proposal update`, scripts/proposal.mjs). Runs at build time only.
 //
 // The proposal is someone else's document, kept on tangled under the
@@ -39,14 +40,15 @@ import {
   readSchemas,
   refIn,
 } from "./lexicons";
+import { SPEC_HREF, SPEC_LEXICONS_HREF } from "./nav";
 
 const DIR = join(process.cwd(), "proposal");
 
 /** What the proposal's drafts are named under, from its earlier name. */
 export const PROPOSAL_PREFIX = "group.opensocial.";
 
-export const PROPOSAL_HREF = "/proposal/";
-export const PROPOSAL_LEXICONS_HREF = "/proposal/lexicons/";
+export const PROPOSAL_HREF = SPEC_HREF;
+export const PROPOSAL_LEXICONS_HREF = SPEC_LEXICONS_HREF;
 
 // The people whose commits make up the proposal's history, by name.
 // `pnpm proposal update` lists who it finds there, by the names they commit

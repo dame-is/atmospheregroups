@@ -12,7 +12,7 @@
 // is left as published.
 //
 // The proposal's own drafts are a second set, with pages of their own under
-// /proposal/lexicons/ (src/lib/proposal.ts). They're read with readSchemas
+// /spec/lexicons/ (src/lib/proposal.ts). They're read with readSchemas
 // below and take the same shape, with `set` telling the two apart.
 
 import { readdirSync, readFileSync } from "node:fs";

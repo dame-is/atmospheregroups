@@ -17,13 +17,14 @@ import { EVERY } from "./copy";
 import { Itself } from "./Itself";
 import s from "./liftoff.module.css";
 import { Arrow, Onward } from "./Onward";
-import { Lasting, Move, makeWriter, Surf, Ways } from "./Parts";
+import { Lasting, makeWriter, Surf, Ways } from "./Parts";
 import { Pressure } from "./pressure";
 import { hasSeen, markSeen } from "./seen";
 
 // Liftoff: Breakout and Orbit as one page. From Breakout it takes the poster:
 // the box that gives onto sky and field, one big statement to a screen, the
-// grid, the type that moves along its width and weight, and the two doors.
+// grid, the type that moves along its width and weight, and the two ways to
+// get started.
 // From Orbit it takes its opening, which plays on its own, and who is in the
 // picture: Orbit's groups, acting out each statement. Each is a cloud
 // (clouds.ts).
@@ -37,11 +38,13 @@ import { hasSeen, markSeen } from "./seen";
 // sections in its ordinary flow, a screen each, and each plays once as it
 // comes into view (Parts.tsx). The first of them is the same groups twice,
 // in FriendCorp's app and out under the sky, with a line between them to
-// drag (Itself.tsx). Before the doors near the end are two parts for the
+// drag (Itself.tsx). Before Get started near the end are two parts for the
 // ways in, borrowed from their own pages, which aren't part of the launch:
 // the same group in one app after another, for community organizers
 // (EveryApp.tsx), and then one person's groups coming into one app, for app
-// makers (Bring.tsx).
+// makers (Bring.tsx). Moving day, where the group changes hosts and keeps
+// everyone, was a part here until the launch took it off (2026-11-24). It's
+// on the community organizers' page now (MovingDay.tsx), kept for later.
 //
 // The first time someone comes to the page it opens on the box. Once they've
 // seen it burst, every visit after that opens on the sky, with the box
@@ -62,10 +65,9 @@ import { hasSeen, markSeen } from "./seen";
 // allowed again leaves it at the part it was on.
 //
 // Most of its wording is borrowed. The two parts of the opening say what
-// Orbit's first two chapters say, and the statements and the doors are
-// Breakout's (its copy.ts). Its own are the tabs, the small print and the
-// notices in FriendCorp's app, and the fourth part, where the group moves to
-// another host, as in Orbit's fourth chapter (copy.ts). The two parts for
+// Orbit's first two chapters say, and the statements are Breakout's (its
+// copy.ts). Its own are the tabs, the small print and the notices in
+// FriendCorp's app, and Get started (copy.ts). The two parts for
 // the ways in are their pages' (src/content/audiences.ts). All of it is a draft
 // for Dame to rewrite.
 
@@ -437,8 +439,7 @@ export function Liftoff({ prompt }: { prompt: string }) {
       </section>
 
       <Itself next="lo-last" />
-      <Lasting next="lo-move" />
-      <Move next="lo-surf" />
+      <Lasting next="lo-surf" />
       <Surf next="lo-every" />
       <EveryApp id="lo-every" part {...EVERY}>
         <Onward to="lo-bring" className={s.corner} />

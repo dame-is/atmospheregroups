@@ -3,6 +3,7 @@ import type { CSSProperties } from "react";
 import { Cloud } from "@/components/cloud/Cloud";
 import { Icon } from "@/components/Icon";
 import { Breath } from "@/components/motion/Breath";
+import { MovingDay } from "@/components/directions/liftoff/MovingDay";
 import { CopyPrompt } from "@/components/prompt/CopyPrompt";
 import { COPY, NAME } from "@/components/prompt/words";
 import { type Audience, audienceHref, WAYS_IN } from "@/content/audiences";
@@ -20,7 +21,9 @@ import { Squad } from "./Squad";
 // have a picture of its own beside its title, as the app makers' does
 // (Squad.tsx), and can put what you get before the story. A page can follow
 // the story with the same group in one app after another, on a phone, as the
-// organizers' does (EveryApp.tsx). Each way in can also start with an AI
+// organizers' does (EveryApp.tsx), and then with moving day, the group moving
+// to another host, borrowed from the landing page (MovingDay.tsx). Each way
+// in can also start with an AI
 // agent: beside "Getting started", a button copies the agent quick start for
 // that way in (src/content/prompts.ts).
 
@@ -34,18 +37,21 @@ const ON: Record<Audience["tone"], "sky" | "field" | "signal"> = {
 // (.on-ink, in site.css), so no two in a row share a color on the way down:
 // the hero is the door's color, and the doors after them are another. The
 // same group in one app after another opens and closes on paper around its
-// field, so where a page has it, the turns are counted from it.
-type Part = "gets" | "story" | "apps" | "start";
+// field, so where a page has it, the turns are counted from it. Moving day,
+// after it, is on paper too, so where a page has that, they're counted from
+// there.
+type Part = "gets" | "story" | "apps" | "moving" | "start";
 
 function inkedParts(a: Audience): Set<Part> {
   const order: Part[] = [
     ...(a.gets.first ? (["gets"] as const) : []),
     "story",
     ...(a.apps ? (["apps"] as const) : []),
+    ...(a.moving ? (["moving"] as const) : []),
     ...(a.gets.first ? [] : (["gets"] as const)),
     "start",
   ];
-  const from = Math.max(order.indexOf("apps"), 0);
+  const from = Math.max(order.indexOf("moving"), order.indexOf("apps"), 0);
   return new Set(order.filter((_, i) => (i - from) % 2 !== 0));
 }
 
@@ -134,6 +140,8 @@ export function AudiencePage({ audience: a }: { audience: Audience }) {
       </section>
 
       {a.apps ? <EveryApp apps={a.apps} group={a.group} cloud={a.cloud} /> : null}
+
+      {a.moving ? <MovingDay next={a.gets.first ? "start" : "gets"} /> : null}
 
       {a.gets.first ? null : gets}
 

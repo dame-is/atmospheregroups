@@ -58,6 +58,13 @@ export interface Audience {
    * phone, by the group's row.
    */
   apps?: { title: string; lede: string; stays: string };
+  /**
+   * Moving day after the apps: the group moves to another host and keeps
+   * everyone, the part the landing page had until the launch took it off
+   * (src/components/directions/liftoff/MovingDay.tsx). Only the organizers'
+   * page has it.
+   */
+  moving?: boolean;
   start: {
     steps: { title: string; text: string; href?: string; link?: string }[];
     note: string;
@@ -147,7 +154,7 @@ export const AUDIENCES: Audience[] = [
           text: "Your group will already be there.",
         },
       ],
-      note: "Atmosphere Groups is a proposal, and only a few apps support it so far.",
+      note: "Atmosphere Groups is in beta, and only a few apps support it so far.",
     },
   },
   {
@@ -197,6 +204,7 @@ export const AUDIENCES: Audience[] = [
       lede: "Matchbox Coffee Shop is its own account on the network, so any app that supports the standard can show it. Each app draws it its own way. The regulars and their roles come along, and nobody has to join again.",
       stays: "The same picture, name and regulars in every app.",
     },
+    moving: true,
     gets: {
       title: "What you get as an organizer",
       items: [
@@ -239,7 +247,7 @@ export const AUDIENCES: Audience[] = [
           text: "Invite them by handle, or let them ask to join. They use the accounts they already have, like their Bluesky one.",
         },
       ],
-      note: "Atmosphere Groups is a proposal, and the tools for running a group are early. Some of them won't work yet.",
+      note: "Atmosphere Groups is in beta, and the tools for running a group are early. Some of them won't work yet.",
     },
   },
   {
@@ -350,7 +358,7 @@ export const AUDIENCES: Audience[] = [
           link: "Projects",
         },
       ],
-      note: "The standard is a proposal and builds on the atproto spaces alpha, so expect changes.",
+      note: "The spec is in beta and builds on the atproto spaces alpha, so expect changes.",
     },
   },
 ];

@@ -13,7 +13,9 @@ standard.site. It documents the standard. It isn't an app or a host, so any one 
 including the reference host at opensocial.fyi, shows up as one implementation among
 others, not as the standard. Three parts: the standard (spec, lexicons, how to build),
 the pitch (a landing page and pages for specific audiences, which are kept back from the
-launch for now), and a curated directory of projects that use it. Background:
+launch for now), and a curated directory of projects that use it. The docs, the "how to
+build" part, are kept back from the launch too, so the site points people at the spec and
+its lexicons (`DOCS_SHOWN` in `src/content/docs.ts`, and `docs/hosting.md`). Background:
 https://discourse.atmosphere.community/t/website-for-opensocial-group/1308
 
 ## Rules
@@ -50,7 +52,7 @@ https://discourse.atmosphere.community/t/website-for-opensocial-group/1308
   change while the page is open reaches it. The directions and the first pass still use the
   media query.
 - **Content lives in data files.** The audience pages read `src/content/audiences.ts`, and
-  the landing page's words, its doors among them, are in
+  the landing page's words, its Get started among them, are in
   `src/components/directions/liftoff/copy.ts` and the Breakout and Orbit files it borrows
   from, and its two parts for the ways in borrow from the organizers' and makers' pages in
   `audiences.ts`;
@@ -63,8 +65,9 @@ https://discourse.atmosphere.community/t/website-for-opensocial-group/1308
   every link in them is a page on the site. The apps on the organizers' page, which the
   landing page shows too, are made up, in `src/content/demo-apps.ts`; their names are
   placeholders until someone checks them against real apps.
-- **The proposal comes from tangled.** The site shows the proposal and its draft lexicons
-  under `/proposal/`, from a copy in `proposal/`. Don't edit the copy by hand; use
+- **The spec comes from tangled.** The site shows the proposal there, which it calls the
+  spec, and its draft lexicons under `/spec/`, from a copy in `proposal/`. On the site it's
+  the spec, not the proposal, except in the proposal's own words. Don't edit the copy by hand; use
   `pnpm proposal update`. It's someone else's document, so its words, names and headings
   stay as written, and what the site does to it is listed in `src/lib/proposal.ts`. See
   `docs/proposal.md`.

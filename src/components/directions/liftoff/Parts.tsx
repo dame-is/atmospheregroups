@@ -2,8 +2,6 @@
 
 import Link from "next/link";
 import {
-  type CSSProperties,
-  Fragment,
   type ReactNode,
   useCallback,
   useEffect,
@@ -14,7 +12,6 @@ import {
 import { Icon } from "@/components/Icon";
 import { useReducedMotion } from "@/components/motion/useReducedMotion";
 import { CopyPrompt } from "@/components/prompt/CopyPrompt";
-import { COPY } from "@/components/prompt/words";
 import { BOOK_CLUB } from "@/content/groups";
 import { prefersReducedMotion } from "@/lib/motion";
 import { ONCE, SURF, SURF_LINE } from "../breakout/copy";
@@ -41,13 +38,17 @@ import { outBack } from "./pressure";
 //
 //   three: no more starting over, the book club held still with a note on
 //     each thing its account holds
-//   four: change hosts, keep everyone, the book club moving to another host
-//   five: surf the web, together, the book club riding a band of the kinds
+//   four: surf the web, together, the book club riding a band of the kinds
 //     of groups there are
-//   six: the two doors, the agent quick start and the proposal, for adding
-//     groups to an app
+//   five: get started, with two ways to do it: build with your agent, which
+//     copies the agent quick start, and read the spec
 //
-// Between five and six are the two parts for the ways in, each from its own
+// Moving day, change hosts, keep everyone, the book club moving to another
+// host, was the fourth until 2026-11-24. The launch took it off the landing
+// page, and it's lent to the community organizers' page now (MovingDay.tsx),
+// so it stays here as Move.
+//
+// Between four and five are the two parts for the ways in, each from its own
 // page: the same group in one app after another, for community organizers
 // (EveryApp.tsx), and the part for app makers (Bring.tsx).
 //
@@ -751,7 +752,7 @@ function Example({ example }: { example: HoldExample }) {
   );
 }
 
-// Part five: surf the web, together, over a band of the kinds of groups there
+// Part four: surf the web, together, over a band of the kinds of groups there
 // are (SURF_KINDS in copy.ts). Once the book club has ridden the band,
 // a mouse over the part draws it along the band to under the mouse, and when
 // the mouse goes it stays where it got to (Clouds.follow). Most people get
@@ -812,7 +813,8 @@ export function Surf({ next }: { next: string }) {
   );
 }
 
-// Part four: moving day. The group moves to another host.
+// Moving day. The group moves to another host. Not on the landing page since
+// the launch took it off; the organizers' page has it (MovingDay.tsx).
 export function Move({ next }: { next: string }) {
   return (
     <Part id="lo-move" next={next} spec={MOVING} className={s.move} figure={FIGURES.move}>
@@ -864,114 +866,55 @@ export function Move({ next }: { next: string }) {
   );
 }
 
-// Part six: the two doors, the sky over the field, under a title that asks
-// people to add the standard to their app (WAYS in copy.ts). The sky's door
-// copies the agent quick start, `prompt` (src/content/prompts.ts), for
-// someone to paste into their AI app; the field's goes to the proposal. Under
-// them, on paper, two smaller ways on: the prompt to read first, and the
-// guide for an app that's already running. The way down to `next` is in the
-// corner beside them.
+// Part five: get started (WAYS in copy.ts), with its two ways side by side,
+// the sky's and the field's, at a size that sits with the page's other
+// statements. The sky's copies the agent quick start, `prompt`
+// (src/content/prompts.ts), for someone to paste into their AI app; the
+// field's goes to the spec. The way down to `next` is in the corner.
 export function Ways({ prompt, next }: { prompt: string; next: string }) {
-  const rootRef = useRef<HTMLElement>(null);
-  const doorsRef = useRef<HTMLUListElement>(null);
-
-  // On a touch screen each door's line is always showing, over its name.
-  // Where a door hasn't the room for both, the doors are down to their names.
-  // It's measured, not guessed from the screen's size, since it turns on how
-  // the lines wrap.
-  useEffect(() => {
-    const root = rootRef.current;
-    const doors = doorsRef.current;
-    if (!root || !doors) return;
-    const always = window.matchMedia("(hover: none)");
-    let gone = false;
-    const fit = () => {
-      if (gone) return;
-      delete doors.dataset.names;
-      if (!always.matches) return;
-      const crowded = Array.from(doors.children).some((door) => {
-        const line = door.querySelector('[data-door="line"]')?.getBoundingClientRect();
-        const name = door.querySelector('[data-door="name"]')?.getBoundingClientRect();
-        return line && name && line.height > 0 && line.bottom > name.top - 8;
-      });
-      if (crowded) doors.dataset.names = "";
-    };
-    const ro = new ResizeObserver(fit);
-    ro.observe(root);
-    always.addEventListener("change", fit);
-    document.fonts?.ready.then(fit);
-    return () => {
-      gone = true;
-      ro.disconnect();
-      always.removeEventListener("change", fit);
-    };
-  }, []);
-
-  const { quick, proposal } = WAYS;
-  const stretch = (d: { wdth: number; wght: number }) =>
-    ({ "--em": WAYS.em, "--wdth": d.wdth, "--wght": d.wght }) as CSSProperties;
-
+  const { agent, spec } = WAYS;
   return (
-    <section ref={rootRef} id="lo-ways" className={s.part} aria-labelledby="lo-ways-h">
+    <section id="lo-ways" className={s.part} aria-labelledby="lo-ways-h">
       <div className={`${s.slide} ${s.ways}`}>
         <h2 id="lo-ways-h" className={s.waysTitle}>
           {WAYS.title}
+          <span className={s.waysStop}>.</span>
         </h2>
-        <ul ref={doorsRef} className={s.doors}>
-          <li className={s.sky} style={stretch(quick)}>
+        <p className={s.waysLede}>{WAYS.lede}</p>
+        <ul className={s.doors}>
+          <li className={s.sky}>
             <CopyPrompt
               text={prompt}
               className={s.door}
-              label={`${COPY}. ${quick.line}`}
-              copied={<Door word={quick.word} {...quick.copied} icon="check" />}
-              failed={<Door word={quick.word} {...quick.failed} icon="copy" />}
+              label={`${agent.name}. ${agent.line}`}
+              copied={<Door name={agent.name} {...agent.copied} icon="check" />}
+              failed={<Door name={agent.name} {...agent.failed} icon="copy" />}
             >
-              <Door word={quick.word} line={quick.line} go={quick.go} icon="copy" />
+              <Door name={agent.name} line={agent.line} go={agent.go} icon="copy" />
             </CopyPrompt>
           </li>
-          <li className={s.field} style={stretch(proposal)}>
-            <Link
-              href={proposal.href}
-              className={s.door}
-              aria-label={`${proposal.word.join(" ")}. ${proposal.line}`}
-            >
-              <Door word={proposal.word} line={proposal.line} go={proposal.go} />
+          <li className={s.field}>
+            <Link href={spec.href} className={s.door} aria-label={`${spec.name}. ${spec.line}`}>
+              <Door name={spec.name} line={spec.line} go={spec.go} />
             </Link>
           </li>
         </ul>
-        <p className={s.std}>
-          {WAYS.more.map((link) => (
-            <Link key={link.href} href={link.href} className={s.more}>
-              {link.label}
-              <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
-                <path
-                  d="M3 8h10M8.8 3.8 13 8l-4.2 4.2"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.4"
-                />
-              </svg>
-            </Link>
-          ))}
-        </p>
         <Onward to={next} className={s.corner} />
       </div>
     </section>
   );
 }
 
-// What's in a door: its line and what it does, which show when it's pointed
-// at, over its name, and the sign in its corner on a phone, where what it
-// does hasn't the room. An arrow for a door that goes somewhere, and the
-// copy icon, or a check once it has copied, for the quick start. The name's
-// pieces don't break inside, so on a phone each is a line.
+// What's in a way: its name, its line, and what it does, with a sign beside
+// that: an arrow for the one that goes somewhere, and the copy icon, or a
+// check once it has copied, for the quick start.
 function Door({
-  word,
+  name,
   line,
   go,
   icon,
 }: {
-  word: readonly string[];
+  name: string;
   line: string;
   go: string;
   icon?: "copy" | "check";
@@ -979,22 +922,10 @@ function Door({
   const sign = icon ? <Icon name={icon} size={15} /> : "→";
   return (
     <>
-      <span className={s.reveal} data-door="line">
-        <span className={s.doorLine}>{line}</span>
-        <span className={s.go} aria-hidden="true">
-          {go} <span className={icon ? `${s.arrow} ${s.still}` : s.arrow}>{sign}</span>
-        </span>
-      </span>
-      <span className={s.word} data-door="name">
-        {word.map((piece, i) => (
-          <Fragment key={piece}>
-            {i ? " " : null}
-            <span className={s.piece}>{piece}</span>
-          </Fragment>
-        ))}
-      </span>
-      <span className={`${s.arrow} ${s.corner}`} aria-hidden="true">
-        {sign}
+      <span className={s.doorName}>{name}</span>
+      <span className={s.doorLine}>{line}</span>
+      <span className={s.go} aria-hidden="true">
+        {go} <span className={icon ? `${s.arrow} ${s.still}` : s.arrow}>{sign}</span>
       </span>
     </>
   );

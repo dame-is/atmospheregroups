@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { CSSProperties } from "react";
 import { Cloud, cloudBox } from "@/components/cloud/Cloud";
 import { PROJECTS } from "@/content/projects";
-import { EXTERNAL } from "@/lib/nav";
+import { EXTERNAL, GET_STARTED, PUBLISHED_HREF, SPEC_HREF, SPEC_LEXICONS_HREF } from "@/lib/nav";
 import { site } from "@/lib/site";
 import s from "./foot.module.css";
 import { Mark } from "./Mark";
@@ -16,32 +16,30 @@ const SWATCHES = [
   { name: "Signal", color: "#eeb111" },
 ];
 
-// The first column is the landing page's two ways on, adding groups to an
-// app, and the guides an app maker goes to next.
+// The first column is the landing page's Get started, with its two ways on:
+// building with your agent, which opens the landing page there, and reading
+// the spec. Until 2026-11-24 the foot also went to the docs, which aren't
+// part of the launch (docs/hosting.md).
 const COLUMNS = [
   {
-    title: "Add it to your app",
+    title: "Get started",
     links: [
-      { href: "/docs/quick-start/", label: "Agent quick start" },
-      { href: "/docs/build/", label: "Build an app" },
-      { href: "/docs/build/existing-app/", label: "Groups in an existing app" },
+      { href: `/#${GET_STARTED.id}`, label: "Build with your agent" },
+      { href: SPEC_HREF, label: "Read the spec" },
     ],
   },
   {
-    title: "The standard",
+    title: "The spec",
     links: [
-      { href: "/proposal/", label: "The proposal" },
-      { href: "/proposal/lexicons/", label: "Lexicons" },
-      { href: "/docs/", label: "Docs" },
-      { href: "/docs/status/", label: "Status" },
-      { href: EXTERNAL.proposal, label: "The proposal on tangled" },
+      { href: SPEC_LEXICONS_HREF, label: "Its lexicons" },
+      { href: PUBLISHED_HREF, label: "Published lexicons" },
+      { href: EXTERNAL.proposal, label: "The spec on tangled" },
     ],
   },
   {
     title: "Around it",
     links: [
       { href: "/projects/", label: "Projects" },
-      { href: "/docs/build/badge/", label: "The works-with badge" },
       { href: EXTERNAL.workingGroup, label: "Working group forum" },
       { href: EXTERNAL.atproto, label: "atproto.com" },
     ],

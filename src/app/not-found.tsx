@@ -4,6 +4,7 @@ import { Foot } from "@/components/site/Foot";
 import { Head } from "@/components/site/Head";
 import { SiteFrame } from "@/components/site/SiteFrame";
 import { agentPrompt } from "@/content/prompts";
+import { SPEC_HREF } from "@/lib/nav";
 import s from "./not-found.module.css";
 
 export default function NotFound() {
@@ -40,15 +41,15 @@ export default function NotFound() {
           <Breath>Nothing here.</Breath>
         </h1>
         <p className={s.text}>
-          There's no page at this address. It may have moved when the docs came over from
-          docs.opensocial.fyi.
+          There's no page at this address. The docs are off the site for now, so an old link to
+          them ends up here.
         </p>
         <p className={s.links}>
           <Link href="/" className="btn">
             Back to the start
           </Link>
-          <Link href="/docs/" className="btn">
-            The docs
+          <Link href={SPEC_HREF} className="btn">
+            The spec
           </Link>
         </p>
       </main>

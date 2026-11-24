@@ -3,7 +3,7 @@
 // docs' prose styles; the bits only it has are in lexicon.module.css.
 //
 // It renders both sets: the schemas on the network, under
-// /reference/lexicons/, and the proposal's drafts, under /proposal/lexicons/
+// /reference/lexicons/, and the proposal's drafts, under /spec/lexicons/
 // (src/lib/proposal.ts). Each links its refs within its own set, says where
 // it comes from, and points to the other set's schema of the same name.
 
@@ -13,6 +13,7 @@ import { Pre } from "@/components/docs/Pre";
 import { Picture } from "@/components/projects/Screen";
 import { projectsUsing, type Use } from "@/content/projects";
 import { isExtension, type LexDef, type Lexicon, refHref, STANDARD_PREFIX } from "@/lib/lexicons";
+import { PUBLISHED_HREF } from "@/lib/nav";
 import {
   draftRefHref,
   inProposal,
@@ -72,7 +73,7 @@ export function LexiconDoc({
 
       <p className={s.back}>
         {draft ? (
-          <Link href={PROPOSAL_LEXICONS_HREF}>All of the proposal's lexicons</Link>
+          <Link href={PROPOSAL_LEXICONS_HREF}>All of the spec's lexicons</Link>
         ) : (
           <Link href="/reference/lexicons/">All lexicons</Link>
         )}
@@ -94,7 +95,7 @@ function DraftFacts({ lexicon, mentions }: { lexicon: Lexicon; mentions: Proposa
       <div>
         <dt>Part of</dt>
         <dd>
-          <Link href={PROPOSAL_HREF}>The proposal</Link>, as a draft
+          <Link href={PROPOSAL_HREF}>The spec</Link>, as a draft
         </dd>
       </div>
       {mentions.length > 0 && (
@@ -156,7 +157,7 @@ function Facts({ lexicon }: { lexicon: Lexicon }) {
           <dt>Part of</dt>
           <dd>
             {isExtension(lexicon) ? (
-              <Link href="/docs/reference/extensions/">The reference host's extensions</Link>
+              <Link href={`${PUBLISHED_HREF}#host-extensions`}>The reference host's extensions</Link>
             ) : (
               "The standard"
             )}
@@ -181,7 +182,7 @@ function Facts({ lexicon }: { lexicon: Lexicon }) {
       )}
       {draft && (
         <div>
-          <dt>In the proposal</dt>
+          <dt>In the spec</dt>
           <dd>
             <Link href={draft.href}>
               <code>{breakable(draft.id)}</code>
