@@ -17,11 +17,19 @@ import { CopyPrompt } from "@/components/prompt/CopyPrompt";
 import { COPY } from "@/components/prompt/words";
 import { BOOK_CLUB } from "@/content/groups";
 import { prefersReducedMotion } from "@/lib/motion";
-import { BAND, ONCE, SURF, SURF_LINE, SURF_NOTE } from "../breakout/copy";
+import { ONCE, SURF, SURF_LINE } from "../breakout/copy";
 import { Letters } from "../breakout/Letters";
 import { easeOut, span } from "../breakout/useScene";
 import { Clouds, type Ground, type Places, type Rect, setNight, TRAVEL } from "./clouds";
-import { HOLDS, type HoldExample, MOVE, MOVE_LINE, WAYS } from "./copy";
+import {
+  HOLDS,
+  type HoldExample,
+  MOVE,
+  MOVE_LINE,
+  SURF_KINDS,
+  SURF_KINDS_NOTE,
+  WAYS,
+} from "./copy";
 import s from "./liftoff.module.css";
 import { Onward } from "./Onward";
 import { outBack } from "./pressure";
@@ -34,7 +42,8 @@ import { outBack } from "./pressure";
 //   three: no more starting over, the book club held still with a note on
 //     each thing its account holds
 //   four: change hosts, keep everyone, the book club moving to another host
-//   five: surf the web, together, the book club riding the band of apps
+//   five: surf the web, together, the book club riding a band of the kinds
+//     of groups there are
 //   six: the two doors, the agent quick start and the proposal, for adding
 //     groups to an app
 //
@@ -67,7 +76,7 @@ import { outBack } from "./pressure";
 const FIGURES = {
   lasting:
     "Overdue Book Club up close, a cloud made of three sheets: the back one is its members, the middle one its roles, and the front one, with a dot on it, its account. A dashed line round the cloud is its rules.",
-  surf: "Overdue Book Club's cloud rides along a band of app names, with two lines down to the apps under it. Dots run down one line from its account into an app, and up the other from an app back into the cloud.",
+  surf: "Overdue Book Club's cloud rides along a band naming kinds of groups: friends, neighborhoods, book clubs, fandoms, run clubs and more. Two lines run down from it to the band, with dots going down one and up the other.",
   move: "Overdue Book Club's cloud stands on Host A's plot of ground, and two notices go up on the plot: prices going up, and closing in March. The cloud lifts off, leaves them there, and lands on Host B's plot. Further off, smaller and paler, other groups stand on other hosts' plots.",
 } as const;
 
@@ -742,7 +751,8 @@ function Example({ example }: { example: HoldExample }) {
   );
 }
 
-// Part five: surf the web, together. Once the book club has ridden the band,
+// Part five: surf the web, together, over a band of the kinds of groups there
+// are (SURF_KINDS in copy.ts). Once the book club has ridden the band,
 // a mouse over the part draws it along the band to under the mouse, and when
 // the mouse goes it stays where it got to (Clouds.follow). Most people get
 // here scrolling with the mouse standing still, which moves no pointer, so a
@@ -784,7 +794,7 @@ export function Surf({ next }: { next: string }) {
         <span className={s.band} aria-hidden="true">
           <span className={s.drift}>
             {["a", "b", "c", "d"].flatMap((copy) =>
-              BAND.map((item) => (
+              SURF_KINDS.map((item) => (
                 <span key={copy + item} className={s.item}>
                   {item}
                   <i className={s.sep} />
@@ -797,7 +807,7 @@ export function Surf({ next }: { next: string }) {
           {SURF.last}
         </span>
       </h2>
-      <p className={s.note}>{SURF_NOTE}</p>
+      <p className={s.note}>{SURF_KINDS_NOTE}</p>
     </Part>
   );
 }
