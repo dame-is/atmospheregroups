@@ -31,13 +31,14 @@ import { outBack } from "./pressure";
 //
 //   three: no more starting over, the book club held still with a note on
 //     each thing its account holds
-//   four: surf the web, together, the book club riding the band of apps
-//   five: change hosts, keep everyone, the book club moving to another host
+//   four: change hosts, keep everyone, the book club moving to another host
+//   five: surf the web, together, the book club riding the band of apps
 //   six: the two doors, the agent quick start and the docs, for adding
 //     groups to an app
 //
-// Between five and six is the part for app makers, the opening of their
-// page (Bring.tsx), which has a file of its own too.
+// Between five and six are the two parts for the ways in, each from its own
+// page: the same group in one app after another, for community organizers
+// (EveryApp.tsx), and the part for app makers (Bring.tsx).
 //
 // Each of the first three plays once, when most of it has scrolled into
 // view: its type comes in, and the book club comes down into its place on
@@ -45,7 +46,7 @@ import { outBack } from "./pressure";
 // as long as the part was on screen when the landing page played as a set of
 // stories, then slows to a stop and stays still. Its clock only runs while
 // it's on screen, so it waits for anyone who scrolls away part way through.
-// Parts three and four don't stop. Held still, the book club hovers in place
+// Parts three and five don't stop. Held still, the book club hovers in place
 // for as long as it's on screen, and each of the four things its account
 // holds can be picked out, with a card that says what it is. Riding the band,
 // it bobs and the dots keep running along its lines for as long as it's on
@@ -117,7 +118,7 @@ interface Spec {
   scene: 2 | 3 | 4;
   /** What is behind the cloud. */
   ground: Ground;
-  /** How long its own type takes to play, in ms (in part five, the group's
+  /** How long its own type takes to play, in ms (in part four, the group's
    *  trip to its new host as well). */
   play: number;
   /** How long it moves for before it slows to a stop, in ms. */
@@ -710,7 +711,7 @@ function Example({ example }: { example: HoldExample }) {
   );
 }
 
-// Part four: surf the web, together. Once the book club has ridden the band,
+// Part five: surf the web, together. Once the book club has ridden the band,
 // a mouse over the part draws it along the band to under the mouse, and when
 // the mouse goes it stays where it got to (Clouds.follow). Most people get
 // here scrolling with the mouse standing still, which moves no pointer, so a
@@ -770,7 +771,7 @@ export function Surf({ next }: { next: string }) {
   );
 }
 
-// Part five: moving day. The group moves to another host.
+// Part four: moving day. The group moves to another host.
 export function Move({ next }: { next: string }) {
   return (
     <Part id="lo-move" next={next} spec={MOVING} className={s.move} figure={FIGURES.move}>

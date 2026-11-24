@@ -9,11 +9,12 @@ import { site } from "@/lib/site";
 // window. They take turns, a line and then a notice, for as long as there are
 // both, and come faster each time (pressure.ts). Then the wording of the part
 // after the opening, where the reader drags a line between FriendCorp's app
-// and the open network, and of the fifth part, where the group moves to
+// and the open network, and of the fourth part, where the group moves to
 // another host, and the two doors near the end, which ask people to add
 // groups to their app. The rest of Liftoff's wording is Breakout's and
-// Orbit's, and the part for app makers before the doors is their page's
-// opening (BRING, below). All of it is a draft for Dame to rewrite.
+// Orbit's, and the two parts before the doors, one for community organizers
+// and one for app makers, are borrowed from their pages (EVERY and BRING,
+// below). All of it is a draft for Dame to rewrite.
 
 // A small box, as on a phone, has room for fewer of these, set bigger. A line
 // or a notice marked `roomy` only comes where the box has room for them all.
@@ -122,7 +123,7 @@ export const ITSELF = {
   ],
 } as const;
 
-// The fifth part: moving day. The group lifts off one host's plot and lands
+// The fourth part: moving day. The group lifts off one host's plot and lands
 // on another's. The statement is set a line at a time, without its full
 // stops, which are drawn in the signal mustard. The hosts are made up, and so
 // is their .example domain, so no real host reads as the one being left.
@@ -205,11 +206,22 @@ export const HOLDS: Record<
   },
 };
 
-// Between moving day and the doors: the opening of the app makers' page,
-// for the people who'd add groups to an app, since that page isn't part of
-// the launch. Its title and lede are borrowed from that page
-// (src/content/audiences.ts), so a change there shows here too, and the
-// picture beside them is that page's as well (Squad.tsx).
+// The two parts before the doors, one for each of the ways in, whose own
+// pages aren't part of the launch. Each is borrowed from its page
+// (src/content/audiences.ts), so a change there shows here too. They're a
+// pair: one group in every app, and then one person's groups coming into one
+// app.
+//
+// First, after "Surf the web, together.", which it shows, the community
+// organizers' "Same group, every app.": Matchbox Coffee Shop in one app after
+// another, on a phone (EveryApp.tsx). Its words, the group and the group's
+// cloud are that page's, and the apps are in src/content/demo-apps.ts.
+const organizers = getAudience("organizers");
+if (!organizers?.apps) throw new Error('No "organizers" with apps in src/content/audiences.ts');
+export const EVERY = { apps: organizers.apps, group: organizers.group, cloud: organizers.cloud };
+
+// Then, just before the doors, the opening of the app makers' page: its
+// title and lede, and the picture beside them (Squad.tsx).
 const makers = getAudience("makers");
 if (!makers) throw new Error('No audience "makers" in src/content/audiences.ts');
 export const BRING = { title: makers.hero.title, lede: makers.hero.lede };
