@@ -639,20 +639,22 @@
       "wght" 520;
   }
 
-  /* Open, the list is a sheet laid over the page from the bar down, as tall
-     as the window leaves room for, so the page under it stays put. */
+  /* Open, the list is a sheet laid over the page from the bar to the foot of
+     the window, as the phone menu's sheet is, so the page under it stays put.
+     Its height is the window's less the head and the bar (the 100%, which
+     here is the bar's height, however many lines the page's title takes),
+     and it follows the window as a phone's toolbars come and go. */
   .fold[open] .navList {
     position: absolute;
     top: 100%;
     left: 0;
     right: 0;
-    max-height: calc(100svh - var(--head) - 48px);
+    height: calc(100dvh - var(--head) - 100%);
     overflow-y: auto;
     overscroll-behavior: contain;
     padding: 12px calc(var(--m) + 6px) 32px;
     background: var(--paper);
     border-top: 1px solid var(--line);
-    border-bottom: 1px solid var(--ink);
   }
 
   /* It unrolls from the bar like a blind, and the search box and each part
