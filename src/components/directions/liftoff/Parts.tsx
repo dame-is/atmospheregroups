@@ -12,12 +12,14 @@ import {
   useState,
 } from "react";
 import { Icon } from "@/components/Icon";
+import { useReducedMotion } from "@/components/motion/useReducedMotion";
 import { CopyPrompt } from "@/components/prompt/CopyPrompt";
 import { COPY } from "@/components/prompt/words";
 import { BOOK_CLUB } from "@/content/groups";
+import { prefersReducedMotion } from "@/lib/motion";
 import { BAND, ONCE, SURF, SURF_LINE, SURF_NOTE } from "../breakout/copy";
 import { Letters } from "../breakout/Letters";
-import { easeOut, prefersReducedMotion, span } from "../breakout/useScene";
+import { easeOut, span } from "../breakout/useScene";
 import { Clouds, type Ground, type Places, type Rect, setNight, TRAVEL } from "./clouds";
 import { HOLDS, type HoldExample, MOVE, MOVE_LINE, WAYS } from "./copy";
 import s from "./liftoff.module.css";
@@ -53,8 +55,9 @@ import { outBack } from "./pressure";
 // screen, and once the ride is over a mouse draws it along the band.
 // A part that's already on screen or above it when the page loads, as after
 // a reload half way down, is shown played and at rest. With reduced motion
-// every part is shown that way and nothing moves. Without scripts the CSS
-// shows each part played, without the cloud.
+// every part is shown that way and nothing moves, and asked for while the
+// page is open (src/lib/motion.ts) each part is set up again that way.
+// Without scripts the CSS shows each part played, without the cloud.
 //
 // The wording is Breakout's (its copy.ts) and Liftoff's (copy.ts), all of it
 // a draft for Dame to rewrite.
@@ -241,19 +244,22 @@ interface Hooks {
   drawn?: (clouds: Clouds) => void;
 }
 
-// A part's clocks and its cloud, set up once.
+// A part's clocks and its cloud, set up once, and again if the reader asks
+// for more motion or less.
 function usePart(spec: Spec, hooks?: Hooks) {
   const rootRef = useRef<HTMLElement>(null);
   const slideRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  // Null until the page knows (useReducedMotion.ts).
+  const still = useReducedMotion();
 
   useEffect(() => {
     const root = rootRef.current;
     const slide = slideRef.current;
     const canvas = canvasRef.current;
-    if (!root || !slide || !canvas) return;
+    if (still === null || !root || !slide || !canvas) return;
     const { scene, ground, play, ms, place, write, idle } = spec;
-    const reduced = prefersReducedMotion();
+    const reduced = still;
     const family = getComputedStyle(root).getPropertyValue("--font-flex").trim();
     const clouds = new Clouds(canvas, {
       font: `${family ? `${family}, ` : ""}Arial, sans-serif`,
@@ -388,7 +394,7 @@ function usePart(spec: Spec, hooks?: Hooks) {
       themed.disconnect();
       document.removeEventListener("visibilitychange", onVisibility);
     };
-  }, [spec, hooks]);
+  }, [spec, hooks, still]);
 
   return { rootRef, slideRef, canvasRef };
 }

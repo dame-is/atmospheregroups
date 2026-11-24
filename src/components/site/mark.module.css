@@ -64,11 +64,10 @@
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .back,
-  .middle,
-  .front {
-    animation: none;
-    transition: none;
-  }
+/* Still (src/lib/motion.ts). */
+:where(:root[data-motion="reduce"]) .back,
+:where(:root[data-motion="reduce"]) .middle,
+:where(:root[data-motion="reduce"]) .front {
+  animation: none;
+  transition: none;
 }

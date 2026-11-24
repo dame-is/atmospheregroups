@@ -2,6 +2,7 @@
 
 import { type PointerEvent, type ReactNode, useEffect, useRef, useState } from "react";
 import { Icon } from "@/components/Icon";
+import { prefersReducedMotion } from "@/lib/motion";
 import s from "./docs.module.css";
 
 // One of the docs' side columns on a wide screen: the contents down the left,
@@ -125,7 +126,7 @@ export function Pane({ className, children }: { className: string; children: Rea
   const more = () => {
     const el = scroller.current;
     if (!el) return;
-    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const still = prefersReducedMotion();
     el.scrollBy({ top: Math.round(el.clientHeight * 0.7), behavior: still ? "instant" : "smooth" });
   };
 

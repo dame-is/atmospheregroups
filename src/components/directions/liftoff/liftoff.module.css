@@ -1621,19 +1621,18 @@ button.door {
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .btn,
-  .doors li,
-  .door,
-  .word,
-  .reveal,
-  .arrow,
-  .cardClose,
-  .root .cardMore {
-    transition: none;
-  }
+/* Still (src/lib/motion.ts). */
+:where(:root[data-motion="reduce"]) .btn,
+:where(:root[data-motion="reduce"]) .doors li,
+:where(:root[data-motion="reduce"]) .door,
+:where(:root[data-motion="reduce"]) .word,
+:where(:root[data-motion="reduce"]) .reveal,
+:where(:root[data-motion="reduce"]) .arrow,
+:where(:root[data-motion="reduce"]) .cardClose,
+:where(:root[data-motion="reduce"]) .root .cardMore {
+  transition: none;
+}
 
-  .card {
-    animation: none;
-  }
+:where(:root[data-motion="reduce"]) .card {
+  animation: none;
 }

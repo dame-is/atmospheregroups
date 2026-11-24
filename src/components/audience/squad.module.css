@@ -379,11 +379,10 @@
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .picture *,
-  .picture *::before {
-    animation: none !important;
-  }
+/* Still (src/lib/motion.ts). */
+:where(:root[data-motion="reduce"]) .picture *,
+:where(:root[data-motion="reduce"]) .picture *::before {
+  animation: none !important;
 }
 
 @media print {

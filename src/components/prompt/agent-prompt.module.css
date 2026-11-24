@@ -89,11 +89,9 @@
 
 /* Unfolding opens it out, where the browser can grow a height to fit its
    text. Folding shuts it at once. */
-@media (prefers-reduced-motion: no-preference) {
-  .text:not([data-folded]) {
-    interpolate-size: allow-keywords;
-    transition: height 0.32s cubic-bezier(0.2, 0.7, 0.2, 1);
-  }
+:where(:root:not([data-motion="reduce"])) .text:not([data-folded]) {
+  interpolate-size: allow-keywords;
+  transition: height 0.32s cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
 /* The whole width of the sheet, so it's easy to hit. The chevron turns over

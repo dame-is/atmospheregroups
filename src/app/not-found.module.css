@@ -115,9 +115,8 @@
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .lid,
-  .group {
-    animation: none;
-  }
+/* Still (src/lib/motion.ts). */
+:where(:root[data-motion="reduce"]) .lid,
+:where(:root[data-motion="reduce"]) .group {
+  animation: none;
 }

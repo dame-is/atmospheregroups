@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { MenuQuickStart } from "@/components/prompt/MenuQuickStart";
 import { Mark } from "@/components/site/Mark";
 import { Menu } from "@/components/site/Menu";
+import { MotionSwitch, MotionToggle } from "@/components/site/MotionToggle";
 import { ThemeSwitch, ThemeToggle } from "@/components/site/ThemeToggle";
 import { GET_STARTED, MAIN_LINKS } from "@/lib/nav";
 import { site } from "@/lib/site";
@@ -30,8 +31,9 @@ export function Grid() {
 // anything passed in sits along its bottom edge. The name has the site's
 // tagline beside it, or under it on a phone. On a narrow screen the links
 // fold into a menu. `toggle` adds the day and night switch, for a page that
-// has a night to switch to: Liftoff does, Breakout doesn't. On a narrow
-// screen the switch goes into the menu too, and the menu unrolls from the
+// has a night to switch to: Liftoff does, Breakout doesn't. It adds the
+// switch for moving or still too (MotionToggle.tsx). On a narrow screen the
+// switches go into the menu too, and the menu unrolls from the
 // head's rule as on the other pages. `prompt` adds the agent quick start to
 // the menu, as on the other pages (src/content/prompts.ts). Liftoff has it;
 // the directions kept for reference don't. `start` adds Get started after the
@@ -82,6 +84,7 @@ export function Head({
       ) : null}
       {toggle ? (
         <span className={s.theme}>
+          <MotionToggle />
           <ThemeToggle />
         </span>
       ) : null}
@@ -99,7 +102,12 @@ export function Head({
             ))}
           </nav>
           {prompt ? <MenuQuickStart prompt={prompt} className={s.ai} /> : null}
-          {toggle ? <ThemeSwitch className={s.switch} /> : null}
+          {toggle ? (
+            <>
+              <ThemeSwitch className={s.switch} />
+              <MotionSwitch className={`${s.switch} ${s.motion}`} />
+            </>
+          ) : null}
         </div>
       </Menu>
       {children}

@@ -266,15 +266,13 @@
 }
 
 /* Held where each starts. */
-@media (prefers-reduced-motion: reduce) {
-  .drift,
-  .cloud {
-    animation: none;
-  }
+:where(:root[data-motion="reduce"]) .drift,
+:where(:root[data-motion="reduce"]) .cloud {
+  animation: none;
+}
 
-  .drift {
-    translate: calc(var(--x) * (100cqw + var(--w)) - var(--w)) 0;
-  }
+:where(:root[data-motion="reduce"]) .drift {
+  translate: calc(var(--x) * (100cqw + var(--w)) - var(--w)) 0;
 }
 
 /* The name stands with its feet on the horizon, as wide as the foot's

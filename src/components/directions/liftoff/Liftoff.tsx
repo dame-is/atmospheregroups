@@ -2,12 +2,12 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { EveryApp } from "@/components/audience/EveryApp";
+import { useReducedMotion } from "@/components/motion/useReducedMotion";
 import { site } from "@/lib/site";
 import bo from "../breakout/breakout.module.css";
 import { Ending } from "../breakout/Ending";
 import { Grid, Head } from "../breakout/Frame";
 import { flex } from "../breakout/fonts";
-import { prefersReducedMotion } from "../breakout/useScene";
 import { CHAPTERS } from "../orbit/data";
 import { Box } from "./Box";
 import { Bring } from "./Bring";
@@ -55,7 +55,9 @@ import { hasSeen, markSeen } from "./seen";
 // bursts the box straight away. Once it has burst, Next gives way to Rewind,
 // which shuts the group back in and plays the opening from the start. With
 // reduced motion it doesn't play by itself and nothing moves: Next and Rewind
-// step between the two still pictures.
+// step between the two still pictures. Changed while the page is open, from
+// the switch in the head (src/lib/motion.ts), the picture is set up again,
+// still or moving, at the part it was on.
 //
 // Most of its wording is borrowed. The two parts of the opening say what
 // Orbit's first two chapters say, and the statements and the doors are
@@ -97,7 +99,9 @@ export function Liftoff({ prompt }: { prompt: string }) {
 
   const [part, setPart] = useState(0);
   const [mode, setModeState] = useState<Mode>("play");
-  const [reduced, setReduced] = useState(false);
+  // Null until the page knows (useReducedMotion.ts).
+  const still = useReducedMotion();
+  const reduced = still === true;
   // Whether the script is running. Until it is, the words of both parts can
   // be read: without scripts the group is shown already out.
   const [live, setLive] = useState(false);
@@ -139,19 +143,20 @@ export function Liftoff({ prompt }: { prompt: string }) {
     open(i);
   };
 
-  // The picture and the clock, set up once.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: set up once; open is stable
+  // The picture and the clock, set up once, and again if the reader asks for
+  // more motion or less.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: set up by the motion; open is stable
   useEffect(() => {
     const stage = stageRef.current;
     const canvas = canvasRef.current;
     const opening = openRef.current;
     const crate = crateRef.current;
     const deck = deckRef.current;
-    if (!stage || !canvas || !opening || !crate || !deck) return;
+    if (still === null || !stage || !canvas || !opening || !crate || !deck) return;
 
-    const isReduced = prefersReducedMotion();
-    const seen = hasSeen();
-    setReduced(isReduced);
+    const isReduced = still;
+    // Set up again with the box already burst, it stays burst.
+    const seen = hasSeen() || partRef.current === LAST;
     setLive(true);
     const family = getComputedStyle(stage).getPropertyValue("--font-flex").trim();
     const clouds = new Clouds(canvas, {
@@ -357,7 +362,7 @@ export function Liftoff({ prompt }: { prompt: string }) {
       stage.removeEventListener("pointerleave", onLeave);
       kick.current = () => {};
     };
-  }, []);
+  }, [still]);
 
   return (
     <main className={`${flex.variable} ${bo.root} ${s.root}`}>

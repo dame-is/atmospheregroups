@@ -333,10 +333,9 @@
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .breath-live {
-    animation: none;
-  }
+/* Still (src/lib/motion.ts). */
+:where(:root[data-motion="reduce"]) .breath-live {
+  animation: none;
 }
 
 /* ----------------------------------------------------------------- paper */

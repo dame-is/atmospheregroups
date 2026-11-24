@@ -416,10 +416,8 @@
 }
 
 /* Each page's list comes in with the page, behind its title (OnThisPage.tsx). */
-@media (prefers-reduced-motion: no-preference) {
-  .toc ul {
-    animation: toc-in 0.4s 120ms ease-out backwards;
-  }
+:where(:root:not([data-motion="reduce"])) .toc ul {
+  animation: toc-in 0.4s 120ms ease-out backwards;
 }
 
 @keyframes toc-in {
@@ -693,17 +691,18 @@
   }
 }
 
-@media (max-width: 860px) and (prefers-reduced-motion: no-preference) {
-  .fold[open] .navList {
+/* Not while still (src/lib/motion.ts). */
+@media (max-width: 860px) {
+  :where(:root:not([data-motion="reduce"])) .fold[open] .navList {
     animation: unroll 0.42s cubic-bezier(0.2, 0.8, 0.2, 1) both;
   }
 
-  .fold[open] .navList > * {
+  :where(:root:not([data-motion="reduce"])) .fold[open] .navList > * {
     animation: rise 0.42s cubic-bezier(0.2, 0.8, 0.2, 1) both;
     animation-delay: calc(60ms + var(--n, 0) * 35ms);
   }
 
-  .fold[data-closing] .navList {
+  :where(:root:not([data-motion="reduce"])) .fold[data-closing] .navList {
     animation: roll-up 0.24s cubic-bezier(0.5, 0, 0.75, 0) both;
   }
 }

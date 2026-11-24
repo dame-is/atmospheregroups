@@ -2,6 +2,7 @@
 
 import { usePathname, useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef } from "react";
+import { prefersReducedMotion } from "@/lib/motion";
 import s from "./horizon.module.css";
 
 // Going from one part of the site to another, the page changes through the
@@ -89,7 +90,7 @@ export function Horizon() {
     const onClick = (e: MouseEvent) => {
       if (e.defaultPrevented || e.button !== 0) return;
       if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      if (prefersReducedMotion()) return;
       const a = (e.target as Element | null)?.closest?.("a[href]") as HTMLAnchorElement | null;
       if (!a || a.target || a.hasAttribute("download") || a.origin !== location.origin) return;
       // A file, like llms.txt, isn't a page.

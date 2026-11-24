@@ -41,6 +41,14 @@ https://discourse.atmosphere.community/t/website-for-opensocial-group/1308
   No all-caps labels, no small eyebrow labels over headings, and no second monospace face
   for numbers and notes. Monospace is for code only, as in the docs and the lexicon
   reference.
+- **Less motion.** A reader can ask for it with their browser's setting or with the switch in
+  the running head, and `<html>` carries the result as `data-motion` (`src/lib/motion.ts`).
+  Write motion against that mark, not the `prefers-reduced-motion` media query:
+  `:where(:root[data-motion="reduce"])` for what changes when still, and
+  `:where(:root:not([data-motion="reduce"]))` for motion that only plays otherwise. In scripts
+  use `prefersReducedMotion()`, or `useReducedMotion()` for something set up once, so a
+  change while the page is open reaches it. The directions and the first pass still use the
+  media query.
 - **Content lives in data files.** The audience pages read `src/content/audiences.ts`, and
   the landing page's words, its doors among them, are in
   `src/components/directions/liftoff/copy.ts` and the Breakout and Orbit files it borrows

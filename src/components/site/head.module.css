@@ -132,7 +132,8 @@
   margin-right: -10px;
 }
 
-.end :global(.theme-toggle) {
+.end :global(.theme-toggle),
+.end :global(.motion-toggle) {
   display: inline-grid;
   place-items: center;
   width: 44px;
@@ -145,7 +146,8 @@
 }
 
 @media (hover: hover) {
-  .end :global(.theme-toggle):hover {
+  .end :global(.theme-toggle):hover,
+  .end :global(.motion-toggle):hover {
     color: var(--signal-deep);
   }
 }
@@ -165,10 +167,9 @@
   pointer-events: none;
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .read {
-    display: block;
-  }
+/* Not while still (src/lib/motion.ts). */
+:where(:root:not([data-motion="reduce"])) .read {
+  display: block;
 }
 
 /* The phone menu. */
@@ -370,21 +371,26 @@
   --n: 6;
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .menu[open] .sheet {
-    animation: unroll 0.42s cubic-bezier(0.2, 0.8, 0.2, 1) both;
-  }
+/* Moving and still, just under day and night. */
+.motion {
+  --n: 7;
+  margin-top: 12px;
+}
 
-  .menu[open] .sheet a,
-  .menu[open] .ai,
-  .menu[open] .switch {
-    animation: rise 0.42s cubic-bezier(0.2, 0.8, 0.2, 1) both;
-    animation-delay: calc(60ms + var(--n, 0) * 35ms);
-  }
+/* None of it while still (src/lib/motion.ts). */
+:where(:root:not([data-motion="reduce"])) .menu[open] .sheet {
+  animation: unroll 0.42s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
 
-  .menu[data-closing] .sheet {
-    animation: roll-up 0.24s cubic-bezier(0.5, 0, 0.75, 0) both;
-  }
+:where(:root:not([data-motion="reduce"])) .menu[open] .sheet a,
+:where(:root:not([data-motion="reduce"])) .menu[open] .ai,
+:where(:root:not([data-motion="reduce"])) .menu[open] .switch {
+  animation: rise 0.42s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation-delay: calc(60ms + var(--n, 0) * 35ms);
+}
+
+:where(:root:not([data-motion="reduce"])) .menu[data-closing] .sheet {
+  animation: roll-up 0.24s cubic-bezier(0.5, 0, 0.75, 0) both;
 }
 
 @keyframes unroll {
@@ -414,11 +420,13 @@
   }
 }
 
-/* On a phone the links and the switch go into the menu. */
-@media (max-width: 860px) {
+/* On a phone, or anywhere the head can't hold the links and both switches,
+   they go into the menu. */
+@media (max-width: 920px) {
   .nav,
   .start,
-  .end > :global(.theme-toggle) {
+  .end > :global(.theme-toggle),
+  .end > :global(.motion-toggle) {
     display: none;
   }
 
