@@ -88,7 +88,7 @@ A proposed standard for groups on atproto. A group is an account (a DID) with a 
 
 These docs name the standard's lexicons \`org.atmosphericgroups.*\`, after this site's domain, which doesn't publish them yet. The proposal's drafts call them \`group.opensocial.*\`, from its earlier name. The reference host publishes the same schemas as \`fyi.opensocial.*\`. Use \`fyi.opensocial.*\` when you call a real host (https://opensocial.fyi): method NSIDs, space types, record \`$type\`s and OAuth scopes. The host's own extensions keep their \`fyi.opensocial.*\` names everywhere.
 
-These docs are a draft, adapted from docs.opensocial.fyi, which Chad Miller wrote. The proposal itself is at https://tangled.org/opensocial.group/proposal, under its earlier name.`;
+These docs are adapted from docs.opensocial.fyi, which Chad Miller wrote. The proposal itself is at https://tangled.org/opensocial.group/proposal, under its earlier name.`;
 
 export function llmsText({ full }: { full: boolean }): string {
   const parts = [HEAD];

@@ -80,7 +80,6 @@ export function Foot() {
             {site.name}
           </p>
           <p>{site.about}</p>
-          <p className={s.draft}>A draft. The design and the words are still being written.</p>
         </div>
         {COLUMNS.map((col) => (
           <nav key={col.title} className={s.col} aria-label={col.title}>

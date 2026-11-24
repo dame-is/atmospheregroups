@@ -134,7 +134,6 @@ function UsedBy({ lexicon }: { lexicon: Lexicon }) {
         ))}
       </ul>
       <p className={s.useFoot}>
-        A draft, taken from the docs. The team checks each line with its project.{" "}
         <Link href="/projects/">All projects</Link>
       </p>
     </section>

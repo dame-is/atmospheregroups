@@ -147,7 +147,6 @@ export function Ending({
 
       <footer className={s.foot}>
         <span>{site.domain}</span>
-        <span>A layout sketch. All copy is placeholder.</span>
         {top ? null : <a href="#bo-top">Back to the top ↑</a>}
       </footer>
       {top}

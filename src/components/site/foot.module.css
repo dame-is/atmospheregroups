@@ -55,11 +55,6 @@
     "wght" 820;
 }
 
-.about .draft {
-  color: rgb(241 238 230 / 0.5);
-  font-size: 13.5px;
-}
-
 .col {
   grid-column: span 3;
   padding-left: 6px;
