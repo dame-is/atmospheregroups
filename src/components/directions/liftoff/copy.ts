@@ -1,3 +1,4 @@
+import { getAudience } from "@/content/audiences";
 import { site } from "@/lib/site";
 
 // What FriendCorp does to its app while the group is shut in it, in Liftoff's
@@ -11,7 +12,8 @@ import { site } from "@/lib/site";
 // and the open network, and of the fifth part, where the group moves to
 // another host, and the two doors near the end, which ask people to add
 // groups to their app. The rest of Liftoff's wording is Breakout's and
-// Orbit's. All of it is a draft for Dame to rewrite.
+// Orbit's, and the part for app makers before the doors is their page's
+// opening (BRING, below). All of it is a draft for Dame to rewrite.
 
 // A small box, as on a phone, has room for fewer of these, set bigger. A line
 // or a notice marked `roomy` only comes where the box has room for them all.
@@ -202,6 +204,15 @@ export const HOLDS: Record<
     more: { href: "/docs/presence-and-discovery/#rules", label: "How rules work" },
   },
 };
+
+// Between moving day and the doors: the opening of the app makers' page,
+// for the people who'd add groups to an app, since that page isn't part of
+// the launch. Its title and lede are borrowed from that page
+// (src/content/audiences.ts), so a change there shows here too, and the
+// picture beside them is that page's as well (Squad.tsx).
+const makers = getAudience("makers");
+if (!makers) throw new Error('No audience "makers" in src/content/audiences.ts');
+export const BRING = { title: makers.hero.title, lede: makers.hero.lede };
 
 // Part six: the two doors, the sky over the field, under a title that asks
 // people to add the standard to their app. The sky's copies the agent quick

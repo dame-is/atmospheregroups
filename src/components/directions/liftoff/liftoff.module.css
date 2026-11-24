@@ -794,8 +794,8 @@ main.root {
    as Breakout's numbers did: the first as the group leaves, the second as it
    lands. Before it leaves, notices go up on the old host's plot. The script
    writes how far along each is. It's on paper, between the sky of the part
-   before it and the doors' sky and field after it, and the cloud is drawn in
-   ink (clouds.ts). */
+   before it and the sky of the part for app makers after it (Bring.tsx), and
+   the cloud is drawn in ink (clouds.ts). */
 .move {
   --t1: 1;
   --t2: 1;
@@ -958,8 +958,9 @@ main.root {
 
 /* Breakout's two doors, the sky over the field: the agent quick start, which
    copies a prompt, and the docs. Over them their title, on a band of ink that
-   takes the room under the head too, so the paper of moving day doesn't run
-   on into it. Under them, on paper, two smaller ways on. */
+   takes the room under the head too, so the sky of the part for app makers
+   before it (Bring.tsx) doesn't run on into the quick start's. Under them,
+   on paper, two smaller ways on. */
 .ways {
   display: flex;
   flex-direction: column;
