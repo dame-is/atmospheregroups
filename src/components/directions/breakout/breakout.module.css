@@ -168,7 +168,8 @@
   margin-right: -13px;
 }
 
-.theme :global(.theme-toggle) {
+.theme :global(.theme-toggle),
+.theme :global(.motion-toggle) {
   display: inline-grid;
   place-items: center;
   width: 44px;
@@ -181,7 +182,8 @@
 }
 
 @media (hover: hover) {
-  .theme :global(.theme-toggle):hover {
+  .theme :global(.theme-toggle):hover,
+  .theme :global(.motion-toggle):hover {
     color: var(--signal-deep, var(--signal));
   }
 }
@@ -450,21 +452,26 @@
   --n: 6;
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .menu[open] .sheet {
-    animation: unroll 0.42s cubic-bezier(0.2, 0.8, 0.2, 1) both;
-  }
+/* Moving and still, just under day and night. */
+.root .motion {
+  --n: 7;
+  margin-top: 12px;
+}
 
-  .menu[open] .sheet a,
-  .menu[open] .ai,
-  .menu[open] .switch {
-    animation: rise 0.42s cubic-bezier(0.2, 0.8, 0.2, 1) both;
-    animation-delay: calc(60ms + var(--n, 0) * 35ms);
-  }
+/* None of it while still (src/lib/motion.ts). */
+:where(:root:not([data-motion="reduce"])) .menu[open] .sheet {
+  animation: unroll 0.42s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
 
-  .menu[data-closing] .sheet {
-    animation: roll-up 0.24s cubic-bezier(0.5, 0, 0.75, 0) both;
-  }
+:where(:root:not([data-motion="reduce"])) .menu[open] .sheet a,
+:where(:root:not([data-motion="reduce"])) .menu[open] .ai,
+:where(:root:not([data-motion="reduce"])) .menu[open] .switch {
+  animation: rise 0.42s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation-delay: calc(60ms + var(--n, 0) * 35ms);
+}
+
+:where(:root:not([data-motion="reduce"])) .menu[data-closing] .sheet {
+  animation: roll-up 0.24s cubic-bezier(0.5, 0, 0.75, 0) both;
 }
 
 @keyframes unroll {

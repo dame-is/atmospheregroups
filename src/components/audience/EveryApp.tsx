@@ -2,6 +2,7 @@
 
 import { type ReactNode, useCallback, useEffect, useRef, useState } from "react";
 import { Cloud } from "@/components/cloud/Cloud";
+import { useReducedMotion } from "@/components/motion/useReducedMotion";
 import type { Audience } from "@/content/audiences";
 import { DEMO_APPS } from "@/content/demo-apps";
 import { Faces, MARKS, SCREENS, TILES } from "./apps";
@@ -22,8 +23,8 @@ import s from "./everyapp.module.css";
 // It plays on its own while most of it is on screen, an app every few
 // seconds, round and round, with a bar under each app's name that fills as it
 // plays. Picking an app puts it up and it goes on from there. With reduced
-// motion it doesn't play by itself and nothing slides. Without scripts the
-// first app stands alone.
+// motion it doesn't play by itself and nothing slides, from the moment it's
+// asked for (src/lib/motion.ts). Without scripts the first app stands alone.
 //
 // The landing page shows it too, as a part of its own (`part`): a screen at
 // least, on paper without the field behind the phone, with the words and the
@@ -57,7 +58,6 @@ export function EveryApp({
   children?: ReactNode;
 }) {
   const atRef = useRef(0);
-  const reducedRef = useRef(false);
   const pictureRef = useRef<HTMLDivElement>(null);
 
   const [at, setAt] = useState(0);
@@ -67,29 +67,29 @@ export function EveryApp({
   // The run of the bar under the app that's up, so it starts again each time.
   const [run, setRun] = useState(0);
   const [seen, setSeen] = useState(false);
-  const [reduced, setReduced] = useState(false);
+  const reduced = useReducedMotion() === true;
   const [live, setLive] = useState(false);
 
   const moving = live && !reduced;
 
-  const show = useCallback((i: number) => {
-    const n = DEMO_APPS.length;
-    const next = ((i % n) + n) % n;
-    if (next === atRef.current) return;
-    const from = atRef.current;
-    atRef.current = next;
-    setAt(next);
-    setRun((r) => r + 1);
-    setWipe(reducedRef.current ? null : { from, step: "enter" });
-  }, []);
+  const show = useCallback(
+    (i: number) => {
+      const n = DEMO_APPS.length;
+      const next = ((i % n) + n) % n;
+      if (next === atRef.current) return;
+      const from = atRef.current;
+      atRef.current = next;
+      setAt(next);
+      setRun((r) => r + 1);
+      setWipe(reduced ? null : { from, step: "enter" });
+    },
+    [reduced],
+  );
 
-  // Set up once: whether it moves, and whether it's in view.
+  // Set up once: whether it's in view.
   useEffect(() => {
     const picture = pictureRef.current;
     if (!picture) return;
-    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    reducedRef.current = still;
-    setReduced(still);
     setLive(true);
     // It plays only while most of it is on screen and the page is showing.
     // Given more than one change at a time, the last is the latest.

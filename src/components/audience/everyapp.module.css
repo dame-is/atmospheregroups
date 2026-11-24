@@ -1418,16 +1418,15 @@
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .layer,
-  .move,
-  .wipe {
-    transition: none;
-  }
+/* Still (src/lib/motion.ts). */
+:where(:root[data-motion="reduce"]) .layer,
+:where(:root[data-motion="reduce"]) .move,
+:where(:root[data-motion="reduce"]) .wipe {
+  transition: none;
+}
 
-  .picture .appNow {
-    animation: none;
-  }
+:where(:root[data-motion="reduce"]) .picture .appNow {
+  animation: none;
 }
 
 /* On paper the field and the apps' colors don't print, so the picture and

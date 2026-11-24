@@ -1,6 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import { prefersReducedMotion } from "@/lib/motion";
 
 // Day or night. Day is the default; night is a choice the reader makes, kept
 // in localStorage. The inline script in the root layout applies a saved
@@ -57,7 +58,7 @@ function turn(from: Element, theme: Theme) {
   const y = box.top + box.height / 2;
   const change = () => apply(theme);
   const root = document.documentElement;
-  const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const still = prefersReducedMotion();
   if (still || !("startViewTransition" in document)) {
     change();
     return;

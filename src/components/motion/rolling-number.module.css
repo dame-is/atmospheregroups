@@ -39,22 +39,21 @@
   opacity: 0;
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .old,
-  .new {
-    animation-duration: 0.6s;
-    animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
-    animation-delay: calc(var(--n, 0) * 60ms);
-    animation-fill-mode: backwards;
-  }
+/* Not while still (src/lib/motion.ts). */
+:where(:root:not([data-motion="reduce"])) .old,
+:where(:root:not([data-motion="reduce"])) .new {
+  animation-duration: 0.6s;
+  animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+  animation-delay: calc(var(--n, 0) * 60ms);
+  animation-fill-mode: backwards;
+}
 
-  .old {
-    animation-name: leave;
-  }
+:where(:root:not([data-motion="reduce"])) .old {
+  animation-name: leave;
+}
 
-  .new {
-    animation-name: enter;
-  }
+:where(:root:not([data-motion="reduce"])) .new {
+  animation-name: enter;
 }
 
 @keyframes leave {

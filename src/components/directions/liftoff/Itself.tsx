@@ -8,9 +8,10 @@ import {
   useRef,
   useState,
 } from "react";
+import { useReducedMotion } from "@/components/motion/useReducedMotion";
 import bo from "../breakout/breakout.module.css";
 import { BOX } from "../breakout/copy";
-import { easeInOut, prefersReducedMotion } from "../breakout/useScene";
+import { easeInOut } from "../breakout/useScene";
 import { GROUPS } from "../orbit/data";
 import { HATCH } from "./Box";
 import { ITSELF, SMALL_PRINT } from "./copy";
@@ -34,7 +35,9 @@ import { Onward } from "./Onward";
 // The first time it comes into view, the line sweeps across from the right,
 // so the reader sees FriendCorp's side first and then the open one come out
 // from under it. With reduced motion, or once the reader has taken hold of
-// the line, it stays where it is. Without scripts it stands at the middle.
+// the line, it stays where it is, and asked for while it sweeps
+// (src/lib/motion.ts), it goes back to the middle. Without scripts it stands
+// at the middle.
 //
 // Its wording is a draft for Dame to rewrite (copy.ts).
 
@@ -129,10 +132,15 @@ export function Itself({ next }: { next: string }) {
   // Once the reader has taken hold of the line, it's theirs: the sweep
   // doesn't come, or stops where it is.
   const held = useRef(false);
+  const still = useReducedMotion();
 
   useEffect(() => {
     const el = frame.current;
-    if (!el || prefersReducedMotion()) return;
+    if (!el || still === null) return;
+    if (still) {
+      if (!held.current) setX(START);
+      return;
+    }
     // Already in view, as after a reload part way down, it stays at the
     // middle.
     const r = el.getBoundingClientRect();
@@ -165,7 +173,7 @@ export function Itself({ next }: { next: string }) {
       window.clearTimeout(wait);
       cancelAnimationFrame(raf);
     };
-  }, []);
+  }, [still]);
 
   const setFrom = (clientX: number) => {
     const r = frame.current?.getBoundingClientRect();

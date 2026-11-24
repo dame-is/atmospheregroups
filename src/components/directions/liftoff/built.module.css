@@ -145,9 +145,8 @@
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .name,
-  .arrow {
-    transition: none;
-  }
+/* Still (src/lib/motion.ts). */
+:where(:root[data-motion="reduce"]) .name,
+:where(:root[data-motion="reduce"]) .arrow {
+  transition: none;
 }

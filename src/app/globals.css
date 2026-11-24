@@ -79,9 +79,25 @@ html {
   scroll-behavior: smooth;
 }
 
+/* Less motion. The script in <head> marks <html> with data-motion, "reduce"
+   or "full", from the reader's choice on the site or else their browser's
+   setting, and the styles go by the mark (src/lib/motion.ts). Still, the
+   page jumps instead of gliding. */
+html:where([data-motion="reduce"]) {
+  scroll-behavior: auto;
+}
+
+/* Without scripts there's no mark, and the browser's setting is all there
+   is. Then nothing plays at all, which is how each part's own rules for
+   still leave it, near enough. */
 @media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
+  html:not([data-motion]),
+  html:not([data-motion]) *,
+  html:not([data-motion]) *::before,
+  html:not([data-motion]) *::after {
+    scroll-behavior: auto !important;
+    animation: none !important;
+    transition: none !important;
   }
 }
 
@@ -212,12 +228,10 @@ p {
   simply there.
 */
 @supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    .reveal {
-      animation: reveal linear both;
-      animation-timeline: view();
-      animation-range: entry 5% entry 45%;
-    }
+  :where(:root:not([data-motion="reduce"])) .reveal {
+    animation: reveal linear both;
+    animation-timeline: view();
+    animation-range: entry 5% entry 45%;
   }
 }
 

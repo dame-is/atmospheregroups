@@ -5,6 +5,7 @@ import { seenScript } from "@/components/directions/liftoff/seen";
 import { Horizon } from "@/components/motion/Horizon";
 import { themeScript } from "@/components/site/ThemeToggle";
 import { code, flex } from "@/lib/fonts";
+import { motionScript } from "@/lib/motion";
 import { SHARE_ALT, SHARE_SIZE, SHARE_URL } from "@/lib/share";
 import { site } from "@/lib/site";
 import "./globals.css";
@@ -66,6 +67,10 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       <head>
         {/* biome-ignore lint/security/noDangerouslySetInnerHtml: a fixed script with no user input */}
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+        {/* Moving or still, before the first paint too, from the reader's
+            choice or their browser's setting (src/lib/motion.ts). */}
+        {/* biome-ignore lint/security/noDangerouslySetInnerHtml: a fixed script with no user input */}
+        <script dangerouslySetInnerHTML={{ __html: motionScript }} />
         {/* Before the first paint too: whether the landing page's box has burst
             for this browser before (liftoff/seen.ts). Its own tag, since
             themeScript comes from a client module and can only be passed on. */}

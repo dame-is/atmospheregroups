@@ -261,15 +261,14 @@
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .end {
-    --f: 1;
-  }
+/* Still (src/lib/motion.ts). */
+:where(:root[data-motion="reduce"]) .end {
+  --f: 1;
+}
 
-  .label,
-  .arrow,
-  .links a,
-  .links button {
-    transition: none;
-  }
+:where(:root[data-motion="reduce"]) .label,
+:where(:root[data-motion="reduce"]) .arrow,
+:where(:root[data-motion="reduce"]) .links a,
+:where(:root[data-motion="reduce"]) .links button {
+  transition: none;
 }

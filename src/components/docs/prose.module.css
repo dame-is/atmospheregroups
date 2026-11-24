@@ -136,10 +136,8 @@
 /* Moving from one page of the docs to another (DocArticle.tsx), the title
    arrives first, its number rolling and its words letting their breath out,
    and the rest of the page rises into place a moment behind it. */
-@media (prefers-reduced-motion: no-preference) {
-  .prose[data-moved] > :not(h1) {
-    animation: rise 0.5s 80ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
-  }
+:where(:root:not([data-motion="reduce"])) .prose[data-moved] > :not(h1) {
+  animation: rise 0.5s 80ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
 }
 
 @keyframes rise {

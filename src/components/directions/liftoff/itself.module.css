@@ -622,8 +622,7 @@
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .knob {
-    transition: none;
-  }
+/* Still (src/lib/motion.ts). */
+:where(:root[data-motion="reduce"]) .knob {
+  transition: none;
 }

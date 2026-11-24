@@ -4,6 +4,7 @@ import Link from "next/link";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { RollingNumber } from "@/components/motion/RollingNumber";
 import { Menu } from "@/components/site/Menu";
+import { prefersReducedMotion } from "@/lib/motion";
 import { lastShown } from "./DocArticle";
 import s from "./docs.module.css";
 
@@ -69,7 +70,7 @@ export function ContentsNav({
     const box = pane.getBoundingClientRect();
     const at = link.getBoundingClientRect();
     if (at.top >= box.top + CLEAR_TOP && at.bottom <= box.bottom - CLEAR_BOTTOM) return;
-    const still = first || window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const still = first || prefersReducedMotion();
     pane.scrollBy({
       top: at.top + at.height / 2 - (box.top + box.height / 2),
       behavior: still ? "instant" : "smooth",
