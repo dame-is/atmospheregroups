@@ -1,5 +1,5 @@
 /* The part for app makers (Bring.tsx): the opening of their page, its title
-   and lede at the left and its picture at the right, on the sky. It's a
+   and lede at the left and its picture at the right, on ink. It's a
    screen at least, like the parts before it, but grows where the words and
    the picture need more, as on a phone, where they stand one over the
    other. The sizes follow the makers' page (audience.module.css), so it
@@ -19,8 +19,10 @@
   row-gap: clamp(28px, 5vw, 56px);
   /* Room at the bottom for the way on, in the corner. */
   padding: calc(var(--head) + 52px) var(--m) calc(var(--deck) + 64px);
-  background: var(--sky);
-  color: var(--on-color);
+  background: var(--ink);
+  color: var(--paper);
+  /* What the picture writes on its sky, its lines, is the paper here. */
+  --on-color: var(--paper);
 }
 
 .words {

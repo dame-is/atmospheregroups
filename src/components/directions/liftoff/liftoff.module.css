@@ -958,9 +958,9 @@ main.root {
 
 /* Breakout's two doors, the sky over the field: the agent quick start, which
    copies a prompt, and the docs. Over them their title, on a band of ink that
-   takes the room under the head too, so the sky of the part for app makers
-   before it (Bring.tsx) doesn't run on into the quick start's. Under them,
-   on paper, two smaller ways on. */
+   takes the room under the head too and carries on the ink of the part for
+   app makers before it (Bring.tsx), so no other color meets the quick
+   start's sky. Under them, on paper, two smaller ways on. */
 .ways {
   display: flex;
   flex-direction: column;

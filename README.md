@@ -303,19 +303,22 @@ later parts. The controls in the opening go from ink to paper as the sky and the
 out under them.
 
 The order of those parts goes from the group to the apps: what its account holds, that it can
-change hosts, and that it shows up in every app. Then come two parts for the two ways in,
+change hosts, and that it shows up in every app. Their colors take turns with paper and ink,
+so no two colors meet: the field, paper, the sky, paper, ink, and then the doors' sky and
+field, which are one design. Then come two parts for the two ways in,
 each borrowed from its own page while those pages are kept back. They're a pair: one group in
 every app, and then one person's groups coming into one app. First, after "Surf the web,
 together.", which it shows, the organizers' "Same group, every app." (`EveryApp.tsx`, with
-`part`), all of it on the field: on a wide screen the title, the lede and the apps, as a list,
+`part`), on paper, without the field behind the phone: on a wide screen the title, the lede
+and the apps, as a list,
 at the left, and the phone at the right between its labels, as tall as the screen has room
 for. On a narrower screen the words go over the phone and the part grows to hold them, and the
 phone is as tall as the screen has room for on its own, so it's whole once it's scrolled to.
 Its words, group and apps are the organizers' page's (`EVERY` in `liftoff/copy.ts`). Then the
 part for app makers (`Bring.tsx`), the opening of their page: "Let your users bring
 their squad with them." and its lede at the left, and at the right the same picture of Nia
-signing in and her groups coming into an app (`Squad.tsx`). It's on the sky, as it is there,
-and at least a screen tall, growing where it needs to, as on a phone, where the words stand
+signing in and her groups coming into an app (`Squad.tsx`). It's on ink, where its page has
+it on the sky, and the doors' band of ink carries it on. It's at least a screen tall, growing where it needs to, as on a phone, where the words stand
 over the picture. Both wait until most of the part is in view: the title lets its breath out
 and the picture plays, once. The title and lede are borrowed from the makers' page in
 `src/content/audiences.ts` (`BRING` in `liftoff/copy.ts`), so a change there shows here too.

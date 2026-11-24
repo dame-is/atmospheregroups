@@ -26,10 +26,10 @@ import s from "./everyapp.module.css";
 // first app stands alone.
 //
 // The landing page shows it too, as a part of its own (`part`): a screen at
-// least, all of it on the field, with the words and the row of apps at the
-// left on a wide screen and the phone sized to fit the screen's height
-// (everyapp.module.css). The landing page puts its way on to the next part
-// in it (`children`).
+// least, on paper without the field behind the phone, with the words and the
+// row of apps at the left on a wide screen and the phone sized to fit the
+// screen's height (everyapp.module.css). The landing page puts its way on to
+// the next part in it (`children`).
 //
 // The apps and everything in them are made up (src/content/demo-apps.ts), and
 // the words here are a draft for Dame to rewrite.
