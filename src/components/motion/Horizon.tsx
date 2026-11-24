@@ -66,7 +66,11 @@ export function Horizon() {
     turn.current++;
     window.clearTimeout(giveUp.current);
     el.removeAttribute("data-shut");
-    move(el, 0, OPEN_MS);
+    // Flat again, the cover goes out of sight (horizon.module.css says why).
+    // A click that turns it around partway leaves it showing.
+    move(el, 0, OPEN_MS).then((opened) => {
+      if (opened) el.removeAttribute("data-moving");
+    });
   }, []);
 
   // The new page is in. Wait for a frame of it to paint, then open.
@@ -97,6 +101,7 @@ export function Horizon() {
       const mine = ++turn.current;
       window.clearTimeout(giveUp.current);
       router.prefetch(href);
+      el.setAttribute("data-moving", "");
       el.setAttribute("data-shut", "");
       move(el, 1, SHUT_MS).then((shut) => {
         if (!shut || turn.current !== mine) return;

@@ -118,7 +118,11 @@
   z-index: 1;
 }
 
-/* The grid: the twelve columns, drawn as thin rules behind everything. */
+/* The grid: the twelve columns, drawn as thin rules behind everything. It can
+   stand fixed on the screen because the head, the page and the foot all sit
+   above it. Safari on iOS 26 colors its bars from whatever fixed layer is on
+   top at the screen's edge, and for one the size of the screen it keeps the
+   first color it found, so this one must never be on top there. */
 .site-grid {
   position: fixed;
   inset: 0;
