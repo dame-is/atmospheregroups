@@ -236,11 +236,13 @@
   gap: 6px;
 }
 
+/* Solid, not outlined: a border here showed the same lines in Firefox as
+   the ad spaces' did (.ad). */
 .buttons i {
   flex: none;
   width: 7px;
   height: 7px;
-  border: 1.5px solid currentColor;
+  background: currentColor;
 }
 
 /* The tabs, the group's own first. */
@@ -364,8 +366,8 @@
    lies over it on paper a pixel in from each side, so the ink shows round
    it. With a border, Firefox drew an ink line down the space at every seam
    between the strips the window is bent in (pressure.ts), as if each strip
-   gave its piece of the space sides of its own. The space was the one thing
-   in the window with a border at its sides. */
+   gave its piece of the space sides of its own. So nothing in the window
+   has a border at its sides; the buttons in the top bar are solid too. */
 .ad {
   --least: 7.5em;
   flex: 1 1 var(--least);
