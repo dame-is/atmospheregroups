@@ -3,7 +3,6 @@
 import {
   type CSSProperties,
   type KeyboardEvent,
-  type ReactNode,
   type PointerEvent as ReactPointerEvent,
   useEffect,
   useRef,
@@ -16,6 +15,7 @@ import { GROUPS } from "../orbit/data";
 import { HATCH } from "./Box";
 import { ITSELF, SMALL_PRINT } from "./copy";
 import i from "./itself.module.css";
+import { LOOKS } from "./Looks";
 import { Onward } from "./Onward";
 
 // Between the opening and "No more starting over." (Parts.tsx): the same six
@@ -26,10 +26,10 @@ import { Onward } from "./Onward";
 // a window with a black bar over it, tabs (not on a phone), a band of ads,
 // and small print along the bottom. In it every group gets the same grey
 // card, and the longer names are cut short. On the right the window is gone, there's sky over field as in
-// the opening once the box has burst, and each group is drawn its own way,
-// with the kind of app that might show it that way under it. The groups are
-// the opening's (copy.ts), in the same places on both sides, so dragging the
-// line turns one card at a time into the group it stands for.
+// the opening once the box has burst, and each group is drawn its own way
+// (Looks.tsx), with the kind of app that might show it that way under it.
+// The groups are the opening's (copy.ts), in the same places on both sides,
+// so dragging the line turns one card at a time into the group it stands for.
 //
 // The first time it comes into view, the line sweeps across from the right,
 // so the reader sees FriendCorp's side first and then the open one come out
@@ -107,101 +107,6 @@ function Corp() {
     </div>
   );
 }
-
-// Each group, its own way. The drawings spell the names out in pieces, so a
-// group renamed in Orbit's data (../orbit/data.ts) is drawn here again.
-const LOOKS: Record<(typeof ITSELF.groups)[number]["key"], () => ReactNode> = {
-  book: () => (
-    <span className={i.book}>
-      <b className={i.bookTitle}>
-        Over
-        <br />
-        due
-      </b>
-      <span className={i.bookSub}>Book Club</span>
-      <span className={i.stamp}>
-        Due
-        <br />
-        Thu
-      </span>
-    </span>
-  ),
-  choir: () => (
-    <span className={i.choir}>
-      <span className={i.staff}>
-        <i style={{ "--n": 0, "--at": 3 } as CSSProperties} />
-        <i style={{ "--n": 1, "--at": 1.5 } as CSSProperties} />
-        <i style={{ "--n": 2, "--at": 2.5 } as CSSProperties} />
-        <i style={{ "--n": 3, "--at": 0.5 } as CSSProperties} />
-      </span>
-      <span className={i.choirSub}>Tuesday night</span>
-      <b className={i.choirTitle}>Choir</b>
-    </span>
-  ),
-  game: () => (
-    <span className={i.game}>
-      <span className={i.cardBack} />
-      <span className={i.cardFace}>
-        <span className={i.pip}>
-          S<i />
-        </span>
-        <span className={i.gameName}>
-          <small>Sam's</small>
-          <b>Game</b>
-          <b>Night</b>
-        </span>
-        <span className={`${i.pip} ${i.turned}`}>
-          S<i />
-        </span>
-      </span>
-    </span>
-  ),
-  run: () => (
-    <span className={i.bib}>
-      <span className={i.bibTop}>Austin Run Club</span>
-      <b className={i.bibNo}>38</b>
-      <span className={i.bibFoot}>Saturdays, 7 am</span>
-      <i className={i.pin} data-at="tl" />
-      <i className={i.pin} data-at="tr" />
-      <i className={i.pin} data-at="bl" />
-      <i className={i.pin} data-at="br" />
-    </span>
-  ),
-  coffee: () => (
-    <span className={i.match}>
-      {/* A lit match: the stick and its head in ink, and the flame in
-          the signal outlined in ink, since on the pink the signal alone is
-          as light as the box and hardly shows. */}
-      <svg className={i.flame} viewBox="0 0 22 80" aria-hidden="true">
-        <path
-          className={i.fire}
-          d="M11 2C15.5 9 19.5 14 19 20.5 18.5 26.5 15.2 30 11 30S3.5 26.5 3 20.5C2.5 14 6.5 9 11 2Z"
-        />
-        <path
-          className={i.core}
-          d="M11 12.5C13.3 16 14.6 18.6 14.3 21.4 14 24 12.7 25.6 11 25.6S8 24 7.7 21.4C7.4 18.6 8.7 16 11 12.5Z"
-        />
-        <rect className={i.stick} x="9.4" y="30" width="3.2" height="50" />
-        <ellipse className={i.stick} cx="11" cy="29" rx="4.6" ry="5.4" />
-      </svg>
-      <span className={i.matchName}>
-        <b>Matchbox</b>
-        <span>Coffee</span>
-      </span>
-      <span className={i.strike} />
-    </span>
-  ),
-  tenants: () => (
-    <span className={i.sign}>
-      <span className={i.board}>
-        <span className={i.signSub}>Maple Ave</span>
-        <b className={i.signTitle}>Tenants</b>
-        <span className={i.signFoot}>We meet Mondays</span>
-      </span>
-      <span className={i.legs} />
-    </span>
-  ),
-};
 
 function Open() {
   return (

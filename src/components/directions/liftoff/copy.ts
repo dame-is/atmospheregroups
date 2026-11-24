@@ -93,7 +93,12 @@ export const ITSELF = {
   loud: "Out here, each one can look like itself.",
   note: "A group's members, roles, events and photos live in its own spaces on the open network, not inside one company's app. So a group can build on its own data: a site of its own, or an app made for the way it meets.",
   groups: [
-    { key: "book", group: 0, place: "In a reading app", looks: "a book with a mustard cover" },
+    {
+      key: "book",
+      group: 0,
+      place: "In a reading app",
+      looks: "a library book with a mustard cover",
+    },
     {
       key: "choir",
       group: 5,
@@ -102,7 +107,12 @@ export const ITSELF = {
     },
     { key: "game", group: 6, place: "In a group chat", looks: "a playing card" },
     { key: "run", group: 2, place: "In a running app", looks: "a race bib with the number 38" },
-    { key: "coffee", group: 1, place: "On its own site", looks: "a pink matchbox" },
+    {
+      key: "coffee",
+      group: 1,
+      place: "On its own site",
+      looks: "a lilac matchbox, open on a row of matches",
+    },
     { key: "tenants", group: 3, place: "In a neighborhood app", looks: "a yard sign" },
   ],
 } as const;
