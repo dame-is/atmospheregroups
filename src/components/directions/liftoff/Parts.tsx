@@ -880,17 +880,6 @@ export function Ways({ prompt, next }: { prompt: string; next: string }) {
           ))}
         </ul>
         <p className={s.std}>
-          <Link href="/docs/" className={s.docs}>
-            Read the docs
-            <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
-              <path
-                d="M3 8h10M8.8 3.8 13 8l-4.2 4.2"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.4"
-              />
-            </svg>
-          </Link>
           <CopyPrompt
             text={prompt}
             className={s.quick}
@@ -906,6 +895,17 @@ export function Ways({ prompt, next }: { prompt: string; next: string }) {
             <Icon name="copy" size={18} />
             {NAME}
           </CopyPrompt>
+          <Link href="/docs/" className={s.docs}>
+            Read the docs
+            <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+              <path
+                d="M3 8h10M8.8 3.8 13 8l-4.2 4.2"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.4"
+              />
+            </svg>
+          </Link>
         </p>
         <Onward to={next} className={s.corner} />
       </div>
