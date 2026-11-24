@@ -9,6 +9,10 @@ The reference sits in the docs' frame, as their last section
 `/methods/`, `/extensions/`) are written by hand and link into it. Every schema in
 `lexicons/` gets a page, and `/llms-full.txt` carries each one as published.
 
+The proposal's own drafts are a second set, copied from its repository on tangled into
+`proposal/lexicons/` and shown under `/proposal/lexicons/` (`docs/proposal.md`). Each
+schema's page links to the other set's schema of the same name, where there is one.
+
 ## Names
 
 The site shows the standard's lexicons as `org.atmospheregroups.*`, after its own domain,
@@ -37,15 +41,20 @@ The published `fyi.opensocial` schemas and the proposal's own drafts are not the
 drafts live in `lexicons/group/opensocial/` of
 [the proposal repo on tangled](https://tangled.org/opensocial.group/proposal), already under
 `group.opensocial` names, and differ in places. For example, the proposal has an `invites`
-space where the published set has `inbox`, and the published `access` record has
-`people` and `writableBy` beside the proposal's `public` and `grants`. (On 2026-11-04 the
-published `access` had `readableBy` and `credentialScopes` instead; it had moved toward the
-proposal by 2026-11-13.) The docs say where the two differ, page by page.
+space where the published set has `inbox`. As of 2026-11-13 the published `access` record
+had `people` and `writableBy` beside the proposal's `public` and `grants` (on 2026-11-04 it
+had `readableBy` and `credentialScopes` instead). Then on 2026-11-19 the proposal dropped its
+`access` record altogether, for a space policy (`group.opensocial.policy`), along with
+`permissions`, `configure`, `createSpace` and `deleteSpace`, and it renamed its moderation
+methods. The published set, re-fetched on 2026-11-13, still has the earlier model, and so do
+the docs, which say where the two differed as of then, page by page.
 
 So showing the published set under the standard's names, as this site does, may present
 the host's API as the standard. That needs settling with Chad before the reference is built
-out. If the proposal's drafts are the answer, they aren't on the network yet, so the script
-would need to read them from the proposal repo instead.
+out. Since 2026-11-24 the site also shows the proposal's drafts, read from a copy of its
+repository (`pnpm proposal update`, `docs/proposal.md`) rather than from the network, under
+their own `group.opensocial.*` names. That puts both sets in front of readers without
+deciding between them.
 
 The site's own purpose points one way, though it isn't settled. The site documents the
 standard and lives at the base domain of its NSIDs, as standard.site does, and

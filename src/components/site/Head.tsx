@@ -29,9 +29,9 @@ export function Head({ prompt }: { prompt: string }) {
       ? ("page" as const)
       : undefined;
 
-  // On the docs and the lexicon reference, the rule under the head fills as
-  // the page is read.
-  const reading = pathname.startsWith("/docs/") || pathname.startsWith("/reference/");
+  // On the proposal, the docs and the lexicon reference, the rule under the
+  // head fills as the page is read.
+  const reading = ["/proposal/", "/docs/", "/reference/"].some((p) => pathname.startsWith(p));
 
   return (
     <header className={s.head}>

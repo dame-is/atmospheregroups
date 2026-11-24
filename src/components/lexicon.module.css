@@ -240,3 +240,28 @@ ul.muted {
     margin-top: 0;
   }
 }
+
+/* The sections of the proposal that name a draft, each with its number.
+   Not a bulleted list, so it outranks the prose styles' lists. */
+.facts ul.named {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.facts ul.named li {
+  display: block;
+  margin: 0;
+  padding: 0;
+}
+
+.facts ul.named li + li {
+  margin-top: 4px;
+}
+
+.namedNo {
+  display: inline-block;
+  min-width: 2.4em;
+  color: var(--signal-deep);
+  font-variant-numeric: tabular-nums;
+}

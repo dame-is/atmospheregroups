@@ -28,7 +28,19 @@ export const DocNumber = createContext<{ number?: string; from?: string }>({});
 // the last page's, and the rest of the page eases in after the title
 // (data-moved, prose.module.css). Arriving from anywhere else, or loading the
 // page fresh, it's all just there.
-export function DocArticle({ className, children }: { className: string; children: ReactNode }) {
+//
+// `numbered` counts the article's own sections from 1 when the page has no
+// number of its own (data-sections, prose.module.css), as the proposal's
+// text does.
+export function DocArticle({
+  className,
+  children,
+  numbered = false,
+}: {
+  className: string;
+  children: ReactNode;
+  numbered?: boolean;
+}) {
   const pathname = usePathname();
   const number = findDoc(pathname)?.page.number;
 
@@ -54,6 +66,7 @@ export function DocArticle({ className, children }: { className: string; childre
         data-doc
         data-pagefind-body
         data-number={number}
+        data-sections={!number && numbered ? "" : undefined}
         data-moved={arrival.before ? "" : undefined}
         style={number ? ({ "--doc-number": `"${number}"` } as CSSProperties) : undefined}
       >

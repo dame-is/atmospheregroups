@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import { DOC_PAGES } from "@/content/docs";
 import { allLexicons } from "@/lib/lexicons";
+import { draftLexicons, PROPOSAL_HREF, PROPOSAL_LEXICONS_HREF } from "@/lib/proposal";
 import { site } from "@/lib/site";
 
 export const dynamic = "force-static";
@@ -12,6 +13,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const paths = [
     "/",
     "/projects/",
+    PROPOSAL_HREF,
+    PROPOSAL_LEXICONS_HREF,
+    ...draftLexicons().map((l) => l.href),
     ...DOC_PAGES.map((p) => p.href),
     ...allLexicons().map((l) => l.href),
   ];
