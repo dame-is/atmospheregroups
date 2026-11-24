@@ -23,9 +23,9 @@ import { Onward } from "./Onward";
 // reader drags. It's the slider from Commons (direction 5) in Liftoff's look.
 //
 // On the left is FriendCorp's app, drawn as the opening draws it (Box.tsx):
-// a window with a black bar over it, tabs, a band of ads, and small print along the
-// bottom. In it every group gets the same grey card, and the longer names are
-// cut short. On the right the window is gone, there's sky over field as in
+// a window with a black bar over it, tabs (not on a phone), a band of ads,
+// and small print along the bottom. In it every group gets the same grey
+// card, and the longer names are cut short. On the right the window is gone, there's sky over field as in
 // the opening once the box has burst, and each group is drawn its own way,
 // with the kind of app that might show it that way under it. The groups are
 // the opening's (copy.ts), in the same places on both sides, so dragging the

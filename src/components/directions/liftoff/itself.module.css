@@ -985,7 +985,7 @@
   .itself {
     --T: 2px;
     --lid: 24px;
-    --tabs: 26px;
+    --tabs: 0px;
     --band: 28px;
     --floor: 24px;
     --gap: 8px;
@@ -1007,8 +1007,11 @@
     font-size: 12px;
   }
 
+  /* The window's bars take the same room on the open side, where it's only
+     sky, and over three rows on a phone that's a lot of it. So the window
+     goes without its tabs here: its name and the ads say enough. */
   .tabs {
-    gap: 14px;
+    display: none;
   }
 
   .floor {
