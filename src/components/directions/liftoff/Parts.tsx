@@ -36,6 +36,9 @@ import { outBack } from "./pressure";
 //   six: the two doors, the agent quick start and the docs, for adding
 //     groups to an app
 //
+// Between five and six is the part for app makers, the opening of their
+// page (Bring.tsx), which has a file of its own too.
+//
 // Each of the first three plays once, when most of it has scrolled into
 // view: its type comes in, and the book club comes down into its place on
 // its own canvas (clouds.ts) and acts the statement out. It keeps moving for
