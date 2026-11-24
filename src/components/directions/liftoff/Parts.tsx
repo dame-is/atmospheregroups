@@ -3,6 +3,7 @@
 import Link from "next/link";
 import {
   type CSSProperties,
+  Fragment,
   type ReactNode,
   useCallback,
   useEffect,
@@ -12,13 +13,13 @@ import {
 } from "react";
 import { Icon } from "@/components/Icon";
 import { CopyPrompt } from "@/components/prompt/CopyPrompt";
-import { COPY, NAME } from "@/components/prompt/words";
+import { COPY } from "@/components/prompt/words";
 import { BOOK_CLUB } from "@/content/groups";
-import { BAND, DOORS, EM, ONCE, SURF, SURF_LINE, SURF_NOTE, WAYS_TITLE } from "../breakout/copy";
+import { BAND, ONCE, SURF, SURF_LINE, SURF_NOTE } from "../breakout/copy";
 import { Letters } from "../breakout/Letters";
 import { easeOut, prefersReducedMotion, span } from "../breakout/useScene";
 import { Clouds, type Ground, type Places, type Rect, setNight, TRAVEL } from "./clouds";
-import { HOLDS, type HoldExample, MOVE, MOVE_LINE } from "./copy";
+import { HOLDS, type HoldExample, MOVE, MOVE_LINE, WAYS } from "./copy";
 import s from "./liftoff.module.css";
 import { Onward } from "./Onward";
 import { outBack } from "./pressure";
@@ -32,7 +33,8 @@ import { outBack } from "./pressure";
 //     each thing its account holds
 //   four: surf the web, together, the book club riding the band of apps
 //   five: change hosts, keep everyone, the book club moving to another host
-//   six: the two doors, with the docs and the agent quick start under them
+//   six: the two doors, the agent quick start and the docs, for adding
+//     groups to an app
 //
 // Each of the first three plays once, when most of it has scrolled into
 // view: its type comes in, and the book club comes down into its place on
@@ -807,10 +809,13 @@ export function Move({ next }: { next: string }) {
   );
 }
 
-// Part six: the two doors, the sky over the field, and under them the other
-// two ways on: the docs, and the agent quick start, which copies `prompt`
-// (src/content/prompts.ts) for someone to paste into their AI app. The way
-// down to `next` is in the corner beside them.
+// Part six: the two doors, the sky over the field, under a title that asks
+// people to add the standard to their app (WAYS in copy.ts). The sky's door
+// copies the agent quick start, `prompt` (src/content/prompts.ts), for
+// someone to paste into their AI app; the field's goes to the docs. Under
+// them, on paper, two smaller ways on: the prompt to read first, and the
+// guide for an app that's already running. The way down to `next` is in the
+// corner beside them.
 export function Ways({ prompt, next }: { prompt: string; next: string }) {
   const rootRef = useRef<HTMLElement>(null);
   const doorsRef = useRef<HTMLUListElement>(null);
@@ -847,68 +852,95 @@ export function Ways({ prompt, next }: { prompt: string; next: string }) {
     };
   }, []);
 
+  const { quick, docs } = WAYS;
+  const stretch = (d: { wdth: number; wght: number }) =>
+    ({ "--em": WAYS.em, "--wdth": d.wdth, "--wght": d.wght }) as CSSProperties;
+
   return (
     <section ref={rootRef} id="lo-ways" className={s.part} aria-labelledby="lo-ways-h">
       <div className={`${s.slide} ${s.ways}`}>
         <h2 id="lo-ways-h" className={s.waysTitle}>
-          {WAYS_TITLE}
+          {WAYS.title}
         </h2>
         <ul ref={doorsRef} className={s.doors}>
-          {DOORS.map((d) => (
-            <li key={d.href} className={s[d.tone]}>
-              <Link
-                href={d.href}
-                className={s.door}
-                style={{ "--em": EM, "--wdth": d.wdth, "--wght": d.wght } as CSSProperties}
-                aria-label={`${d.word}. ${d.line}`}
-              >
-                <span className={s.reveal} data-door="line">
-                  <span className={s.doorLine}>{d.line}</span>
-                  <span className={s.go} aria-hidden="true">
-                    Read more <span className={s.arrow}>→</span>
-                  </span>
-                </span>
-                <span className={s.word} data-door="name">
-                  {d.word}
-                </span>
-                {/* On a phone the arrow stands in the door's corner. */}
-                <span className={`${s.arrow} ${s.corner}`} aria-hidden="true">
-                  →
-                </span>
-              </Link>
-            </li>
-          ))}
+          <li className={s.sky} style={stretch(quick)}>
+            <CopyPrompt
+              text={prompt}
+              className={s.door}
+              label={`${COPY}. ${quick.line}`}
+              copied={<Door word={quick.word} {...quick.copied} icon="check" />}
+              failed={<Door word={quick.word} {...quick.failed} icon="copy" />}
+            >
+              <Door word={quick.word} line={quick.line} go={quick.go} icon="copy" />
+            </CopyPrompt>
+          </li>
+          <li className={s.field} style={stretch(docs)}>
+            <Link
+              href={docs.href}
+              className={s.door}
+              aria-label={`${docs.word.join(" ")}. ${docs.line}`}
+            >
+              <Door word={docs.word} line={docs.line} go={docs.go} />
+            </Link>
+          </li>
         </ul>
         <p className={s.std}>
-          <CopyPrompt
-            text={prompt}
-            className={s.quick}
-            keepSize
-            label={COPY}
-            copied={
-              <>
-                <Icon name="check" size={18} />
-                Copied. Paste it into your AI app
-              </>
-            }
-          >
-            <Icon name="copy" size={18} />
-            {NAME}
-          </CopyPrompt>
-          <Link href="/docs/" className={s.docs}>
-            Read the docs
-            <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
-              <path
-                d="M3 8h10M8.8 3.8 13 8l-4.2 4.2"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.4"
-              />
-            </svg>
-          </Link>
+          {WAYS.more.map((link) => (
+            <Link key={link.href} href={link.href} className={s.more}>
+              {link.label}
+              <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+                <path
+                  d="M3 8h10M8.8 3.8 13 8l-4.2 4.2"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.4"
+                />
+              </svg>
+            </Link>
+          ))}
         </p>
         <Onward to={next} className={s.corner} />
       </div>
     </section>
+  );
+}
+
+// What's in a door: its line and what it does, which show when it's pointed
+// at, over its name, and the sign in its corner on a phone, where what it
+// does hasn't the room. An arrow for a door that goes somewhere, and the
+// copy icon, or a check once it has copied, for the quick start. The name's
+// pieces don't break inside, so on a phone each is a line.
+function Door({
+  word,
+  line,
+  go,
+  icon,
+}: {
+  word: readonly string[];
+  line: string;
+  go: string;
+  icon?: "copy" | "check";
+}) {
+  const sign = icon ? <Icon name={icon} size={15} /> : "→";
+  return (
+    <>
+      <span className={s.reveal} data-door="line">
+        <span className={s.doorLine}>{line}</span>
+        <span className={s.go} aria-hidden="true">
+          {go} <span className={icon ? `${s.arrow} ${s.still}` : s.arrow}>{sign}</span>
+        </span>
+      </span>
+      <span className={s.word} data-door="name">
+        {word.map((piece, i) => (
+          <Fragment key={piece}>
+            {i ? " " : null}
+            <span className={s.piece}>{piece}</span>
+          </Fragment>
+        ))}
+      </span>
+      <span className={`${s.arrow} ${s.corner}`} aria-hidden="true">
+        {sign}
+      </span>
+    </>
   );
 }

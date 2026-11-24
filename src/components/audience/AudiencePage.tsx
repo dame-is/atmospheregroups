@@ -163,9 +163,11 @@ export function AudiencePage({ audience: a }: { audience: Audience }) {
                 <Icon name="copy" size={18} />
                 {NAME}
               </CopyPrompt>
-              <Link href={quick.href} className={s.quickRead}>
-                Read it first
-              </Link>
+              {quick.href ? (
+                <Link href={quick.href} className={s.quickRead}>
+                  Read it first
+                </Link>
+              ) : null}
             </div>
           </div>
         ) : null}

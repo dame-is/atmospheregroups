@@ -5,7 +5,7 @@ import { CopyPrompt } from "./CopyPrompt";
 import { PromptText } from "./PromptText";
 
 // One of the agent quick start's prompts, for the quick start page
-// (/docs/quick-start/), where MDX writes it as <AgentPrompt name="makers" />:
+// (/docs/quick-start/), where MDX writes it as <AgentPrompt name="start" />:
 // what it has the agent do, a button that copies it, and the text itself, so
 // people can read what they paste. The text starts folded to its first few
 // lines, with a button that shows the rest (PromptText.tsx). llms.txt writes

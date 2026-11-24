@@ -19,18 +19,23 @@ It has three parts:
 
 - **The standard:** the spec, the lexicons and the technical details of building on it
 - **The pitch:** a landing page, and pages for specific audiences that show what groups
-  can be and why they'd want one
+  can be and why they'd want one. For the launch it's the landing page alone, and the
+  audience pages are kept back (see Status)
 - **Projects:** a curated directory of apps and projects that use the standard, as
   examples for anyone who wants to get involved
 
 ## Status
 
 A first pass at the whole site in Liftoff's look. Liftoff, the landing page direction that was
-picked (see below), is the home page at `/`. Behind it:
+picked (see below), is the home page at `/`. Its last part asks people to add the standard to
+their app, with two doors: the agent quick start and the docs. Behind it:
 
-- **Two ways in**, one page each, at short addresses at the top of the site: app makers
-  (`/makers/`) and community organizers (`/organizers/`), with friends and family
-  (`/friends/`) kept but out of the main nav. They used to sit under `/for/`, and those
+- **Two ways in, kept back from the launch.** The launch leans on the landing page, so the
+  pages for each way in aren't linked from anywhere, are marked noindex and are left out of
+  the launch build (`docs/hosting.md`). They're still in the repo and in every preview build,
+  for when they come back. There's one page each, at short addresses at the top of the site:
+  app makers (`/makers/`) and community organizers (`/organizers/`), with friends and family
+  (`/friends/`) alongside. They used to sit under `/for/`, and those
   addresses send people on to the new ones (`src/app/for/`). Each opens
   in its door's color, with the door's name across the top, and follows one made-up group,
   drawn as a cloud the way Liftoff draws them. App makers' is the exception at the top: no
@@ -78,12 +83,16 @@ picked (see below), is the home page at `/`. Behind it:
   contents.
 - **The agent quick start**: a short Markdown prompt that one tap copies, for someone to
   paste into whatever AI app they use. It says what the standard is, points the agent at
-  the pages it needs and tells it what to ask first. The landing page has it beside Read the
-  docs, under the two doors and again in its ending, and the running head has it on every
-  page, beside the links on a wide screen and in the menu on a phone. Each way in has its
-  own version beside its Getting started, and the quick start page
-  (`/docs/quick-start/`) shows all three in full and says what the agent reads. The prompts
-  are in `src/content/prompts.ts`; what's still open is in `docs/building-with-agents.md`.
+  the pages it needs and tells it what to ask first. The one the site copies is for adding
+  groups to an app. The landing page has it as one of its two doors, beside Read the docs,
+  and again in its ending, and the running head has it in the menu on a phone, on every
+  page. The quick start page (`/docs/quick-start/`) shows it in full and says what the agent
+  reads. The organizers' page has a prompt of its own beside its Getting started. The
+  prompts are in `src/content/prompts.ts`; what's still open is in
+  `docs/building-with-agents.md`.
+- **The running head** has Docs, Projects and Discuss, which goes to the community
+  standards working group's category on the atmosphere community forum. The foot links
+  there too.
 - **The projects directory** (`/projects/`). The projects listed are placeholders until the
   team picks them. The same list shows in three other places: a few of them on the landing
   page under the doors, each a picture standing on the horizon, with a third way on in the
@@ -173,12 +182,13 @@ position or by the clock. They share their wording too (`copy.ts`), so a line ch
 changes in the other. The second statement is the one each lays out its own way, and a change
 to its length means fitting both again (`Anywhere` and `AnywherePlays` in `Statements.tsx`).
 
-Breakout, Orbit and Liftoff offer two ways in, app makers first and then community
-organizers (`WAYS_IN` in `src/content/audiences.ts`). In Breakout and Liftoff they are two
-doors, one over the other: app makers on the sky and community organizers on the field, so
-the pair makes the same horizon the group stands on once it's out of the box. Both words are
-set at one size. "App makers" opens out to fill its field when you point at it; "Community
-organizers" is nearly the width of its field already. In Orbit, Start here opens onto the
+Breakout and Orbit offer two ways in, app makers first and then community organizers
+(`WAYS_IN` in `src/content/audiences.ts`). Liftoff used to as well, and now has two other
+doors in their place (below). In Breakout they are two doors, one over the other: app makers
+on the sky and community organizers on the field, so the pair makes the same horizon the
+group stands on once it's out of the box. Both words are set at one size. "App makers" opens
+out to fill its field when you point at it; "Community organizers" is nearly the width of
+its field already. In Orbit, Start here opens onto the
 two, Your app leads to app makers' page and every group to community organizers'; in the
 first Orbit, app makers' door is hung with the apps and community organizers' with the
 groups. The friends and family page is still in `AUDIENCES`, and the first pass, Flight,
@@ -267,8 +277,15 @@ and the second as it lands. A sheet swells a little as its note
 comes on, and all three as the cloud lands. A cloud is drawn by what's behind it: ink on
 paper, its group's color on the opening's sky, and paper on the sky and the field of the
 later parts. The controls in the opening go from ink to paper as the sky and the field open
-out under them. The last part is the two doors, under their title on a band of ink and with
-the standard's links on the paper under them.
+out under them. The last part is the two doors, under their title on a band of ink, "Add
+Atmospheric Groups to your app.": the agent quick start on the sky and Read the docs on the
+field. They're Breakout's doors with other words in them, in `WAYS` in `liftoff/copy.ts`.
+The quick start's door is a button that copies the prompt, and turns signal mustard for as
+long as it says it has; the docs' goes to the docs. Both words are set at the old doors'
+size: "Agent quick start" is three quarters of the width at rest and "Read the docs" three
+fifths, and each opens out to fill its field when you point at it. On the paper under them
+are two smaller links, the prompt to read before copying it and the guide for an app
+that's already running.
 
 Under the doors come the projects, on ink so they stand apart from the paper on either side,
 and Breakout's ending. The section that showed the same
@@ -280,13 +297,17 @@ the cloud moves and lean toward a mouse over the picture, and each sheet gets a 
 and smaller in its own time, so a cloud has some depth to it.
 
 Most of Liftoff's wording is borrowed. Its first two parts say what Orbit's first two chapters
-say, and its statements and doors are Breakout's, so a line changed in `breakout/copy.ts` or
-`orbit/data.ts` changes here too. The names on the box are Breakout's as well (`BOX` in
+say, and its statements are Breakout's, so a line changed in `breakout/copy.ts` or
+`orbit/data.ts` changes here too. The line under the second part names atproto, so the page
+says what the network is where the group is first set free and not only in the ending. The
+names on the box are Breakout's as well (`BOX` in
 `breakout/copy.ts`). What Liftoff adds is what FriendCorp does to the box (the
-lines of small print and the notices), and the fifth part's statement, hosts and note, all
-in `liftoff/copy.ts` and all drafts. It
-also uses Breakout's frame and typeface, and Orbit's groups. On a phone each door has an
-arrow in its corner in place of "Read more", with its line over its name. On a touch screen
+lines of small print and the notices), the fifth part's statement, hosts and note, and the
+doors' words, all in `liftoff/copy.ts` and all drafts. It
+also uses Breakout's frame and typeface, and Orbit's groups. On a phone each door's name
+wraps a piece to a line ("Agent" over "quick start", "Read the" over "docs"), and a sign in
+its corner stands in for what it does (an arrow for the docs, the copy icon for the quick
+start, a check once it has copied), with its line over its name. On a touch screen
 that line is always showing, so the page measures whether each door has the room for it, and
 where one hasn't, both doors are down to their names. On a short phone the sentence under each
 statement gives way too, so the picture keeps its room. With reduced motion nothing plays by
@@ -373,12 +394,14 @@ src/app/                    routes
   page.tsx                  the home page: the landing page, Liftoff
   (site)/                   the site's own pages, with the running head and the foot:
     makers/, organizers/, friends/
-                            the audience pages, from src/content/audiences.ts
+                            the audience pages, from src/content/audiences.ts, kept
+                            back from the launch
     projects/               the directory
     docs/                   the docs, in MDX
     reference/lexicons/     the lexicon reference, generated from lexicons/
   llms.txt/, llms-full.txt/ the docs as plain Markdown, for agents
-  for/[slug]/               the audience pages' old addresses, sending people on
+  for/[slug]/               the audience pages' old addresses, sending people on, also
+                            kept back from the launch
   first-pass/               the first pass at a landing page, kept for reference
   directions/               the landing page directions, kept for reference
   not-found.tsx, robots.ts, sitemap.ts
