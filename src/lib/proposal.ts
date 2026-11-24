@@ -1,4 +1,4 @@
-// The proposal for Atmospheric Groups, as the site shows it under /proposal/:
+// The proposal for Atmosphere Groups, as the site shows it under /proposal/:
 // its text and its draft lexicons, from the copy in proposal/ (made by
 // `pnpm proposal update`, scripts/proposal.mjs). Runs at build time only.
 //

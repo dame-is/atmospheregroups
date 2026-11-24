@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Copy the proposal for Atmospheric Groups from its repository on tangled into
+// Copy the proposal for Atmosphere Groups from its repository on tangled into
 // proposal/, where the site reads it: the README, proposal.md and the draft
 // lexicons. proposal/source.json says which commit the copy is of. Builds read
 // the copy and never touch the network (docs/proposal.md).

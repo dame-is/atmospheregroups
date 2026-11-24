@@ -1,6 +1,6 @@
 # The proposal
 
-The site shows the proposal for Atmospheric Groups at `/proposal/`, and each of its draft
+The site shows the proposal for Atmosphere Groups at `/proposal/`, and each of its draft
 lexicons on a page of its own under `/proposal/lexicons/`. While the docs are being written,
 these are the place to read what the standard is, so the running head lists Proposal first.
 
@@ -72,7 +72,7 @@ schemas.
   `getModSubjectHistory`, `resolveModSubject`). The docs and the published schemas still
   describe the earlier model.
 - **Names.** The proposal's pages show its drafts as `group.opensocial.*`, as written, and
-  the docs show the published schemas as `org.atmosphericgroups.*`. Which set is the standard,
+  the docs show the published schemas as `org.atmospheregroups.*`. Which set is the standard,
   and under which name, is the question in `docs/lexicons.md`.
 - **A stale link upstream.** Since 2026-11-22 the proposal links to
   `#writing-as-the-group-did`, a heading it renamed "Writing as the Group Account". `MOVED`

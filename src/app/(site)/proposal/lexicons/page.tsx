@@ -6,11 +6,11 @@ import { Breath } from "@/components/motion/Breath";
 import { Nsid } from "@/components/Nsid";
 import { ProposalFrame } from "@/components/proposal/ProposalFrame";
 import { draftGroups, onTangled, PROPOSAL_HREF, PROPOSAL_LEXICONS_HREF } from "@/lib/proposal";
+import { site } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "The proposal's lexicons",
-  description:
-    "Every schema the proposal for Atmospheric Groups defines, one page each, from its draft files.",
+  description: `Every schema the proposal for ${site.name} defines, one page each, from its draft files.`,
 };
 
 // The proposal's drafts by kind, in the order its tables give them

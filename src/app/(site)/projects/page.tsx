@@ -8,7 +8,7 @@ import s from "./projects.module.css";
 
 export const metadata: Metadata = {
   title: "Projects",
-  description: "Apps, group hosts and experiments that use Atmospheric Groups.",
+  description: "Apps, group hosts and experiments that use Atmosphere Groups.",
 };
 
 // The curated directory, from src/content/projects.ts. One ruled row a

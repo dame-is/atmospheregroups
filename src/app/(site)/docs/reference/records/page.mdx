@@ -7,17 +7,17 @@ export const metadata = {
 
 Every space type and record type in the standard, each linked to its full schema.
 
-All names are under `org.atmosphericgroups`. The schemas behind these links are the ones the reference host publishes, as `fyi.opensocial.*`, shown under the standard's names. An app calling a real host uses the published names.
+All names are under `org.atmospheregroups`. The schemas behind these links are the ones the reference host publishes, as `fyi.opensocial.*`, shown under the standard's names. An app calling a real host uses the published names.
 
 ## Space types
 
 | Name | Key | Purpose |
 | --- | --- | --- |
-| [`org.atmosphericgroups.meta`](/reference/lexicons/org-atmosphericgroups-meta/) | `self` | The group's public face: profile, rules, how to get in. Often readable by anyone, though it may be members-only. |
-| [`org.atmosphericgroups.members`](/reference/lexicons/org-atmosphericgroups-members/) | `self` | Roles, who holds them, the authz config and the space index. Usually members-only. |
-| `org.atmosphericgroups.invites` | `self` | Hosted by each person, not by groups. Where invites arrive. |
+| [`org.atmospheregroups.meta`](/reference/lexicons/org-atmospheregroups-meta/) | `self` | The group's public face: profile, rules, how to get in. Often readable by anyone, though it may be members-only. |
+| [`org.atmospheregroups.members`](/reference/lexicons/org-atmospheregroups-members/) | `self` | Roles, who holds them, the authz config and the space index. Usually members-only. |
+| `org.atmospheregroups.invites` | `self` | Hosted by each person, not by groups. Where invites arrive. |
 
-The reference host publishes the invites space type as `fyi.opensocial.inbox` ([schema](/reference/lexicons/org-atmosphericgroups-inbox/)). It also holds records of the host's own there, such as pointers to conversations and how far a person has read.
+The reference host publishes the invites space type as `fyi.opensocial.inbox` ([schema](/reference/lexicons/org-atmospheregroups-inbox/)). It also holds records of the host's own there, such as pointers to conversations and how far a person has read.
 
 A group also has one space for each app or modality it uses, such as a calendar or a forum. Those space types belong to their apps, not to the standard.
 
@@ -27,23 +27,23 @@ Records written by the **group authority** are authored by the group DID through
 
 | Name | Lives in | Purpose |
 | --- | --- | --- |
-| [`org.atmosphericgroups.declaration`](/reference/lexicons/org-atmosphericgroups-declaration/) | public repo | Marks a DID as a group and points at its `meta` space. Discovery only. |
-| [`org.atmosphericgroups.profile`](/reference/lexicons/org-atmosphericgroups-profile/) | `meta` | Name, description, avatar, join policy. |
-| [`org.atmosphericgroups.rule`](/reference/lexicons/org-atmosphericgroups-rule/) | `meta` | One rule, with a stable URI a moderation action can cite. |
-| [`org.atmosphericgroups.labeler`](/reference/lexicons/org-atmosphericgroups-labeler/) | `meta` | The label values the group applies and the reports it accepts. |
-| [`org.atmosphericgroups.permissions`](/reference/lexicons/org-atmosphericgroups-permissions/) | `members` | Group-wide scopes for each role, and the roles each may assign. |
-| [`org.atmosphericgroups.space`](/reference/lexicons/org-atmosphericgroups-space/) | `members` | Lists one space in the group's index. A discovery aid, not a full list. |
-| [`org.atmosphericgroups.role`](/reference/lexicons/org-atmosphericgroups-role/) | `members` | Declares that a role exists. The record key is the role id. |
-| [`org.atmosphericgroups.membership`](/reference/lexicons/org-atmosphericgroups-membership/) | `members` | The group's side of membership: grants a member their roles. |
-| [`org.atmosphericgroups.acceptance`](/reference/lexicons/org-atmosphericgroups-acceptance/) | `members` | The member's side, written by the member. Gates the roster, not access. |
-| [`org.atmosphericgroups.access`](/reference/lexicons/org-atmosphericgroups-access/) | every space | The scopes each role holds in this space, including `read`, and whether anyone signed in can read it. |
-| [`org.atmosphericgroups.label`](/reference/lexicons/org-atmosphericgroups-label/) | subject's space | A moderation label, written where its subject lives. An account's goes in `members`. |
-| [`org.atmosphericgroups.invite`](/reference/lexicons/org-atmosphericgroups-invite/) | invitee's `invites` | An invitation, delivered into the invitee's own space. Deleting it revokes it. |
+| [`org.atmospheregroups.declaration`](/reference/lexicons/org-atmospheregroups-declaration/) | public repo | Marks a DID as a group and points at its `meta` space. Discovery only. |
+| [`org.atmospheregroups.profile`](/reference/lexicons/org-atmospheregroups-profile/) | `meta` | Name, description, avatar, join policy. |
+| [`org.atmospheregroups.rule`](/reference/lexicons/org-atmospheregroups-rule/) | `meta` | One rule, with a stable URI a moderation action can cite. |
+| [`org.atmospheregroups.labeler`](/reference/lexicons/org-atmospheregroups-labeler/) | `meta` | The label values the group applies and the reports it accepts. |
+| [`org.atmospheregroups.permissions`](/reference/lexicons/org-atmospheregroups-permissions/) | `members` | Group-wide scopes for each role, and the roles each may assign. |
+| [`org.atmospheregroups.space`](/reference/lexicons/org-atmospheregroups-space/) | `members` | Lists one space in the group's index. A discovery aid, not a full list. |
+| [`org.atmospheregroups.role`](/reference/lexicons/org-atmospheregroups-role/) | `members` | Declares that a role exists. The record key is the role id. |
+| [`org.atmospheregroups.membership`](/reference/lexicons/org-atmospheregroups-membership/) | `members` | The group's side of membership: grants a member their roles. |
+| [`org.atmospheregroups.acceptance`](/reference/lexicons/org-atmospheregroups-acceptance/) | `members` | The member's side, written by the member. Gates the roster, not access. |
+| [`org.atmospheregroups.access`](/reference/lexicons/org-atmospheregroups-access/) | every space | The scopes each role holds in this space, including `read`, and whether anyone signed in can read it. |
+| [`org.atmospheregroups.label`](/reference/lexicons/org-atmospheregroups-label/) | subject's space | A moderation label, written where its subject lives. An account's goes in `members`. |
+| [`org.atmospheregroups.invite`](/reference/lexicons/org-atmospheregroups-invite/) | invitee's `invites` | An invitation, delivered into the invitee's own space. Deleting it revokes it. |
 
-The proposal expects labels to become a general `com.atproto` record type. Until there is one, `org.atmosphericgroups.label` fills that role.
+The proposal expects labels to become a general `com.atproto` record type. Until there is one, `org.atmospheregroups.label` fills that role.
 
 ## Permission set
 
-[`org.atmosphericgroups.configure`](/reference/lexicons/org-atmosphericgroups-configure/) isn't a record. It's a permission set for sessions signed in as the group: it lets an app edit the group's profile, rules and labeler in `meta`, and its roles and `permissions` in `members`.
+[`org.atmospheregroups.configure`](/reference/lexicons/org-atmospheregroups-configure/) isn't a record. It's a permission set for sessions signed in as the group: it lets an app edit the group's profile, rules and labeler in `meta`, and its roles and `permissions` in `members`.
 
-The proposal also names `org.atmosphericgroups.manageSpaces`, `org.atmosphericgroups.manageMembers` and `org.atmosphericgroups.moderate`, which aren't published yet.
+The proposal also names `org.atmospheregroups.manageSpaces`, `org.atmospheregroups.manageMembers` and `org.atmospheregroups.moderate`, which aren't published yet.

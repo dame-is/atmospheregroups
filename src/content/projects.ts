@@ -45,7 +45,7 @@ export const PROJECTS: Project[] = [
     name: "Grain",
     url: "https://grain.social",
     kind: "App",
-    summary: "Photo sharing on the atmosphere, with atmospheric groups.",
+    summary: "Photo sharing on the atmosphere, with atmosphere groups.",
     landing: true,
     screen: { sketch: "photos", group: BOOK_CLUB },
     // From Adding groups to an existing app (/docs/build/existing-app/),

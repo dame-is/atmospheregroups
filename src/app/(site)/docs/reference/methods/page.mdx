@@ -9,35 +9,35 @@ The calls an app makes to a group's host, and the action each one requires.
 
 Every method is served by the group's host and authorized against that group's roles. Each takes the group's DID as `group`. On the reference host, the caller authenticates as themselves, with service auth from their own PDS, so the host knows who is asking without holding any of their credentials.
 
-All names are under `org.atmosphericgroups`. They're published as `fyi.opensocial.*`, and an app calling a real host uses those.
+All names are under `org.atmospheregroups`. They're published as `fyi.opensocial.*`, and an app calling a real host uses those.
 
 | Name | Requires | Purpose |
 | --- | --- | --- |
-| [`org.atmosphericgroups.updateProfile`](/reference/lexicons/org-atmosphericgroups-updateProfile/) | `group.configure` | Replace the profile. |
-| [`org.atmosphericgroups.uploadImage`](/reference/lexicons/org-atmosphericgroups-uploadImage/) | `group.configure` | Upload an avatar or banner image. |
-| [`org.atmosphericgroups.putRule`](/reference/lexicons/org-atmosphericgroups-putRule/) | `group.configure` | Create or update a rule. |
-| [`org.atmosphericgroups.deleteRule`](/reference/lexicons/org-atmosphericgroups-deleteRule/) | `group.configure` | Remove a rule. |
-| [`org.atmosphericgroups.putRole`](/reference/lexicons/org-atmosphericgroups-putRole/) | `group.configure` | Create or update a role and its grant. |
-| [`org.atmosphericgroups.deleteRole`](/reference/lexicons/org-atmosphericgroups-deleteRole/) | `group.configure` | Remove a role. Fails while any member holds it. |
-| [`org.atmosphericgroups.createSpace`](/reference/lexicons/org-atmosphericgroups-createSpace/) | `space.create` | Add a space, with its `access` record and an index entry. |
-| [`org.atmosphericgroups.updateSpace`](/reference/lexicons/org-atmosphericgroups-updateSpace/) | `space.configure` | Change a space's name in the index, or replace its `access` record. |
-| [`org.atmosphericgroups.deleteSpace`](/reference/lexicons/org-atmosphericgroups-deleteSpace/) | `space.delete` | Remove a space and its index entry. Refuses the two well-known spaces. |
-| [`org.atmosphericgroups.assignRoles`](/reference/lexicons/org-atmosphericgroups-assignRoles/) | `role.assign` | Set a member's full role set. |
-| [`org.atmosphericgroups.ejectMember`](/reference/lexicons/org-atmosphericgroups-ejectMember/) | `eject` | Remove a member and their access. |
-| [`org.atmosphericgroups.createInvite`](/reference/lexicons/org-atmosphericgroups-createInvite/) | `invite` | Write an invite into someone's own invites space. |
-| [`org.atmosphericgroups.listInvites`](/reference/lexicons/org-atmosphericgroups-listInvites/) | `invite` | Outstanding invites. |
-| [`org.atmosphericgroups.revokeInvite`](/reference/lexicons/org-atmosphericgroups-revokeInvite/) | `invite` | Retract an outstanding invite. |
-| [`org.atmosphericgroups.requestJoin`](/reference/lexicons/org-atmosphericgroups-requestJoin/) | none | Ask to join, or redeem an invite. |
-| [`org.atmosphericgroups.cancelJoinRequest`](/reference/lexicons/org-atmosphericgroups-cancelJoinRequest/) | none | Withdraw a pending join request. |
-| [`org.atmosphericgroups.leaveGroup`](/reference/lexicons/org-atmosphericgroups-leaveGroup/) | none | Leave the group. |
-| [`org.atmosphericgroups.listJoinRequests`](/reference/lexicons/org-atmosphericgroups-listJoinRequests/) | `admit` | The pending-requests queue. |
-| [`org.atmosphericgroups.admitMember`](/reference/lexicons/org-atmosphericgroups-admitMember/) | `admit` | Approve a join request. |
-| [`org.atmosphericgroups.denyJoinRequest`](/reference/lexicons/org-atmosphericgroups-denyJoinRequest/) | `admit` | Deny a join request. |
-| [`org.atmosphericgroups.listSubjects`](/reference/lexicons/org-atmosphericgroups-listSubjects/) | `mod.read` | The moderation queue. |
-| [`org.atmosphericgroups.getSubjectHistory`](/reference/lexicons/org-atmosphericgroups-getSubjectHistory/) | `mod.read` | Every event on one subject. |
-| [`org.atmosphericgroups.resolveSubject`](/reference/lexicons/org-atmosphericgroups-resolveSubject/) | `mod.resolve` | Resolve or escalate a subject, optionally with a note. |
-| [`org.atmosphericgroups.applyLabel`](/reference/lexicons/org-atmosphericgroups-applyLabel/) | `label` or `takedown` | Write a label into the subject's space. |
-| [`org.atmosphericgroups.negateLabel`](/reference/lexicons/org-atmosphericgroups-negateLabel/) | `label` or `takedown` | Negate a previously applied label. |
+| [`org.atmospheregroups.updateProfile`](/reference/lexicons/org-atmospheregroups-updateProfile/) | `group.configure` | Replace the profile. |
+| [`org.atmospheregroups.uploadImage`](/reference/lexicons/org-atmospheregroups-uploadImage/) | `group.configure` | Upload an avatar or banner image. |
+| [`org.atmospheregroups.putRule`](/reference/lexicons/org-atmospheregroups-putRule/) | `group.configure` | Create or update a rule. |
+| [`org.atmospheregroups.deleteRule`](/reference/lexicons/org-atmospheregroups-deleteRule/) | `group.configure` | Remove a rule. |
+| [`org.atmospheregroups.putRole`](/reference/lexicons/org-atmospheregroups-putRole/) | `group.configure` | Create or update a role and its grant. |
+| [`org.atmospheregroups.deleteRole`](/reference/lexicons/org-atmospheregroups-deleteRole/) | `group.configure` | Remove a role. Fails while any member holds it. |
+| [`org.atmospheregroups.createSpace`](/reference/lexicons/org-atmospheregroups-createSpace/) | `space.create` | Add a space, with its `access` record and an index entry. |
+| [`org.atmospheregroups.updateSpace`](/reference/lexicons/org-atmospheregroups-updateSpace/) | `space.configure` | Change a space's name in the index, or replace its `access` record. |
+| [`org.atmospheregroups.deleteSpace`](/reference/lexicons/org-atmospheregroups-deleteSpace/) | `space.delete` | Remove a space and its index entry. Refuses the two well-known spaces. |
+| [`org.atmospheregroups.assignRoles`](/reference/lexicons/org-atmospheregroups-assignRoles/) | `role.assign` | Set a member's full role set. |
+| [`org.atmospheregroups.ejectMember`](/reference/lexicons/org-atmospheregroups-ejectMember/) | `eject` | Remove a member and their access. |
+| [`org.atmospheregroups.createInvite`](/reference/lexicons/org-atmospheregroups-createInvite/) | `invite` | Write an invite into someone's own invites space. |
+| [`org.atmospheregroups.listInvites`](/reference/lexicons/org-atmospheregroups-listInvites/) | `invite` | Outstanding invites. |
+| [`org.atmospheregroups.revokeInvite`](/reference/lexicons/org-atmospheregroups-revokeInvite/) | `invite` | Retract an outstanding invite. |
+| [`org.atmospheregroups.requestJoin`](/reference/lexicons/org-atmospheregroups-requestJoin/) | none | Ask to join, or redeem an invite. |
+| [`org.atmospheregroups.cancelJoinRequest`](/reference/lexicons/org-atmospheregroups-cancelJoinRequest/) | none | Withdraw a pending join request. |
+| [`org.atmospheregroups.leaveGroup`](/reference/lexicons/org-atmospheregroups-leaveGroup/) | none | Leave the group. |
+| [`org.atmospheregroups.listJoinRequests`](/reference/lexicons/org-atmospheregroups-listJoinRequests/) | `admit` | The pending-requests queue. |
+| [`org.atmospheregroups.admitMember`](/reference/lexicons/org-atmospheregroups-admitMember/) | `admit` | Approve a join request. |
+| [`org.atmospheregroups.denyJoinRequest`](/reference/lexicons/org-atmospheregroups-denyJoinRequest/) | `admit` | Deny a join request. |
+| [`org.atmospheregroups.listSubjects`](/reference/lexicons/org-atmospheregroups-listSubjects/) | `mod.read` | The moderation queue. |
+| [`org.atmospheregroups.getSubjectHistory`](/reference/lexicons/org-atmospheregroups-getSubjectHistory/) | `mod.read` | Every event on one subject. |
+| [`org.atmospheregroups.resolveSubject`](/reference/lexicons/org-atmospheregroups-resolveSubject/) | `mod.resolve` | Resolve or escalate a subject, optionally with a note. |
+| [`org.atmospheregroups.applyLabel`](/reference/lexicons/org-atmospheregroups-applyLabel/) | `label` or `takedown` | Write a label into the subject's space. |
+| [`org.atmospheregroups.negateLabel`](/reference/lexicons/org-atmospheregroups-negateLabel/) | `label` or `takedown` | Negate a previously applied label. |
 
 `takedown` is needed for the labels `!hide` and `!takedown`; `label` covers the rest. Actions are explained in [Actions](/docs/reference/actions/).
 
