@@ -1,9 +1,8 @@
 # Working on the Atmosphere Groups site
 
 The site for Atmosphere Groups, a proposed standard for groups on atproto, at
-atmosphericgroups.org. It was called Open Social, at opensocial.group, until 2026-11-17,
-and Atmospheric Groups until 2026-11-24; the domain and the lexicon prefix still carry that
-name.
+atmospheregroups.org. It was called Open Social, at opensocial.group, until 2026-11-17,
+and Atmospheric Groups, at atmosphericgroups.org, until 2026-11-24.
 Dame (dame-is) owns it and sets the design, layout and content. The README covers the
 stack and commands.
 
@@ -56,7 +55,7 @@ https://discourse.atmosphere.community/t/website-for-opensocial-group/1308
   against real apps.
 - **Lexicons come from the network.** Don't edit `lexicons/` or `lexicons.json` by hand.
   Use `pnpm lexicons add <nsid>` or `pnpm lexicons update`. Show them as
-  `org.atmosphericgroups.*`; they're published as `fyi.opensocial.*`, and the proposal's
+  `org.atmospheregroups.*`; they're published as `fyi.opensocial.*`, and the proposal's
   drafts still say `group.opensocial.*`. See `docs/lexicons.md`.
 - **The name.** The site's name, domain and lexicon prefix are each set once, in
   `src/lib/site.ts`, because none of them is final. Read them from there rather than

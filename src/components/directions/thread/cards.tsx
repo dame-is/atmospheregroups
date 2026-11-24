@@ -28,7 +28,7 @@ function LinkCard() {
     <a className={`${c.card} ${c.link}`} href="/docs/">
       <SkyArt className={c.linkArt} />
       <span className={c.linkBody}>
-        <span className={c.domain}>atmosphericgroups.org</span>
+        <span className={c.domain}>atmospheregroups.org</span>
         <span className={c.title}>Atmosphere Groups</span>
         <span className={c.desc}>
           A proposed standard that gives a group its own account on the open network, with its
@@ -116,7 +116,7 @@ function PhotosCard() {
 function StandardCard() {
   return (
     <div className={`${c.card} ${c.standard}`}>
-      <p className={c.domain}>atmosphericgroups.org/docs</p>
+      <p className={c.domain}>atmospheregroups.org/docs</p>
       <p className={c.bigTitle}>
         <a href="/docs/" className={c.stretch}>
           Read the standard
@@ -130,7 +130,7 @@ function StandardCard() {
           Open the docs <Icon name="arrow" />
         </span>
         <a href="/reference/lexicons/" className={c.quiet}>
-          Lexicons: org.atmosphericgroups.*
+          Lexicons: org.atmospheregroups.*
         </a>
       </p>
     </div>
@@ -142,7 +142,7 @@ function StandardCard() {
 function DoorsCard() {
   return (
     <div className={`${c.card} ${c.doors}`}>
-      <p className={c.domain}>atmosphericgroups.org</p>
+      <p className={c.domain}>atmospheregroups.org</p>
       <ul className={c.doorList}>
         {AUDIENCES.map((a) => (
           <li key={a.slug}>

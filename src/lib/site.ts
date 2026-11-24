@@ -21,13 +21,13 @@
 //               (including unset) keeps every page noindex and robots.txt
 //               closed, which is what preview and staging builds want.
 
-const domain = "atmosphericgroups.org";
+const domain = "atmospheregroups.org";
 
 // The name the site shows the standard's lexicons under: the domain, reversed
 // (docs/lexicons.md). Written out rather than worked out from the domain,
 // because the docs link to the lexicon pages by it, so a change here means
 // changing those links too.
-export const STANDARD_PREFIX = "org.atmosphericgroups.";
+export const STANDARD_PREFIX = "org.atmospheregroups.";
 
 export const site = {
   name: "Atmosphere Groups",

@@ -12,9 +12,9 @@ Each group is also a **moderation service** with authority over all content in t
 
 ## Reports in, labels out
 
-Moderation works the normal atproto way: reports come in on one side, labels come out the other. Sometimes a group-specific action is needed too, such as ejecting a member, which deletes their [`membership`](/reference/lexicons/org-atmosphericgroups-membership/).
+Moderation works the normal atproto way: reports come in on one side, labels come out the other. Sometimes a group-specific action is needed too, such as ejecting a member, which deletes their [`membership`](/reference/lexicons/org-atmospheregroups-membership/).
 
-Reports are sent with `org.atmosphericgroups.createReport`, using service auth from the reporter's own account. The reporter must be able to read the space the subject is in. A report opens the subject in the group's queue, or reopens it.
+Reports are sent with `org.atmospheregroups.createReport`, using service auth from the reporter's own account. The reporter must be able to read the space the subject is in. A report opens the subject in the group's queue, or reopens it.
 
 `createReport` isn't among the published schemas yet. On the reference host, reports are sent the same way content is reported to any moderation service, addressed to the group.
 
@@ -24,11 +24,11 @@ Labels are records the group DID writes in its own repo, in the same space as th
 
 Labels on accounts go in the `members` space.
 
-A label can cite the [`rule`](/reference/lexicons/org-atmosphericgroups-rule/) it enforces. In the proposal, deleting a label record negates it. The published [`label`](/reference/lexicons/org-atmosphericgroups-label/) schema also has `neg`: a later label with `neg: true` negates an earlier one with the same value on the same subject.
+A label can cite the [`rule`](/reference/lexicons/org-atmospheregroups-rule/) it enforces. In the proposal, deleting a label record negates it. The published [`label`](/reference/lexicons/org-atmospheregroups-label/) schema also has `neg`: a later label with `neg: true` negates an earlier one with the same value on the same subject.
 
-The proposal anticipates a general `com.atproto` label record type. Until one exists, `org.atmosphericgroups.label` fills that role.
+The proposal anticipates a general `com.atproto` label record type. Until one exists, `org.atmospheregroups.label` fills that role.
 
-The group's [`labeler`](/reference/lexicons/org-atmosphericgroups-labeler/) record in its `meta` space defines the group's own label values, says which values it applies, and says what it accepts reports about: its report reasons and the kinds of subject.
+The group's [`labeler`](/reference/lexicons/org-atmospheregroups-labeler/) record in its `meta` space defines the group's own label values, says which values it applies, and says what it accepts reports about: its report reasons and the kinds of subject.
 
 The host keeps a history of every label written and every member ejected.
 
@@ -47,11 +47,11 @@ On top of this, the standard specifies a simple moderation workflow. A subject (
 
 | Method | Requires | Does |
 | --- | --- | --- |
-| [`listSubjects`](/reference/lexicons/org-atmosphericgroups-listSubjects/) | `mod.read` | The queue, filterable by status. |
-| [`getSubjectHistory`](/reference/lexicons/org-atmosphericgroups-getSubjectHistory/) | `mod.read` | Every report, label, note and decision on one subject. |
-| [`resolveSubject`](/reference/lexicons/org-atmosphericgroups-resolveSubject/) | `mod.resolve` | Resolve or escalate, optionally with a note. |
-| [`applyLabel`](/reference/lexicons/org-atmosphericgroups-applyLabel/) | `label` or `takedown` | Write a label into the subject's space. |
-| [`negateLabel`](/reference/lexicons/org-atmosphericgroups-negateLabel/) | `label` or `takedown` | Negate an earlier label. |
+| [`listSubjects`](/reference/lexicons/org-atmospheregroups-listSubjects/) | `mod.read` | The queue, filterable by status. |
+| [`getSubjectHistory`](/reference/lexicons/org-atmospheregroups-getSubjectHistory/) | `mod.read` | Every report, label, note and decision on one subject. |
+| [`resolveSubject`](/reference/lexicons/org-atmospheregroups-resolveSubject/) | `mod.resolve` | Resolve or escalate, optionally with a note. |
+| [`applyLabel`](/reference/lexicons/org-atmospheregroups-applyLabel/) | `label` or `takedown` | Write a label into the subject's space. |
+| [`negateLabel`](/reference/lexicons/org-atmospheregroups-negateLabel/) | `label` or `takedown` | Negate an earlier label. |
 
 In the proposal, a moderator writes and deletes label records directly as the group. `applyLabel` and `negateLabel` are the reference host's methods for the same thing.
 

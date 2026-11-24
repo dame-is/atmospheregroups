@@ -18,14 +18,14 @@ The group DID itself is implicitly a member with every permission. It needs no `
 
 Scopes are granted in two places:
 
-- Each space has an [`access`](/reference/lexicons/org-atmosphericgroups-access/) record that grants each role scopes in that space and nowhere else. See [Access, per space](#access-per-space).
-- The [`permissions`](/reference/lexicons/org-atmosphericgroups-permissions/) record in the `members` space grants the scopes that aren't tied to one space, and holds each role's `assignable` list. See [Group-wide grants](#group-wide-grants).
+- Each space has an [`access`](/reference/lexicons/org-atmospheregroups-access/) record that grants each role scopes in that space and nowhere else. See [Access, per space](#access-per-space).
+- The [`permissions`](/reference/lexicons/org-atmospheregroups-permissions/) record in the `members` space grants the scopes that aren't tied to one space, and holds each role's `assignable` list. See [Group-wide grants](#group-wide-grants).
 
-An app works out what a member may do by reading their [`membership`](/reference/lexicons/org-atmosphericgroups-membership/), their roles' grants in `access` and `permissions`, and each role's `assignable` list.
+An app works out what a member may do by reading their [`membership`](/reference/lexicons/org-atmospheregroups-membership/), their roles' grants in `access` and `permissions`, and each role's `assignable` list.
 
 ## Roles
 
-A role is declared by a [`role`](/reference/lexicons/org-atmosphericgroups-role/) record in the `members` space. The record key is the role id, and a member's `membership` lists role ids.
+A role is declared by a [`role`](/reference/lexicons/org-atmospheregroups-role/) record in the `members` space. The record key is the role id, and a member's `membership` lists role ids.
 
 | Field | Meaning |
 | --- | --- |
@@ -51,7 +51,7 @@ The host enforces this: it only lets a reader into a space if the record allows 
 
 ```json
 {
-  "$type": "org.atmosphericgroups.access",
+  "$type": "org.atmospheregroups.access",
   "public": false,
   "grants": [
     { "role": "member", "scopes": ["space:com.example.forum?action=read"] },
@@ -80,17 +80,17 @@ The single `permissions` record in `members` (key `self`) grants the scopes that
 
 ```json
 {
-  "$type": "org.atmosphericgroups.permissions",
+  "$type": "org.atmospheregroups.permissions",
   "grants": [
     {
       "role": "admin",
       "scopes": [
-        "include:org.atmosphericgroups.configure",
-        "include:org.atmosphericgroups.manageSpaces",
-        "include:org.atmosphericgroups.manageMembers",
-        "include:org.atmosphericgroups.moderate",
+        "include:org.atmospheregroups.configure",
+        "include:org.atmospheregroups.manageSpaces",
+        "include:org.atmospheregroups.manageMembers",
+        "include:org.atmospheregroups.moderate",
         "space:*?manage=create&manage=delete",
-        "space:*?collection=org.atmosphericgroups.access",
+        "space:*?collection=org.atmospheregroups.access",
         "space:*?collection=com.atproto.label.label",
         "repo:*"
       ],
@@ -99,7 +99,7 @@ The single `permissions` record in `members` (key `self`) grants the scopes that
     {
       "role": "moderator",
       "scopes": [
-        "include:org.atmosphericgroups.moderate",
+        "include:org.atmospheregroups.moderate",
         "space:*?collection=com.atproto.label.label"
       ],
       "assignable": []
@@ -113,16 +113,16 @@ The single `permissions` record in `members` (key `self`) grants the scopes that
 
 | Set | Covers |
 | --- | --- |
-| `org.atmosphericgroups.configure` | The profile, rules and labeler in `meta`; roles and `permissions` in `members`. |
-| `org.atmosphericgroups.manageSpaces` | The space index and `access` records in `meta` and `members`. |
-| `org.atmosphericgroups.manageMembers` | Memberships, invites in invitees' invites spaces, `listJoinRequests` and `denyJoinRequest`. |
-| `org.atmosphericgroups.moderate` | Labels in `meta` and `members`, `listSubjects`, `getSubjectHistory` and `resolveSubject`. |
+| `org.atmospheregroups.configure` | The profile, rules and labeler in `meta`; roles and `permissions` in `members`. |
+| `org.atmospheregroups.manageSpaces` | The space index and `access` records in `meta` and `members`. |
+| `org.atmospheregroups.manageMembers` | Memberships, invites in invitees' invites spaces, `listJoinRequests` and `denyJoinRequest`. |
+| `org.atmospheregroups.moderate` | Labels in `meta` and `members`, `listSubjects`, `getSubjectHistory` and `resolveSubject`. |
 
-A permission set names one space type, so grants across the group's modality spaces are raw scopes: `space:*?collection=com.atproto.label.label` writes labels in any space, `space:*?collection=org.atmosphericgroups.access` writes `access` records in any space, and `space:*?manage=create&manage=delete` creates and deletes spaces.
+A permission set names one space type, so grants across the group's modality spaces are raw scopes: `space:*?collection=com.atproto.label.label` writes labels in any space, `space:*?collection=org.atmospheregroups.access` writes `access` records in any space, and `space:*?manage=create&manage=delete` creates and deletes spaces.
 
 <Note title="In the published schemas">
 
-The reference host publishes only [`configure`](/reference/lexicons/org-atmosphericgroups-configure/) of these sets so far. Until a `com.atproto` label record exists, its labels are [`org.atmosphericgroups.label`](/reference/lexicons/org-atmosphericgroups-label/) records. It also has methods for changes the proposal makes as record writes, such as [`assignRoles`](/reference/lexicons/org-atmosphericgroups-assignRoles/), [`ejectMember`](/reference/lexicons/org-atmosphericgroups-ejectMember/), [`admitMember`](/reference/lexicons/org-atmosphericgroups-admitMember/) and [`createInvite`](/reference/lexicons/org-atmosphericgroups-createInvite/), each guarded by one of the [actions](#actions) below.
+The reference host publishes only [`configure`](/reference/lexicons/org-atmospheregroups-configure/) of these sets so far. Until a `com.atproto` label record exists, its labels are [`org.atmospheregroups.label`](/reference/lexicons/org-atmospheregroups-label/) records. It also has methods for changes the proposal makes as record writes, such as [`assignRoles`](/reference/lexicons/org-atmospheregroups-assignRoles/), [`ejectMember`](/reference/lexicons/org-atmospheregroups-ejectMember/), [`admitMember`](/reference/lexicons/org-atmospheregroups-admitMember/) and [`createInvite`](/reference/lexicons/org-atmospheregroups-createInvite/), each guarded by one of the [actions](#actions) below.
 
 </Note>
 

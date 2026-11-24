@@ -1,14 +1,14 @@
 # Atmosphere Groups site
 
 The site for Atmosphere Groups, a proposed standard for groups on atproto. It will live at
-[atmosphericgroups.org](https://atmosphericgroups.org). It was called Open Social, at
-opensocial.group, until 2026-11-17, and Atmospheric Groups until 2026-11-24; the domain and
-the lexicon prefix still carry that name. The name, the domain and the prefix the lexicons are
-shown under are each set once, in `src/lib/site.ts`, since none of them is final.
+[atmospheregroups.org](https://atmospheregroups.org). It was called Open Social, at
+opensocial.group, until 2026-11-17, and Atmospheric Groups, at atmosphericgroups.org, until
+2026-11-24. The name, the domain and the prefix the lexicons are shown under are each set
+once, in `src/lib/site.ts`, since none of them is final.
 
 ## What the site is for
 
-atmosphericgroups.org is the home of the Atmosphere Groups standard, at the base domain of its
+atmospheregroups.org is the home of the Atmosphere Groups standard, at the base domain of its
 lexicons. The idea comes from Bryan Newbold's
 [proposal on the atmosphere community forum](https://discourse.atmosphere.community/t/website-for-opensocial-group/1308)
 (2026-10-02), with [standard.site](https://standard.site) as the model: docs and
@@ -507,7 +507,7 @@ static build rules out, in [docs/hosting.md](docs/hosting.md).
 ## Lexicons
 
 The reference pages are generated from the published `fyi.opensocial.*` schemas, shown
-under the site's own `org.atmosphericgroups.*` names. To add one:
+under the site's own `org.atmospheregroups.*` names. To add one:
 
 ```sh
 pnpm lexicons add fyi.opensocial.invite

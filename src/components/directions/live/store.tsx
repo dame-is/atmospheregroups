@@ -390,7 +390,7 @@ function join(s: State, name: string): State {
     {
       kind: "record",
       op: "create",
-      nsid: "org.atmosphericgroups.membership",
+      nsid: "org.atmospheregroups.membership",
       detail: `rkey ${did}  roles [member]`,
       by: "the group",
     },
@@ -404,7 +404,7 @@ function join(s: State, name: string): State {
   ];
   entries.unshift({
     kind: "call",
-    nsid: "org.atmosphericgroups.createInvite",
+    nsid: "org.atmospheregroups.createInvite",
     detail: `invitee ${did}`,
     by: "you",
   });
@@ -429,14 +429,14 @@ function reducer(s: State, a: Action): State {
           {
             kind: "record",
             op: "create",
-            nsid: "org.atmosphericgroups.declaration",
+            nsid: "org.atmospheregroups.declaration",
             detail: `rkey self  marks ${GROUP.shortDid} as a group`,
             by: "the group",
           },
           {
             kind: "record",
             op: "create",
-            nsid: "org.atmosphericgroups.membership",
+            nsid: "org.atmospheregroups.membership",
             detail: `× ${memberTotal(s)}  one per member, with roles`,
             by: "the group",
             n: memberTotal(s),
@@ -465,7 +465,7 @@ function reducer(s: State, a: Action): State {
           {
             kind: "record",
             op: "update",
-            nsid: "org.atmosphericgroups.membership",
+            nsid: "org.atmospheregroups.membership",
             detail: `rkey ${fakeDid(p.name)}  roles [${a.role}]`,
             by: "you",
           },

@@ -1,5 +1,5 @@
 {
-  "name": "atmosphericgroups-site",
+  "name": "atmospheregroups-site",
   "description": "The site for Atmosphere Groups, a proposed standard for groups on atproto.",
   "private": true,
   "type": "module",

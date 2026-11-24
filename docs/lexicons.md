@@ -11,7 +11,7 @@ The reference sits in the docs' frame, as their last section
 
 ## Names
 
-The site shows the standard's lexicons as `org.atmosphericgroups.*`, after its own domain,
+The site shows the standard's lexicons as `org.atmospheregroups.*`, after its own domain,
 since 2026-11-17, when the standard was renamed from Open Social. Nothing is published under
 that name yet. The proposal's drafts still say `group.opensocial.*`, after the old
 opensocial.group domain, which had no lexicons published. The schemas on the network today
@@ -20,14 +20,14 @@ are the reference host's, published as `fyi.opensocial.*` by the account
 `https://opensocial.fyi`).
 
 Files and `lexicons.json` keep the published names. The site shows its own names by
-replacing `fyi.opensocial.` with `org.atmosphericgroups.` everywhere in a schema
+replacing `fyi.opensocial.` with `org.atmospheregroups.` everywhere in a schema
 (`STANDARD_PREFIX`, set in `src/lib/site.ts` with the site's name and domain), as the old
 site did with the proposal's names, and each page says where the schema is actually
 published. The "Schema as published" block on each page is the file as fetched. The docs
 link to the lexicon pages by the same names, so changing the prefix means changing those
 links too.
 
-Page URLs use hyphens: `/reference/lexicons/org-atmosphericgroups-declaration/`. A dot in the
+Page URLs use hyphens: `/reference/lexicons/org-atmospheregroups-declaration/`. A dot in the
 last part of a URL looks like a file extension to Next's dev server and to some static
 servers.
 
@@ -49,9 +49,9 @@ would need to read them from the proposal repo instead.
 
 The site's own purpose points one way, though it isn't settled. The site documents the
 standard and lives at the base domain of its NSIDs, as standard.site does, and
-standard.site's lexicons are published by its own account. Once atmosphericgroups.org
-publishes the `org.atmosphericgroups.*` schemas under a `_lexicon.atmosphericgroups.org`
-record, `pnpm lexicons add 'org.atmosphericgroups.*'` would fetch them directly and the
+standard.site's lexicons are published by its own account. Once atmospheregroups.org
+publishes the `org.atmospheregroups.*` schemas under a `_lexicon.atmospheregroups.org`
+record, `pnpm lexicons add 'org.atmospheregroups.*'` would fetch them directly and the
 rename in `src/lib/lexicons.ts` could go.
 
 ## Adding and updating

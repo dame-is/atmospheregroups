@@ -173,7 +173,7 @@ export function SpecSheet() {
         <div>
           <dt>Namespace</dt>
           <dd>
-            <code>org.atmosphericgroups.*</code>
+            <code>org.atmospheregroups.*</code>
           </dd>
         </div>
         <div>

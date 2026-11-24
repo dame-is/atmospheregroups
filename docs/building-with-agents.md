@@ -2,7 +2,7 @@
 
 Status: started. The first piece is the agent quick start.
 
-We want a clear path on atmosphericgroups.org for someone to start making things with groups by
+We want a clear path on atmospheregroups.org for someone to start making things with groups by
 asking an AI agent to build them, the way BUSY does for BUSY Bar apps (see
 [the BUSY note](inspiration/busy-bar-create-with-ai.md)). Add new questions as they come up,
 and write the answer under each one once it's decided.
@@ -73,7 +73,7 @@ The published `fyi.opensocial.*` schemas and the proposal's `group.opensocial.*`
 differ. That's the open question in [lexicons.md](lexicons.md), and the agent instructions
 depend on how it's settled.
 
-For now the app prompt says what the docs say: they show `org.atmosphericgroups.*`,
+For now the app prompt says what the docs say: they show `org.atmospheregroups.*`,
 and code that calls the reference host uses the published `fyi.opensocial.*` names. The
 prompts read the prefixes from `src/lib/site.ts` and `src/lib/lexicons.ts`, so they follow
 any change there.
@@ -81,7 +81,7 @@ any change there.
 ### Where do the agent's instructions live, and who keeps them current?
 
 BUSY's prompt links to `go.busy.app/agents`, a short link on their domain that redirects to
-a file in their firmware repo. Ours would sit on atmosphericgroups.org, the home of the standard,
+a file in their firmware repo. Ours would sit on atmospheregroups.org, the home of the standard,
 rather than on a host's site. The site is a static export, so the link would be a file or
 page the site serves unless the host's config adds a redirect (see
 [hosting.md](hosting.md)).

@@ -8,7 +8,7 @@ export const metadata = {
 
 Membership is two-sided: the group grants roles with a membership record, and the member confirms with an acceptance record of their own.
 
-The group creates a [`membership`](/reference/lexicons/org-atmosphericgroups-membership/) record in the `members` space, and the member in turn creates an [`acceptance`](/reference/lexicons/org-atmosphericgroups-acceptance/) record in the same space.
+The group creates a [`membership`](/reference/lexicons/org-atmospheregroups-membership/) record in the `members` space, and the member in turn creates an [`acceptance`](/reference/lexicons/org-atmospheregroups-acceptance/) record in the same space.
 
 ## The group's side: `membership`
 
@@ -16,7 +16,7 @@ Written by the group authority, keyed by the member's DID, and listing the membe
 
 ```json
 {
-  "$type": "org.atmosphericgroups.membership",
+  "$type": "org.atmospheregroups.membership",
   "member": "did:plc:7x2k…",
   "roles": ["member"],
   "createdAt": "2026-11-13T09:00:00.000Z"
@@ -25,9 +25,9 @@ Written by the group authority, keyed by the member's DID, and listing the membe
 
 `roles` lists distinct role ids the group has declared, at most 100.
 
-The group writes it when someone is admitted, redeems an invite or joins an open group. Writing a requester's membership approves their request. A steward changes someone's roles by rewriting the record and ejects them by deleting it, and each of those writes is bounded by the steward's [`assignable`](/docs/roles-and-access/#bounded-actions) roles. It is also deleted when the member [leaves](/reference/lexicons/org-atmosphericgroups-leaveGroup/).
+The group writes it when someone is admitted, redeems an invite or joins an open group. Writing a requester's membership approves their request. A steward changes someone's roles by rewriting the record and ejects them by deleting it, and each of those writes is bounded by the steward's [`assignable`](/docs/roles-and-access/#bounded-actions) roles. It is also deleted when the member [leaves](/reference/lexicons/org-atmospheregroups-leaveGroup/).
 
-The reference host also has methods for these changes: [`assignRoles`](/reference/lexicons/org-atmosphericgroups-assignRoles/) sets a member's full role set (action `role.assign`), [`ejectMember`](/reference/lexicons/org-atmosphericgroups-ejectMember/) removes a member (action `eject`), and [`admitMember`](/reference/lexicons/org-atmosphericgroups-admitMember/) approves a join request (action `admit`).
+The reference host also has methods for these changes: [`assignRoles`](/reference/lexicons/org-atmospheregroups-assignRoles/) sets a member's full role set (action `role.assign`), [`ejectMember`](/reference/lexicons/org-atmospheregroups-ejectMember/) removes a member (action `eject`), and [`admitMember`](/reference/lexicons/org-atmospheregroups-admitMember/) approves a join request (action `admit`).
 
 ## The member's side: `acceptance`
 
@@ -37,7 +37,7 @@ A member whose `membership` exists but who hasn't written an `acceptance` has al
 
 ## Finding a person's groups
 
-The acceptance is stored where everything a person writes into a space is stored: on their own PDS. An app answers "which groups am I in?" by asking the person's PDS which spaces of type `org.atmosphericgroups.members` they have records in. It doesn't need to crawl groups or read a public roster.
+The acceptance is stored where everything a person writes into a space is stored: on their own PDS. An app answers "which groups am I in?" by asking the person's PDS which spaces of type `org.atmospheregroups.members` they have records in. It doesn't need to crawl groups or read a public roster.
 
 That gives candidates, not proof. It finds only groups where the person has written an acceptance, and a PDS keeps listing a space after the person leaves or is ejected. [Finding groups](/docs/build/finding-groups/) shows how to confirm each one.
 
@@ -47,7 +47,7 @@ There is no public member list. Who is in a group is visible only to those who c
 
 ## Leaving and ejection
 
-- [`leaveGroup`](/reference/lexicons/org-atmosphericgroups-leaveGroup/): a member removes themselves, with service auth from their own account. No role needed. The reference host refuses with `LastConfigurer` when leaving would leave nobody able to configure the group.
-- Ejection: a steward deletes the member's `membership`. Every role the member holds must be in the steward's `assignable` union. On the reference host this is [`ejectMember`](/reference/lexicons/org-atmosphericgroups-ejectMember/), which needs the `eject` action.
+- [`leaveGroup`](/reference/lexicons/org-atmospheregroups-leaveGroup/): a member removes themselves, with service auth from their own account. No role needed. The reference host refuses with `LastConfigurer` when leaving would leave nobody able to configure the group.
+- Ejection: a steward deletes the member's `membership`. Every role the member holds must be in the steward's `assignable` union. On the reference host this is [`ejectMember`](/reference/lexicons/org-atmospheregroups-ejectMember/), which needs the `eject` action.
 
 Both delete the `membership` record, which ends access. A member's `acceptance` is theirs, and only they can delete it.

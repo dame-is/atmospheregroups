@@ -287,11 +287,11 @@ export function ProjectsPreview() {
 }
 
 const LEXICONS = [
-  ["org.atmosphericgroups.declaration", "Marks an account as a group"],
-  ["org.atmosphericgroups.members", "The space for roles and who holds them"],
-  ["org.atmosphericgroups.membership", "Gives a member their roles"],
-  ["org.atmosphericgroups.role", "Declares that a role exists"],
-  ["org.atmosphericgroups.access", "Who may read a space"],
+  ["org.atmospheregroups.declaration", "Marks an account as a group"],
+  ["org.atmospheregroups.members", "The space for roles and who holds them"],
+  ["org.atmospheregroups.membership", "Gives a member their roles"],
+  ["org.atmospheregroups.role", "Declares that a role exists"],
+  ["org.atmospheregroups.access", "Who may read a space"],
 ];
 
 export function Standard() {
