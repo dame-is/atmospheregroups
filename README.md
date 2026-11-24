@@ -463,9 +463,8 @@ a server.
   registration mark, and the way back up.
 - **The grid** (`src/components/motion/GridLight.tsx`): the column rules nearest the mouse
   darken a little.
-- **The rule under the head** (`.read` in `src/components/site/head.module.css`): on the
-  docs and the lexicon reference it fills as the page is read, where the browser has scroll
-  timelines.
+- **The rule under the head** (`ReadingRule` in `src/components/site/Head.tsx`): on the
+  docs and the lexicon reference it fills as the page is read.
 - **The page for a missing address** (`src/app/not-found.tsx`): the box with its lid up,
   and the group out over it.
 
