@@ -1,5 +1,5 @@
 /*
-  Atmospheric Groups: sky above, field below.
+  Atmosphere Groups: sky above, field below.
 
   Colors are tokens. light-dark() picks the day or night value from the
   current color-scheme. Day is the default, whatever the system is set to;

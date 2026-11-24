@@ -77,7 +77,7 @@ export const AUDIENCES: Audience[] = [
     cloud: { members: 58, seed: 40 },
     hero: {
       title: "Keep your people together, whichever app you're in.",
-      lede: "Most group chats live inside one company's app. When that app adds ads or changes hands, the group starts over somewhere else. An atmospheric group has an account of its own, so who's in it carries on when you switch apps.",
+      lede: "Most group chats live inside one company's app. When that app adds ads or changes hands, the group starts over somewhere else. An atmosphere group has an account of its own, so who's in it carries on when you switch apps.",
     },
     group: BOOK_CLUB,
     story: {
@@ -147,7 +147,7 @@ export const AUDIENCES: Audience[] = [
           text: "Your group will already be there.",
         },
       ],
-      note: "Atmospheric Groups is a proposal, and only a few apps support it so far.",
+      note: "Atmosphere Groups is a proposal, and only a few apps support it so far.",
     },
   },
   {
@@ -162,7 +162,7 @@ export const AUDIENCES: Audience[] = [
     cloud: { members: 30, seed: 57 },
     hero: {
       title: "Run your community without renting it from a platform.",
-      lede: "Plenty of groups run on a chat server, a social page and a spreadsheet, each with its own member list. An atmospheric group keeps one list of members, roles and rules, and every app that supports the standard reads from it.",
+      lede: "Plenty of groups run on a chat server, a social page and a spreadsheet, each with its own member list. An atmosphere group keeps one list of members, roles and rules, and every app that supports the standard reads from it.",
     },
     group: COFFEE_SHOP,
     story: {
@@ -237,7 +237,7 @@ export const AUDIENCES: Audience[] = [
           text: "Invite them by handle, or let them ask to join. They use the accounts they already have, like their Bluesky one.",
         },
       ],
-      note: "Atmospheric Groups is a proposal, and the tools for running a group are early. Some of them won't work yet.",
+      note: "Atmosphere Groups is a proposal, and the tools for running a group are early. Some of them won't work yet.",
     },
   },
   {

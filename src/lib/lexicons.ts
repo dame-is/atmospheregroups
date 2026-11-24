@@ -2,7 +2,7 @@
 // in lexicons.json) for the reference pages. Runs at build time only.
 //
 // The site shows the standard's lexicons under its own domain, as
-// org.atmosphericgroups.*. Nothing is published under that name yet: the
+// org.atmospheregroups.*. Nothing is published under that name yet: the
 // schemas on the network are the reference host's, published as
 // fyi.opensocial.*, and the proposal's drafts are named group.opensocial.*.
 // Pages show the site's name and say where the schema is published, as the
@@ -42,11 +42,11 @@ export interface LexiconDoc {
 export interface Lexicon {
   /** The NSID it's published under, e.g. fyi.opensocial.declaration. */
   publishedId: string;
-  /** The NSID the site shows, e.g. org.atmosphericgroups.declaration. */
+  /** The NSID the site shows, e.g. org.atmospheregroups.declaration. */
   id: string;
-  /** The page's URL, e.g. /reference/lexicons/org-atmosphericgroups-declaration/. */
+  /** The page's URL, e.g. /reference/lexicons/org-atmospheregroups-declaration/. */
   href: string;
-  /** The schema with every fyi.opensocial name shown as org.atmosphericgroups. */
+  /** The schema with every fyi.opensocial name shown as org.atmospheregroups. */
   doc: LexiconDoc;
   /** The schema exactly as published. */
   published: LexiconDoc;
@@ -71,7 +71,7 @@ export function lexiconHref(id: string): string {
 
 const PUBLISHED_NAME = /fyi\.opensocial\.([A-Za-z0-9]+)/g;
 
-// fyi.opensocial.role -> org.atmosphericgroups.role, anywhere in a string, except
+// fyi.opensocial.role -> org.atmospheregroups.role, anywhere in a string, except
 // for the host's extensions.
 function renameIn(text: string): string {
   return text.replace(PUBLISHED_NAME, (whole, name: string) =>
@@ -163,7 +163,7 @@ export function slugOf(lexicon: Lexicon): string {
   return lexicon.id.replaceAll(".", "-");
 }
 
-/** Link target for a ref like "org.atmosphericgroups.defs#roleRef", or null if that schema isn't installed. */
+/** Link target for a ref like "org.atmospheregroups.defs#roleRef", or null if that schema isn't installed. */
 export function refHref(ref: string, fromId: string): string | null {
   const [nsid, def] = ref.split("#");
   const target = nsid || fromId;

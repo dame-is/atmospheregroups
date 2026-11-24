@@ -143,7 +143,7 @@ function Open({ day }: { day: Day }) {
   const hit = HIT[day];
   return (
     <div className={u.open}>
-      <p className={u.where}>On Atmospheric Groups</p>
+      <p className={u.where}>On Atmosphere Groups</p>
       <div className={u.account}>
         <Mark className={u.markBig} />
         <span>

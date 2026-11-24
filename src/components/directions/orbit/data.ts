@@ -210,7 +210,7 @@ export const CHAPTERS: {
     // Names atproto, so the landing page says what the network is where
     // the group is first set free, not only at the very end. A draft for
     // Dame: the network is named as the agent quick start's prompts name it.
-    body: "With Atmospheric Groups, your squad gets its own account on atproto, the open network Bluesky runs on, so it works in any app that supports the standard.",
+    body: "With Atmosphere Groups, your squad gets its own account on atproto, the open network Bluesky runs on, so it works in any app that supports the standard.",
     scene: 2,
     big: true,
     readout: [
@@ -244,7 +244,7 @@ export const CHAPTERS: {
   {
     kicker: "One network",
     title: "Groups controlled by people, not platforms.",
-    body: "Atmospheric Groups is a proposed standard, open to anyone who wants to build on it.",
+    body: "Atmosphere Groups is a proposed standard, open to anyone who wants to build on it.",
     scene: 5,
     readout: [
       ["Groups", "12"],

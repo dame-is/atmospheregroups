@@ -46,7 +46,7 @@ export function Box() {
   return (
     <>
       <h1 id="bo-title" className={shared.srOnly}>
-        Atmospheric Groups: groups out of someone else's app and onto the open network.
+        Atmosphere Groups: groups out of someone else's app and onto the open network.
       </h1>
 
       <Crate />
@@ -55,7 +55,7 @@ export function Box() {
         Today a group lives inside one company's app, on that company's terms.
       </p>
       <p className={`${s.caption} ${s.after}`}>
-        With Atmospheric Groups, a group has its own account and its own home on an open network.
+        With Atmosphere Groups, a group has its own account and its own home on an open network.
       </p>
     </>
   );

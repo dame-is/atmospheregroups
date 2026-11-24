@@ -9,7 +9,7 @@ import { Owned } from "./Owned";
 import { Icon } from "./parts";
 
 // Daylight: the landing page as a before and after. It makes four claims
-// about an atmospheric group, and shows each one next to the same group on
+// about an atmosphere group, and shows each one next to the same group on
 // a platform, as something to work with your hands: a line to drag, a role
 // to change, a bad day to pick. The page runs from the sky at the top to the
 // field at the bottom. All copy is draft, for Dame to rewrite; the four
@@ -53,7 +53,7 @@ export function Daylight() {
             </Link>
           </nav>
           <p className={s.colophon}>
-            Atmospheric Groups is a proposed open standard for groups on atproto. FriendCorp and
+            Atmosphere Groups is a proposed open standard for groups on atproto. FriendCorp and
             every group, app and person on this page are made up. Draft copy.
           </p>
         </div>

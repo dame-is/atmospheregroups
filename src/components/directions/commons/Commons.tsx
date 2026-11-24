@@ -41,7 +41,7 @@ export function Commons() {
         label="Notice board"
         height={90}
         className={s.hero}
-        brand={<span className={s.dymo}>Atmospheric Groups</span>}
+        brand={<span className={s.dymo}>Atmosphere Groups</span>}
         nav={
           <nav aria-label="The standard" className={s.nav}>
             <Link className={s.dymo} href="/docs/">
@@ -144,7 +144,7 @@ export function Commons() {
         </Item>
         <Spot at={[7, 62]} phone={[3, 4]} className={s.colophon}>
           <p>
-            Atmospheric Groups is a proposed open standard for groups on atproto. FriendCorp and
+            Atmosphere Groups is a proposed open standard for groups on atproto. FriendCorp and
             every group on this page are made up. Draft copy.
           </p>
         </Spot>

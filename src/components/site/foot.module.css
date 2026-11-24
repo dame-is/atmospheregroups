@@ -280,11 +280,11 @@
 /* The name stands with its feet on the horizon, as wide as the foot's
    margins allow. Its box is its caps, so the sky ends at the baseline and
    the tails of the p's hang down into the field, drawn over it. --em is its
-   width at this setting, in em: 13.8 at optical size 144, measured in a
+   width at this setting, in em: 13.44 at optical size 144, measured in a
    browser, and a hair to spare. Measure it again when the name changes
    (src/lib/site.ts). */
 .word {
-  --em: 13.85;
+  --em: 13.49;
   position: relative;
   z-index: 1;
   margin: 0;

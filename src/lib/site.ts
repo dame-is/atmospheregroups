@@ -21,22 +21,22 @@
 //               (including unset) keeps every page noindex and robots.txt
 //               closed, which is what preview and staging builds want.
 
-const domain = "atmosphericgroups.org";
+const domain = "atmospheregroups.org";
 
 // The name the site shows the standard's lexicons under: the domain, reversed
 // (docs/lexicons.md). Written out rather than worked out from the domain,
 // because the docs link to the lexicon pages by it, so a change here means
 // changing those links too.
-export const STANDARD_PREFIX = "org.atmosphericgroups.";
+export const STANDARD_PREFIX = "org.atmospheregroups.";
 
 export const site = {
-  name: "Atmospheric Groups",
+  name: "Atmosphere Groups",
   tagline: "An open standard",
   version: "0.1",
   about: "A proposed open standard for groups on atproto.",
   domain,
   description:
-    "Atmospheric Groups gives a group a home of its own on the atmosphere, so it keeps its name, members and roles in every app that supports the standard.",
+    "Atmosphere Groups gives a group a home of its own on the atmosphere, so it keeps its name, members and roles in every app that supports the standard.",
   url: (
     process.env.SITE_URL ??
     (process.env.VERCEL_PROJECT_PRODUCTION_URL
