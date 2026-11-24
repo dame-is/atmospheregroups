@@ -13,15 +13,32 @@ import prose from "./prose.module.css";
 // (Pane.tsx). The docs' order, titles and numbers are in
 // src/content/docs.ts. The article is what the search index reads
 // (data-pagefind-body, in DocArticle.tsx), so only these pages are searched.
-export function DocsFrame({ children, rail }: { children: ReactNode; rail?: ReactNode }) {
+//
+// The proposal's pages sit in the same frame with their own list down the
+// left and their own foot (src/components/proposal/ProposalFrame.tsx).
+// `numbered` numbers a page's own sections from 1 where it has no number of
+// its own in the docs, as the proposal's text does.
+export function DocsFrame({
+  children,
+  rail,
+  nav = <DocsNav />,
+  foot = <DocFoot />,
+  numbered = false,
+}: {
+  children: ReactNode;
+  rail?: ReactNode;
+  nav?: ReactNode;
+  foot?: ReactNode;
+  numbered?: boolean;
+}) {
   return (
     <div className={s.docs}>
-      <Pane className={s.side}>
-        <DocsNav />
-      </Pane>
+      <Pane className={s.side}>{nav}</Pane>
       <div className={s.main}>
-        <DocArticle className={`${prose.prose} ${s.article}`}>{children}</DocArticle>
-        <DocFoot />
+        <DocArticle className={`${prose.prose} ${s.article}`} numbered={numbered}>
+          {children}
+        </DocArticle>
+        {foot}
       </div>
       <Pane className={s.right}>
         <OnThisPage />

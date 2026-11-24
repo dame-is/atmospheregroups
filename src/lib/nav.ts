@@ -1,6 +1,8 @@
 // The site's main sections, used by the running head and the footer.
 
 export const EXTERNAL = {
+  // Where the proposal is written. The site shows a copy of it at /proposal/
+  // (src/lib/proposal.ts).
   proposal: "https://tangled.org/opensocial.group/proposal",
   // The thread on the atmosphere community forum that started this site.
   forumThread: "https://discourse.atmosphere.community/t/website-for-opensocial-group/1308",
@@ -14,12 +16,15 @@ export const EXTERNAL = {
   oldDocs: "https://docs.opensocial.fyi",
 };
 
-// The lexicons are part of the docs (their pages sit in the docs' frame), so
-// the head links to them only through Docs. The pages for app makers and
-// community organizers aren't linked for the launch, which leaves them out
+// The proposal comes first: while the docs are being written, it and its
+// lexicons are the place to read what the standard is. Its lexicons, and the
+// docs' reference of the published ones, are reached through Proposal and
+// Docs, whose frames list them. The pages for app makers and community
+// organizers aren't linked for the launch, which leaves them out
 // (docs/hosting.md); the landing page makes the case on its own. Discuss is
 // the one link off the site: the working group's forum.
 export const MAIN_LINKS = [
+  { href: "/proposal/", label: "Proposal" },
   { href: "/docs/", label: "Docs" },
   { href: "/projects/", label: "Projects" },
   { href: EXTERNAL.workingGroup, label: "Discuss" },

@@ -30,8 +30,9 @@ const COLUMNS = [
   {
     title: "The standard",
     links: [
+      { href: "/proposal/", label: "The proposal" },
+      { href: "/proposal/lexicons/", label: "Lexicons" },
       { href: "/docs/", label: "Docs" },
-      { href: "/reference/lexicons/", label: "Lexicons" },
       { href: "/docs/status/", label: "Status" },
       { href: EXTERNAL.proposal, label: "The proposal on tangled" },
     ],

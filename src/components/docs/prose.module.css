@@ -97,6 +97,42 @@
     "wght" 560;
 }
 
+/* An article that counts its own sections from 1, as the proposal's text
+   does (data-sections, DocArticle.tsx): 5 before a section, 13.2 before a
+   part of one. The same marks as the docs' numbers, and only the article's
+   own headings, which is what OnThisPage.tsx and the proposal's lexicon
+   pages count too (src/lib/proposal.ts). */
+.prose[data-sections] {
+  counter-reset: section;
+}
+
+.prose[data-sections] > h2 {
+  counter-increment: section;
+  counter-reset: part;
+}
+
+.prose[data-sections] > h3 {
+  counter-increment: part;
+}
+
+.prose[data-sections] > h2::before,
+.prose[data-sections] > h3::before {
+  content: counter(section);
+  margin-right: 0.35em;
+  color: var(--signal-deep);
+  font-variant-numeric: tabular-nums;
+  font-variation-settings:
+    "wdth" 110,
+    "wght" 560;
+}
+
+.prose[data-sections] > h3::before {
+  content: counter(section) "." counter(part);
+  font-variation-settings:
+    "wdth" 104,
+    "wght" 520;
+}
+
 /* Moving from one page of the docs to another (DocArticle.tsx), the title
    arrives first, its number rolling and its words letting their breath out,
    and the rest of the page rises into place a moment behind it. */
