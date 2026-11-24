@@ -7,7 +7,8 @@
 // bursts, one after another, and float in the sky. In each of the parts the
 // page scrolls on to (Parts.tsx) the book club is on its own canvas, alone:
 // it holds still, rides along the band of apps, and moves from one host's
-// plot of ground to another's.
+// plot of ground to another's, with other groups standing on hosts further
+// off behind it.
 //
 // The sheets are not stuck together. The two in front sway a little on their
 // own, trail behind when the cloud moves, and lean toward a mouse over the
@@ -44,8 +45,9 @@ export interface Places {
   /** The room over the band of apps, which the book club rides along. */
   ride?: Rect;
   /** Moving day: the room the book club travels through, and the two hosts'
-   *  plots it stands on, the one it leaves and the one it lands on. */
-  move?: { room: Rect; from: Rect; to: Rect };
+   *  plots it stands on, the one it leaves and the one it lands on. `far`
+   *  are the hosts further off, with how near each is (`d`). */
+  move?: { room: Rect; from: Rect; to: Rect; far?: (Rect & { d: number })[] };
 }
 
 // Moving day, as shares of the part's own play: when the book club leaves
@@ -237,6 +239,12 @@ export function setNight(night: boolean) {
 // Which of Orbit's groups come along, the book club first.
 const WIDE = [0, 1, 3, 2, 4, 5, 6];
 const NARROW = [0, 1, 3, 2, 6];
+// Moving day's other groups, one on each host further off, in the order the
+// page lists those hosts (FAR in Parts.tsx). How far toward the paper one is
+// drawn is HAZE times how far off it is (1 - d), so the furthest are the
+// palest; the page draws their plots as pale (.farPlot).
+const FAR = [1, 3, 5, 2, 6, 4];
+const HAZE = 0.75;
 
 // In seconds: how long each cloud leaves after the one before, how long one
 // takes to float up to its place, and how long after the first has left
@@ -621,6 +629,8 @@ export class Clouds {
   private big = 1;
   private built = "";
   private groups: Group[] = [];
+  // Moving day's groups on the hosts further off. Only a part has them.
+  private far: Group[] = [];
   private P: Places | null = null;
   // How big the clouds are drawn in the sky, to make use of its room, and
   // whether there's the room for all their names or only the book club's.
@@ -680,7 +690,7 @@ export class Clouds {
     const tier = this.small ? "s" : "l";
     if (tier !== this.built) this.build(tier);
     this.big = this.small ? 1 : clamp(w / 1440, 1, 1.4);
-    for (const g of this.groups) {
+    for (const g of [...this.groups, ...this.far]) {
       g.unit = g.base * this.big;
       g.hw = g.shape.hw * g.unit;
       g.hh = g.shape.hh * g.unit;
@@ -754,7 +764,7 @@ export class Clouds {
     const picks = this.opts.single ? [0] : this.small ? NARROW : WIDE;
     const scale = this.small ? 0.62 : 1;
     const sp = this.small ? 7.2 : 9;
-    this.groups = picks.map((pick, i) => {
+    const make = (pick: number, i: number): Group => {
       const d = GROUPS[pick];
       const shape = shapeOf(pick);
       // A cloud covers a little more than the disc of dots Orbit draws for
@@ -789,7 +799,9 @@ export class Clouds {
         sx: 0,
         sy: 0,
       };
-    });
+    };
+    this.groups = picks.map(make);
+    this.far = this.opts.single ? FAR.map((pick, k) => make(pick, k + 1)) : [];
   }
 
   // ----------------------------------------------------------------- layout
@@ -934,6 +946,15 @@ export class Clouds {
 
   // How far along its trip to the new host the book club is, 0 to 1, and how
   // far through the hop it gives as it lands.
+  // How big the book club is drawn on moving day: as much of the narrower
+  // plot as it has the width for, and no taller than the room over the plots
+  // allows.
+  private moveScale(g: Group, move: NonNullable<Places["move"]>) {
+    const wide = (Math.min(move.from.w, move.to.w) * (this.small ? 0.76 : 0.6)) / (g.hw * 2);
+    const high = (move.room.h * 0.4) / (g.hh * 2);
+    return clamp(Math.min(wide, high), 0.5, this.small ? 1.8 : 2.1);
+  }
+
   private tripAt(play: number) {
     return clamp((play - TRAVEL.start) / TRAVEL.length);
   }
@@ -1030,9 +1051,7 @@ export class Clouds {
           // before it goes across and comes down after, and gives a little
           // hop as it lands.
           const { room, from, to } = P.move;
-          const wide = (Math.min(from.w, to.w) * (this.small ? 0.76 : 0.6)) / (g.hw * 2);
-          const high = (room.h * 0.4) / (g.hh * 2);
-          s = clamp(Math.min(wide, high), 0.5, this.small ? 1.8 : 2.1);
+          s = this.moveScale(g, P.move);
           const u = still ? 1 : this.tripAt(b.play);
           const across = smooth(0.12, 0.88, u);
           const ground = lerp(from.y, to.y, across);
@@ -1138,6 +1157,26 @@ export class Clouds {
       g.sink = clamp(-g.uy * 0.03, 0, g.hh * g.s * 0.18);
     });
 
+    // Moving day's other groups stand in the middle of their hosts' plots,
+    // further off, as big as they'd be that far away beside the book club.
+    // They come up out of the paper one after another as the part begins,
+    // and stay where they are, only swaying a little.
+    const far = scene === 4 && P.move ? P.move : null;
+    this.far.forEach((g, k) => {
+      const at = far?.far?.[k];
+      if (!far || !at || at.w < 1) {
+        g.a = 0;
+        return;
+      }
+      g.s = this.moveScale(this.groups[0], far) * at.d;
+      g.x = at.x + at.w / 2;
+      g.y = at.y - g.hh * g.s;
+      g.a = easeOut(clamp((b.play - 0.02 - k * 0.03) / 0.12));
+      const width = g.hw * 2 * g.s;
+      g.lean = Math.sin(this.t * 0.37 + g.seed * 1.3) * 0.014 * width;
+      g.sink = 0;
+    });
+
     this.draw(b);
   }
 
@@ -1162,7 +1201,10 @@ export class Clouds {
     // Whatever runs to the account goes in first, so it comes out from
     // behind the cloud, and the shadow goes under it.
     if (this.v.ride > 0.01) this.drawLine(b);
-    if (this.v.move > 0.01) this.drawShadow();
+    if (this.v.move > 0.01) {
+      this.drawFar();
+      this.drawShadow();
+    }
     // The book club last, over the others on their way out of the box.
     for (let i = this.groups.length - 1; i >= 0; i--) this.drawCloud(i, b);
     if (this.v.sky > 0.01) this.drawNames();
@@ -1228,14 +1270,17 @@ export class Clouds {
   }
 
   // The three sheets of a cloud, back to front, and the account on the front
-  // one, drawn round the middle of the cloud.
-  private sheets(g: Group, i: number, ground: Ground) {
+  // one, drawn round the middle of the cloud. `haze` is how far the whole
+  // cloud goes off toward what's behind it, for one further away.
+  private sheets(g: Group, i: number, ground: Ground, haze = 0) {
     const c = this.ctx;
     const body = ground === "open" ? COLORS[g.hue] : ground === "paper" ? hour.ink : COLORS[PAPER];
     const behind = ground === "paper" ? hour.paper : ground === "field" ? hour.field : hour.sky;
     // White goes off into what's behind it. A color goes off into paper white,
     // and ink into the paper it's on.
     const far = ground === "paper" ? hour.paper : body === COLORS[PAPER] ? behind : COLORS[PAPER];
+    // A sheet's own fade and the haze, as one step toward the same color.
+    const toward = (t: number) => mix(body, far, haze ? step50(1 - (1 - t) * (1 - haze)) : t);
     const width = g.hw * 2 * g.s;
     const swell = i === 0 ? this.swell : REST;
     const lit = i === 0 ? this.lit : NONE;
@@ -1244,7 +1289,7 @@ export class Clouds {
 
     c.beginPath();
     this.sheet(c, g, 0, swell);
-    c.fillStyle = mix(body, far, tones[0]);
+    c.fillStyle = toward(tones[0]);
     c.fill();
     // The two in front are cut off where the back one ends.
     c.save();
@@ -1252,7 +1297,7 @@ export class Clouds {
     for (const n of [1, 2]) {
       c.beginPath();
       this.sheet(c, g, n, swell);
-      c.fillStyle = mix(body, far, tones[n]);
+      c.fillStyle = toward(tones[n]);
       c.fill();
     }
     c.restore();
@@ -1266,6 +1311,7 @@ export class Clouds {
     let dot = COLORS[SIGNAL];
     if (ground === "open") dot = behind;
     else if (ground === "paper" && i > 0) dot = COLORS[g.hue];
+    if (haze) dot = mix(dot, behind, step50(haze));
     const alpha = c.globalAlpha;
     c.globalAlpha = alpha * (1 - 0.55 * (any - lit[0]));
     c.strokeStyle = behind;
@@ -1533,6 +1579,24 @@ export class Clouds {
       }
       c.restore();
     }
+  }
+
+  // Moving day: the groups on the hosts further off, behind the book club,
+  // each as pale as it is far, and coming up out of the paper as it arrives.
+  private drawFar() {
+    const far = this.P?.move?.far;
+    if (!far) return;
+    const c = this.ctx;
+    c.globalAlpha = 1;
+    this.far.forEach((g, k) => {
+      const at = far[k];
+      if (!at || g.a < 0.02) return;
+      const haze = 1 - (1 - HAZE * (1 - at.d)) * g.a;
+      c.save();
+      c.translate(g.x, g.y);
+      this.sheets(g, k + 1, "paper", step50(haze));
+      c.restore();
+    });
   }
 
   // Moving day: the book club's shadow on the ground, smaller and fainter

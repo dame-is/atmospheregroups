@@ -33,7 +33,7 @@ import { outBack } from "./pressure";
 //     each thing its account holds
 //   four: change hosts, keep everyone, the book club moving to another host
 //   five: surf the web, together, the book club riding the band of apps
-//   six: the two doors, the agent quick start and the docs, for adding
+//   six: the two doors, the agent quick start and the proposal, for adding
 //     groups to an app
 //
 // Between five and six are the two parts for the ways in, each from its own
@@ -65,7 +65,7 @@ const FIGURES = {
   lasting:
     "Overdue Book Club up close, a cloud made of three sheets: the back one is its members, the middle one its roles, and the front one, with a dot on it, its account. A dashed line round the cloud is its rules.",
   surf: "Overdue Book Club's cloud rides along a band of app names, with two lines down to the apps under it. Dots run down one line from its account into an app, and up the other from an app back into the cloud.",
-  move: "Overdue Book Club's cloud stands on Host A's plot of ground, and two notices go up on the plot: prices going up, and closing in March. The cloud lifts off, leaves them there, and lands on Host B's plot.",
+  move: "Overdue Book Club's cloud stands on Host A's plot of ground, and two notices go up on the plot: prices going up, and closing in March. The cloud lifts off, leaves them there, and lands on Host B's plot. Further off, smaller and paler, other groups stand on other hosts' plots.",
 } as const;
 
 // How long a part takes to slow to a stop once its time is up, and how long
@@ -186,13 +186,38 @@ const SURFING: Spec = {
 // (pressure.ts).
 const WHY_AT = [0.1, 0.18];
 const SLAP = 0.028;
+
+// Further off, more hosts, each with a group of its own on it: there are more
+// hosts than these two, and more groups on them. They give the room over the
+// two plots some depth. `d` is how near each is, as a share of the size of
+// Host A's and Host B's, so the further one is smaller, paler and higher up.
+// `x` is where its plot starts across the yard and `y` where its ground is
+// down it, in percent. The plots are drawn here, without names, and the
+// groups on them by clouds.ts, which comes to them in the same order.
+const FAR = [
+  { x: 39, y: 61, d: 0.42 },
+  { x: 4, y: 56, d: 0.36 },
+  { x: 22, y: 39, d: 0.26 },
+  { x: 62, y: 35, d: 0.24 },
+  { x: 85, y: 43, d: 0.27 },
+  { x: 49, y: 20, d: 0.15 },
+] as const;
+
 const MOVING: Spec = {
   scene: 4,
   ground: "paper",
   play: 6000,
   ms: 11000,
   place: (root) => ({
-    move: { room: room(root, "yard"), from: room(root, "from"), to: room(root, "to") },
+    move: {
+      room: room(root, "yard"),
+      from: room(root, "from"),
+      to: room(root, "to"),
+      far: Array.from(root.querySelectorAll<HTMLElement>("[data-far]"), (el) => ({
+        ...rectIn(el, root),
+        d: Number(el.dataset.far),
+      })),
+    },
   }),
   write: (slide, put, p) => {
     const lands = TRAVEL.start + TRAVEL.length;
@@ -776,6 +801,16 @@ export function Move({ next }: { next: string }) {
   return (
     <Part id="lo-move" next={next} spec={MOVING} className={s.move} figure={FIGURES.move}>
       <div className={s.yard} data-room="yard" aria-hidden="true">
+        <span className={s.far}>
+          {FAR.map((f) => (
+            <span
+              key={`${f.x}-${f.y}`}
+              className={s.farPlot}
+              data-far={f.d}
+              style={{ "--x": f.x, "--y": f.y, "--d": f.d } as CSSProperties}
+            />
+          ))}
+        </span>
         {MOVE.hosts.map((host, k) => (
           <div key={host.at} className={s.host}>
             <span className={s.plot} data-room={k ? "to" : "from"}>
@@ -816,7 +851,7 @@ export function Move({ next }: { next: string }) {
 // Part six: the two doors, the sky over the field, under a title that asks
 // people to add the standard to their app (WAYS in copy.ts). The sky's door
 // copies the agent quick start, `prompt` (src/content/prompts.ts), for
-// someone to paste into their AI app; the field's goes to the docs. Under
+// someone to paste into their AI app; the field's goes to the proposal. Under
 // them, on paper, two smaller ways on: the prompt to read first, and the
 // guide for an app that's already running. The way down to `next` is in the
 // corner beside them.
@@ -856,7 +891,7 @@ export function Ways({ prompt, next }: { prompt: string; next: string }) {
     };
   }, []);
 
-  const { quick, docs } = WAYS;
+  const { quick, proposal } = WAYS;
   const stretch = (d: { wdth: number; wght: number }) =>
     ({ "--em": WAYS.em, "--wdth": d.wdth, "--wght": d.wght }) as CSSProperties;
 
@@ -878,13 +913,13 @@ export function Ways({ prompt, next }: { prompt: string; next: string }) {
               <Door word={quick.word} line={quick.line} go={quick.go} icon="copy" />
             </CopyPrompt>
           </li>
-          <li className={s.field} style={stretch(docs)}>
+          <li className={s.field} style={stretch(proposal)}>
             <Link
-              href={docs.href}
+              href={proposal.href}
               className={s.door}
-              aria-label={`${docs.word.join(" ")}. ${docs.line}`}
+              aria-label={`${proposal.word.join(" ")}. ${proposal.line}`}
             >
-              <Door word={docs.word} line={docs.line} go={docs.go} />
+              <Door word={proposal.word} line={proposal.line} go={proposal.go} />
             </Link>
           </li>
         </ul>
