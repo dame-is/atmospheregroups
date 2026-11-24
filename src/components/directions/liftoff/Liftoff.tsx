@@ -354,7 +354,7 @@ export function Liftoff({ prompt }: { prompt: string }) {
   return (
     <main className={`${flex.variable} ${bo.root} ${s.root}`}>
       <Grid />
-      <Head href="/" toggle prompt={prompt} />
+      <Head href="/" toggle start prompt={prompt} />
 
       <section
         ref={stageRef}

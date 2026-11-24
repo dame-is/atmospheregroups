@@ -92,7 +92,10 @@ their app, with two doors: the agent quick start and the docs. Behind it:
   `docs/building-with-agents.md`.
 - **The running head** has Docs, Projects and Discuss, which goes to the community
   standards working group's category on the atmosphere community forum. The foot links
-  there too.
+  there too. After them, on a wide screen, is Get started, the one button in the head in
+  signal mustard. On the landing page it scrolls down to the two doors; from any other page
+  it opens the landing page there (`GET_STARTED` in `src/lib/nav.ts`). On a phone the menu
+  has the agent quick start instead.
 - **The projects directory** (`/projects/`). The projects listed are placeholders until the
   team picks them. The same list shows in three other places: a few of them on the landing
   page under the doors, each a picture standing on the horizon, with a third way on in the

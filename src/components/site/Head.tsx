@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
 import { MenuQuickStart } from "@/components/prompt/MenuQuickStart";
-import { MAIN_LINKS } from "@/lib/nav";
+import { GET_STARTED, MAIN_LINKS } from "@/lib/nav";
 import { site } from "@/lib/site";
 import s from "./head.module.css";
 import { Mark } from "./Mark";
@@ -17,7 +17,9 @@ import { ThemeSwitch, ThemeToggle } from "./ThemeToggle";
 // marked by a piece of the rule in signal mustard. On a phone the links fold
 // into a menu, with the day and night switch and a button that copies the
 // agent quick start (`prompt`, from src/content/prompts.ts). The menu unrolls
-// from the head's rule and rolls back up into it (Menu.tsx).
+// from the head's rule and rolls back up into it (Menu.tsx). On a wide
+// screen, after the links, Get started opens the landing page at its two
+// doors (GET_STARTED in src/lib/nav.ts).
 export function Head({ prompt }: { prompt: string }) {
   const pathname = usePathname();
 
@@ -53,6 +55,10 @@ export function Head({ prompt }: { prompt: string }) {
           </Link>
         ))}
       </nav>
+
+      <Link href={`/#${GET_STARTED.id}`} className={s.start}>
+        {GET_STARTED.label}
+      </Link>
 
       <div className={s.end}>
         <ThemeToggle />

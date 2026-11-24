@@ -186,6 +186,39 @@
   }
 }
 
+/* Get started, on Liftoff: the one thing in the head in signal mustard, a
+   button that scrolls down to the two doors. Ink on mustard by day and by
+   night. It stands over anything passed in along the head's bottom edge,
+   as the links do (below). */
+.root .start {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  height: 32px;
+  padding: 0 14px;
+  margin-left: -8px;
+  background: var(--signal);
+  color: #121211;
+  text-decoration: none;
+  white-space: nowrap;
+  font-variation-settings:
+    "wdth" 100,
+    "wght" 620;
+  transition: background-color 0.2s ease;
+}
+
+@media (hover: hover) {
+  .root .start:hover {
+    background: color-mix(in oklab, var(--signal) 82%, #121211);
+  }
+}
+
+.root .start:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
 /* Each link is as tall as the head, so it is an easy tap. */
 .nav a {
   display: inline-flex;
@@ -474,6 +507,7 @@
 
 @media (max-width: 960px) {
   .nav,
+  .root .start,
   .theme {
     display: none;
   }
