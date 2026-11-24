@@ -11,8 +11,9 @@ The home of the Atmospheric Groups standard, at the base domain of its lexicons,
 standard.site. It documents the standard. It isn't an app or a host, so any one host,
 including the reference host at opensocial.fyi, shows up as one implementation among
 others, not as the standard. Three parts: the standard (spec, lexicons, how to build),
-the pitch (a landing page and pages for specific audiences), and a curated directory of
-projects that use it. Background: https://discourse.atmosphere.community/t/website-for-opensocial-group/1308
+the pitch (a landing page and pages for specific audiences, which are kept back from the
+launch for now), and a curated directory of projects that use it. Background:
+https://discourse.atmosphere.community/t/website-for-opensocial-group/1308
 
 ## Rules
 
@@ -39,9 +40,11 @@ projects that use it. Background: https://discourse.atmosphere.community/t/websi
   No all-caps labels, no small eyebrow labels over headings, and no second monospace face
   for numbers and notes. Monospace is for code only, as in the docs and the lexicon
   reference.
-- **Content lives in data files.** The audience pages and the landing page's doors read
-  `src/content/audiences.ts`; the directory reads `src/content/projects.ts`, which the team
-  (later the stewards) curates, and so do the landing page, the foot and the lexicon pages.
+- **Content lives in data files.** The audience pages read `src/content/audiences.ts`, and
+  the landing page's words, its doors among them, are in
+  `src/components/directions/liftoff/copy.ts` and the Breakout and Orbit files it borrows
+  from; the directory reads `src/content/projects.ts`, which the team (later the stewards)
+  curates, and so do the landing page, the foot and the lexicon pages.
   Don't add projects on your own; the examples in `src/content/groups.ts` are made up. A
   project's `uses` (which schemas it reads, writes, calls or serves) are claims about a real
   project, so take them only from something public, like the docs or the project itself. The

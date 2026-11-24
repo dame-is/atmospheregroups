@@ -1,3 +1,5 @@
+import { site } from "@/lib/site";
+
 // What FriendCorp does to its app while the group is shut in it, in Liftoff's
 // first part. The app is the box, drawn as a window (Box.tsx): its name and
 // the group's are Breakout's (its copy.ts), and the rest of what's written in
@@ -7,8 +9,9 @@
 // both, and come faster each time (pressure.ts). Then the wording of the part
 // after the opening, where the reader drags a line between FriendCorp's app
 // and the open network, and of the fifth part, where the group moves to
-// another host. The rest of Liftoff's wording is Breakout's and Orbit's. All
-// of it is a draft for Dame to rewrite.
+// another host, and the two doors near the end, which ask people to add
+// groups to their app. The rest of Liftoff's wording is Breakout's and
+// Orbit's. All of it is a draft for Dame to rewrite.
 
 // A small box, as on a phone, has room for fewer of these, set bigger. A line
 // or a notice marked `roomy` only comes where the box has room for them all.
@@ -199,3 +202,58 @@ export const HOLDS: Record<
     more: { href: "/docs/presence-and-discovery/#rules", label: "How rules work" },
   },
 };
+
+// Part six: the two doors, the sky over the field, under a title that asks
+// people to add the standard to their app. The sky's copies the agent quick
+// start (src/content/prompts.ts) and the field's goes to the docs. They used
+// to be the two ways in, app makers and community organizers, which have
+// pages of their own that aren't part of the launch.
+//
+// Both words are set at one size, the size at which each fills its field at
+// its full stretch: EM is that width, in em, and `wdth` and `wght` are where
+// a word ends up. They're measured in Roboto Flex in a browser at optical
+// size 144, which the giant words are pinned to, with a hair to spare, so a
+// change to a word means measuring again. EM is the same as the old doors',
+// so the words are the same size they were. At rest "Agent quick start" is
+// three quarters of the width and "Read the docs" three fifths.
+//
+// `word` is in pieces that don't break inside: on a phone, where the words
+// wrap, each piece is a line. `line` shows when a door is pointed at, and
+// always on a touch screen, and `go` beside it says what the door does. The
+// quick start says something else for a few seconds once it has copied, or
+// if the browser didn't let it. The note under the quick start's line follows
+// the prompt as it stands: it reads the docs, then asks about the app.
+// The docs' line names atproto, so the page doesn't leave it to the end.
+export const WAYS = {
+  title: `Add ${site.name} to your app.`,
+  em: 8.2,
+  quick: {
+    word: ["Agent", "quick start"],
+    wdth: 86,
+    wght: 880,
+    line: "Copy a prompt for your AI app. It reads the docs, asks what your app does and helps you add groups to it.",
+    go: "Copy the prompt",
+    copied: {
+      line: "Copied. Now paste it into your AI app, and it starts from the docs.",
+      go: "Copied",
+    },
+    failed: {
+      line: "Your browser didn't let it copy. The quick start page has the prompt to copy by hand.",
+      go: "Couldn't copy it",
+    },
+  },
+  docs: {
+    href: "/docs/",
+    word: ["Read the", "docs"],
+    wdth: 120,
+    wght: 970,
+    line: "What a group is on atproto, how your app talks to one in code, and a page for every lexicon.",
+    go: "Start reading",
+  },
+  // On the paper under the doors, smaller: the prompt to read before copying
+  // it, and the guide for an app that's already running.
+  more: [
+    { href: "/docs/quick-start/", label: "Read the prompt first" },
+    { href: "/docs/build/existing-app/", label: "Already have an app?" },
+  ],
+} as const;

@@ -16,20 +16,21 @@ const SWATCHES = [
   { name: "Signal", color: "#eeb111" },
 ];
 
+// The first column is the landing page's two ways on, adding groups to an
+// app, and the guides an app maker goes to next.
 const COLUMNS = [
   {
-    title: "Who it's for",
+    title: "Add it to your app",
     links: [
-      { href: "/makers/", label: "App makers" },
-      { href: "/organizers/", label: "Community organizers" },
-      { href: "/friends/", label: "Friends and family" },
+      { href: "/docs/quick-start/", label: "Agent quick start" },
+      { href: "/docs/build/", label: "Build an app" },
+      { href: "/docs/build/existing-app/", label: "Groups in an existing app" },
     ],
   },
   {
     title: "The standard",
     links: [
       { href: "/docs/", label: "Docs" },
-      { href: "/docs/build/", label: "Build an app" },
       { href: "/reference/lexicons/", label: "Lexicons" },
       { href: "/docs/status/", label: "Status" },
       { href: EXTERNAL.proposal, label: "The proposal on tangled" },
@@ -40,7 +41,7 @@ const COLUMNS = [
     links: [
       { href: "/projects/", label: "Projects" },
       { href: "/docs/build/badge/", label: "The works-with badge" },
-      { href: EXTERNAL.forumThread, label: "Community forum" },
+      { href: EXTERNAL.workingGroup, label: "Working group forum" },
       { href: EXTERNAL.atproto, label: "atproto.com" },
     ],
   },

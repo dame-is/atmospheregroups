@@ -366,7 +366,7 @@ export function Liftoff({ prompt }: { prompt: string }) {
         {/* The box, and what it opens onto. */}
         <div ref={openRef} className={s.open}>
           <h1 className={bo.srOnly}>
-            {site.name}: groups out of someone else's app and onto the open network.
+            {site.name}: groups out of someone else's app and onto atproto, the open network.
           </h1>
           <div ref={crateRef} className={s.crate}>
             <Box />

@@ -956,9 +956,10 @@ main.root {
 
 /* ------------------------------------------------ part six: the doors */
 
-/* Breakout's two doors, the sky over the field. Over them their title, on a
-   band of ink that takes the room under the head too, so the paper of moving
-   day doesn't run on into it. Under them, on paper, the standard itself. */
+/* Breakout's two doors, the sky over the field: the agent quick start, which
+   copies a prompt, and the docs. Over them their title, on a band of ink that
+   takes the room under the head too, so the paper of moving day doesn't run
+   on into it. Under them, on paper, two smaller ways on. */
 .ways {
   display: flex;
   flex-direction: column;
@@ -1019,6 +1020,31 @@ main.root {
   grid-template-rows: minmax(0, 1fr) auto;
   padding: 14px var(--m) calc(var(--fs) * 0.23 + 10px);
   overflow: clip;
+  transition:
+    background-color 0.3s ease,
+    color 0.3s ease;
+}
+
+/* The quick start's door is a button, which copies, so it's set the way the
+   docs' link is. */
+button.door {
+  width: 100%;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+/* Once it has copied, the door turns signal mustard for as long as it says
+   so. */
+.doors .door[data-state="copied"] {
+  background: var(--signal);
+  color: #121211;
 }
 
 .doors .door:focus-visible {
@@ -1077,6 +1103,11 @@ main.root {
   display: none;
 }
 
+/* A piece of a door's name, which a line doesn't break inside. */
+.piece {
+  white-space: nowrap;
+}
+
 .word {
   grid-column: 1 / -1;
   grid-row: 2;
@@ -1110,7 +1141,7 @@ main.root {
     transition-delay: 0.12s;
   }
 
-  .doors li:hover .arrow {
+  .doors li:hover .arrow:not(.still) {
     transform: translateX(6px);
   }
 }
@@ -1128,10 +1159,8 @@ main.root {
   display: none;
 }
 
-/* The other two ways on, on the paper under the doors: the agent quick
-   start, which copies a prompt for someone's AI, and then the docs. The quick
-   start is the one thing on the paper in signal mustard. Once it has copied, it
-   turns to ink and says so. */
+/* The other two ways on, on the paper under the doors: the prompt to read
+   before copying it, and the guide for an app that's already running. */
 .std {
   position: absolute;
   left: var(--m);
@@ -1151,8 +1180,7 @@ main.root {
     "wght" 560;
 }
 
-.root .std .docs,
-.root .std .quick {
+.root .std .more {
   box-sizing: border-box;
   display: inline-flex;
   align-items: center;
@@ -1161,39 +1189,17 @@ main.root {
   margin: 0;
   padding: 0 16px;
   border: 1px solid var(--ink);
-  border-radius: 0;
-  background: none;
   color: inherit;
-  font: inherit;
-  font-variation-settings: inherit;
   white-space: nowrap;
-  cursor: pointer;
   transition:
     background-color 0.2s ease,
-    border-color 0.2s ease,
     color 0.2s ease;
 }
 
-.root .std .quick {
-  border-color: var(--signal);
-  background: var(--signal);
-  color: #121211;
-}
-
-.root .std .quick[data-state] {
-  border-color: var(--ink);
-  background: var(--ink);
-  color: var(--paper);
-}
-
 @media (hover: hover) {
-  .root .std .docs:hover {
+  .root .std .more:hover {
     background: var(--ink);
     color: var(--paper);
-  }
-
-  .root .std .quick:not([data-state]):hover {
-    background: color-mix(in oklab, var(--signal) 82%, #121211);
   }
 }
 
@@ -1470,8 +1476,9 @@ main.root {
     flex: 1 1 auto;
   }
 
-  /* The words wrap here: the longer one takes two rows. 4.4em is room for
-     "App makers" on one, beside the arrow in the door's corner. */
+  /* The words wrap here, a piece to a row: "Agent" over "quick start", and
+     "Read the" over "docs". 4.4em is room for "quick start", the longest
+     piece, beside the sign in the door's corner. */
   .door {
     --fs: min(calc((100cqw - 2 * var(--m) - 46px) / 4.4), 9.4cqh);
     grid-template-columns: minmax(0, 1fr) auto;
@@ -1490,7 +1497,10 @@ main.root {
     display: none;
   }
 
+  /* In the door's grid, not where a part's way on stands (.corner), so the
+     name wraps short of it. */
   .doors .corner {
+    position: static;
     display: inline-grid;
     grid-column: 2;
     grid-row: 2;
@@ -1517,8 +1527,7 @@ main.root {
     font-size: 14px;
   }
 
-  .root .std .docs,
-  .root .std .quick {
+  .root .std .more {
     flex: 1 1 auto;
     justify-content: center;
     min-width: 0;
@@ -1585,6 +1594,7 @@ main.root {
 @media (prefers-reduced-motion: reduce) {
   .btn,
   .doors li,
+  .door,
   .word,
   .reveal,
   .arrow,

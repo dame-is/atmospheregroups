@@ -3,10 +3,13 @@
 // a sentence or two, points the agent at the pages it needs, and tells it
 // what to ask first. The docs do the rest.
 //
-// "start" is the one the landing page and the running head copy. It asks which
-// of the two ways in someone is here for. "makers" and "organizers" are for
-// each way in, and their pages copy them under "Getting started". The quick
-// start page (/docs/quick-start/) shows all three in full, in this order.
+// "start" is the one the site copies: the landing page, beside Read the docs,
+// and the running head's menu. It's for adding groups to an app, which is
+// what the landing page asks people to do, and the quick start page
+// (/docs/quick-start/) shows it in full. "organizers" is for the community
+// organizers' page, which isn't part of the launch (docs/hosting.md), and
+// copies it under "Getting started". The app makers' page, also left out of
+// the launch, copies "start".
 //
 // A draft for Dame to rewrite. Every link here is a page on the site, so a
 // page that moves means changing it here too. The prompts name no AI app, and
@@ -33,36 +36,17 @@ const ABOUT = `a proposed open standard for groups on atproto, the network Blues
 const STATUS = `It's a proposal, and some of it doesn't work yet. Check ${at("/docs/status/")} before you tell me something works.`;
 
 function start(): string {
-  return `# Getting started with ${site.name}
+  return `# Adding ${site.name} to my app
 
-I'd like to try ${site.name}, ${ABOUT}
-
-Read these before you answer:
-- ${at("/docs/")}: what it is
-- ${at("/docs/core-concepts/")}: how a group, its spaces and its roles fit together
-- ${at("/llms.txt")}: all the docs in one Markdown file, if you can read a long one
-
-Then ask me which of these fits, and help me from there:
-1. I make apps, and I want to add groups to one or build something new. Go on from ${at("/makers/")} and ${at("/docs/build/")}.
-2. I run a community, and I want it to have a home that isn't tied to one app. Go on from ${at("/organizers/")} and ${at("/projects/")}.
-
-Keep in mind:
-- ${STATUS}
-- Don't ask me for a password or an app password. Apps sign people in with OAuth.
-`;
-}
-
-function makers(): string {
-  return `# Building with ${site.name}
-
-I make apps, and I want to build with ${site.name}, ${ABOUT} Under the hood, a group is an account (a DID) with permissioned spaces under it.
+I want to add groups to my app with ${site.name}, ${ABOUT} Under the hood, a group is an account (a DID) with permissioned spaces under it.
 
 Read these before you write any code:
 - ${at("/llms-full.txt")}: all the docs and every lexicon schema, in one Markdown file
+- ${at("/docs/core-concepts/")}: how a group, its spaces and its roles fit together
 - ${at("/docs/build/")}: how an app talks to a group, and which package versions to pin
 - ${at("/docs/build/existing-app/")}: if I'm adding groups to an app I already have
 
-Then ask me what I want to make, or what my app does now. If I don't know yet, suggest the docs' own example as a first project: a page that shows one group's events (${at("/docs/build/example-events/")}).
+Then ask me what my app does, or what I want it to do, and what a group should be able to do in it. If I don't have an app yet and don't know what to make, suggest the docs' own example as a first project: a page that shows one group's events (${at("/docs/build/example-events/")}).
 
 Keep in mind:
 - The docs show the lexicons as \`${STANDARD_PREFIX}*\`. The reference host at ${HOST} publishes them as \`${PUBLISHED_PREFIX}*\`, and that's the name to use in code.
@@ -95,35 +79,31 @@ Keep in mind:
 `;
 }
 
-export type PromptName = "start" | "makers" | "organizers";
+export type PromptName = "start" | "organizers";
 
 export interface Prompt {
   /** What the button copies. */
   text: string;
   /** What the prompt has the agent do, in a line. */
   blurb: string;
-  /** Where the quick start page shows it: the id of the heading over it. */
-  href: string;
+  /**
+   * Where the quick start page shows it: the id of the heading over it. A
+   * prompt the page doesn't show has none.
+   */
+  href?: string;
 }
 
-const PROMPTS: Record<PromptName, { build: () => string; blurb: string; anchor: string }> = {
+const PROMPTS: Record<PromptName, { build: () => string; blurb: string; anchor?: string }> = {
   start: {
     build: start,
     blurb:
-      "It points the agent at the docs and asks whether you make apps or run a community. The button at the top of every page copies this one.",
-    anchor: "getting-started",
-  },
-  makers: {
-    build: makers,
-    blurb:
-      "It points the agent at the build guide and every schema, then asks what you want to make.",
-    anchor: "building-an-app",
+      "It points the agent at the build guide and every schema, then asks what your app does and what a group should do in it. It's the one the landing page copies.",
+    anchor: "adding-groups-to-your-app",
   },
   organizers: {
     build: organizers,
     blurb:
       "It points the agent at roles, joining and moderation, then asks about your community and helps you plan the group.",
-    anchor: "running-a-group",
   },
 };
 
@@ -133,11 +113,17 @@ export function isPromptName(name: string): name is PromptName {
 
 export function agentPrompt(name: PromptName): Prompt {
   const p = PROMPTS[name];
-  return { text: p.build(), blurb: p.blurb, href: `${QUICK_START}#${p.anchor}` };
+  return {
+    text: p.build(),
+    blurb: p.blurb,
+    href: p.anchor ? `${QUICK_START}#${p.anchor}` : undefined,
+  };
 }
 
 // The prompt for a way in's page, by its slug in src/content/audiences.ts.
-// Friends and family has none.
+// App makers copy the one the landing page does. Friends and family has none.
 export function wayInPrompt(slug: string): Prompt | undefined {
-  return slug === "makers" || slug === "organizers" ? agentPrompt(slug) : undefined;
+  if (slug === "makers") return agentPrompt("start");
+  if (slug === "organizers") return agentPrompt("organizers");
+  return undefined;
 }

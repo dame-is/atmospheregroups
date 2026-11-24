@@ -14,18 +14,24 @@ into whatever AI app they use. Each prompt says what the standard is in a senten
 points the agent at the pages it needs and tells it what to ask first. The rest stays in the
 docs, so the agent reads the current pages rather than a copy kept in the prompt.
 
-There are three, in `src/content/prompts.ts`:
+There are two, in `src/content/prompts.ts`:
 
-- **Getting started**, which asks whether someone makes apps or runs a community and goes on
-  from the page for that. The landing page copies it (beside Read the docs, under the two
-  doors, and again in the ending), and so does the running head's menu on a phone, on every
-  page. On a wide screen the head leaves it out.
-- **Building an app**, copied from the app makers' page, beside Getting started.
-- **Running a group**, copied from the organizers' page, in the same place.
+- **Adding groups to your app** (`start`), which points the agent at the build guide and
+  every schema and asks what the app does and what a group should do in it. It's the one the
+  site copies: the landing page has it as one of its two doors, the other being the docs,
+  and again in the ending, and the running head's menu has it on a phone, on every page. On
+  a wide screen the head leaves it out. The app makers' page copies it too.
+- **Running a group** (`organizers`), copied from the organizers' page.
 
-The quick start page (`/docs/quick-start/`) shows all three in full with a button for each,
-says what to paste them into and what the agent reads, and lists what to watch for.
-llms.txt writes the prompts out too.
+The app makers' and organizers' pages aren't part of the launch (see
+[hosting.md](hosting.md)), so for now the first prompt is the only one anyone outside a
+preview sees. The landing page used to copy a third, Getting started, which asked whether
+someone makes apps or runs a community and sent them to the page for that. Its place went to
+the app prompt when the landing page narrowed to adding groups to an app.
+
+The quick start page (`/docs/quick-start/`) shows the app prompt in full with a button that
+copies it, says what to paste it into and what the agent reads, and lists what to watch for.
+llms.txt writes the prompt out too.
 
 ## Open questions
 
@@ -35,7 +41,7 @@ BUSY's path ends with the app running on the device on your desk. We have no dev
 first project needs some other ending you can see: maybe a small app that shows a group's
 members and posts, a bot, or a page for one group.
 
-For now the app makers' prompt suggests the docs' own example, a page that shows one group's
+For now the app prompt suggests the docs' own example, a page that shows one group's
 events (`/docs/build/example-events/`), when someone doesn't know what to make. Whether that's
 the right first project, and whether it needs a page of its own, is still open.
 
@@ -67,7 +73,7 @@ The published `fyi.opensocial.*` schemas and the proposal's `group.opensocial.*`
 differ. That's the open question in [lexicons.md](lexicons.md), and the agent instructions
 depend on how it's settled.
 
-For now the app makers' prompt says what the docs say: they show `org.atmosphericgroups.*`,
+For now the app prompt says what the docs say: they show `org.atmosphericgroups.*`,
 and code that calls the reference host uses the published `fyi.opensocial.*` names. The
 prompts read the prefixes from `src/lib/site.ts` and `src/lib/lexicons.ts`, so they follow
 any change there.

@@ -21,7 +21,12 @@ The post-build step does two things to the finished pages. It runs
 [Pagefind](https://pagefind.app) over the docs and the lexicon reference to write the
 search index, which the docs' search box reads in the browser. And on the launch build
 (`SITE_INDEXABLE=true`) it removes the pages kept for reference, `/directions/` and
-`/first-pass/`, so they stay in the repo and in previews but aren't on atmosphericgroups.org.
+`/first-pass/`, and the audience pages, which aren't part of the launch: `/makers/`,
+`/organizers/`, `/friends/` and their old addresses under `/for/`. They stay in the repo and
+in previews but aren't on atmosphericgroups.org. Nothing on the site links to the audience
+pages, and they're marked noindex and left out of the sitemap, so the launch build loses no
+link by taking them out. To bring them back, take them off the list in
+`scripts/postbuild.mjs` and link them again (`src/lib/nav.ts`, the foot and the sitemap).
 A host has to run `pnpm build`, not `next build` on its own, or the site has no search.
 
 Nothing runs on a server at request time. `pnpm preview` serves `out/` locally the way a
@@ -34,7 +39,7 @@ Both are read at build time, so changing one needs a rebuild.
 | Variable | Default | What it does |
 | --- | --- | --- |
 | `SITE_URL` | see below | The canonical origin, used in metadata and the sitemap |
-| `SITE_INDEXABLE` | unset | `true` marks the launch build: it lets search engines in, and leaves out the directions and the first pass. Anything else adds `noindex, nofollow` to every page and makes `robots.txt` disallow everything |
+| `SITE_INDEXABLE` | unset | `true` marks the launch build: it lets search engines in, and leaves out the directions, the first pass and the audience pages. Anything else adds `noindex, nofollow` to every page and makes `robots.txt` disallow everything |
 
 If `SITE_URL` is unset, a build on Vercel uses the project's production domain
 (`VERCEL_PROJECT_PRODUCTION_URL`): the `vercel.app` address until atmosphericgroups.org is
