@@ -28,10 +28,10 @@ export function DocFoot() {
         {page.from ? (
           <>
             Adapted from <a href={page.from}>{page.title}</a> on docs.opensocial.fyi, written by
-            Chad Miller. A draft: the wording here is still being rewritten.
+            Chad Miller.
           </>
         ) : (
-          <>New to this site, and a draft.</>
+          <>Written for this site.</>
         )}{" "}
         Checked against the proposal and the published schemas on{" "}
         <time dateTime={DOCS_CHECKED}>{CHECKED}</time>.
