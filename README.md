@@ -245,7 +245,10 @@ sky and the field, with the box already gone and the clouds rising out of where 
 root layout's inline script reads it before the first paint, so the shut box never shows
 for a moment first. Rewind still plays the whole opening. This is switched off for now, while
 the site is being worked on, so every visit opens on the box: `REMEMBER` in `liftoff/seen.ts`
-turns it back on.
+turns it back on. A reader who has asked for less motion (see Motion, under How it's put
+together) always gets the opening that way, with nothing moving: the group already out on
+the sky, under "Owned by their people, not by their apps." Rewind shows the box as a still
+picture, and Next comes back.
 
 For a while there was a switch in the head to try the opening scrolled through instead,
 Autoplay or Scroll. Autoplay was kept, and the switch is gone.
