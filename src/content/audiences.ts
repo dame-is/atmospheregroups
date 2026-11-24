@@ -190,6 +190,8 @@ export const AUDIENCES: Audience[] = [
         },
       ],
     },
+    // The landing page shows this too, after "Surf the web, together.", since
+    // this page isn't part of the launch (EVERY in liftoff/copy.ts).
     apps: {
       title: "Same group, every app.",
       lede: "Matchbox Coffee Shop is its own account on the network, so any app that supports the standard can show it. Each app draws it its own way. The regulars and their roles come along, and nobody has to join again.",

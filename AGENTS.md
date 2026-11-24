@@ -44,16 +44,17 @@ https://discourse.atmosphere.community/t/website-for-opensocial-group/1308
 - **Content lives in data files.** The audience pages read `src/content/audiences.ts`, and
   the landing page's words, its doors among them, are in
   `src/components/directions/liftoff/copy.ts` and the Breakout and Orbit files it borrows
-  from, and its part for app makers borrows the makers page's opening from `audiences.ts`;
+  from, and its two parts for the ways in borrow from the organizers' and makers' pages in
+  `audiences.ts`;
   the directory reads `src/content/projects.ts`, which the team (later the stewards)
   curates, and so do the landing page, the foot and the lexicon pages.
   Don't add projects on your own; the examples in `src/content/groups.ts` are made up. A
   project's `uses` (which schemas it reads, writes, calls or serves) are claims about a real
   project, so take them only from something public, like the docs or the project itself. The
   agent quick start's prompts are in `src/content/prompts.ts`; they're public copy too, and
-  every link in them is a page on the site. The apps on the organizers' page are made up,
-  in `src/content/demo-apps.ts`; their names are placeholders until someone checks them
-  against real apps.
+  every link in them is a page on the site. The apps on the organizers' page, which the
+  landing page shows too, are made up, in `src/content/demo-apps.ts`; their names are
+  placeholders until someone checks them against real apps.
 - **The proposal comes from tangled.** The site shows the proposal and its draft lexicons
   under `/proposal/`, from a copy in `proposal/`. Don't edit the copy by hand; use
   `pnpm proposal update`. It's someone else's document, so its words, names and headings

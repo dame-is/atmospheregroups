@@ -8,12 +8,15 @@ import { BRING } from "./copy";
 import lo from "./liftoff.module.css";
 import { Onward } from "./Onward";
 
-// Between moving day and the doors: the part for app makers, the opening of
-// their page brought onto the landing page, since that page isn't part of
-// the launch. Its title and lede are that page's (BRING in copy.ts), and so
-// is the picture beside them, an app that opens empty until Nia signs in and
-// her groups come into it (Squad.tsx). On the sky, as it is there, between
-// the paper of moving day and the band of ink over the doors.
+// Just before the doors: the part for app makers, the opening of their page
+// brought onto the landing page, since that page isn't part of the launch.
+// Its title and lede are that page's (BRING in copy.ts), and so is the
+// picture beside them, an app that opens empty until Nia signs in and her
+// groups come into it (Squad.tsx). On ink, where its page has it on the
+// sky: the parts round it are the paper of the same group in every app
+// (EveryApp.tsx) and the doors' band of ink, which carries it on, and then
+// the sky of the quick start, so no two colors meet. By night the ink is
+// paper, as everywhere.
 //
 // The title lets its breath out (Breath.tsx) and the picture plays, once,
 // when most of the part has scrolled into view, as the parts before it do.

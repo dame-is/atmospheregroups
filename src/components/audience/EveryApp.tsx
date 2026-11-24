@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { type ReactNode, useCallback, useEffect, useRef, useState } from "react";
 import { Cloud } from "@/components/cloud/Cloud";
 import type { Audience } from "@/content/audiences";
 import { DEMO_APPS } from "@/content/demo-apps";
@@ -25,6 +25,12 @@ import s from "./everyapp.module.css";
 // motion it doesn't play by itself and nothing slides. Without scripts the
 // first app stands alone.
 //
+// The landing page shows it too, as a part of its own (`part`): a screen at
+// least, on paper without the field behind the phone, with the words and the
+// row of apps at the left on a wide screen and the phone sized to fit the
+// screen's height (everyapp.module.css). The landing page puts its way on to
+// the next part in it (`children`).
+//
 // The apps and everything in them are made up (src/content/demo-apps.ts), and
 // the words here are a draft for Dame to rewrite.
 
@@ -39,10 +45,16 @@ export function EveryApp({
   apps,
   group,
   cloud,
+  id,
+  part,
+  children,
 }: {
   apps: NonNullable<Audience["apps"]>;
   group: Audience["group"];
   cloud: Audience["cloud"];
+  id?: string;
+  part?: boolean;
+  children?: ReactNode;
 }) {
   const atRef = useRef(0);
   const reducedRef = useRef(false);
@@ -130,7 +142,12 @@ export function EveryApp({
   const tile = TILES[app.key];
 
   return (
-    <section className={s.every} aria-labelledby="every-app" data-live={live || undefined}>
+    <section
+      id={id}
+      className={part ? `${s.every} ${s.part}` : s.every}
+      aria-labelledby="every-app"
+      data-live={live || undefined}
+    >
       <h2 id="every-app" className={s.h2}>
         {apps.title}
       </h2>
@@ -231,6 +248,7 @@ export function EveryApp({
       <p className={s.sr} aria-live="polite">
         {moving ? "" : app.says}
       </p>
+      {children}
     </section>
   );
 }

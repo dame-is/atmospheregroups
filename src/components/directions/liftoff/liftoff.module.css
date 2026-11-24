@@ -684,7 +684,7 @@ main.root {
   }
 }
 
-/* ------------------------------ part four: surf the web, together */
+/* ------------------------------ part five: surf the web, together */
 
 /* The two halves of the line come in from either side, as in Breakout's
    playing version. Between them the group rides along a band of app names. */
@@ -786,16 +786,16 @@ main.root {
   max-width: min(30ch, 100cqw - 2 * var(--m));
 }
 
-/* ------------------------------------------------ part five: moving day */
+/* ------------------------------------------------ part four: moving day */
 
 /* The group moves to another host. Two hosts' plots of ground stand on one
    line, with the room over them for the cloud's trip (clouds.ts). The
    statement comes in a line at a time, widening along its width and weight
    as Breakout's numbers did: the first as the group leaves, the second as it
    lands. Before it leaves, notices go up on the old host's plot. The script
-   writes how far along each is. It's on paper, between the sky of the part
-   before it and the sky of the part for app makers after it (Bring.tsx), and
-   the cloud is drawn in ink (clouds.ts). */
+   writes how far along each is. It's on paper, between the field of the
+   part before it and the sky of the part after it, and the cloud is drawn
+   in ink (clouds.ts). */
 .move {
   --t1: 1;
   --t2: 1;
@@ -958,9 +958,9 @@ main.root {
 
 /* Breakout's two doors, the sky over the field: the agent quick start, which
    copies a prompt, and the docs. Over them their title, on a band of ink that
-   takes the room under the head too, so the sky of the part for app makers
-   before it (Bring.tsx) doesn't run on into the quick start's. Under them,
-   on paper, two smaller ways on. */
+   takes the room under the head too and carries on the ink of the part for
+   app makers before it (Bring.tsx), so no other color meets the quick
+   start's sky. Under them, on paper, two smaller ways on. */
 .ways {
   display: flex;
   flex-direction: column;

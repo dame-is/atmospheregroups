@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { EveryApp } from "@/components/audience/EveryApp";
 import { site } from "@/lib/site";
 import bo from "../breakout/breakout.module.css";
 import { Ending } from "../breakout/Ending";
@@ -12,6 +13,7 @@ import { Box } from "./Box";
 import { Bring } from "./Bring";
 import { Built, SHOWN } from "./Built";
 import { Clouds, type Ground, setNight } from "./clouds";
+import { EVERY } from "./copy";
 import { Itself } from "./Itself";
 import s from "./liftoff.module.css";
 import { Arrow, Onward } from "./Onward";
@@ -35,8 +37,11 @@ import { hasSeen, markSeen } from "./seen";
 // sections in its ordinary flow, a screen each, and each plays once as it
 // comes into view (Parts.tsx). The first of them is the same groups twice,
 // in FriendCorp's app and out under the sky, with a line between them to
-// drag (Itself.tsx). Before the doors near the end is a part for app makers,
-// the opening of their page, which isn't part of the launch (Bring.tsx).
+// drag (Itself.tsx). Before the doors near the end are two parts for the
+// ways in, borrowed from their own pages, which aren't part of the launch:
+// the same group in one app after another, for community organizers
+// (EveryApp.tsx), and then one person's groups coming into one app, for app
+// makers (Bring.tsx).
 //
 // The first time someone comes to the page it opens on the box. Once they've
 // seen it burst, every visit after that opens on the sky, with the box
@@ -55,9 +60,9 @@ import { hasSeen, markSeen } from "./seen";
 // Most of its wording is borrowed. The two parts of the opening say what
 // Orbit's first two chapters say, and the statements and the doors are
 // Breakout's (its copy.ts). Its own are the tabs, the small print and the
-// notices in FriendCorp's app, and the fifth part, where the group moves to
-// another host, as in Orbit's fourth chapter (copy.ts). The part for app
-// makers is their page's (src/content/audiences.ts). All of it is a draft
+// notices in FriendCorp's app, and the fourth part, where the group moves to
+// another host, as in Orbit's fourth chapter (copy.ts). The two parts for
+// the ways in are their pages' (src/content/audiences.ts). All of it is a draft
 // for Dame to rewrite.
 
 // The opening's two parts. `ms` is how long the first is on screen before
@@ -425,9 +430,12 @@ export function Liftoff({ prompt }: { prompt: string }) {
       </section>
 
       <Itself next="lo-last" />
-      <Lasting next="lo-surf" />
-      <Surf next="lo-move" />
-      <Move next="lo-bring" />
+      <Lasting next="lo-move" />
+      <Move next="lo-surf" />
+      <Surf next="lo-every" />
+      <EveryApp id="lo-every" part {...EVERY}>
+        <Onward to="lo-bring" className={s.corner} />
+      </EveryApp>
       <Bring next="lo-ways" />
       <Ways prompt={prompt} next={SHOWN.length ? "lo-built" : "bo-end"} />
       <Built next="bo-end" />
