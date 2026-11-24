@@ -596,6 +596,7 @@
   }
 
   .fold {
+    position: relative;
     display: block;
     background: var(--paper);
     border-bottom: 1px solid var(--ink);
@@ -638,16 +639,91 @@
       "wght" 520;
   }
 
+  /* Open, the list is a sheet laid over the page from the bar down, as tall
+     as the window leaves room for, so the page under it stays put. */
   .fold[open] .navList {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
     max-height: calc(100svh - var(--head) - 48px);
     overflow-y: auto;
+    overscroll-behavior: contain;
     padding: 12px calc(var(--m) + 6px) 32px;
+    background: var(--paper);
     border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--ink);
+  }
+
+  /* It unrolls from the bar like a blind, and the search box and each part
+     come up into place one after another. Closing rolls it back up into the
+     bar, a little quicker. The same moves and timing as the phone menu
+     (head.module.css), and Menu.tsx keeps the list open while it plays. */
+  .navList > :nth-child(2) {
+    --n: 1;
+  }
+
+  .navList > :nth-child(3) {
+    --n: 2;
+  }
+
+  .navList > :nth-child(4) {
+    --n: 3;
+  }
+
+  .navList > :nth-child(5) {
+    --n: 4;
+  }
+
+  .navList > :nth-child(n + 6) {
+    --n: 5;
   }
 
   .main {
     grid-column: 1 / -1;
     padding: 32px 6px 0;
+  }
+}
+
+@media (max-width: 860px) and (prefers-reduced-motion: no-preference) {
+  .fold[open] .navList {
+    animation: unroll 0.42s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+
+  .fold[open] .navList > * {
+    animation: rise 0.42s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+    animation-delay: calc(60ms + var(--n, 0) * 35ms);
+  }
+
+  .fold[data-closing] .navList {
+    animation: roll-up 0.24s cubic-bezier(0.5, 0, 0.75, 0) both;
+  }
+}
+
+@keyframes unroll {
+  from {
+    clip-path: inset(0 0 100% 0);
+  }
+
+  to {
+    clip-path: inset(0);
+  }
+}
+
+@keyframes roll-up {
+  from {
+    clip-path: inset(0);
+  }
+
+  to {
+    clip-path: inset(0 0 100% 0);
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
   }
 }
 

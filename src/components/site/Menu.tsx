@@ -4,9 +4,10 @@ import { usePathname } from "next/navigation";
 import { type ReactNode, useCallback, useEffect, useRef } from "react";
 
 // The phone menu, for both running heads (Head.tsx here, and Breakout's and
-// Liftoff's in src/components/directions/breakout/Frame.tsx). It's a
-// <details>, so it opens and closes without any of this, and the head's
-// stylesheet plays the sheet in when it opens. A <details> shuts at once,
+// Liftoff's in src/components/directions/breakout/Frame.tsx), and the docs'
+// contents where they fold into a bar (DocsNav.tsx). It's a <details>, so it
+// opens and closes without any of this, and the stylesheet of whatever uses
+// it plays the sheet in when it opens. A <details> shuts at once,
 // though, so this holds it open while the sheet plays out: closing marks it
 // with data-closing, waits for the animations that starts, then shuts it.
 // With reduced motion nothing plays, and it shuts at once. It also shuts

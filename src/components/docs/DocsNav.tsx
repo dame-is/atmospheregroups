@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { RollingNumber } from "@/components/motion/RollingNumber";
+import { Menu } from "@/components/site/Menu";
 import { DOC_PAGES, DOCS, findDoc } from "@/content/docs";
 import { lastShown } from "./DocArticle";
 import { DocsSearch } from "./DocsSearch";
@@ -18,22 +19,18 @@ const CLEAR_BOTTOM = 112;
 // The docs' contents, down the left on a wide screen. On a narrow one it
 // folds into a bar over the page that says where you are and opens the list,
 // its number rolling to the next page's as the title's does (DocTitle.tsx).
-// The search box leads the list in both. Each part and page carries its
-// number (src/content/docs.ts).
+// The list unrolls from the bar and rolls back up into it, as the phone menu
+// does from the head (Menu.tsx), and rolls up after a link in it takes you to
+// another page. The search box leads the list in both. Each part and page
+// carries its number (src/content/docs.ts).
 export function DocsNav() {
   const pathname = usePathname();
-  const fold = useRef<HTMLDetailsElement>(null);
   // A lexicon's own page counts as being in the list of them.
   const here =
     findDoc(pathname)?.page ??
     (pathname.startsWith("/reference/lexicons/")
       ? DOC_PAGES.find((p) => p.href === "/reference/lexicons/")
       : undefined);
-
-  // biome-ignore lint/correctness/useExhaustiveDependencies: runs on route change
-  useEffect(() => {
-    if (fold.current) fold.current.open = false;
-  }, [pathname]);
 
   // The number the bar showed before, when this frame took over from another
   // (DocArticle.tsx). After that, the bar's number keeps track of its own.
@@ -92,7 +89,7 @@ export function DocsNav() {
       <div className={s.nav} ref={nav}>
         {list}
       </div>
-      <details className={s.fold} ref={fold}>
+      <Menu className={s.fold}>
         <summary>
           <span>
             {here ? (
@@ -107,7 +104,7 @@ export function DocsNav() {
           <span className={s.foldHint}>Contents</span>
         </summary>
         {list}
-      </details>
+      </Menu>
     </>
   );
 }
