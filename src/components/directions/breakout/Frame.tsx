@@ -66,6 +66,7 @@ export function Head({
               ,<span className={s.version}> v{site.version}</span>
             </>
           ) : null}
+          {site.stage ? <span className={s.stage}>{site.stage}</span> : null}
         </span>
       </Link>
       <nav className={s.nav} aria-label="Main">

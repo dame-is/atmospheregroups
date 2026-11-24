@@ -54,6 +54,24 @@
     "wght" 620;
 }
 
+/* The stage after it, as a small chip: "Beta" in the signal's type color,
+   ruled round in the signal. Sized in em so it follows the tagline down on a
+   phone. */
+.stage {
+  display: inline-block;
+  margin-left: 0.6em;
+  padding: 0.22em 0.5em 0.2em;
+  border: 1px solid var(--signal);
+  border-radius: 999px;
+  color: var(--signal-deep);
+  font-size: 0.86em;
+  line-height: 1;
+  vertical-align: 0.06em;
+  font-variation-settings:
+    "wdth" 100,
+    "wght" 620;
+}
+
 .nav {
   display: flex;
   align-items: center;
