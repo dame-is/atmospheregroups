@@ -97,13 +97,16 @@ div.root.lent {
 /* ------------------------------------------------------------ the controls */
 
 .deck {
+  /* What the controls are drawn in: ink on the paper, and on the sky and the
+     field their light. */
+  --fg: color-mix(in oklab, var(--ink), var(--on-color) calc(var(--on) * 100%));
   position: absolute;
   z-index: 6;
   right: var(--m);
   bottom: var(--deck);
   display: flex;
   gap: 8px;
-  color: color-mix(in oklab, var(--ink), var(--on-color) calc(var(--on) * 100%));
+  color: var(--fg);
   font-size: 13.5px;
   line-height: 1;
   font-variation-settings:
@@ -140,6 +143,51 @@ div.root.lent {
   white-space: nowrap;
 }
 
+/* The two ways in (START in copy.ts). Read the spec is the one filled in:
+   with what the controls are drawn in, and its words in what they're drawn
+   on, the paper or a dark ink on the colors. Under .deck, so it wins over
+   the links' own color (.root a in breakout.module.css). */
+.deck .lead {
+  border-color: var(--fg);
+  background: var(--fg);
+  color: color-mix(in oklab, var(--paper), #121211 calc(var(--on) * 100%));
+  text-decoration: none;
+  font-variation-settings:
+    "wdth" 100,
+    "wght" 640;
+}
+
+/* The copy button keeps the size its first words give it (keepSize in
+   CopyPrompt.tsx), so the row doesn't move when it says Copied. */
+.copy {
+  gap: 8px;
+  padding: 0 14px 0 12px;
+}
+
+/* The row doesn't squeeze its buttons: on the narrowest phones the copy
+   button says just Prompt beside its icon instead. */
+.deck > * {
+  flex-shrink: 0;
+}
+
+.short {
+  display: none;
+}
+
+@media (max-width: 400px) {
+  .deck {
+    gap: 6px;
+  }
+
+  .long {
+    display: none;
+  }
+
+  .short {
+    display: inline;
+  }
+}
+
 .btn:disabled {
   opacity: 0.3;
   cursor: default;
@@ -151,10 +199,18 @@ div.root.lent {
   .btn:not(:disabled):hover {
     background: color-mix(in oklab, currentColor 14%, transparent);
   }
+
+  .deck .lead:hover {
+    background: color-mix(in oklab, var(--fg) 84%, transparent);
+  }
 }
 
 .btn:not(:disabled):active {
   background: color-mix(in oklab, currentColor 24%, transparent);
+}
+
+.deck .lead:active {
+  background: color-mix(in oklab, var(--fg) 72%, transparent);
 }
 
 /* The way on to the next part (Onward.tsx), in the part's bottom corner,
@@ -236,13 +292,6 @@ div.root.lent {
 :global(html[data-liftoff-seen]) .stage,
 :global(html[data-motion="reduce"]) .stage {
   --on: 1;
-}
-
-/* Its controls wait for the script too, which knows they're Rewind and not
-   Next. */
-:global(html[data-liftoff-seen]) .stage:not([data-live]) .deck,
-:global(html[data-motion="reduce"]) .stage:not([data-live]) .deck {
-  visibility: hidden;
 }
 
 /* Shut, the box stands in the middle of the room between the head and the
@@ -352,8 +401,8 @@ div.root.lent {
 }
 
 .lastingType {
-  /* "starting over." is the wide line, 7.19em at its heaviest. */
-  --fs: min(calc((100cqw - 2 * var(--m)) / 7.3), 20cqh);
+  /* "Sociable, durable," is the wide line, about 9.45em at its heaviest. */
+  --fs: min(calc((100cqw - 2 * var(--m)) / 9.6), 20cqh);
   margin: 0;
   display: grid;
   gap: calc(var(--fs) * 0.12);
@@ -373,7 +422,7 @@ div.root.lent {
 }
 
 .wl {
-  --t: clamp(0, calc((var(--w) - var(--i) / 22 * 0.62) / 0.38), 1);
+  --t: clamp(0, calc((var(--w) - var(--i) / 32 * 0.62) / 0.38), 1);
   display: inline-block;
   font-variation-settings:
     "wdth" 100,
@@ -1223,7 +1272,7 @@ div.root.lent {
     left: var(--m);
   }
 
-  /* Pause and Next on the left, the way down on the right. */
+  /* Pause and the ways in on the left, the way down on the right. */
   .deck > :last-child {
     margin-left: auto;
   }
@@ -1264,19 +1313,20 @@ div.root.lent {
   }
 
   .lastingType {
-    /* Three lines here; "starting" is the widest, 4.28em at its heaviest. */
-    --fs: min(calc((100cqw - 2 * var(--m)) / 4.36), 11.5cqh);
+    /* Four lines here, a word to each; "portable." is the widest, 4.83em at
+       its heaviest. */
+    --fs: min(calc((100cqw - 2 * var(--m)) / 4.92), 10cqh);
   }
 
-  /* "starting over." takes two lines here, set as close as "starting" is
-     under "No more". It breaks after "starting" whatever the weight, so the
-     statement can't jump as the letters fill out. */
-  .second {
+  /* Each line takes two here, one word to a line, set as close as the
+     lines are to each other. Each breaks after its first word whatever the
+     weight, so the statement can't jump as the letters fill out. */
+  .lastingType .line {
     white-space: normal;
     line-height: 0.66;
   }
 
-  .second .wd:first-child::after {
+  .lastingType .line .wd:first-child::after {
     content: "\a";
     white-space: pre;
   }
@@ -1470,7 +1520,13 @@ div.root.lent {
     --cap: 1;
   }
 
-  .deck,
+  /* The row of controls is on the field. Copying needs the script, so only
+     Read the spec and the way down are there. */
+  .stage {
+    --on: 1;
+  }
+
+  .copy,
   .clouds,
   .keys {
     display: none;

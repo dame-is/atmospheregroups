@@ -20,7 +20,7 @@ import { LOOKS } from "./Looks";
 import { Onward } from "./Onward";
 import { STEPS, startShare } from "./start";
 
-// After "No more starting over." (Parts.tsx): the same six
+// After "Sociable, durable, and portable." (Parts.tsx): the same six
 // groups twice, one picture over the other, and a line between them that the
 // reader drags. It's the slider from Commons (direction 5) in Liftoff's look.
 //

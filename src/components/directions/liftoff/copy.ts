@@ -1,5 +1,6 @@
 import { getAudience } from "@/content/audiences";
 import { SPEC_HREF } from "@/lib/nav";
+import { site } from "@/lib/site";
 
 // What FriendCorp does to its app while the group is shut in it, in Liftoff's
 // first part. The app is the box, drawn as a window (Box.tsx): its name and
@@ -83,7 +84,7 @@ export const NOTICES: (Band | Popup)[] = [
 export const BANDS = NOTICES.filter((n): n is Band => n.kind === "band");
 export const POPUPS = NOTICES.filter((n): n is Popup => n.kind === "popup");
 
-// After "No more starting over.": the same six groups twice, with a line
+// After "Sociable, durable, and portable.": the same six groups twice, with a line
 // between that the reader drags (Itself.tsx). On one side they're in
 // FriendCorp's app, each in the same grey card. On the other they're out under the sky, each drawn its own way, in a place where an app
 // might show it that way. The groups are Orbit's, the ones whose clouds rise
@@ -167,7 +168,7 @@ export const MOVE = {
 };
 export const MOVE_LINE = MOVE.lines.map((line) => `${line}.`).join(" ");
 
-// Under "No more starting over.": what each of the four things the group's
+// Under "Sociable, durable, and portable.": what each of the four things the group's
 // account holds is, for the card that opens when one of them is picked on
 // the book club's cloud (Parts.tsx). Keyed by the names on the cloud
 // (ONCE.made in ../breakout/copy.ts). Each says what it is, shows it in the
@@ -243,7 +244,24 @@ export const HOLDS: Record<
 // cloud are that page's, and the apps are in src/content/demo-apps.ts.
 const organizers = getAudience("organizers");
 if (!organizers?.apps) throw new Error('No "organizers" with apps in src/content/audiences.ts');
-export const EVERY = { apps: organizers.apps, group: organizers.group, cloud: organizers.cloud };
+// Here its lede is a single line of the landing page's own, Dame's words
+// from 2026-11-25, in place of the organizers' page's longer one, which that
+// page keeps.
+export const EVERY = {
+  apps: { ...organizers.apps, lede: "No more starting over." },
+  group: organizers.group,
+  cloud: organizers.cloud,
+};
+
+// The part after it (Lasting in Parts.tsx) was headed "No more starting
+// over." with Breakout's note under it (ONCE in breakout/copy.ts) until
+// 2026-11-25, when that line moved up to the part before and Dame gave this
+// one its own headline and note. Dame's words, the note's ending picked from
+// a few drafts.
+export const LASTING_WORDS = {
+  title: "Sociable, durable, and portable.",
+  note: `Built on the AT Protocol, ${site.name} are part of an open network built by many people, so no single company owns your group or decides where it can go.`,
+} as const;
 
 // Then, just before Get started, the opening of the app makers' page: its
 // title and lede, and the picture beside them (Squad.tsx).
@@ -269,4 +287,16 @@ export const WAYS = {
     line: "What a group is on atproto, how apps and group hosts work with one, and the lexicons they share.",
     go: "Start reading",
   },
+} as const;
+
+// The two ways in that sit in the opening's bottom row, so someone who
+// doesn't need the pitch can start without scrolling down to Get started:
+// the spec, and a small button that copies the agent quick start (the same
+// prompt as Get started's). Dame asked for them in place of Rewind on
+// 2026-11-25. A draft for Dame to rewrite.
+export const START = {
+  spec: WAYS.spec.name,
+  prompt: "Copy prompt",
+  // On the narrowest phones, beside the copy icon.
+  promptShort: "Prompt",
 } as const;

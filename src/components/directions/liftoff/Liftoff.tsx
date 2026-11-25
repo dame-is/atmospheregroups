@@ -1,8 +1,12 @@
 "use client";
 
+import Link from "next/link";
 import { type ReactNode, useCallback, useEffect, useRef, useState } from "react";
 import { EveryApp } from "@/components/audience/EveryApp";
+import { Icon } from "@/components/Icon";
 import { useReducedMotion } from "@/components/motion/useReducedMotion";
+import { CopyPrompt } from "@/components/prompt/CopyPrompt";
+import { COPY } from "@/components/prompt/words";
 import { site } from "@/lib/site";
 import bo from "../breakout/breakout.module.css";
 import { Head } from "../breakout/Frame";
@@ -12,10 +16,10 @@ import { Box } from "./Box";
 import { Bring } from "./Bring";
 import { Built, SHOWN } from "./Built";
 import { Clouds, type Ground, setNight } from "./clouds";
-import { EVERY } from "./copy";
+import { EVERY, START, WAYS } from "./copy";
 import { Itself } from "./Itself";
 import s from "./liftoff.module.css";
-import { Arrow, Onward } from "./Onward";
+import { Onward } from "./Onward";
 import { Lasting, makeWriter, Surf, Ways } from "./Parts";
 import { Pressure } from "./pressure";
 import { hasSeen, markSeen } from "./seen";
@@ -38,7 +42,8 @@ import { hasSeen, markSeen } from "./seen";
 // comes into view (Parts.tsx). Two of them are borrowed from the pages for
 // the ways in, which aren't part of the launch. The first part of all is
 // the community organizers' one group in one app after another
-// (EveryApp.tsx), then "No more starting over." (Lasting in Parts.tsx), then
+// (EveryApp.tsx), then "Sociable, durable, and portable." (Lasting in
+// Parts.tsx), then
 // the same groups twice, in FriendCorp's app and out under the sky, with a
 // line between them to drag (Itself.tsx), then "Surf the web, together.",
 // and just before Get started the app makers' one person's groups coming
@@ -52,17 +57,24 @@ import { hasSeen, markSeen } from "./seen";
 // already gone and the clouds rising (seen.ts). That's off for now, while the
 // site is being worked on, so every visit opens on the box.
 //
-// Pause, Next and a way down the page sit in the bottom corner. Each part
-// after the opening has its own way down to the one after it (Onward.tsx),
-// the last of them down to the site's foot, which page.tsx hands in as
-// `foot` (src/components/site/Foot.tsx), with its way back up to the top.
-// Until 2026-11-25 the page ended on Breakout's ending instead. Pause stops
-// the whole picture where it is: the box, the clouds and the type. Next
-// bursts the box straight away. Once it has burst, Next gives way to Rewind,
-// which shuts the group back in and plays the opening from the start. With
-// reduced motion it opens on the second part, the group already out of the
-// box, as it does for a reader who has seen the box burst, and nothing
-// moves: Rewind and Next step between the two still pictures. Asked for
+// The bottom row holds Pause, two ways in and a way down the page. The ways
+// in are Read the spec and a small button that copies the agent quick start
+// (START in copy.ts), there so someone who doesn't need the pitch can start
+// straight away; Get started further down has the same two. Until 2026-11-25
+// the row had Next, which burst the box straight away, and after the burst
+// Rewind, which shut the group back in and played the opening again. Dame
+// swapped them for the ways in. Pause stays, as a small square with no words:
+// the clouds keep swaying for as long as the page is open, and moving content
+// that starts on its own and goes on past five seconds needs a way to stop it
+// (WCAG 2.2.2). It stops the whole picture where it is: the box, the clouds
+// and the type. It shows once the page knows the reader hasn't asked for less
+// motion, since with reduced motion nothing moves. Each part after the
+// opening has its own way down to the one after it (Onward.tsx), the last of
+// them down to the site's foot, which page.tsx hands in as `foot`
+// (src/components/site/Foot.tsx), with its way back up to the top. Until
+// 2026-11-25 the page ended on Breakout's ending instead. With reduced motion
+// the opening shows its second part, the group already out of the box, as it
+// does for a reader who has seen the box burst, and nothing moves. Asked for
 // while the page is open, by a change in the browser's setting
 // (src/lib/motion.ts), it goes to the second part the same way. Motion
 // allowed again leaves it at the part it was on.
@@ -70,7 +82,8 @@ import { hasSeen, markSeen } from "./seen";
 // Most of its wording is borrowed. The two parts of the opening say what
 // Orbit's first two chapters say, and the statements are Breakout's (its
 // copy.ts). Its own are the tabs, the small print and the notices in
-// FriendCorp's app, and Get started (copy.ts). The two parts for
+// FriendCorp's app, the two ways in in the bottom row and Get started
+// (copy.ts). The two parts for
 // the ways in are their pages' (src/content/audiences.ts). All of it is a draft
 // for Dame to rewrite.
 
@@ -142,13 +155,6 @@ export function Liftoff({ prompt, foot }: { prompt: string; foot?: ReactNode }) 
   // and the type. Play starts it all again from there. It goes by the mode
   // the button showed when it was pressed.
   const toggle = () => setMode(mode === "pause" ? "play" : "pause");
-
-  // Next bursts the box now, and Rewind shuts the group back in and plays the
-  // opening from the start. Either plays, even from Pause.
-  const go = (i: number) => {
-    setMode("play");
-    open(i);
-  };
 
   // The picture and the clock, set up once, and again if the reader asks for
   // more motion or less.
@@ -410,7 +416,7 @@ export function Liftoff({ prompt, foot }: { prompt: string; foot?: ReactNode }) 
           />
 
           <div ref={deckRef} className={s.deck}>
-            {reduced ? null : (
+            {still === false ? (
               <button
                 type="button"
                 className={s.btn}
@@ -419,18 +425,27 @@ export function Liftoff({ prompt, foot }: { prompt: string; foot?: ReactNode }) 
               >
                 <Sign kind={mode === "pause" ? "play" : "pause"} />
               </button>
-            )}
-            {part === LAST ? (
-              <button type="button" className={`${s.btn} ${s.wide}`} onClick={() => go(0)}>
-                <Sign kind="replay" />
-                Rewind
-              </button>
-            ) : (
-              <button type="button" className={`${s.btn} ${s.wide}`} onClick={() => go(LAST)}>
-                Next
-                <Arrow to="right" />
-              </button>
-            )}
+            ) : null}
+            <Link href={WAYS.spec.href} className={`${s.btn} ${s.wide} ${s.lead}`}>
+              {START.spec}
+            </Link>
+            <CopyPrompt
+              text={prompt}
+              className={`${s.btn} ${s.wide} ${s.copy}`}
+              label={COPY}
+              keepSize
+              copied={
+                <>
+                  <Icon name="check" size={16} />
+                  Copied
+                </>
+              }
+              failed="Couldn't copy"
+            >
+              <Icon name="copy" size={16} />
+              <span className={s.long}>{START.prompt}</span>
+              <span className={s.short}>{START.promptShort}</span>
+            </CopyPrompt>
             <Onward to="lo-every" />
           </div>
 
@@ -455,7 +470,7 @@ export function Liftoff({ prompt, foot }: { prompt: string; foot?: ReactNode }) 
   );
 }
 
-function Sign({ kind }: { kind: "play" | "pause" | "replay" }) {
+function Sign({ kind }: { kind: "play" | "pause" }) {
   if (kind === "pause") {
     return (
       <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
@@ -463,21 +478,9 @@ function Sign({ kind }: { kind: "play" | "pause" | "replay" }) {
       </svg>
     );
   }
-  if (kind === "play") {
-    return (
-      <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
-        <path d="M4.5 2.8v10.4L13 8Z" fill="currentColor" />
-      </svg>
-    );
-  }
   return (
     <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
-      <path
-        d="M3 8a5 5 0 1 0 1.6-3.7M3 2.5v2.8h2.8"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.4"
-      />
+      <path d="M4.5 2.8v10.4L13 8Z" fill="currentColor" />
     </svg>
   );
 }
