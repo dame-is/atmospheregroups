@@ -16,7 +16,7 @@ import { Box } from "./Box";
 import { Bring } from "./Bring";
 import { Built, SHOWN } from "./Built";
 import { Clouds, type Ground, setNight } from "./clouds";
-import { EVERY, START, WAYS } from "./copy";
+import { EVERY, OWNED_BODY, START, WAYS } from "./copy";
 import { Itself } from "./Itself";
 import s from "./liftoff.module.css";
 import { Onward } from "./Onward";
@@ -403,7 +403,7 @@ export function Liftoff({ prompt, foot }: { prompt: string; foot?: ReactNode }) 
               </div>
               <div className={`${s.say} ${s.after}`} aria-hidden={live && part === 0}>
                 <h2 className={s.title}>{CHAPTERS[1].title}</h2>
-                <p className={s.sub}>{CHAPTERS[1].body}</p>
+                <p className={s.sub}>{OWNED_BODY}</p>
               </div>
             </div>
           </div>

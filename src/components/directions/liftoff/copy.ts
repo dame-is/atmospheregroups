@@ -90,14 +90,11 @@ export const POPUPS = NOTICES.filter((n): n is Popup => n.kind === "popup");
 // might show it that way. The groups are Orbit's, the ones whose clouds rise
 // out of the box in the opening (`group` is their place in its GROUPS), so
 // they're made up, and so are the apps. `looks` is how each is drawn, read
-// out for anyone who can't see it. The note follows the docs as they stand:
-// a group's data is in spaces under its own account (core concepts), but
-// what members write there is stored on their own servers (what travels),
-// so it says "its own spaces", not "its own account".
+// out for anyone who can't see it. The note is Dame's words (2026-11-25).
 export const ITSELF = {
   flat: "In FriendCorp's app, every group looks the same.",
   loud: "Out here, each one can look like itself.",
-  note: "A group's members, roles, events and photos live in its own spaces on the open network, not inside one company's app. So a group can build on its own data: a site of its own, or an app made for the way it meets.",
+  note: "Because the group owns its data and social graph, it can go where it wants or build what it wants: a site of its own, or a custom app made for the way it meets.",
   groups: [
     {
       key: "book",
@@ -145,8 +142,7 @@ export const SURF_KINDS = [
   "Study groups",
   "Choirs",
 ];
-export const SURF_KINDS_NOTE =
-  "From a few friends to a whole neighborhood, any group can take its members into every app that supports the standard.";
+export const SURF_KINDS_NOTE = `From a few friends to a whole neighborhood, ${site.name} will let you and your community stay connected and social across every platform… even your own.`;
 
 // Moving day, lent to the organizers' page. The group lifts off one host's plot and lands
 // on another's. The statement is set a line at a time, without its full
@@ -247,8 +243,11 @@ if (!organizers?.apps) throw new Error('No "organizers" with apps in src/content
 // Here its lede is a single line of the landing page's own, Dame's words
 // from 2026-11-25, in place of the organizers' page's longer one, which that
 // page keeps.
+// The landing page has its own lede and its own line under "The group"
+// (Dame's words, 2026-11-25); the organizers' page keeps the ones in
+// audiences.ts.
 export const EVERY = {
-  apps: { ...organizers.apps, lede: "No more starting over." },
+  apps: { ...organizers.apps, lede: "No more starting over.", stays: "Works across experiences." },
   group: organizers.group,
   cloud: organizers.cloud,
 };
@@ -260,8 +259,13 @@ export const EVERY = {
 // a few drafts.
 export const LASTING_WORDS = {
   title: "Sociable, durable, and portable.",
-  note: `Built on the AT Protocol, ${site.name} are part of an open network built by many people, so no single company owns your group or decides where it can go.`,
+  note: `${site.name} are part of an open network built by many people, so no single company owns your group or decides where it can go.`,
 } as const;
+
+// The opening's second view, under Orbit's "Owned by their people, not by
+// their apps." (CHAPTERS[1] in ../orbit/data.ts). The landing page has its own
+// sentence under it (Dame's words, 2026-11-25); Orbit keeps its own.
+export const OWNED_BODY = `With ${site.name}, a community gets its own account on the AT Protocol, so it works in any app that supports the standard.`;
 
 // Then, just before Get started, the opening of the app makers' page: its
 // title and lede, and the picture beside them (Squad.tsx).
