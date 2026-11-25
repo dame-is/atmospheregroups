@@ -1,11 +1,10 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { type ReactNode, useCallback, useEffect, useRef, useState } from "react";
 import { EveryApp } from "@/components/audience/EveryApp";
 import { useReducedMotion } from "@/components/motion/useReducedMotion";
 import { site } from "@/lib/site";
 import bo from "../breakout/breakout.module.css";
-import { Ending } from "../breakout/Ending";
 import { Grid, Head } from "../breakout/Frame";
 import { flex } from "../breakout/fonts";
 import { CHAPTERS } from "../orbit/data";
@@ -55,7 +54,9 @@ import { hasSeen, markSeen } from "./seen";
 //
 // Pause, Next and a way down the page sit in the bottom corner. Each part
 // after the opening has its own way down to the one after it (Onward.tsx),
-// and the end has a way back up to the top. Pause stops
+// the last of them down to the site's foot, which page.tsx hands in as
+// `foot` (src/components/site/Foot.tsx), with its way back up to the top.
+// Until 2026-11-25 the page ended on Breakout's ending instead. Pause stops
 // the whole picture where it is: the box, the clouds and the type. Next
 // bursts the box straight away. Once it has burst, Next gives way to Rewind,
 // which shuts the group back in and plays the opening from the start. With
@@ -96,7 +97,7 @@ const FIGURES = [
 // button can't say one thing while the picture does another.
 type Mode = "play" | "pause";
 
-export function Liftoff({ prompt }: { prompt: string }) {
+export function Liftoff({ prompt, foot }: { prompt: string; foot?: ReactNode }) {
   const stageRef = useRef<HTMLElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const openRef = useRef<HTMLDivElement>(null);
@@ -371,86 +372,87 @@ export function Liftoff({ prompt }: { prompt: string }) {
   }, [still]);
 
   return (
-    <main className={`${flex.variable} ${bo.root} ${s.root}`}>
+    <div className={`${flex.variable} ${bo.root} ${s.root} ${s.home}`}>
       <Grid />
       <Head href="/" toggle start prompt={prompt} />
-
-      <section
-        ref={stageRef}
-        id="bo-top"
-        className={s.stage}
-        data-part={part}
-        data-live={live || undefined}
-      >
-        {/* The box, and what it opens onto. */}
-        <div ref={openRef} className={s.open}>
-          <h1 className={bo.srOnly}>
-            {site.name}: groups out of someone else's app and onto atproto, the open network.
-          </h1>
-          <div ref={crateRef} className={s.crate}>
-            <Box />
-          </div>
-          <div className={s.says}>
-            <div className={`${s.say} ${s.before}`} aria-hidden={live && part !== 0}>
-              <h2 className={s.title}>{CHAPTERS[0].title}</h2>
-              <p className={s.sub}>{CHAPTERS[0].body}</p>
+      <main>
+        <section
+          ref={stageRef}
+          id="bo-top"
+          className={s.stage}
+          data-part={part}
+          data-live={live || undefined}
+        >
+          {/* The box, and what it opens onto. */}
+          <div ref={openRef} className={s.open}>
+            <h1 className={bo.srOnly}>
+              {site.name}: groups out of someone else's app and onto atproto, the open network.
+            </h1>
+            <div ref={crateRef} className={s.crate}>
+              <Box />
             </div>
-            <div className={`${s.say} ${s.after}`} aria-hidden={live && part === 0}>
-              <h2 className={s.title}>{CHAPTERS[1].title}</h2>
-              <p className={s.sub}>{CHAPTERS[1].body}</p>
+            <div className={s.says}>
+              <div className={`${s.say} ${s.before}`} aria-hidden={live && part !== 0}>
+                <h2 className={s.title}>{CHAPTERS[0].title}</h2>
+                <p className={s.sub}>{CHAPTERS[0].body}</p>
+              </div>
+              <div className={`${s.say} ${s.after}`} aria-hidden={live && part === 0}>
+                <h2 className={s.title}>{CHAPTERS[1].title}</h2>
+                <p className={s.sub}>{CHAPTERS[1].body}</p>
+              </div>
             </div>
           </div>
-        </div>
 
-        <canvas
-          ref={canvasRef}
-          className={s.clouds}
-          role="img"
-          aria-label={`The groups in the picture. ${FIGURES[part]}`}
-        />
+          <canvas
+            ref={canvasRef}
+            className={s.clouds}
+            role="img"
+            aria-label={`The groups in the picture. ${FIGURES[part]}`}
+          />
 
-        <div ref={deckRef} className={s.deck}>
-          {reduced ? null : (
-            <button
-              type="button"
-              className={s.btn}
-              onClick={toggle}
-              aria-label={mode === "pause" ? "Play" : "Pause"}
-            >
-              <Sign kind={mode === "pause" ? "play" : "pause"} />
-            </button>
-          )}
-          {part === LAST ? (
-            <button type="button" className={`${s.btn} ${s.wide}`} onClick={() => go(0)}>
-              <Sign kind="replay" />
-              Rewind
-            </button>
-          ) : (
-            <button type="button" className={`${s.btn} ${s.wide}`} onClick={() => go(LAST)}>
-              Next
-              <Arrow to="right" />
-            </button>
-          )}
-          <Onward to="lo-every" />
-        </div>
+          <div ref={deckRef} className={s.deck}>
+            {reduced ? null : (
+              <button
+                type="button"
+                className={s.btn}
+                onClick={toggle}
+                aria-label={mode === "pause" ? "Play" : "Pause"}
+              >
+                <Sign kind={mode === "pause" ? "play" : "pause"} />
+              </button>
+            )}
+            {part === LAST ? (
+              <button type="button" className={`${s.btn} ${s.wide}`} onClick={() => go(0)}>
+                <Sign kind="replay" />
+                Rewind
+              </button>
+            ) : (
+              <button type="button" className={`${s.btn} ${s.wide}`} onClick={() => go(LAST)}>
+                Next
+                <Arrow to="right" />
+              </button>
+            )}
+            <Onward to="lo-every" />
+          </div>
 
-        {/* Says each part aloud once it's still, or in the reader's hands. */}
-        <p className={bo.srOnly} aria-live="polite">
-          {playing ? "" : SAYS[part]}
-        </p>
-      </section>
+          {/* Says each part aloud once it's still, or in the reader's hands. */}
+          <p className={bo.srOnly} aria-live="polite">
+            {playing ? "" : SAYS[part]}
+          </p>
+        </section>
 
-      <EveryApp id="lo-every" part {...EVERY}>
-        <Onward to="lo-last" className={s.corner} />
-      </EveryApp>
-      <Lasting next="lo-itself" />
-      <Itself next="lo-surf" />
-      <Surf next="lo-bring" />
-      <Bring next="lo-ways" />
-      <Ways prompt={prompt} next={SHOWN.length ? "lo-built" : "bo-end"} />
-      <Built next="bo-end" />
-      <Ending plays projects prompt={prompt} top={<Onward to="top" className={s.corner} />} />
-    </main>
+        <EveryApp id="lo-every" part {...EVERY}>
+          <Onward to="lo-last" className={s.corner} />
+        </EveryApp>
+        <Lasting next="lo-itself" />
+        <Itself next="lo-surf" />
+        <Surf next="lo-bring" />
+        <Bring next="lo-ways" />
+        <Ways prompt={prompt} next={SHOWN.length ? "lo-built" : "foot"} />
+        <Built next="foot" />
+      </main>
+      {foot}
+    </div>
   );
 }
 

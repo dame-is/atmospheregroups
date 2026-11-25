@@ -41,8 +41,8 @@ export default function NotFound() {
           <Breath>Nothing here.</Breath>
         </h1>
         <p className={s.text}>
-          There's no page at this address. The docs are off the site for now, so an old link to
-          them ends up here.
+          There's no page at this address. The docs are off the site for now, so an old link to them
+          ends up here.
         </p>
         <p className={s.links}>
           <Link href="/" className="btn">

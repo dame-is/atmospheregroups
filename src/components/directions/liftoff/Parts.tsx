@@ -31,6 +31,7 @@ import {
 import s from "./liftoff.module.css";
 import { Onward } from "./Onward";
 import { outBack } from "./pressure";
+import { STEPS, startShare } from "./start";
 
 // Liftoff's parts after the opening (Liftoff.tsx), one statement to a screen
 // in the page's ordinary flow, scrolled to like any page's sections. Since
@@ -57,8 +58,8 @@ import { outBack } from "./pressure";
 // in one app after another, for community organizers (EveryApp.tsx), and the
 // part for app makers (Bring.tsx).
 //
-// Each of the first three plays once, when most of it has scrolled into
-// view: its type comes in, and the book club comes down into its place on
+// Each of the first three plays once, when a third of the screen has
+// scrolled to it (start.ts): its type comes in, and the book club comes down into its place on
 // its own canvas (clouds.ts) and acts the statement out. It keeps moving for
 // as long as the part was on screen when the landing page played as a set of
 // stories, then slows to a stop and stays still. Its clock only runs while
@@ -348,20 +349,17 @@ function usePart(spec: Spec, hooks?: Hooks) {
       paint(0);
     };
 
-    // It plays once most of it is on screen, or most of the screen if it's
-    // taller than that.
+    // It plays once a third of the screen is taken up by it (start.ts).
     // The browser can hand over more than one change at a time, oldest first,
     // so it goes by the last one.
-    const steps = Array.from({ length: 21 }, (_, i) => i / 20);
     const io = new IntersectionObserver(
       (entries) => {
         const entry = entries[entries.length - 1];
         inView = entry.isIntersecting;
-        const share = Math.min(0.6, (0.6 * window.innerHeight) / Math.max(1, root.offsetHeight));
-        if (elapsed === null && entry.intersectionRatio >= share - 0.01) elapsed = 0;
+        if (elapsed === null && entry.intersectionRatio >= startShare(root)) elapsed = 0;
         if (running() && !raf) raf = requestAnimationFrame(frame);
       },
-      { threshold: steps },
+      { threshold: STEPS },
     );
     io.observe(root);
 
@@ -878,6 +876,9 @@ export function Move({ next }: { next: string }) {
 // field's goes to the spec. The way down to `next` is in the corner.
 export function Ways({ prompt, next }: { prompt: string; next: string }) {
   const { agent, spec } = WAYS;
+  // What the agent's way says before, once copied and if it can't copy, so
+  // its card keeps one size whichever it says.
+  const lines = [agent.line, agent.copied.line, agent.failed.line];
   return (
     <section id="lo-ways" className={s.part} aria-labelledby="lo-ways-h">
       <div className={`${s.slide} ${s.ways}`}>
@@ -891,10 +892,10 @@ export function Ways({ prompt, next }: { prompt: string; next: string }) {
               text={prompt}
               className={s.door}
               label={`${agent.name}. ${agent.line}`}
-              copied={<Door name={agent.name} {...agent.copied} icon="check" />}
-              failed={<Door name={agent.name} {...agent.failed} icon="copy" />}
+              copied={<Door name={agent.name} {...agent.copied} icon="check" room={lines} />}
+              failed={<Door name={agent.name} {...agent.failed} icon="copy" room={lines} />}
             >
-              <Door name={agent.name} line={agent.line} go={agent.go} icon="copy" />
+              <Door name={agent.name} line={agent.line} go={agent.go} icon="copy" room={lines} />
             </CopyPrompt>
           </li>
           <li className={s.field}>
@@ -911,23 +912,37 @@ export function Ways({ prompt, next }: { prompt: string; next: string }) {
 
 // What's in a way: its name, its line, and what it does, with a sign beside
 // that: an arrow for the one that goes somewhere, and the copy icon, or a
-// check once it has copied, for the quick start.
+// check once it has copied, for the quick start. With `room`, every line the
+// way can say is laid in the same place and only `line` is seen, so the card
+// is as tall as the longest and doesn't change size when its line does.
 function Door({
   name,
   line,
   go,
   icon,
+  room,
 }: {
   name: string;
   line: string;
   go: string;
   icon?: "copy" | "check";
+  room?: readonly string[];
 }) {
   const sign = icon ? <Icon name={icon} size={15} /> : "→";
   return (
     <>
       <span className={s.doorName}>{name}</span>
-      <span className={s.doorLine}>{line}</span>
+      {room ? (
+        <span className={`${s.doorLine} ${s.doorLines}`}>
+          {room.map((said) => (
+            <span key={said} data-shown={said === line ? "" : undefined}>
+              {said}
+            </span>
+          ))}
+        </span>
+      ) : (
+        <span className={s.doorLine}>{line}</span>
+      )}
       <span className={s.go} aria-hidden="true">
         {go} <span className={icon ? `${s.arrow} ${s.still}` : s.arrow}>{sign}</span>
       </span>

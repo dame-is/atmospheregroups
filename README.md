@@ -101,8 +101,8 @@ organizers' "Same group, every app." and the app makers' opening. Behind it:
 - **The agent quick start**: a short Markdown prompt that one tap copies, for someone to
   paste into whatever AI app they use. It says what the standard is, points the agent at
   the pages it needs and tells it what to ask first. The one the site copies is for adding
-  groups to an app. The landing page has it as one of its two doors, beside Read the proposal,
-  and again in its ending, and the running head has it in the menu on a phone, on every
+  groups to an app. The landing page has it as one of its two doors, beside Read the spec,
+  and the running head has it in the menu on a phone, on every
   page. The quick start page (`/docs/quick-start/`) shows it in full and says what the agent
   reads. The organizers' page has a prompt of its own beside its Getting started. The
   prompts are in `src/content/prompts.ts`; what's still open is in
@@ -115,8 +115,8 @@ organizers' "Same group, every app." and the app makers' opening. Behind it:
   has the agent quick start instead.
 - **The projects directory** (`/projects/`). The projects listed are placeholders until the
   team picks them. The same list shows in three other places: a few of them on the landing
-  page under the doors, each a picture standing on the horizon, with a third way on in the
-  ending's links; a line of their names in the foot; and on each lexicon's page, the
+  page under the doors, each a picture standing on the horizon; a line of their names in
+  the foot, with a link to all of them; and on each lexicon's page, the
   projects that use that schema and what each does with it, with a card down the right.
   Until the team adds screenshots, each project's picture is drawn
   (`src/components/projects/Screen.tsx`). What Grain and the reference host do with each
@@ -339,7 +339,8 @@ are two smaller links, the prompt to read before copying it and the guide for an
 that's already running.
 
 Under the doors come the projects, on ink so they stand apart from the paper on either side,
-and Breakout's ending. The section that showed the same group in one app after another used
+and then the site's foot, the same as on every other page (Breakout's ending until
+2026-11-25). The section that showed the same group in one app after another used
 to sit between them. It moved to the organizers' page, was drawn again there as a phone, and
 is back on the landing page before the part for app makers (see above).
 
@@ -350,7 +351,7 @@ and smaller in its own time, so a cloud has some depth to it.
 Most of Liftoff's wording is borrowed. Its first two parts say what Orbit's first two chapters
 say, and its statements are Breakout's, so a line changed in `breakout/copy.ts` or
 `orbit/data.ts` changes here too. The line under the second part names atproto, so the page
-says what the network is where the group is first set free and not only in the ending. The
+says what the network is where the group is first set free and not only at the end. The
 names on the box are Breakout's as well (`BOX` in
 `breakout/copy.ts`). What Liftoff adds is what FriendCorp does to the box (the
 lines of small print and the notices), the fourth part's statement, hosts and note, and the

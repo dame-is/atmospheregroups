@@ -4,7 +4,6 @@ import { usePathname } from "next/navigation";
 import { ContentsNav, type NavSection } from "@/components/docs/ContentsNav";
 import { PUBLISHED_HREF as PUBLISHED } from "@/lib/nav";
 
-
 // The spec's contents down the left of its pages: its text, then its
 // lexicons by kind, then the published ones (ProposalFrame.tsx makes the
 // list). Folded into a bar over the page on a narrow screen, as the docs'

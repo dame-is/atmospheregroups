@@ -9,7 +9,7 @@
    colors, a little deeper, and what's written on them stays paper white.
    clouds.ts draws in the same colors. A part lent to another page brings the
    same tokens on a div of its own (.lent, MovingDay.tsx). */
-main.root,
+div.root.home,
 div.root.lent {
   /* Where the controls sit, up from the bottom, and where the parts after
      the opening leave room under their words: as far as the margin at the
@@ -1100,6 +1100,20 @@ button.door {
     "wdth" 100,
     "wght" 440;
   text-wrap: pretty;
+}
+
+/* The agent's way: its lines one on top of the other, only the one for now
+   seen, so the card is as tall as the longest whichever it says. */
+.doorLines {
+  display: grid;
+}
+
+.doorLines > span {
+  grid-area: 1 / 1;
+}
+
+.doorLines > span:not([data-shown]) {
+  visibility: hidden;
 }
 
 .go {

@@ -1,9 +1,9 @@
 import Link from "next/link";
 import type { CSSProperties } from "react";
 import { Cloud } from "@/components/cloud/Cloud";
+import { MovingDay } from "@/components/directions/liftoff/MovingDay";
 import { Icon } from "@/components/Icon";
 import { Breath } from "@/components/motion/Breath";
-import { MovingDay } from "@/components/directions/liftoff/MovingDay";
 import { CopyPrompt } from "@/components/prompt/CopyPrompt";
 import { COPY, NAME } from "@/components/prompt/words";
 import { type Audience, audienceHref, WAYS_IN } from "@/content/audiences";

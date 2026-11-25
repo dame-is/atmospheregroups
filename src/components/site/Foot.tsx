@@ -69,10 +69,11 @@ const GROUPS = [
 // the sky, as the landing page does: the groups drift over the name, which
 // stands on the horizon the way Groups does there, and the field under it
 // holds the address, a press sheet's color bar of the site's colors and the
-// way back up.
+// way back up. The landing page ends on it too (Liftoff.tsx), and its last
+// way down comes here, by the id.
 export function Foot() {
   return (
-    <footer className={s.foot}>
+    <footer id="foot" className={s.foot}>
       <div className={s.top}>
         <div className={s.about}>
           <p className={s.brand}>

@@ -20,8 +20,8 @@ There are two, in `src/content/prompts.ts`:
 - **Building with Atmosphere Groups** (`start`), which points the agent at the spec, its
   lexicons, the published ones and `llms-full.txt`, and asks what someone is making and what
   a group should do in it. It's the one the site copies: the landing page's Get started has
-  it as Build with your agent, beside Read the spec, and again in the ending, and the
-  running head's menu has it on a phone, on every page, under the same name. On a wide
+  it as Build with your agent, beside Read the spec, the foot's Build with your agent
+  scrolls there, and the running head's menu has it on a phone, on every page, under the same name. On a wide
   screen the head leaves it out. The app makers' page copies it too. It's also a plain file
   at `/prompt.txt`, which the landing page names when a browser won't let it copy.
 - **Running a group** (`organizers`), copied from the organizers' page.
