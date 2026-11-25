@@ -157,7 +157,9 @@ function Facts({ lexicon }: { lexicon: Lexicon }) {
           <dt>Part of</dt>
           <dd>
             {isExtension(lexicon) ? (
-              <Link href={`${PUBLISHED_HREF}#host-extensions`}>The reference host's extensions</Link>
+              <Link href={`${PUBLISHED_HREF}#host-extensions`}>
+                The reference host's extensions
+              </Link>
             ) : (
               "The standard"
             )}

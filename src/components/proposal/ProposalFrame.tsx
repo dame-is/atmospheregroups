@@ -17,7 +17,6 @@ import {
 import { site } from "@/lib/site";
 import { ProposalNav } from "./ProposalNav";
 
-
 /**
  * The spec's pages in reading order: its text, the list of its lexicons, then
  * each one by kind, and last the published schemas, which are read with it
