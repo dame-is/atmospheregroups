@@ -869,9 +869,9 @@ export function Move({ next }: { next: string }) {
 }
 
 // The last part: get started (WAYS in copy.ts). Reading the spec comes
-// first, as the one card, the field's. Under it, a small button that copies
-// the agent quick start, `prompt` (src/content/prompts.ts), for someone to
-// paste into their AI app (QuickStart.tsx). Until 2026-11-25 building with
+// first, as the one card, the field's. Under it, the button that copies the
+// agent quick start, `prompt` (src/content/prompts.ts), for someone to paste
+// into their AI app, drawn as it is in the phone menu (QuickStart.tsx). Until 2026-11-25 building with
 // your agent was a card of its own, the sky's, beside the spec's; Dame made
 // the spec the lead. The way down to `next` is in the corner.
 export function Ways({ prompt, next }: { prompt: string; next: string }) {

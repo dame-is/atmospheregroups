@@ -29,7 +29,7 @@ It has three parts:
 
 A first pass at the whole site in Liftoff's look. Liftoff, the landing page direction that was
 picked (see below), is the home page at `/`. Its last part, Get started, leads with Read the
-spec, with a small button under it that copies the agent quick start. Just before it, two
+spec, with the agent quick start under it, drawn as it is in the phone menu. Just before it, two
 parts bring in pieces of the pages for the two ways in, since those pages are kept back: the
 organizers' "Same group, every app." and the app makers' opening. Behind it:
 
@@ -101,8 +101,8 @@ organizers' "Same group, every app." and the app makers' opening. Behind it:
 - **The agent quick start**: a short Markdown prompt that one tap copies, for someone to
   paste into whatever AI app they use. It says what the standard is, points the agent at
   the pages it needs and tells it what to ask first. The one the site copies is for adding
-  groups to an app. The landing page has it as a small button under Read the spec in Get
-  started, the spec's page has the same button under the facts about its copy
+  groups to an app. The landing page has it under Read the spec in Get started, and the
+  spec's page has it under the facts about its copy
   (`QuickStart.tsx` in `src/components/prompt/`), and the running head has it in the menu on
   a phone, on every page. The quick start page (`/docs/quick-start/`) shows it in full and says what the agent
   reads. The organizers' page has a prompt of its own beside its Getting started. The
@@ -331,9 +331,9 @@ and the picture plays, once. The title and lede are borrowed from the makers' pa
 `src/content/audiences.ts` (`BRING` in `liftoff/copy.ts`), so a change there shows here too.
 The last part is Get started, on paper (`Ways` in `Parts.tsx`, words in `WAYS` in
 `liftoff/copy.ts`). Read the spec leads, a card on the field in half the width, which goes to
-the spec. Under it is a small outlined button, Build with your agent, that copies the agent
-quick start and fills with signal mustard for as long as it says Copied, keeping its size so
-nothing moves. Until 2026-11-25 the quick start was a card of its own on the sky, beside the
+the spec. Under it, as wide, is the agent quick start as it is in the phone menu: Build with
+your agent over "A prompt to paste into any AI app", on signal mustard, turning to ink once
+it has copied. Until 2026-11-25 the quick start was a card of its own on the sky, beside the
 spec's; before 2026-11-24 the two were doors the height of the screen in giant type.
 
 Under Get started come the projects, on the deeper paper so they stand apart from the paper
