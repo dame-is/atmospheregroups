@@ -14,7 +14,7 @@
 // own, trail behind when the cloud moves, and lean toward a mouse over the
 // picture, the front one most, so a cloud has some depth to it.
 //
-// Held still under "No more starting over.", the book club hovers in place,
+// Held still under "Sociable, durable, and portable.", the book club hovers in place,
 // and each of the four things its account holds can be picked out: a sheet,
 // the dot or the line round it. The page asks which one is under a point
 // (hit) and says which one to pick out (focus). The names of the four are the
@@ -40,7 +40,7 @@ export interface Places {
   box?: Rect;
   /** The open sky over the word, once the groups are out. */
   sky?: Rect;
-  /** Where the book club sits under "No more starting over." */
+  /** Where the book club sits under "Sociable, durable, and portable." */
   hold?: Rect;
   /** The room over the band of kinds of groups, which the book club rides along. */
   ride?: Rect;

@@ -229,26 +229,32 @@ then set free (`Liftoff.tsx`). It plays once and stays on the sky. Below it the 
 like any other, with nothing taking over the scroll: the four parts after the opening are
 sections in the page's ordinary flow, a screen each (`Parts.tsx`). Each of the first three
 plays once when most of it has scrolled into view, keeps moving for as long as the part was
-on screen when the whole page played as a set of stories, then slows to a stop (except "No
-more starting over.", whose cloud keeps hovering in place while it's on screen, and "Surf the
+on screen when the whole page played as a set of stories, then slows to a stop (except
+"Sociable, durable, and portable.", whose cloud keeps hovering in place while it's on screen, and "Surf the
 web, together.", where the cloud keeps bobbing and the dots keep running along its lines). Its clock
 only runs while it's on screen, so it waits for anyone who scrolls away part way through, and
-a part that's already on screen or above it when the page loads is shown played. Pause, Next
-and a way down the page sit in the opening's bottom corner, as far up from the bottom as the
-margin is in from the sides. Pause stops everything in the picture where it is, until Play.
-Next bursts the box straight away; once it has burst, Next gives way to Rewind, which
-shuts the group back in and plays the opening from the start.
+a part that's already on screen or above it when the page loads is shown played. The
+opening's bottom corner, as far up from the bottom as the margin is in from the sides, holds
+Pause, two ways in and a way down the page. The ways in are Read the spec and a small button
+that copies the agent quick start (`START` in `liftoff/copy.ts`), so someone who doesn't need
+the pitch can start without scrolling to Get started. On phones up to 400px wide the copy
+button says just Prompt beside its icon, so the row fits. Pause is a small square with no
+words. It stops everything in the picture where it is, until Play. It stays because the
+clouds keep moving for as long as the page is open, and motion that starts on its own and
+runs past five seconds needs a way to stop it (WCAG 2.2.2). Until 2026-11-25 the row also had
+Next, which burst the box straight away, and after the burst Rewind, which shut the group back
+in and played the opening again. Dame swapped them for the ways in.
 
 The first time a browser comes to the page it opens on the box. Once it has seen the box burst
 it's remembered in localStorage (`liftoff/seen.ts`), and every visit after that opens on the
 sky and the field, with the box already gone and the clouds rising out of where it was. The
 root layout's inline script reads it before the first paint, so the shut box never shows
-for a moment first. Rewind still plays the whole opening. This is switched off for now, while
+for a moment first. This is switched off for now, while
 the site is being worked on, so every visit opens on the box: `REMEMBER` in `liftoff/seen.ts`
 turns it back on. A reader who has asked for less motion (see Motion, under How it's put
 together) always gets the opening that way, with nothing moving: the group already out on
-the sky, under "Owned by their people, not by their apps." Rewind shows the box as a still
-picture, and Next comes back.
+the sky, under "Owned by their people, not by their apps.", and no Pause, since nothing
+moves.
 
 For a while there was a switch in the head to try the opening scrolled through instead,
 Autoplay or Scroll. Autoplay was kept, and the switch is gone.
@@ -275,13 +281,12 @@ with the small print and the notices. The sky and the field open out from the ho
 same moment, which is where the page goes from black and white to color, and the word runs out
 to its full width. Then the clouds rise out of where the box was, one after another, in their
 groups' own colors, and float in the sky, each with its name under it (seven of them on a wide
-screen, five on a phone). All of it is worked out from one clock, so Rewind runs the
-burst backward and shuts the group in again, Next runs through what's left of the squeeze
-first, and a return visit starts the clock just after the burst.
+screen, five on a phone). All of it is worked out from one clock, so Pause holds all of it
+at once, and a return visit starts the clock just after the burst.
 
 In the parts after that Overdue Book Club carries on alone, coming down into its place as each
 one comes into view: held still
-under "No more starting over.", on the field so it doesn't run on from the paper of the part
+under "Sociable, durable, and portable.", on the field so it doesn't run on from the paper of the part
 before it, with a note on each thing its account holds pointing at the
 sheet that stands for it, and a dashed line round the cloud for its rules. There it hovers
 slowly in place while the names of the notes stay put, and the dashed line creeps round it.
@@ -321,7 +326,10 @@ and the apps, as a list,
 at the left, and the phone at the right between its labels, as tall as the screen has room
 for. On a narrower screen the words go over the phone and the part grows to hold them, and the
 phone is as tall as the screen has room for on its own, so it's whole once it's scrolled to.
-Its words, group and apps are the organizers' page's (`EVERY` in `liftoff/copy.ts`). Then the
+Its title, group and apps are the organizers' page's (`EVERY` in `liftoff/copy.ts`), and
+under the title it says just "No more starting over." in place of that page's lede. That line
+headed the part after it until 2026-11-25, when Dame gave that part "Sociable, durable, and
+portable." and its own note (`LASTING_WORDS` in `liftoff/copy.ts`). Then the
 part for app makers (`Bring.tsx`), the opening of their page: "Let your users bring
 their squad with them." and its lede at the left, and at the right the same picture of Nia
 signing in and her groups coming into an app (`Squad.tsx`). It's on ink, where its page has

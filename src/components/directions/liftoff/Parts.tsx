@@ -21,6 +21,7 @@ import { Clouds, type Ground, type Places, type Rect, setNight, TRAVEL } from ".
 import {
   HOLDS,
   type HoldExample,
+  LASTING_WORDS,
   MOVE,
   MOVE_LINE,
   SURF_KINDS,
@@ -153,7 +154,7 @@ interface Spec {
   write: (slide: HTMLElement, put: Put, p: number, fill: number) => void;
 }
 
-// No more starting over: a wave of weight through the type, then the notes.
+// Sociable, durable, and portable: a wave of weight through the type, then the notes.
 const LASTING: Spec = {
   scene: 2,
   ground: "field",
@@ -598,29 +599,29 @@ export function Lasting({ next }: { next: string }) {
       figure={FIGURES.lasting}
       hooks={hooks}
     >
-      <h2 id="lo-last-h" className={s.lastingType} aria-label={ONCE.line}>
+      <h2 id="lo-last-h" className={s.lastingType} aria-label={LASTING_WORDS.title}>
         <span className={s.line} aria-hidden="true">
           <span className={s.wd}>
-            <Letters text="No" className={s.wl} />
+            <Letters text="Sociable," className={s.wl} />
           </span>{" "}
           <span className={s.wd}>
-            <Letters text="more" className={s.wl} from={3} />
+            <Letters text="durable," className={s.wl} from={10} />
           </span>
         </span>
-        <span className={`${s.line} ${s.second}`} aria-hidden="true">
+        <span className={s.line} aria-hidden="true">
           <span className={s.wd}>
-            <Letters text="starting" className={s.wl} from={8} />
+            <Letters text="and" className={s.wl} from={19} />
           </span>{" "}
           <span className={s.wd}>
-            <Letters text="over" className={s.wl} from={17} />
-            <span className={`${s.wl} ${s.stop}`} style={{ "--i": 21 } as CSSProperties}>
+            <Letters text="portable" className={s.wl} from={23} />
+            <span className={`${s.wl} ${s.stop}`} style={{ "--i": 31 } as CSSProperties}>
               .
             </span>
           </span>
         </span>
       </h2>
       <div className={s.under}>
-        <p className={s.note}>{ONCE.note}</p>
+        <p className={s.note}>{LASTING_WORDS.note}</p>
         <div className={s.hold} data-room="hold" aria-hidden="true" />
         {name && hold ? (
           <div
