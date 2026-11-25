@@ -164,8 +164,8 @@ div.root.lent {
   padding: 0 14px 0 12px;
 }
 
-/* The row doesn't squeeze its buttons: on the narrowest phones the copy
-   button says just Prompt beside its icon instead. */
+/* The row doesn't squeeze its buttons: on phones narrower than 360px the
+   copy button says just Prompt beside its icon instead. */
 .deck > * {
   flex-shrink: 0;
 }
@@ -174,7 +174,7 @@ div.root.lent {
   display: none;
 }
 
-@media (max-width: 400px) {
+@media (max-width: 359px) {
   .deck {
     gap: 6px;
   }
