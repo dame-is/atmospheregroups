@@ -338,9 +338,9 @@ fifths, and each opens out to fill its field when you point at it, both at the s
 are two smaller links, the prompt to read before copying it and the guide for an app
 that's already running.
 
-Under the doors come the projects, on ink so they stand apart from the paper on either side,
-and then the site's foot, the same as on every other page (Breakout's ending until
-2026-11-25). The section that showed the same group in one app after another used
+Under the doors come the projects, on the deeper paper so they stand apart from the paper
+above and the foot's ink below, and then the site's foot, the same as on every other page
+(Breakout's ending until 2026-11-25). The section that showed the same group in one app after another used
 to sit between them. It moved to the organizers' page, was drawn again there as a phone, and
 is back on the landing page before the part for app makers (see above).
 

@@ -1,18 +1,18 @@
 /* The projects under the doors: a title like the doors' own, and three
-   pictures across the grid, four columns each. On ink, as the doors' title
-   is, so it doesn't run on from the paper under the doors. The site's foot
-   comes after it, on ink as well (since 2026-11-25; before that it was the
-   ending, on paper). By night the ink is paper and the type the night
-   sky, as everywhere. */
+   pictures across the grid, four columns each. On the deeper paper
+   (--paper-2), so it stands apart from the paper under the doors and from
+   the site's foot after it, which is on ink. It was on ink itself until
+   2026-11-25, when the foot came to the landing page and the two ran
+   together. By night the deeper paper is a lighter night sky. */
 
 .built {
-  --soft: color-mix(in oklab, var(--paper) 72%, transparent);
+  --soft: color-mix(in oklab, var(--ink) 66%, transparent);
   display: grid;
   grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
   row-gap: 28px;
-  padding: clamp(72px, 12svh, 128px) var(--m) clamp(28px, 5svh, 48px);
-  background: var(--ink);
-  color: var(--paper);
+  padding: clamp(72px, 12svh, 128px) var(--m);
+  background: var(--paper-2);
+  color: var(--ink);
 }
 
 .title {
@@ -61,12 +61,6 @@
 
 .picture {
   aspect-ratio: 4 / 3;
-}
-
-/* The way down to the foot (Onward.tsx), at the right under the tiles. */
-.built > .onward {
-  grid-column: 1 / -1;
-  justify-self: end;
 }
 
 .caption {
