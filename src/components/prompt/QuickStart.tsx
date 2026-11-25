@@ -1,36 +1,15 @@
-import { Icon } from "@/components/Icon";
-import { CopyPrompt } from "./CopyPrompt";
+import { MenuQuickStart } from "./MenuQuickStart";
 import s from "./quick-start.module.css";
-import { COPY, NAME } from "./words";
 
-// A small button that copies the agent quick start (src/content/prompts.ts),
-// for a place where reading the spec comes first and building with an agent
-// is the second way in: under Get started on the landing page (Ways in
-// Parts.tsx) and at the top of the spec. Outlined, at the size of a line of
-// type, so it doesn't make the page read as an AI product. It keeps its size
-// when it says Copied (CopyPrompt's keepSize), so nothing around it moves.
+// The agent quick start on a page, where reading the spec comes first and
+// building with an agent is the second way in: under Get started on the
+// landing page (Ways in Parts.tsx) and on the spec's page. It looks and reads
+// like the quick start in the phone menu (MenuQuickStart.tsx, styled as .ai in
+// the heads' stylesheets), a block in signal mustard that turns to ink once it
+// has copied, so the two read as one thing. Dame asked for that on 2026-11-25;
+// before, it was a small outlined button.
 export function QuickStart({ prompt, className }: { prompt: string; className?: string }) {
   return (
-    <CopyPrompt
-      text={prompt}
-      className={className ? `${s.quick} ${className}` : s.quick}
-      label={COPY}
-      keepSize
-      copied={
-        <>
-          <Icon name="check" size={15} />
-          Copied
-        </>
-      }
-      failed={
-        <>
-          <Icon name="copy" size={15} />
-          Couldn't copy it
-        </>
-      }
-    >
-      <Icon name="copy" size={15} />
-      {NAME}
-    </CopyPrompt>
+    <MenuQuickStart prompt={prompt} className={className ? `${s.quick} ${className}` : s.quick} />
   );
 }

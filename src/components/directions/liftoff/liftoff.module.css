@@ -989,8 +989,8 @@ div.root.lent {
 /* ------------------------------------------------ part five: get started */
 
 /* Get started, and under it the way to the spec, the field's, a card in
-   half the width, and under that the small button that copies the agent
-   quick start (src/components/prompt/QuickStart.tsx). A statement like the
+   half the width, and under that, as wide, the button that copies the agent
+   quick start (src/components/prompt/QuickStart.tsx), as in the phone menu. A statement like the
    other parts', on paper, with the way the size of a card, not of the
    screen. Until 2026-11-24 there were two doors the height of the screen,
    the sky over the field, with their names in giant type, and until
@@ -1082,11 +1082,16 @@ div.root.lent {
   text-wrap: pretty;
 }
 
-/* The quick start, under the way to the spec, at its left edge. */
+/* The quick start, under the way to the spec and as wide as it, drawn as it
+   is in the phone menu (QuickStart.tsx). */
 .waysQuick {
   grid-column: 1 / -1;
-  display: flex;
-  margin-top: clamp(4px, 1cqh, 10px);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+
+.waysQuick > button {
+  max-width: none;
 }
 
 .go {
@@ -1384,8 +1389,9 @@ div.root.lent {
     font-size: 16px;
   }
 
-  /* The way to the spec takes the width. */
-  .doors {
+  /* The way to the spec takes the width, and the quick start under it. */
+  .doors,
+  .waysQuick {
     grid-template-columns: 1fr;
   }
 
