@@ -244,7 +244,9 @@ in and played the opening again, and Pause, which stopped the whole picture. Dam
 and Rewind for the ways in, and then took Pause off. So that nothing keeps moving with no way
 to stop it, the clouds come to rest a few seconds after the burst: they rise, drift a little
 and slow to a stop, and the picture stops being drawn (`SETTLE` in `liftoff/Liftoff.tsx`). A
-mouse over the picture still leans their sheets toward it.
+mouse over the picture still leans their sheets toward it. The box itself is on screen for
+4.8 seconds before it bursts (6.5 until Dame had it cut under 5 on 2026-11-25), with
+everything done to it brought closer together to fit.
 
 The first time a browser comes to the page it opens on the box. Once it has seen the box burst
 it's remembered in localStorage (`liftoff/seen.ts`), and every visit after that opens on the

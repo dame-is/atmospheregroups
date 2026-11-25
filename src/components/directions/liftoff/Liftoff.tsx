@@ -88,9 +88,12 @@ import { hasSeen, markSeen } from "./seen";
 // for Dame to rewrite.
 
 // The opening's two parts. `ms` is how long the first is on screen before
-// the box bursts. The second stays.
+// the box bursts. The second stays. The squeeze is timed for 6500 ms and
+// stretched to fit (pressure.ts); Dame had it cut to under 5 s on 2026-11-25,
+// so it plays out before the five seconds after which motion that starts by
+// itself should have a way to stop it.
 const PARTS = [
-  { label: "Boxed in", ms: 6500 },
+  { label: "Boxed in", ms: 4800 },
   { label: "Set free", ms: 0 },
 ] as const;
 const LAST = PARTS.length - 1;
