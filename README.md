@@ -28,8 +28,8 @@ It has three parts:
 ## Status
 
 A first pass at the whole site in Liftoff's look. Liftoff, the landing page direction that was
-picked (see below), is the home page at `/`. Its last part asks people to add the standard to
-their app, with two doors: the agent quick start and the docs. Just before the doors, two
+picked (see below), is the home page at `/`. Its last part, Get started, leads with Read the
+spec, with a small button under it that copies the agent quick start. Just before it, two
 parts bring in pieces of the pages for the two ways in, since those pages are kept back: the
 organizers' "Same group, every app." and the app makers' opening. Behind it:
 
@@ -101,21 +101,22 @@ organizers' "Same group, every app." and the app makers' opening. Behind it:
 - **The agent quick start**: a short Markdown prompt that one tap copies, for someone to
   paste into whatever AI app they use. It says what the standard is, points the agent at
   the pages it needs and tells it what to ask first. The one the site copies is for adding
-  groups to an app. The landing page has it as one of its two doors, beside Read the spec,
-  and the running head has it in the menu on a phone, on every
-  page. The quick start page (`/docs/quick-start/`) shows it in full and says what the agent
+  groups to an app. The landing page has it as a small button under Read the spec in Get
+  started, the spec's page has the same button under the facts about its copy
+  (`QuickStart.tsx` in `src/components/prompt/`), and the running head has it in the menu on
+  a phone, on every page. The quick start page (`/docs/quick-start/`) shows it in full and says what the agent
   reads. The organizers' page has a prompt of its own beside its Getting started. The
   prompts are in `src/content/prompts.ts`; what's still open is in
   `docs/building-with-agents.md`.
 - **The running head** has Proposal, Docs, Projects and Discuss, which goes to the community
   standards working group's category on the atmosphere community forum. The foot links
   there too. After them, on a wide screen, is Get started, the one button in the head in
-  signal mustard. On the landing page it scrolls down to the two doors; from any other page
+  signal mustard. On the landing page it scrolls down to Get started; from any other page
   it opens the landing page there (`GET_STARTED` in `src/lib/nav.ts`). On a phone the menu
   has the agent quick start instead.
 - **The projects directory** (`/projects/`). The projects listed are placeholders until the
   team picks them. The same list shows in three other places: a few of them on the landing
-  page under the doors, each a picture standing on the horizon; a line of their names in
+  page under Get started, each a picture standing on the horizon; a line of their names in
   the foot, with a link to all of them; and on each lexicon's page, the
   projects that use that schema and what each does with it, with a card down the right.
   Until the team adds screenshots, each project's picture is drawn
@@ -310,8 +311,8 @@ out under them.
 
 The order of those parts goes from the group to the apps: what its account holds, that it can
 change hosts, and that it shows up in every app. Their colors take turns with paper and ink,
-so no two colors meet: the field, paper, the sky, paper, ink, and then the doors' sky and
-field, which are one design. Then come two parts for the two ways in,
+so no two colors meet: the field, paper, the sky, paper, ink, and then Get started's paper and
+field. Then come two parts for the two ways in,
 each borrowed from its own page while those pages are kept back. They're a pair: one group in
 every app, and then one person's groups coming into one app. First, after "Surf the web,
 together.", which it shows, the organizers' "Same group, every app." (`EveryApp.tsx`, with
@@ -328,17 +329,14 @@ it on the sky, and the doors' band of ink carries it on. It's at least a screen 
 over the picture. Both wait until most of the part is in view: the title lets its breath out
 and the picture plays, once. The title and lede are borrowed from the makers' page in
 `src/content/audiences.ts` (`BRING` in `liftoff/copy.ts`), so a change there shows here too.
-The last part is the two doors, under their title on a band of ink, "Add
-Atmosphere Groups to your app.": the agent quick start on the sky and Read the proposal on
-the field, since the proposal is the place to read first while the docs are being written. They're Breakout's doors with other words in them, in `WAYS` in `liftoff/copy.ts`.
-The quick start's door is a button that copies the prompt, and turns signal mustard for as
-long as it says it has; the other goes to the proposal. Both words are set at the old doors'
-size: "Agent quick start" is three quarters of the width at rest and "Read the proposal" four
-fifths, and each opens out to fill its field when you point at it, both at the same weight. On the paper under them
-are two smaller links, the prompt to read before copying it and the guide for an app
-that's already running.
+The last part is Get started, on paper (`Ways` in `Parts.tsx`, words in `WAYS` in
+`liftoff/copy.ts`). Read the spec leads, a card on the field in half the width, which goes to
+the spec. Under it is a small outlined button, Build with your agent, that copies the agent
+quick start and fills with signal mustard for as long as it says Copied, keeping its size so
+nothing moves. Until 2026-11-25 the quick start was a card of its own on the sky, beside the
+spec's; before 2026-11-24 the two were doors the height of the screen in giant type.
 
-Under the doors come the projects, on the deeper paper so they stand apart from the paper
+Under Get started come the projects, on the deeper paper so they stand apart from the paper
 above and the foot's ink below, and then the site's foot, the same as on every other page
 (Breakout's ending until 2026-11-25). The section that showed the same group in one app after another used
 to sit between them. It moved to the organizers' page, was drawn again there as a phone, and
