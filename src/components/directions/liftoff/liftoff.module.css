@@ -1102,6 +1102,20 @@ button.door {
   text-wrap: pretty;
 }
 
+/* The agent's way: its lines one on top of the other, only the one for now
+   seen, so the card is as tall as the longest whichever it says. */
+.doorLines {
+  display: grid;
+}
+
+.doorLines > span {
+  grid-area: 1 / 1;
+}
+
+.doorLines > span:not([data-shown]) {
+  visibility: hidden;
+}
+
 .go {
   align-self: end;
   display: inline-flex;
