@@ -5,7 +5,7 @@ import { EveryApp } from "@/components/audience/EveryApp";
 import { useReducedMotion } from "@/components/motion/useReducedMotion";
 import { site } from "@/lib/site";
 import bo from "../breakout/breakout.module.css";
-import { Grid, Head } from "../breakout/Frame";
+import { Head } from "../breakout/Frame";
 import { flex } from "../breakout/fonts";
 import { CHAPTERS } from "../orbit/data";
 import { Box } from "./Box";
@@ -373,7 +373,6 @@ export function Liftoff({ prompt, foot }: { prompt: string; foot?: ReactNode }) 
 
   return (
     <div className={`${flex.variable} ${bo.root} ${s.root} ${s.home}`}>
-      <Grid />
       <Head href="/" toggle start prompt={prompt} />
       <main>
         <section

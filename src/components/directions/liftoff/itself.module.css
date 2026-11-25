@@ -31,6 +31,10 @@
   row-gap: clamp(16px, 3svh, 28px);
   padding: calc(var(--head) + clamp(24px, 6svh, 56px)) var(--m) var(--deck);
   background: var(--paper);
+  background-image: var(--lines, none);
+  background-size: var(--lines-size, auto);
+  background-position: var(--m) 0;
+  background-repeat: repeat-x;
   color: var(--ink);
 }
 

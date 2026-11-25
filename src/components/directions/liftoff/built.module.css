@@ -12,6 +12,10 @@
   row-gap: 28px;
   padding: clamp(72px, 12svh, 128px) var(--m);
   background: var(--paper-2);
+  background-image: var(--lines, none);
+  background-size: var(--lines-size, auto);
+  background-position: var(--m) 0;
+  background-repeat: repeat-x;
   color: var(--ink);
 }
 
