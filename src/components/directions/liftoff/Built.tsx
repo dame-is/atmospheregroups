@@ -11,7 +11,7 @@ import s from "./built.module.css";
 // way to all of them is in the site's foot, under them (Foot.tsx). It has no
 // way down of its own: the foot is right under it.
 //
-// Its wording is a draft for Dame to rewrite.
+// The lede is Dame's (2026-11-25); the heading is still a draft for Dame.
 const places = landingPlaces();
 export const SHOWN = places.shown;
 const OPEN = places.open;
@@ -25,8 +25,8 @@ export function Built() {
         Already working with {site.name}.
       </h2>
       <p className={s.lede}>
-        The first projects using the standard, and room for the next ones. The team picks what's
-        shown here.
+        Curated apps and experiences that are using the standard. Integrate {site.name} into your
+        project for a chance to be included in the spotlight.
       </p>
       <ul className={s.tiles}>
         {SHOWN.map((p, i) => (

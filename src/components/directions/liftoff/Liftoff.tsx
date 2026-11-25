@@ -57,18 +57,18 @@ import { hasSeen, markSeen } from "./seen";
 // already gone and the clouds rising (seen.ts). That's off for now, while the
 // site is being worked on, so every visit opens on the box.
 //
-// The bottom row holds Pause, two ways in and a way down the page. The ways
-// in are Read the spec and a small button that copies the agent quick start
-// (START in copy.ts), there so someone who doesn't need the pitch can start
-// straight away; Get started further down has the same two. Until 2026-11-25
-// the row had Next, which burst the box straight away, and after the burst
-// Rewind, which shut the group back in and played the opening again. Dame
-// swapped them for the ways in. Pause stays, as a small square with no words:
-// the clouds keep swaying for as long as the page is open, and moving content
-// that starts on its own and goes on past five seconds needs a way to stop it
-// (WCAG 2.2.2). It stops the whole picture where it is: the box, the clouds
-// and the type. It shows once the page knows the reader hasn't asked for less
-// motion, since with reduced motion nothing moves. Each part after the
+// The bottom row holds two ways in and a way down the page. The ways in are
+// Read the spec and a small button that copies the agent quick start (START
+// in copy.ts), there so someone who doesn't need the pitch can start straight
+// away; Get started further down has the same two. Until 2026-11-25 the row
+// had Next, which burst the box straight away, and after the burst Rewind,
+// which shut the group back in and played the opening again, and Pause,
+// which stopped the whole picture. Dame swapped Next and Rewind for the ways
+// in, and then took Pause off too. So nothing goes on moving with no way to
+// stop it, the clouds come to rest a few seconds after the burst (SETTLE):
+// they rise, drift a little and slow to a stop, and the picture stops being
+// drawn. A mouse over the picture still leans their sheets toward it, which
+// is the reader's own doing. Each part after the
 // opening has its own way down to the one after it (Onward.tsx), the last of
 // them down to the site's foot, which page.tsx hands in as `foot`
 // (src/components/site/Foot.tsx), with its way back up to the top. Until
@@ -105,10 +105,11 @@ const FIGURES = [
   "The window has burst. The groups have risen out of it as clouds and float in the sky, each in its own color with its name under it.",
 ] as const;
 
-// Whether the opening plays or is paused, with everything in the picture
-// stopped where it is. The button and the picture both go by this, so the
-// button can't say one thing while the picture does another.
-type Mode = "play" | "pause";
+// After the burst the clouds rise, drift a little and come to rest, in
+// seconds: they keep their full pace until `from`, slow to a stop by `to`,
+// and the picture stops being drawn at `done`. A mouse moving over the
+// picture keeps it drawn for `stir` after it stops.
+const SETTLE = { from: 2, to: 4.5, done: 5.5, stir: 1.5 } as const;
 
 export function Liftoff({ prompt, foot }: { prompt: string; foot?: ReactNode }) {
   const stageRef = useRef<HTMLElement>(null);
@@ -118,7 +119,6 @@ export function Liftoff({ prompt, foot }: { prompt: string; foot?: ReactNode }) 
   const deckRef = useRef<HTMLDivElement>(null);
 
   const [part, setPart] = useState(0);
-  const [mode, setModeState] = useState<Mode>("play");
   // Null until the page knows (useReducedMotion.ts).
   const still = useReducedMotion();
   const reduced = still === true;
@@ -129,16 +129,9 @@ export function Liftoff({ prompt, foot }: { prompt: string; foot?: ReactNode }) 
   // What the loop reads every frame.
   const partRef = useRef(0);
   const storyRef = useRef(0); // ms the current part has been on screen
-  const modeRef = useRef<Mode>("play");
   const kick = useRef(() => {});
 
-  const playing = !reduced && mode === "play" && part < LAST;
-
-  // The loop reads the mode as soon as it changes, not at the next render.
-  const setMode = useCallback((next: Mode) => {
-    modeRef.current = next;
-    setModeState(next);
-  }, []);
+  const playing = !reduced && part < LAST;
 
   // Open a part and start its clock from the beginning. Once the box has
   // burst, this browser has seen it.
@@ -150,11 +143,6 @@ export function Liftoff({ prompt, foot }: { prompt: string; foot?: ReactNode }) 
     if (next === LAST) markSeen();
     kick.current();
   }, []);
-
-  // Pause stops everything in the picture where it is: the box, the clouds
-  // and the type. Play starts it all again from there. It goes by the mode
-  // the button showed when it was pressed.
-  const toggle = () => setMode(mode === "pause" ? "play" : "pause");
 
   // The picture and the clock, set up once, and again if the reader asks for
   // more motion or less.
@@ -236,20 +224,21 @@ export function Liftoff({ prompt, foot }: { prompt: string; foot?: ReactNode }) 
     };
 
     let inView = true;
+    let after = 0; // s since the box burst
+    let stirred = 0; // ms since a mouse last moved over the picture
     let half = true;
     let pageVisible = document.visibilityState === "visible";
 
     const tick = (dt: number) => {
       const now = partRef.current;
-      // The clocks stop for Pause, and until the typeface is in.
-      const held = modeRef.current === "pause";
-      const advancing = ready && !isReduced && !held && now < LAST && half && pageVisible;
+      // The clocks wait for the typeface.
+      const advancing = ready && !isReduced && now < LAST && half && pageVisible;
       // Back at the start, the first part's time begins once the box is whole again.
       if (advancing && !(now === 0 && pressure.rewinding)) storyRef.current += dt;
 
       // The box: squeezed while the opening is on its first part, burst once
       // it has moved on.
-      pressure.step(dt, now >= 1, held || !ready);
+      pressure.step(dt, now >= 1, !ready);
       sky = pressure.sky;
 
       // Whether the controls are on a color or on paper.
@@ -259,12 +248,16 @@ export function Liftoff({ prompt, foot }: { prompt: string; foot?: ReactNode }) 
 
       const ms = PARTS[now].ms;
       const fill = isReduced || !ms ? 1 : Math.min(1, storyRef.current / ms);
+      // Out of the box, the clouds slow to a stop.
+      if (ready && pressure.released) after += dt / 1000;
+      const slow = Math.min(1, Math.max(0, (after - SETTLE.from) / (SETTLE.to - SETTLE.from)));
       clouds.step(dt / 1000, {
         scene: now,
         released: pressure.released,
         play: 0,
         story: fill,
-        held: held || !ready,
+        held: !ready,
+        pace: 1 - slow * slow * (3 - 2 * slow),
         groundAt,
       });
 
@@ -274,6 +267,8 @@ export function Liftoff({ prompt, foot }: { prompt: string; foot?: ReactNode }) 
 
     // One loop drives everything. With reduced motion it draws a frame when
     // something changes, and otherwise rests.
+    // Come to rest, it draws only while a mouse moves over it, or something
+    // else changes.
     let raf = 0;
     let last = 0;
     const frame = (t: number) => {
@@ -281,8 +276,11 @@ export function Liftoff({ prompt, foot }: { prompt: string; foot?: ReactNode }) 
       const dt = last ? Math.min(64, t - last) : 16;
       last = t;
       tick(dt);
-      if (!isReduced && inView && pageVisible && !gone) raf = requestAnimationFrame(frame);
-      else last = 0;
+      stirred += dt;
+      const resting = after >= SETTLE.done && stirred >= SETTLE.stir * 1000;
+      if (!isReduced && !resting && inView && pageVisible && !gone) {
+        raf = requestAnimationFrame(frame);
+      } else last = 0;
     };
     const start = () => {
       if (!raf && !gone && inView && pageVisible) raf = requestAnimationFrame(frame);
@@ -335,8 +333,14 @@ export function Liftoff({ prompt, foot }: { prompt: string; foot?: ReactNode }) 
     const onMove = (e: PointerEvent) => {
       const st = stage.getBoundingClientRect();
       clouds.point((e.clientX - st.left) / st.width - 0.5);
+      stirred = 0;
+      start();
     };
-    const onLeave = () => clouds.point(0);
+    const onLeave = () => {
+      clouds.point(0);
+      stirred = 0;
+      start();
+    };
     if (leans) {
       stage.addEventListener("pointermove", onMove);
       stage.addEventListener("pointerleave", onLeave);
@@ -416,16 +420,6 @@ export function Liftoff({ prompt, foot }: { prompt: string; foot?: ReactNode }) 
           />
 
           <div ref={deckRef} className={s.deck}>
-            {still === false ? (
-              <button
-                type="button"
-                className={s.btn}
-                onClick={toggle}
-                aria-label={mode === "pause" ? "Play" : "Pause"}
-              >
-                <Sign kind={mode === "pause" ? "play" : "pause"} />
-              </button>
-            ) : null}
             <Link href={WAYS.spec.href} className={`${s.btn} ${s.wide} ${s.lead}`}>
               {START.spec}
             </Link>
@@ -467,20 +461,5 @@ export function Liftoff({ prompt, foot }: { prompt: string; foot?: ReactNode }) 
       </main>
       {foot}
     </div>
-  );
-}
-
-function Sign({ kind }: { kind: "play" | "pause" }) {
-  if (kind === "pause") {
-    return (
-      <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
-        <path d="M5 3v10M11 3v10" fill="none" stroke="currentColor" strokeWidth="2.2" />
-      </svg>
-    );
-  }
-  return (
-    <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
-      <path d="M4.5 2.8v10.4L13 8Z" fill="currentColor" />
-    </svg>
   );
 }

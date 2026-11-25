@@ -235,15 +235,16 @@ web, together.", where the cloud keeps bobbing and the dots keep running along i
 only runs while it's on screen, so it waits for anyone who scrolls away part way through, and
 a part that's already on screen or above it when the page loads is shown played. The
 opening's bottom corner, as far up from the bottom as the margin is in from the sides, holds
-Pause, two ways in and a way down the page. The ways in are Read the spec and a small button
+two ways in and a way down the page. The ways in are Read the spec and a small button
 that copies the agent quick start (`START` in `liftoff/copy.ts`), so someone who doesn't need
-the pitch can start without scrolling to Get started. On phones up to 400px wide the copy
-button says just Prompt beside its icon, so the row fits. Pause is a small square with no
-words. It stops everything in the picture where it is, until Play. It stays because the
-clouds keep moving for as long as the page is open, and motion that starts on its own and
-runs past five seconds needs a way to stop it (WCAG 2.2.2). Until 2026-11-25 the row also had
-Next, which burst the box straight away, and after the burst Rewind, which shut the group back
-in and played the opening again. Dame swapped them for the ways in.
+the pitch can start without scrolling to Get started. On phones narrower than 360px the
+copy button says just Prompt beside its icon, so the row fits. Until 2026-11-25 the row also
+had Next, which burst the box straight away, after the burst Rewind, which shut the group back
+in and played the opening again, and Pause, which stopped the whole picture. Dame swapped Next
+and Rewind for the ways in, and then took Pause off. So that nothing keeps moving with no way
+to stop it, the clouds come to rest a few seconds after the burst: they rise, drift a little
+and slow to a stop, and the picture stops being drawn (`SETTLE` in `liftoff/Liftoff.tsx`). A
+mouse over the picture still leans their sheets toward it.
 
 The first time a browser comes to the page it opens on the box. Once it has seen the box burst
 it's remembered in localStorage (`liftoff/seen.ts`), and every visit after that opens on the
@@ -253,8 +254,7 @@ for a moment first. This is switched off for now, while
 the site is being worked on, so every visit opens on the box: `REMEMBER` in `liftoff/seen.ts`
 turns it back on. A reader who has asked for less motion (see Motion, under How it's put
 together) always gets the opening that way, with nothing moving: the group already out on
-the sky, under "Owned by their people, not by their apps.", and no Pause, since nothing
-moves.
+the sky, under "Owned by their people, not by their apps.".
 
 For a while there was a switch in the head to try the opening scrolled through instead,
 Autoplay or Scroll. Autoplay was kept, and the switch is gone.
@@ -281,8 +281,8 @@ with the small print and the notices. The sky and the field open out from the ho
 same moment, which is where the page goes from black and white to color, and the word runs out
 to its full width. Then the clouds rise out of where the box was, one after another, in their
 groups' own colors, and float in the sky, each with its name under it (seven of them on a wide
-screen, five on a phone). All of it is worked out from one clock, so Pause holds all of it
-at once, and a return visit starts the clock just after the burst.
+screen, five on a phone). All of it is worked out from one clock, so a return visit starts
+the clock just after the burst.
 
 In the parts after that Overdue Book Club carries on alone, coming down into its place as each
 one comes into view: held still

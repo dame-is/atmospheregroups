@@ -73,7 +73,8 @@ export interface Beat {
   play: number;
   /** How far through its time moving the scene is, 0 to 1. */
   story: number;
-  /** Whether the clocks are stopped, by Pause. */
+  /** Whether the clocks are stopped: until the typeface is in, and for the
+   *  first pass's Pause. */
   held: boolean;
   /** How fast the clouds sway, breathe and bob, 1 at full speed. A part slows
    *  it to 0 as it comes to rest. */
