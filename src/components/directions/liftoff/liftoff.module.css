@@ -9,6 +9,20 @@
    colors, a little deeper, and what's written on them stays paper white.
    clouds.ts draws in the same colors. A part lent to another page brings the
    same tokens on a div of its own (.lent, MovingDay.tsx). */
+/* The grid's rules, drawn on the page like lines on paper: on each part's
+   own color, under everything in it, so the words, the pictures and the
+   cards sit on top of them (Dame's ask, 2026-11-25). Until then the rules
+   were one layer over the whole page (Grid in breakout/Frame.tsx), crossing
+   the type. Each fill that's a part's background takes them as its
+   background image: --lines, a rule at the left of a column, repeated across
+   at a column's width from the margin, so they land where the grid's
+   columns are (--cols, --m). The colors of a card, a button or the foot stay
+   clear of them. */
+div.root.home {
+  --lines: linear-gradient(to right, var(--rule) 0 1px, transparent 1px);
+  --lines-size: calc((100% - 2 * var(--m)) / var(--cols)) 100%;
+}
+
 div.root.home,
 div.root.lent {
   /* Where the controls sit, up from the bottom, and where the parts after
@@ -43,6 +57,10 @@ div.root.lent {
   overflow: clip;
   container-type: size;
   background: var(--paper);
+  background-image: var(--lines, none);
+  background-size: var(--lines-size, auto);
+  background-position: var(--m) 0;
+  background-repeat: repeat-x;
 }
 
 /* Each part after the opening is a screen of its own too, in the page's
@@ -187,6 +205,10 @@ div.root.lent {
   justify-items: center;
   padding: calc(var(--head) + 30px) 0 var(--deck);
   background: var(--paper);
+  background-image: var(--lines, none);
+  background-size: var(--lines-size, auto);
+  background-position: var(--m) 0;
+  background-repeat: repeat-x;
 }
 
 /* On a wide screen the window's bars are a little taller, for the bigger
@@ -322,6 +344,10 @@ div.root.lent {
   row-gap: clamp(14px, 3cqh, 30px);
   padding: calc(var(--head) + 52px) var(--m) var(--deck);
   background: var(--field);
+  background-image: var(--lines, none);
+  background-size: var(--lines-size, auto);
+  background-position: var(--m) 0;
+  background-repeat: repeat-x;
   color: var(--on-color);
 }
 
@@ -704,6 +730,10 @@ div.root.lent {
   /* Room under "together." for the note. */
   padding: calc(var(--head) + 52px) 0 calc(var(--deck) + 64px);
   background: var(--sky);
+  background-image: var(--lines, none);
+  background-size: var(--lines-size, auto);
+  background-position: var(--m) 0;
+  background-repeat: repeat-x;
   color: var(--on-color);
 }
 
@@ -818,6 +848,10 @@ div.root.lent {
   row-gap: clamp(18px, 3cqh, 34px);
   padding: calc(var(--head) + 44px) var(--m) var(--deck);
   background: var(--paper);
+  background-image: var(--lines, none);
+  background-size: var(--lines-size, auto);
+  background-position: var(--m) 0;
+  background-repeat: repeat-x;
   color: var(--ink);
 }
 
@@ -1002,6 +1036,10 @@ div.root.lent {
   row-gap: clamp(14px, 2.4cqh, 24px);
   padding: calc(var(--head) + 40px) var(--m) calc(var(--deck) + 64px);
   background: var(--paper);
+  background-image: var(--lines, none);
+  background-size: var(--lines-size, auto);
+  background-position: var(--m) 0;
+  background-repeat: repeat-x;
   color: var(--ink);
 }
 

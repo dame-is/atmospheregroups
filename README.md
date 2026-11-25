@@ -498,7 +498,10 @@ button that copies it (llms.txt writes it out as a code block); and `<Badges />`
 
 The look is Liftoff's, carried through: paper and ink, the sky and the field as flat colors,
 signal mustard for the one thing that matters on a screen, the twelve columns drawn as thin
-rules behind everything, and a running head ruled off underneath. The mustard is a fill, with
+rules behind everything, and a running head ruled off underneath. On the landing page the
+rules are drawn on each part's own color, like lines on paper, so the type, the pictures and
+the cards sit on top of them (`--lines` in `liftoff.module.css`); until 2026-11-25 they were
+one layer over the whole page. The mustard is a fill, with
 ink on it; type and small marks straight on the day paper use a deeper mustard
 (`--signal-deep`), since the mustard itself is too light to read there. One typeface, Roboto
 Flex, does everything by moving along its width and weight, with Roboto Mono for code

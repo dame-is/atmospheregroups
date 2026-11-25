@@ -513,12 +513,20 @@
 .sky {
   bottom: 0;
   background: var(--sky);
+  background-image: var(--lines, none);
+  background-size: var(--lines-size, auto);
+  background-position: var(--m) 0;
+  background-repeat: repeat-x;
   transform-origin: 50% 100%;
 }
 
 .field {
   top: 100%;
   background: var(--field);
+  background-image: var(--lines, none);
+  background-size: var(--lines-size, auto);
+  background-position: var(--m) 0;
+  background-repeat: repeat-x;
   transform-origin: 50% 0;
 }
 
