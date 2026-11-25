@@ -5,13 +5,12 @@ import { site } from "@/lib/site";
 import s from "./built.module.css";
 import { Onward } from "./Onward";
 
-// Under Get started, before the ending: a few of the projects that use the
+// Under Get started, before the foot: a few of the projects that use the
 // standard, each one's picture standing on the horizon. They're the ones
 // marked `landing` in src/content/projects.ts, then the openings there, empty
 // windows that ask the next project in, so the row stays three across. The
-// way to all of them is the
-// last row of the ending's links (Ending, with `projects`). Under them, the
-// way down to `next`, the ending (Onward.tsx).
+// way to all of them is in the site's foot, under them (Foot.tsx), with the
+// way down to `next`, the foot (Onward.tsx).
 //
 // Its wording is a draft for Dame to rewrite.
 const places = landingPlaces();

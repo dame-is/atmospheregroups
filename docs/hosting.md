@@ -33,8 +33,8 @@ people at the spec and its lexicons instead, and the landing page's agent prompt
 `DOCS_SHOWN` in `src/content/docs.ts` is the switch: while it's false, the docs are noindex
 and out of the sitemap and `llms.txt`. To bring them back, set it to true, take `out/docs`
 off the list in `scripts/postbuild.mjs`, and link them again (`MAIN_LINKS` in
-`src/lib/nav.ts`, the foot's columns in `src/components/site/Foot.tsx`, the landing page's
-ending in `src/components/directions/breakout/Ending.tsx`, and the 404 page). To bring the
+`src/lib/nav.ts`, the foot's columns in `src/components/site/Foot.tsx`, which the landing
+page ends on too, and the 404 page). To bring the
 audience pages back, take them off the same list and link them in the same places.
 A host has to run `pnpm build`, not `next build` on its own, or the site has no search.
 

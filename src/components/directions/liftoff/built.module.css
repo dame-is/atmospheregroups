@@ -1,7 +1,8 @@
 /* The projects under the doors: a title like the doors' own, and three
    pictures across the grid, four columns each. On ink, as the doors' title
-   is, so it doesn't run on from the paper under the doors or into the paper
-   of the ending after it. By night the ink is paper and the type the night
+   is, so it doesn't run on from the paper under the doors. The site's foot
+   comes after it, on ink as well (since 2026-11-25; before that it was the
+   ending, on paper). By night the ink is paper and the type the night
    sky, as everywhere. */
 
 .built {
@@ -62,7 +63,7 @@
   aspect-ratio: 4 / 3;
 }
 
-/* The way down to the ending (Onward.tsx), at the right under the tiles. */
+/* The way down to the foot (Onward.tsx), at the right under the tiles. */
 .built > .onward {
   grid-column: 1 / -1;
   justify-self: end;
