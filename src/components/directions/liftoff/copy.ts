@@ -1,6 +1,5 @@
 import { getAudience } from "@/content/audiences";
 import { SPEC_HREF } from "@/lib/nav";
-import { site } from "@/lib/site";
 
 // What FriendCorp does to its app while the group is shut in it, in Liftoff's
 // first part. The app is the box, drawn as a window (Box.tsx): its name and
@@ -252,36 +251,18 @@ const makers = getAudience("makers");
 if (!makers) throw new Error('No audience "makers" in src/content/audiences.ts');
 export const BRING = { title: makers.hero.title, lede: makers.hero.lede };
 
-// The last part: get started, with the two ways to do it side by side, the sky's
-// and the field's (Ways in Parts.tsx). The sky's copies the agent quick start
-// (src/content/prompts.ts), which has someone's AI app read the spec and its
-// lexicons with them; the field's goes to the spec. Until 2026-11-24 they were
-// two doors the height of the screen, with "Agent quick start" and "Read the
-// proposal" in giant type, and two smaller links under them, to the prompt
-// on the quick start page and to the guide for an app that's already
-// running. The launch keeps people off the docs, so those went, and the doors
-// came down to a size that doesn't make the page read as an AI product.
-//
-// `go` says what a way does. The agent's says something else for a few
-// seconds once it has copied, or if the browser didn't let it; then it points
-// to the prompt as a plain file, /prompt.txt (src/app/prompt.txt/route.ts).
-// The spec's line follows what the spec's page says it holds. A draft for
-// Dame to rewrite.
+// The last part: get started (Ways in Parts.tsx). Reading the spec is the
+// way in, the field's card. Under it a small button copies the agent quick
+// start (src/content/prompts.ts), which has someone's AI app read the spec and
+// its lexicons with them; its words are in src/components/prompt/words.ts, as
+// on the spec's page. Until 2026-11-24 there were two doors the height of the
+// screen, with "Agent quick start" and "Read the proposal" in giant type. Then
+// until 2026-11-25 there were two cards side by side, building with your agent
+// as the sky's, until Dame asked for the spec on its own with a smaller quick
+// start under it, so the page doesn't read as an AI product. The spec's line
+// follows what the spec's page says it holds. A draft for Dame to rewrite.
 export const WAYS = {
   title: "Get started",
-  agent: {
-    name: "Build with your agent",
-    line: "Copy a prompt for your AI app. It reads the spec and its lexicons, asks what you're making, and helps you build it.",
-    go: "Copy the prompt",
-    copied: {
-      line: "Copied. Paste it into your AI app to start.",
-      go: "Copied",
-    },
-    failed: {
-      line: `Your browser didn't let it copy. The prompt is at ${site.domain}/prompt.txt, to copy by hand.`,
-      go: "Couldn't copy it",
-    },
-  },
   spec: {
     href: SPEC_HREF,
     name: "Read the spec",

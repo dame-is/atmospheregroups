@@ -10,9 +10,8 @@ import {
   useRef,
   useState,
 } from "react";
-import { Icon } from "@/components/Icon";
 import { useReducedMotion } from "@/components/motion/useReducedMotion";
-import { CopyPrompt } from "@/components/prompt/CopyPrompt";
+import { QuickStart } from "@/components/prompt/QuickStart";
 import { BOOK_CLUB } from "@/content/groups";
 import { prefersReducedMotion } from "@/lib/motion";
 import { ONCE, SURF, SURF_LINE } from "../breakout/copy";
@@ -869,16 +868,14 @@ export function Move({ next }: { next: string }) {
   );
 }
 
-// The last part: get started (WAYS in copy.ts), with its two ways side by side,
-// the sky's and the field's, at a size that sits with the page's other
-// statements. The sky's copies the agent quick start, `prompt`
-// (src/content/prompts.ts), for someone to paste into their AI app; the
-// field's goes to the spec. The way down to `next` is in the corner.
+// The last part: get started (WAYS in copy.ts). Reading the spec comes
+// first, as the one card, the field's. Under it, a small button that copies
+// the agent quick start, `prompt` (src/content/prompts.ts), for someone to
+// paste into their AI app (QuickStart.tsx). Until 2026-11-25 building with
+// your agent was a card of its own, the sky's, beside the spec's; Dame made
+// the spec the lead. The way down to `next` is in the corner.
 export function Ways({ prompt, next }: { prompt: string; next: string }) {
-  const { agent, spec } = WAYS;
-  // What the agent's way says before, once copied and if it can't copy, so
-  // its card keeps one size whichever it says.
-  const lines = [agent.line, agent.copied.line, agent.failed.line];
+  const { spec } = WAYS;
   return (
     <section id="lo-ways" className={s.part} aria-labelledby="lo-ways-h">
       <div className={`${s.slide} ${s.ways}`}>
@@ -887,64 +884,30 @@ export function Ways({ prompt, next }: { prompt: string; next: string }) {
           <span className={s.waysStop}>.</span>
         </h2>
         <ul className={s.doors}>
-          <li className={s.sky}>
-            <CopyPrompt
-              text={prompt}
-              className={s.door}
-              label={`${agent.name}. ${agent.line}`}
-              copied={<Door name={agent.name} {...agent.copied} icon="check" room={lines} />}
-              failed={<Door name={agent.name} {...agent.failed} icon="copy" room={lines} />}
-            >
-              <Door name={agent.name} line={agent.line} go={agent.go} icon="copy" room={lines} />
-            </CopyPrompt>
-          </li>
           <li className={s.field}>
             <Link href={spec.href} className={s.door} aria-label={`${spec.name}. ${spec.line}`}>
               <Door name={spec.name} line={spec.line} go={spec.go} />
             </Link>
           </li>
         </ul>
+        <div className={s.waysQuick}>
+          <QuickStart prompt={prompt} />
+        </div>
         <Onward to={next} className={s.corner} />
       </div>
     </section>
   );
 }
 
-// What's in a way: its name, its line, and what it does, with a sign beside
-// that: an arrow for the one that goes somewhere, and the copy icon, or a
-// check once it has copied, for the quick start. With `room`, every line the
-// way can say is laid in the same place and only `line` is seen, so the card
-// is as tall as the longest and doesn't change size when its line does.
-function Door({
-  name,
-  line,
-  go,
-  icon,
-  room,
-}: {
-  name: string;
-  line: string;
-  go: string;
-  icon?: "copy" | "check";
-  room?: readonly string[];
-}) {
-  const sign = icon ? <Icon name={icon} size={15} /> : "→";
+// What's in a way: its name, its line, and what it does, with an arrow
+// beside that.
+function Door({ name, line, go }: { name: string; line: string; go: string }) {
   return (
     <>
       <span className={s.doorName}>{name}</span>
-      {room ? (
-        <span className={`${s.doorLine} ${s.doorLines}`}>
-          {room.map((said) => (
-            <span key={said} data-shown={said === line ? "" : undefined}>
-              {said}
-            </span>
-          ))}
-        </span>
-      ) : (
-        <span className={s.doorLine}>{line}</span>
-      )}
+      <span className={s.doorLine}>{line}</span>
       <span className={s.go} aria-hidden="true">
-        {go} <span className={icon ? `${s.arrow} ${s.still}` : s.arrow}>{sign}</span>
+        {go} <span className={s.arrow}>→</span>
       </span>
     </>
   );

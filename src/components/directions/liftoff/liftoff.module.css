@@ -988,12 +988,13 @@ div.root.lent {
 
 /* ------------------------------------------------ part five: get started */
 
-/* Get started, and its two ways side by side under it: the sky's, which
-   copies the agent quick start, and the field's, which goes to the spec. A
-   statement like the other parts', on paper, with the two ways the size of a
-   card, not of the screen, so neither takes the page over. Until 2026-11-24
-   they were two doors the height of the screen, the sky over the field, with
-   their names in giant type. */
+/* Get started, and under it the way to the spec, the field's, a card in
+   half the width, and under that the small button that copies the agent
+   quick start (src/components/prompt/QuickStart.tsx). A statement like the
+   other parts', on paper, with the way the size of a card, not of the
+   screen. Until 2026-11-24 there were two doors the height of the screen,
+   the sky over the field, with their names in giant type, and until
+   2026-11-25 two cards side by side, the sky's copying the quick start. */
 .ways {
   display: grid;
   grid-template-columns: repeat(var(--cols), 1fr);
@@ -1055,27 +1056,6 @@ div.root.lent {
     color 0.3s ease;
 }
 
-/* The quick start's is a button, which copies, so it's set the way the
-   spec's link is. */
-button.door {
-  width: 100%;
-  margin: 0;
-  border: 0;
-  border-radius: 0;
-  background: none;
-  color: inherit;
-  font: inherit;
-  letter-spacing: inherit;
-  text-align: start;
-  cursor: pointer;
-}
-
-/* Once it has copied, it turns signal mustard for as long as it says so. */
-.doors .door[data-state="copied"] {
-  background: var(--signal);
-  color: #121211;
-}
-
 .doors .door:focus-visible {
   outline: 3px solid currentColor;
   outline-offset: -9px;
@@ -1102,18 +1082,11 @@ button.door {
   text-wrap: pretty;
 }
 
-/* The agent's way: its lines one on top of the other, only the one for now
-   seen, so the card is as tall as the longest whichever it says. */
-.doorLines {
-  display: grid;
-}
-
-.doorLines > span {
-  grid-area: 1 / 1;
-}
-
-.doorLines > span:not([data-shown]) {
-  visibility: hidden;
+/* The quick start, under the way to the spec, at its left edge. */
+.waysQuick {
+  grid-column: 1 / -1;
+  display: flex;
+  margin-top: clamp(4px, 1cqh, 10px);
 }
 
 .go {
@@ -1140,7 +1113,7 @@ button.door {
 }
 
 @media (hover: hover) {
-  .doors li:hover .arrow:not(.still) {
+  .doors li:hover .arrow {
     transform: translateX(4px);
   }
 
@@ -1411,7 +1384,7 @@ button.door {
     font-size: 16px;
   }
 
-  /* The two ways stack, the sky over the field, as the doors were. */
+  /* The way to the spec takes the width. */
   .doors {
     grid-template-columns: 1fr;
   }

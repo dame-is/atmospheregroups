@@ -449,7 +449,7 @@ export function Liftoff({ prompt, foot }: { prompt: string; foot?: ReactNode }) 
         <Surf next="lo-bring" />
         <Bring next="lo-ways" />
         <Ways prompt={prompt} next={SHOWN.length ? "lo-built" : "foot"} />
-        <Built next="foot" />
+        <Built />
       </main>
       {foot}
     </div>

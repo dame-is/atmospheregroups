@@ -3,8 +3,10 @@ import Link from "next/link";
 import { DocTitle } from "@/components/docs/DocTitle";
 import facts from "@/components/lexicon.module.css";
 import { Breath } from "@/components/motion/Breath";
+import { QuickStart } from "@/components/prompt/QuickStart";
 import { ProposalFrame } from "@/components/proposal/ProposalFrame";
 import { ProposalText } from "@/components/proposal/ProposalText";
+import { agentPrompt } from "@/content/prompts";
 import {
   AUTHORS,
   commitUrl,
@@ -16,6 +18,7 @@ import {
   proposalSource,
 } from "@/lib/proposal";
 import { STANDARD_PREFIX, site } from "@/lib/site";
+import s from "./spec.module.css";
 
 export const metadata: Metadata = {
   title: "The spec",
@@ -25,8 +28,9 @@ export const metadata: Metadata = {
 // The spec, read from the copy of the proposal in proposal/
 // (src/lib/proposal.ts). The site calls it the spec, while its own text, on
 // tangled, still calls itself a proposal. The title, the proposal's own first
-// paragraph as the lede, what this copy is,
-// then the rest of its text with its sections numbered.
+// paragraph as the lede, what this copy is, a small button that copies the
+// agent quick start (src/content/prompts.ts) for someone who'd rather read it
+// with their AI app, then the rest of its text with its sections numbered.
 export default async function ProposalPage() {
   const { repo, commit } = proposalSource();
   const count = draftLexicons().length;
@@ -68,6 +72,9 @@ export default async function ProposalPage() {
           </dd>
         </div>
       </dl>
+      <div className={s.quick} data-pagefind-ignore>
+        <QuickStart prompt={agentPrompt("start").text} />
+      </div>
       <ProposalText part="rest" />
     </ProposalFrame>
   );

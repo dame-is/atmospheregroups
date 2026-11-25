@@ -1,0 +1,45 @@
+/* The small button that copies the agent quick start (QuickStart.tsx): a
+   line of type in a thin outline, in whatever color it sits on. Once it has
+   copied it fills with the signal mustard for as long as it says so. */
+
+.quick {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  margin: 0;
+  padding: 0 14px;
+  border: 1px solid currentColor;
+  border-radius: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 15px;
+  line-height: 1.1;
+  white-space: nowrap;
+  cursor: pointer;
+  font-variation-settings:
+    "wdth" 100,
+    "wght" 560;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.quick[data-state="copied"] {
+  border-color: var(--signal, #eeb111);
+  background: var(--signal, #eeb111);
+  color: #121211;
+}
+
+@media (hover: hover) {
+  .quick:not([data-state]):hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+}
+
+:where(:root[data-motion="reduce"]) .quick {
+  transition: none;
+}
