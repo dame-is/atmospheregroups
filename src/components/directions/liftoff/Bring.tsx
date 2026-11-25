@@ -7,6 +7,7 @@ import s from "./bring.module.css";
 import { BRING } from "./copy";
 import lo from "./liftoff.module.css";
 import { Onward } from "./Onward";
+import { STEPS, startShare } from "./start";
 
 // Just before Get started: the part for app makers, the opening of their page
 // brought onto the landing page, since that page isn't part of the launch.
@@ -18,7 +19,8 @@ import { Onward } from "./Onward";
 // field as two cards. By night the ink is paper, as everywhere.
 //
 // The title lets its breath out (Breath.tsx) and the picture plays, once,
-// when most of the part has scrolled into view, as the parts before it do.
+// when a third of the screen has scrolled to it (start.ts), as the parts
+// before it do.
 // Until then both are held at their start. A part that's already on screen
 // or above it when the page loads plays straight away. With reduced motion
 // both are shown at their end, and without scripts they play as the page
@@ -34,20 +36,18 @@ export function Bring({ next }: { next: string }) {
       setPlay(true);
       return;
     }
-    // Most of it on screen, or most of the screen if it's taller than that.
-    // The browser can hand over more than one change at a time, oldest
-    // first, so it goes by the last one.
-    const steps = Array.from({ length: 21 }, (_, i) => i / 20);
+    // A third of the screen taken up by it (start.ts). The browser can hand
+    // over more than one change at a time, oldest first, so it goes by the
+    // last one.
     const io = new IntersectionObserver(
       (entries) => {
         const entry = entries[entries.length - 1];
-        const share = Math.min(0.6, (0.6 * window.innerHeight) / Math.max(1, root.offsetHeight));
-        if (entry.intersectionRatio >= share - 0.01) {
+        if (entry.intersectionRatio >= startShare(root)) {
           setPlay(true);
           io.disconnect();
         }
       },
-      { threshold: steps },
+      { threshold: STEPS },
     );
     io.observe(root);
     return () => io.disconnect();

@@ -18,6 +18,7 @@ import { ITSELF, SMALL_PRINT } from "./copy";
 import i from "./itself.module.css";
 import { LOOKS } from "./Looks";
 import { Onward } from "./Onward";
+import { STEPS, startShare } from "./start";
 
 // After "No more starting over." (Parts.tsx): the same six
 // groups twice, one picture over the other, and a line between them that the
@@ -148,11 +149,12 @@ export function Itself({ next }: { next: string }) {
     setX(FROM);
     let raf = 0;
     let wait = 0;
+    // It sweeps once a third of the screen has scrolled to it (start.ts).
     // Given more than one change at a time, the last is the latest.
     const io = new IntersectionObserver(
       (entries) => {
         const entry = entries[entries.length - 1];
-        if (!entry?.isIntersecting || entry.intersectionRatio < 0.6) return;
+        if (!entry?.isIntersecting || entry.intersectionRatio < startShare(el)) return;
         io.disconnect();
         wait = window.setTimeout(() => {
           const t0 = performance.now();
@@ -165,7 +167,7 @@ export function Itself({ next }: { next: string }) {
           raf = requestAnimationFrame(run);
         }, WAIT);
       },
-      { threshold: [0, 0.6] },
+      { threshold: STEPS },
     );
     io.observe(el);
     return () => {

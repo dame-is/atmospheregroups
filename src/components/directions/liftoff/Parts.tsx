@@ -31,6 +31,7 @@ import {
 import s from "./liftoff.module.css";
 import { Onward } from "./Onward";
 import { outBack } from "./pressure";
+import { STEPS, startShare } from "./start";
 
 // Liftoff's parts after the opening (Liftoff.tsx), one statement to a screen
 // in the page's ordinary flow, scrolled to like any page's sections. Since
@@ -57,8 +58,8 @@ import { outBack } from "./pressure";
 // in one app after another, for community organizers (EveryApp.tsx), and the
 // part for app makers (Bring.tsx).
 //
-// Each of the first three plays once, when most of it has scrolled into
-// view: its type comes in, and the book club comes down into its place on
+// Each of the first three plays once, when a third of the screen has
+// scrolled to it (start.ts): its type comes in, and the book club comes down into its place on
 // its own canvas (clouds.ts) and acts the statement out. It keeps moving for
 // as long as the part was on screen when the landing page played as a set of
 // stories, then slows to a stop and stays still. Its clock only runs while
@@ -348,20 +349,17 @@ function usePart(spec: Spec, hooks?: Hooks) {
       paint(0);
     };
 
-    // It plays once most of it is on screen, or most of the screen if it's
-    // taller than that.
+    // It plays once a third of the screen is taken up by it (start.ts).
     // The browser can hand over more than one change at a time, oldest first,
     // so it goes by the last one.
-    const steps = Array.from({ length: 21 }, (_, i) => i / 20);
     const io = new IntersectionObserver(
       (entries) => {
         const entry = entries[entries.length - 1];
         inView = entry.isIntersecting;
-        const share = Math.min(0.6, (0.6 * window.innerHeight) / Math.max(1, root.offsetHeight));
-        if (elapsed === null && entry.intersectionRatio >= share - 0.01) elapsed = 0;
+        if (elapsed === null && entry.intersectionRatio >= startShare(root)) elapsed = 0;
         if (running() && !raf) raf = requestAnimationFrame(frame);
       },
-      { threshold: steps },
+      { threshold: STEPS },
     );
     io.observe(root);
 
