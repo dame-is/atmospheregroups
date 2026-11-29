@@ -146,6 +146,27 @@ organizers' "Same group, every app." and the app makers' opening. Behind it:
   `opengraph-image` convention, because that writes a file with no extension, which static
   hosts can't serve as a picture.
 
+- **The cloud maker** (`/cloud/`): one of the site's clouds on a stage, with its shape and
+  colors to change, for whoever finds it. Nothing links to it, it's marked noindex and left
+  out of the sitemap, and the launch build leaves it out until Dame has looked it over
+  (`docs/hosting.md`). The cloud starts as the book club's, and its shape comes from the
+  same code as Liftoff's clouds (`lobesFor` and `sheetsFor` in
+  `src/components/directions/liftoff/clouds.ts`, which now take a number of plumes, two to
+  eight, and a list of sheets), so nothing it makes is off the site's style. It can have one
+  to six layers. It moves the way Liftoff's clouds do, breathing, swaying and leaning toward
+  a mouse, and goes from one shape to the next on springs: a new plume buds from its
+  neighbor and a new layer comes up from the base (`src/components/cloud/maker/engine.ts`).
+  Colors are one front color and a rule for the layers behind it: monochromatic, which is
+  how the site's own clouds fade toward paper white, or analogous, complementary, split
+  complementary, triadic or tetradic, with hues turned in OKLCH so they keep the front
+  color's lightness (`palette.ts`, `color.ts`). Any layer can be set by hand, and there are
+  ready-made palettes, the first six of them the site's own colors. What's behind it is the
+  sky, the field, paper or mustard. A cloud saves as an SVG or a PNG, on its own, with its
+  account a hole through it (`save.ts`). Its own movement goes on for as long as it's on
+  screen, so the stage has a Pause, which stops it where it is; a paused cloud still changes
+  shape when it's asked to. With reduced motion it holds still and changes at once. The words and the ready-made palettes are in `src/content/cloud-maker.ts`, all
+  drafts.
+
 All the copy is a draft for Dame to rewrite. The first pass at a landing page is at
 `/first-pass/`, with the header and footer it had, and the other directions are at
 `/directions/`; both are kept for reference, and left out of the launch build (`docs/hosting.md`).

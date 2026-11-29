@@ -1,0 +1,107 @@
+// The cloud maker's words and its ready-made palettes
+// (src/components/cloud/maker/CloudMaker.tsx, at /cloud/). The page isn't
+// linked from anywhere: it's there for whoever finds it.
+//
+// All of it is a draft for Dame to rewrite: the title, the lede, every label
+// and the palettes' names. The first six palettes are the site's own colors,
+// the ones Liftoff's groups take once they're out under the sky. The last
+// three are made up, to show a palette of more than one hue.
+
+import type { Ground, Scheme } from "@/components/cloud/maker/palette";
+
+export const CLOUD_MAKER = {
+  title: "Make a cloud",
+  lede: "Every group on this site is drawn as a cloud of cut paper. This one is yours to change.",
+  description:
+    "Make a cloud like the ones on this site: pick its shape, its layers and its colors.",
+
+  pause: "Pause",
+  play: "Play",
+
+  shape: "Shape",
+  shuffle: "New shape",
+  plumes: "Plumes",
+  layers: "Layers",
+  size: "Size",
+  dot: "Account dot",
+
+  color: "Color",
+  presets: "Ready-made",
+  base: "Front color",
+  pick: "Pick a color",
+  scheme: "Palette",
+  fade: "Fade toward the back",
+  each: "Each layer",
+  unpin: "Back to the palette",
+
+  ground: "Behind it",
+
+  save: "Save",
+  svg: "Save as SVG",
+  png: "Save as PNG",
+  saveNote: "The cloud alone, with nothing behind it.",
+  reset: "Start over",
+  noScript: "Changing the cloud needs JavaScript. This is the one it starts as.",
+  file: "cloud",
+} as const;
+
+export const SCHEME_NAMES: Record<Scheme, string> = {
+  mono: "Monochromatic",
+  analogous: "Analogous",
+  complementary: "Complementary",
+  split: "Split complementary",
+  triadic: "Triadic",
+  tetradic: "Tetradic",
+};
+
+export const GROUND_NAMES: Record<Ground, string> = {
+  sky: "Sky",
+  field: "Field",
+  paper: "Paper",
+  signal: "Mustard",
+};
+
+/** A layer's name in the list of each layer's color, counted from the front. */
+export function layerName(fromFront: number, layers: number): string {
+  if (fromFront === 0) return "Front";
+  if (fromFront === layers - 1) return "Back";
+  return `Layer ${fromFront + 1}`;
+}
+
+/** What the picture shows, for anyone who can't see it. */
+export function cloudSays(plumes: number, layers: number, ground: Ground): string {
+  const sheets = layers === 1 ? "one layer" : `${layers} layers`;
+  return `A cloud of ${plumes} plumes and ${sheets} of cut paper, on ${GROUND_NAMES[ground].toLowerCase()}.`;
+}
+
+export interface CloudPreset {
+  name: string;
+  /** The front sheet's color. */
+  base: string;
+  scheme: Scheme;
+  /** How far the back sheet goes off toward paper white, 0 to 1. */
+  fade: number;
+  ground: Ground;
+}
+
+export const CLOUD_PRESETS: CloudPreset[] = [
+  { name: "Mustard", base: "#eeb111", scheme: "mono", fade: 0.58, ground: "sky" },
+  { name: "Lavender", base: "#c9b8ff", scheme: "mono", fade: 0.58, ground: "sky" },
+  { name: "Mint", base: "#93e6bb", scheme: "mono", fade: 0.58, ground: "sky" },
+  { name: "Pink", base: "#ffa3c9", scheme: "mono", fade: 0.58, ground: "sky" },
+  { name: "Paper", base: "#f1eee6", scheme: "mono", fade: 0.58, ground: "sky" },
+  { name: "Ink", base: "#121211", scheme: "mono", fade: 0.58, ground: "paper" },
+  { name: "Sunrise", base: "#ffa3c9", scheme: "analogous", fade: 0.2, ground: "sky" },
+  { name: "Orchard", base: "#eeb111", scheme: "triadic", fade: 0.25, ground: "field" },
+  { name: "Dusk", base: "#c9b8ff", scheme: "split", fade: 0.3, ground: "paper" },
+];
+
+/** The colors offered for the front sheet, before the picker: the site's own. */
+export const CLOUD_SWATCHES: readonly { name: string; color: string }[] = [
+  { name: "Mustard", color: "#eeb111" },
+  { name: "Lavender", color: "#c9b8ff" },
+  { name: "Mint", color: "#93e6bb" },
+  { name: "Pink", color: "#ffa3c9" },
+  { name: "Paper", color: "#f1eee6" },
+  { name: "Ink", color: "#121211" },
+];

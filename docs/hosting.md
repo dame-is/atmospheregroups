@@ -20,8 +20,9 @@ writes everything to `out/`:
 The post-build step does two things to the finished pages. On the launch build
 (`SITE_INDEXABLE=true`) it first removes the pages kept for reference, `/directions/` and
 `/first-pass/`, and the pages that aren't part of the launch: the audience pages,
-`/makers/`, `/organizers/`, `/friends/` and their old addresses under `/for/`, and the
-docs, `/docs/`. They stay in the repo and in previews but aren't on atmospheregroups.org.
+`/makers/`, `/organizers/`, `/friends/` and their old addresses under `/for/`, the
+docs, `/docs/`, and the cloud maker, `/cloud/`. They stay in the repo and in previews but
+aren't on atmospheregroups.org.
 Nothing on the site links to them, and they're marked noindex and left out of the sitemap,
 so the launch build loses no link by taking them out. Then it runs
 [Pagefind](https://pagefind.app) over what's left, the spec, its lexicons and the lexicon
@@ -36,6 +37,10 @@ off the list in `scripts/postbuild.mjs`, and link them again (`MAIN_LINKS` in
 `src/lib/nav.ts`, the foot's columns in `src/components/site/Foot.tsx`, which the landing
 page ends on too, and the 404 page). To bring the
 audience pages back, take them off the same list and link them in the same places.
+
+The cloud maker (`/cloud/`) is a first version that Dame hasn't looked over yet, which is
+the only reason it's on the list. It's meant to stay unlinked, for whoever finds it, so
+putting it on the site is one change: take `out/cloud` off the list.
 A host has to run `pnpm build`, not `next build` on its own, or the site has no search.
 
 Nothing runs on a server at request time. `pnpm preview` serves `out/` locally the way a
@@ -48,7 +53,7 @@ Both are read at build time, so changing one needs a rebuild.
 | Variable | Default | What it does |
 | --- | --- | --- |
 | `SITE_URL` | see below | The canonical origin, used in metadata and the sitemap |
-| `SITE_INDEXABLE` | unset | `true` marks the launch build: it lets search engines in, and leaves out the directions, the first pass, the audience pages and the docs. Anything else adds `noindex, nofollow` to every page and makes `robots.txt` disallow everything |
+| `SITE_INDEXABLE` | unset | `true` marks the launch build: it lets search engines in, and leaves out the directions, the first pass, the audience pages, the docs and the cloud maker. Anything else adds `noindex, nofollow` to every page and makes `robots.txt` disallow everything |
 
 If `SITE_URL` is unset, a build on Vercel uses the project's production domain
 (`VERCEL_PROJECT_PRODUCTION_URL`): the `vercel.app` address until atmospheregroups.org is

@@ -4,8 +4,9 @@
 //    reference: the design directions and the first pass. Also the audience
 //    pages, which aren't part of the launch, and their old addresses under
 //    /for/, which only send people on to them, and the docs, which aren't
-//    part of it either (DOCS_SHOWN in src/content/docs.ts). They all stay in
-//    the repo and in every preview build. See docs/hosting.md.
+//    part of it either (DOCS_SHOWN in src/content/docs.ts), and the cloud
+//    maker at /cloud/, a first version that hasn't been looked over. They all
+//    stay in the repo and in every preview build. See docs/hosting.md.
 //
 // 2. Builds the search index, after that, so it holds no page the launch
 //    left out. Pagefind reads the docs and lexicon pages (the parts marked
@@ -24,6 +25,9 @@ const LEFT_OUT = [
   "out/for",
   // Take this out when DOCS_SHOWN in src/content/docs.ts is true again.
   "out/docs",
+  // The cloud maker, until Dame has looked it over. Take this out to put it
+  // on the site, still unlinked.
+  "out/cloud",
 ];
 
 if (process.env.SITE_INDEXABLE === "true") {

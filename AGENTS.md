@@ -64,7 +64,8 @@ https://discourse.atmosphere.community/t/website-for-opensocial-group/1308
   agent quick start's prompts are in `src/content/prompts.ts`; they're public copy too, and
   every link in them is a page on the site. The apps on the organizers' page, which the
   landing page shows too, are made up, in `src/content/demo-apps.ts`; their names are
-  placeholders until someone checks them against real apps.
+  placeholders until someone checks them against real apps. The cloud maker's words and
+  ready-made palettes (`/cloud/`, an unlinked page) are in `src/content/cloud-maker.ts`.
 - **The spec comes from tangled.** The site shows the proposal there, which it calls the
   spec, and its draft lexicons under `/spec/`, from a copy in `proposal/`. On the site it's
   the spec, not the proposal, except in the proposal's own words. Don't edit the copy by hand; use

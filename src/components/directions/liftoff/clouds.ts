@@ -402,13 +402,18 @@ function fits(lobes: Lobe[], pad: number) {
   return true;
 }
 
+// How far a cloud of so many lobes reaches from its middle to either end. The
+// site's own groups have three to five. The cloud maker
+// (src/components/cloud/maker/) asks for two to eight.
+const SPANS: Record<number, number> = { 2: 0.5, 3: 0.8, 4: 0.95, 5: 1.1, 6: 1.25, 7: 1.4, 8: 1.55 };
+
 // A cloud for a group: a chain of lobes, left to right, over a flat base.
 // The two at the ends stand on the base and the ones between ride higher,
 // highest at a peak that is somewhere different for each group. A bigger
-// group gets more lobes.
-export function lobesFor(dots: number, seed: number): Lobe[] {
-  const k = dots < 22 ? 3 : dots < 40 ? 4 : 5;
-  const span = k === 3 ? 0.8 : k === 4 ? 0.95 : 1.1;
+// group gets more lobes, unless `count` says how many.
+export function lobesFor(dots: number, seed: number, count?: number): Lobe[] {
+  const k = count ?? (dots < 22 ? 3 : dots < 40 ? 4 : 5);
+  const span = SPANS[k] ?? 1.1;
   for (let attempt = 0; attempt < 60; attempt++) {
     const r = rng(seed + attempt * 131);
     const peak = 0.3 + r() * 0.4;
@@ -447,7 +452,9 @@ export function lobesFor(dots: number, seed: number): Lobe[] {
 const RIM = 0.02;
 const RIM_RISE = 0.25;
 
-export function sheetsFor(lobes: Lobe[]): Sheet[] {
+// `sheets` are the sheets to fit: the site's own two, unless the cloud maker
+// asks for more or fewer.
+export function sheetsFor(lobes: Lobe[], sheets: readonly Sheet[] = SHEETS): Sheet[] {
   let x0 = Number.POSITIVE_INFINITY;
   let x1 = Number.NEGATIVE_INFINITY;
   for (const l of lobes) {
@@ -474,7 +481,7 @@ export function sheetsFor(lobes: Lobe[]): Sheet[] {
     }
     return least;
   };
-  return SHEETS.map(({ k, dx }) => {
+  return sheets.map(({ k, dx }) => {
     if (room(k, dx) >= 0) return { k, dx };
     // Halve the way between where it sticks out and where it fits.
     let out = 0;
