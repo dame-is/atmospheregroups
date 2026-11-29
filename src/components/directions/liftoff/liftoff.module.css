@@ -1072,8 +1072,8 @@ div.root.lent {
 
 /* ------------------------------------------------ part five: get started */
 
-/* Get started, and under it the way to the spec, the field's, a card in
-   half the width, and under that, as wide, the button that copies the agent
+/* Get started, and under it the way to the spec, a card in half the width,
+   and under that, as wide, the button that copies the agent
    quick start (src/components/prompt/QuickStart.tsx), as in the phone menu. A statement like the
    other parts', on paper, with the way the size of a card, not of the
    screen. Until 2026-11-24 there were two doors the height of the screen,
@@ -1132,6 +1132,14 @@ div.root.lent {
 .field {
   background: var(--field);
   color: var(--on-color);
+}
+
+/* The way to the spec, in the warm grey of the paper's second tone, so it
+   stands on the paper without a color of its own. It was the field's until
+   2026-11-29, when the part before it took the field (Bring.tsx). */
+.read {
+  background: var(--paper-2);
+  color: var(--ink);
 }
 
 .door {

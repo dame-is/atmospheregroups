@@ -898,7 +898,7 @@ export function Ways({ prompt, next }: { prompt: string; next: string }) {
           <span className={s.waysStop}>.</span>
         </h2>
         <ul className={s.doors}>
-          <li className={s.field}>
+          <li className={s.read}>
             <Link href={spec.href} className={s.door} aria-label={`${spec.name}. ${spec.line}`}>
               <Door name={spec.name} line={spec.line} go={spec.go} />
             </Link>
