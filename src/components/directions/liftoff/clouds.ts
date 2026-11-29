@@ -18,9 +18,12 @@
 // and each of the four things its account holds can be picked out: a sheet,
 // the dot or the line round it. The page asks which one is under a point
 // (hit) and says which one to pick out (focus). The names of the four are the
-// page's own buttons, laid over the canvas where notes() says. Other groups
-// float further off round it, smaller and paler, so it isn't alone up there
-// and stands out among them.
+// page's own buttons, laid over the canvas where notes() says.
+//
+// Behind the groups a picture is about, other groups float further off,
+// smaller and paler (AROUND): in the opening's sky once the groups are out,
+// round the book club held still, and over the band it rides along. They
+// give the sky some depth, and the groups in front stand out among them.
 //
 // No libraries. The page runs the clock and calls step(); this only knows
 // where every cloud should be and draws it.
@@ -251,31 +254,71 @@ const NARROW = [0, 1, 3, 2, 6];
 // palest; the page draws their plots as pale (.farPlot).
 const FAR = [1, 3, 5, 2, 6, 4];
 const HAZE = 0.75;
-// The groups further off round the book club held still: which of Orbit's
-// groups, where in the room round it each would be if nothing were in the way
-// (across and down, 0 to 1), and how near it is (d, where 1 is as near as the
-// book club). The nearer, the bigger it's drawn and the less it's faded
-// toward the field. Each finds the nearest place to its own that keeps clear
-// of the book club and its notes, of what the page says to keep clear of, and
-// of the ones placed before it. One that has no room near its place, even a
+// Groups further off, behind the ones a picture is about, smaller and paler
+// the further off they are, so those stand out among them: in the opening's
+// sky, behind the groups that rose out of the box (`sky`); round the book
+// club held still (`hold`); and over the band it rides along (`ride`). Each
+// is one of Orbit's groups (`pick`), or in the sky, where all of those are
+// already out and named, a shape of its own (`dots`, `seed`). `u` and `v` are
+// where in the room it would be if nothing were in the way, across and down,
+// 0 to 1, and `d` how near it is, where 1 is as near as the groups in front.
+// Each finds the nearest place to its own that keeps clear of what's in front
+// (the groups and their names in the sky, the book club and its notes, the
+// lines under the book club riding), of what the page says to keep clear of,
+// and of the ones placed before it. One with no room near its place, even a
 // little smaller, isn't drawn. On a phone only the first four come.
-const AROUND = [
-  { pick: 3, u: 0.12, v: 0.3, d: 0.75 },
-  { pick: 1, u: 0.8, v: 0.16, d: 0.5 },
-  { pick: 5, u: 0.93, v: 0.62, d: 0.62 },
-  { pick: 4, u: 0.5, v: 0.93, d: 0.45 },
-  { pick: 6, u: 0.6, v: 0.06, d: 0.38 },
-  { pick: 2, u: 0.3, v: 0.62, d: 0.55 },
-] as const;
-// How far toward the field one as near as the book club would be faded, and
-// how much less that is for each step nearer. Even the nearest is paler than
-// the book club's back sheet (FADE). With one of the four things the book
-// club's account holds picked out, they fade further, by this much.
+interface Far {
+  pick?: number;
+  dots?: number;
+  seed?: number;
+  u: number;
+  v: number;
+  d: number;
+}
+type AroundKind = "sky" | "hold" | "ride";
+const AROUND: Record<AroundKind, readonly Far[]> = {
+  sky: [
+    { dots: 22, seed: 7, u: 0.28, v: 0.5, d: 0.5 },
+    { dots: 26, seed: 11, u: 0.74, v: 0.45, d: 0.45 },
+    { dots: 16, seed: 3, u: 0.08, v: 0.8, d: 0.42 },
+    { dots: 20, seed: 19, u: 0.92, v: 0.78, d: 0.5 },
+    { dots: 18, seed: 29, u: 0.52, v: 0.22, d: 0.36 },
+  ],
+  hold: [
+    { pick: 3, u: 0.12, v: 0.3, d: 0.75 },
+    { pick: 1, u: 0.8, v: 0.16, d: 0.5 },
+    { pick: 5, u: 0.93, v: 0.62, d: 0.62 },
+    { pick: 4, u: 0.5, v: 0.93, d: 0.45 },
+    { pick: 6, u: 0.6, v: 0.06, d: 0.38 },
+    { pick: 2, u: 0.3, v: 0.62, d: 0.55 },
+  ],
+  ride: [
+    { pick: 4, u: 0.16, v: 0.3, d: 0.5 },
+    { pick: 2, u: 0.84, v: 0.18, d: 0.42 },
+    { pick: 6, u: 0.56, v: 0.06, d: 0.34 },
+    { pick: 3, u: 0.38, v: 0.62, d: 0.6 },
+    { pick: 1, u: 0.7, v: 0.6, d: 0.48 },
+  ],
+};
+// How far toward what's behind them one as near as the groups in front would
+// be faded, and how much less that is for each step nearer. Even the nearest
+// is paler than a group's back sheet (FADE). With one of the four things the
+// book club's account holds picked out, they fade further, by this much.
 const AROUND_HAZE = [0.97, 0.52] as const;
 const AROUND_BACK = 0.45;
 // How far they shift away from a mouse over the picture, in px, as the book
 // club's front sheet leans toward it: the further off, the more.
 const PARALLAX = 26;
+// In the opening, on a tall sky, as on a tablet held upright or a phone, two
+// rows of clouds leave a wide band of empty sky between them, so the clouds
+// are spread over its height instead, each at its own height down it (0 to
+// 1) by its place across, the book club still low in the middle. How tall
+// the sky is beside its width decides how far toward these they go; a
+// laptop's wide sky keeps the two rows.
+const SPREAD: Record<number, readonly number[]> = {
+  7: [0.42, 0.06, 0.66, 0.92, 0.28, 0.74, 0.1],
+  5: [0.5, 0.08, 0.92, 0.3, 0.7],
+};
 
 // In seconds: how long each cloud leaves after the one before, how long one
 // takes to float up to its place, and how long after the first has left
@@ -578,12 +621,18 @@ function within(lobes: Lobe[], x: number, y: number) {
   return x >= lobes[0].x && x <= lobes[lobes.length - 1].x && y >= roof;
 }
 
-// Each of Orbit's groups has one shape, whatever the screen.
-const shapes = new Map<number, Shape>();
+// Each of Orbit's groups has one shape, whatever the screen, and so does
+// each of the groups further off that has a shape of its own.
 function shapeOf(pick: number): Shape {
-  const had = shapes.get(pick);
+  return shapeFor(GROUPS[pick].dots, 40 + WIDE.indexOf(pick) * 17);
+}
+
+const shapes = new Map<string, Shape>();
+function shapeFor(dots: number, seed: number): Shape {
+  const key = `${dots}:${seed}`;
+  const had = shapes.get(key);
   if (had) return had;
-  const lobes = lobesFor(GROUPS[pick].dots, 40 + WIDE.indexOf(pick) * 17);
+  const lobes = lobesFor(dots, seed);
   let x0 = Number.POSITIVE_INFINITY;
   let x1 = Number.NEGATIVE_INFINITY;
   let top = 0;
@@ -607,7 +656,7 @@ function shapeOf(pick: number): Shape {
     area: count * step * step,
     sheets: sheetsFor(lobes),
   };
-  shapes.set(pick, shape);
+  shapes.set(key, shape);
   return shape;
 }
 
@@ -666,9 +715,11 @@ export class Clouds {
   private groups: Group[] = [];
   // Moving day's groups on the hosts further off. Only a part has them.
   private far: Group[] = [];
-  // The groups round the book club held still (AROUND), where each is placed
-  // and how big, whether it found the room, and how far it has come on.
-  // Only a part has them.
+  // The groups further off (AROUND), for the picture this canvas shows, where
+  // each is placed and how big, whether it found the room, and how far it
+  // has come on.
+  private aroundKind: AroundKind | null = null;
+  private aroundTier = "";
   private around: Group[] = [];
   private aroundAt: { x: number; y: number; s: number; d: number; on: boolean }[] = [];
   private aroundOn: number[] = [];
@@ -804,48 +855,67 @@ export class Clouds {
     this.built = tier;
     const r = rng(23);
     const picks = this.opts.single ? [0] : this.small ? NARROW : WIDE;
-    const scale = this.small ? 0.62 : 1;
-    const sp = this.small ? 7.2 : 9;
-    const make = (pick: number, i: number): Group => {
-      const d = GROUPS[pick];
-      const shape = shapeOf(pick);
-      // A cloud covers a little more than the disc of dots Orbit draws for
-      // the group, so a bigger group is a bigger cloud.
-      const n = Math.max(9, Math.round(d.dots * scale));
-      const disc = sp * Math.sqrt(n / Math.PI) * 1.16;
-      return {
-        short: d.short,
-        shape,
-        unit: 0,
-        base: Math.sqrt((Math.PI * disc * disc * 1.115) / shape.area),
-        hw: 0,
-        hh: 0,
-        hue: HUES[i % HUES.length],
-        seed: r() * TAU,
-        // The book club first, then the rest in turn.
-        delay: i * STAGGER,
-        out: false,
-        age: LIFT,
-        fx: 0,
-        fy: 0,
-        x: 0,
-        y: 0,
-        s: 0.1,
-        a: 0,
-        lx: 0,
-        ly: 0,
-        ux: 0,
-        uy: 0,
-        lean: 0,
-        sink: 0,
-        sx: 0,
-        sy: 0,
-      };
-    };
+    const make = (pick: number, i: number) =>
+      this.makeGroup(GROUPS[pick].short, shapeOf(pick), GROUPS[pick].dots, i, r);
     this.groups = picks.map(make);
     this.far = this.opts.single ? FAR.map((pick, k) => make(pick, k + 1)) : [];
-    const around = this.opts.single ? AROUND.slice(0, this.small ? 4 : AROUND.length) : [];
-    this.around = around.map((a, k) => make(a.pick, k + 1));
+    this.aroundKind = null;
+  }
+
+  private makeGroup(short: string, shape: Shape, dots: number, i: number, r: () => number): Group {
+    const scale = this.small ? 0.62 : 1;
+    const sp = this.small ? 7.2 : 9;
+    // A cloud covers a little more than the disc of dots Orbit draws for
+    // the group, so a bigger group is a bigger cloud.
+    const n = Math.max(9, Math.round(dots * scale));
+    const disc = sp * Math.sqrt(n / Math.PI) * 1.16;
+    const base = Math.sqrt((Math.PI * disc * disc * 1.115) / shape.area);
+    return {
+      short,
+      shape,
+      unit: base * this.big,
+      base,
+      hw: shape.hw * base * this.big,
+      hh: shape.hh * base * this.big,
+      hue: HUES[i % HUES.length],
+      seed: r() * TAU,
+      // The book club first, then the rest in turn.
+      delay: i * STAGGER,
+      out: false,
+      age: LIFT,
+      fx: 0,
+      fy: 0,
+      x: 0,
+      y: 0,
+      s: 0.1,
+      a: 0,
+      lx: 0,
+      ly: 0,
+      ux: 0,
+      uy: 0,
+      lean: 0,
+      sink: 0,
+      sx: 0,
+      sy: 0,
+    };
+  }
+
+  // The groups further off for one picture, made again if the picture or the
+  // size of screen they're made for has changed.
+  private aroundFor(kind: AroundKind) {
+    if (this.aroundKind === kind && this.aroundTier === this.built) return;
+    this.aroundKind = kind;
+    this.aroundTier = this.built;
+    const r = rng(41);
+    const list = AROUND[kind].slice(0, this.small ? 4 : undefined);
+    this.around = list.map((f, k) => {
+      if (f.pick !== undefined) {
+        const d = GROUPS[f.pick];
+        return this.makeGroup(d.short, shapeOf(f.pick), d.dots, k + 1, r);
+      }
+      const dots = f.dots ?? 20;
+      return this.makeGroup("", shapeFor(dots, f.seed ?? k), dots, k + 1, r);
+    });
     this.aroundAt = [];
     this.aroundOn = this.around.map(() => 0);
   }
@@ -859,8 +929,10 @@ export class Clouds {
     const tall = P.sky.h > (this.small ? 190 : 210);
     this.named = tall || !this.small;
     // On a screen taller than it's wide, a tablet held upright, the sky is
-    // tall, and the clouds are as big as it has the room for up to more.
-    let scale = this.small ? 1.5 : this.H > this.W ? 2.2 : 1.4;
+    // tall, and the clouds are as big as it has the room for up to more, and
+    // more again on a big tablet.
+    const upright = 2.2 * clamp(this.W / 820, 1, 1.4);
+    let scale = this.small ? 1.5 : this.H > this.W ? upright : 1.4;
     let found = this.arrange(P.sky, scale);
     while (!found.fits && scale > 0.5) {
       scale -= 0.05;
@@ -893,15 +965,19 @@ export class Clouds {
         drop: under / 2,
       };
     });
+    // How far the clouds are spread over the sky's height (SPREAD).
+    const spread = SPREAD[n];
+    const tall = spread ? clamp((sky.h / sky.w - 0.35) / 0.35) : 0;
     const at = boxes.map((box, i) => {
       // The book club takes the middle slot, the rest go out from it in turn.
       const slot = Math.round((n - 1) / 2 + (i % 2 ? 1 : -1) * Math.ceil(i / 2));
       const low = slot % 2 === 1;
       const top = sky.y + box.hh;
       const bottom = sky.y + sky.h - box.hh;
+      const row = low ? 0.88 : 0.1;
       return {
         x: sky.x + ((slot + 0.5) / n) * sky.w,
-        y: lerp(top, bottom, low ? 0.88 : 0.1),
+        y: lerp(top, bottom, lerp(row, spread?.[slot] ?? row, tall)),
       };
     });
     // How far two boxes are into each other, across and down.
@@ -959,6 +1035,20 @@ export class Clouds {
     };
   }
 
+  // How big the book club is drawn riding the band, and how long the lines
+  // under it are. The cloud is sized with the shortest lines, and the lines
+  // take what room is left over it, up to the longest. On a tablet held
+  // upright there's sky to spare over the band, so the cloud can take more of
+  // the width and be bigger.
+  private rideScale(g: Group, ride: Rect) {
+    const [least, most] = TETHER[this.small ? 0 : 1];
+    const upright = !this.small && this.H > this.W;
+    const high = (ride.h - least - 12) / (g.hh * 2);
+    const wide = (ride.w * (upright ? 0.56 : 0.44)) / (g.hw * 2);
+    const s = clamp(Math.min(wide, high), 0.5, upright ? 3 : 2.1);
+    return { s, tether: clamp(ride.h - 12 - g.hh * 2 * s, least, most) };
+  }
+
   // How big the names of the notes are set, beside the book club held still
   // at a scale: bigger on a wide screen, and beside a cloud drawn bigger than
   // usual, as on a tablet held upright.
@@ -966,27 +1056,65 @@ export class Clouds {
     return this.small ? 12.5 : 14.5 * Math.min(Math.max(this.big, s / 2.1), 1.25);
   }
 
-  // The places of the groups round the book club held still (AROUND). The
-  // book club's figure takes the cloud, the line round it and its notes out
-  // to the end of their names, as high and low as it hovers.
-  private arrangeAround() {
+  // What the groups further off keep clear of in front, how big the groups
+  // in front are drawn, and the room they're placed in, for the picture this
+  // canvas shows, or null if it has none. Held still, the book club's figure
+  // is the cloud, the line round it and its notes out to the end of their
+  // names, as high and low as it hovers. Riding, it's the lines under the
+  // cloud down to the band, all along it: the cloud itself rides across in
+  // front of the groups further off. In the sky, it's each group and its
+  // name.
+  private infront(): { kind: AroundKind; room: Rect; taken: Rect[]; s: number } | null {
     const P = this.P;
     const main = this.groups[0];
+    if (!P || !main) return null;
+    const clear = (P.around?.clear ?? []).filter((r) => r.w > 0 && r.h > 0);
+    if (P.hold && P.around) {
+      const held = this.holdAt(main, P.hold);
+      const pad = (this.small ? 9 : 13) * (1 + (held.s - 1) * 0.4);
+      const left = held.x - main.hw * held.s - pad;
+      const lx = held.x + main.hw * held.s + pad + (this.small ? 20 : 38);
+      this.font(this.noteSizeAt(held.s), 520);
+      const names = this.opts.notes ?? [];
+      const label = Math.max(0, ...names.map((n) => this.ctx.measureText(n).width)) + 26;
+      const high = main.hh * held.s * (1 + HOVER) + pad;
+      const figure = { x: left, y: held.y - high, w: lx + label - left, h: high * 2 };
+      return { kind: "hold", room: P.around.room, taken: [...clear, figure], s: held.s };
+    }
+    if (P.ride) {
+      const { s, tether } = this.rideScale(main, P.ride);
+      const foot = P.ride.y + P.ride.h - tether - BOB;
+      const lines = { x: P.ride.x, y: foot, w: P.ride.w, h: P.ride.y + P.ride.h - foot };
+      return { kind: "ride", room: P.ride, taken: [...clear, lines], s };
+    }
+    if (P.sky && !this.opts.single) {
+      const label = this.small ? 15 : 20;
+      const taken = this.groups.map((g, i) => {
+        const hw = g.hw * this.skyScale + 4 * this.skyScale;
+        const hh = g.hh * this.skyScale + 3;
+        const under = this.named || i === 0 ? label : 0;
+        const name = Math.min(g.short.length * (this.small ? 3 : 3.5), P.sky?.w ?? 0);
+        const w = Math.max(hw, name);
+        return { x: g.sx - w, y: g.sy - hh, w: w * 2, h: hh * 2 + under };
+      });
+      return { kind: "sky", room: P.sky, taken: [...clear, ...taken], s: this.skyScale };
+    }
+    return null;
+  }
+
+  // The places of the groups further off (AROUND).
+  private arrangeAround() {
+    const front = this.infront();
+    const before = this.aroundAt;
     this.aroundAt = [];
-    if (!P?.hold || !P.around || !main || !this.around.length) return;
-    const { room, clear } = P.around;
-    const held = this.holdAt(main, P.hold);
-    const pad = (this.small ? 9 : 13) * (1 + (held.s - 1) * 0.4);
-    const left = held.x - main.hw * held.s - pad;
-    const lx = held.x + main.hw * held.s + pad + (this.small ? 20 : 38);
-    this.font(this.noteSizeAt(held.s), 520);
-    const names = this.opts.notes ?? [];
-    const label = Math.max(0, ...names.map((n) => this.ctx.measureText(n).width)) + 26;
-    const high = main.hh * held.s * (1 + HOVER) + pad;
-    const taken: Rect[] = [
-      ...clear.filter((r) => r.w > 0 && r.h > 0),
-      { x: left, y: held.y - high, w: lx + label - left, h: high * 2 },
-    ];
+    if (!front) {
+      this.around = [];
+      this.aroundKind = null;
+      return;
+    }
+    this.aroundFor(front.kind);
+    const { kind, room, taken } = front;
+    const list = AROUND[kind];
     const gap = this.small ? 10 : 18;
     const free = (x: number, y: number, hw: number, hh: number) =>
       !taken.some(
@@ -1016,11 +1144,11 @@ export class Clouds {
       return best;
     };
     this.around.forEach((g, k) => {
-      const a = AROUND[k];
+      const a = list[k];
       const tx = room.x + a.u * room.w;
       const ty = room.y + a.v * room.h;
       for (const smaller of [1, 0.8]) {
-        const s = held.s * a.d * smaller;
+        const s = front.s * a.d * smaller;
         const hw = g.hw * s;
         const hh = g.hh * s * (1 + HOVER);
         const at = nearest(tx, ty, hw, hh);
@@ -1029,8 +1157,9 @@ export class Clouds {
         taken.push({ x: at.x - hw, y: at.y - hh, w: hw * 2, h: hh * 2 });
         return;
       }
-      const was = this.aroundAt[k];
-      this.aroundAt[k] = { x: was?.x ?? tx, y: was?.y ?? ty, s: held.s * a.d, d: a.d, on: false };
+      // Left where it was, if it was anywhere, to fade out there.
+      const was = before[k];
+      this.aroundAt[k] = { x: was?.x ?? tx, y: was?.y ?? ty, s: front.s * a.d, d: a.d, on: false };
     });
   }
 
@@ -1170,14 +1299,9 @@ export class Clouds {
           // Over the band, with room under it for the lines down to the apps.
           // The cloud is sized with the shortest lines, and the lines take
           // what room is left over it, up to the longest.
-          // On a tablet held upright there's sky to spare over the band, so
-          // the cloud can take more of the width and be bigger.
-          const [least, most] = TETHER[this.small ? 0 : 1];
-          const upright = !this.small && this.H > this.W;
-          const high = (P.ride.h - least - 12) / (g.hh * 2);
-          const wide = (P.ride.w * (upright ? 0.56 : 0.44)) / (g.hw * 2);
-          s = clamp(Math.min(wide, high), 0.5, upright ? 3 : 2.1);
-          const tether = clamp(P.ride.h - 12 - g.hh * 2 * s, least, most);
+          const riding = this.rideScale(g, P.ride);
+          s = riding.s;
+          const tether = riding.tether;
           const left = P.ride.x + g.hw * s + 6;
           const right = P.ride.x + P.ride.w - g.hw * s - 6;
           const u = still ? 0.5 : this.alongBand(b.story, left, right, snap, dt);
@@ -1317,17 +1441,28 @@ export class Clouds {
       g.sink = 0;
     });
 
-    // The groups round the book club held still come up out of the field one
-    // after another as the part begins, a little after it, and then float
-    // where they are: drifting a little, hovering more slowly the further off
-    // they are, and shifting away from a mouse. Placed again, as when a card
-    // opens on a phone, they glide to their new places, and one with no room
-    // there fades out.
+    // The groups further off come up out of what's behind them one after
+    // another, in a part as it begins, a little after the book club, and in
+    // the opening once the groups are out of the box and named. Then they
+    // float where they are: drifting a little, hovering more slowly the
+    // further off they are, and shifting away from a mouse. Placed again, as
+    // when a card opens on a phone, they glide to their new places, and one
+    // with no room there fades out.
+    const kind = this.aroundKind;
+    const showing =
+      kind === "hold" ? scene === 2 : kind === "ride" ? scene === 3 : kind === "sky" && scene === 1;
+    const seen = kind === "hold" ? v.hold : kind === "ride" ? v.ride : v.sky;
     this.around.forEach((g, k) => {
       const at = this.aroundAt[k];
-      const on = scene === 2 && !!at?.on;
+      const on = showing && !!at?.on;
       this.aroundOn[k] = snap ? Number(on) : approach(this.aroundOn[k], on ? 1 : 0, 4, dt);
-      g.a = this.aroundOn[k] * easeOut(clamp((b.play - 0.06 - k * 0.05) / 0.22));
+      const entry =
+        kind === "sky"
+          ? snap
+            ? 1
+            : easeOut(clamp((this.since - NAMED - k * 0.15) / 0.9))
+          : easeOut(clamp((b.play - 0.06 - k * 0.05) / 0.22));
+      g.a = this.aroundOn[k] * entry * seen;
       if (!at) return;
       const off = 1 - at.d;
       let x = at.x - this.toward * PARALLAX * off * this.big;
@@ -1372,14 +1507,15 @@ export class Clouds {
     const c = this.ctx;
     c.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
     c.clearRect(0, 0, this.W, this.H);
-    // Whatever runs to the account goes in first, so it comes out from
-    // behind the cloud, and the shadow goes under it.
+    // The groups further off first, behind everything. Whatever runs to the
+    // account goes in next, so it comes out from behind the cloud, and the
+    // shadow goes under it.
+    this.drawAround(b);
     if (this.v.ride > 0.01) this.drawLine(b);
     if (this.v.move > 0.01) {
       this.drawFar();
       this.drawShadow();
     }
-    if (this.v.hold > 0.01) this.drawAround(b);
     // The book club last, over the others on their way out of the box.
     for (let i = this.groups.length - 1; i >= 0; i--) this.drawCloud(i, b);
     if (this.v.sky > 0.01) this.drawNames();
@@ -1776,9 +1912,9 @@ export class Clouds {
     });
   }
 
-  // The groups round the book club held still, behind it, each as pale as it
-  // is far, and coming up out of the field as it arrives. With one of the
-  // four things the book club's account holds picked out, they fade further.
+  // The groups further off, each as pale as it is far, and coming up out of
+  // what's behind it as it arrives. With one of the four things the book
+  // club's account holds picked out, they fade further.
   private drawAround(b: Beat) {
     const c = this.ctx;
     const any = Math.max(...this.lit);
@@ -1786,15 +1922,21 @@ export class Clouds {
     this.around.forEach((g, k) => {
       const at = this.aroundAt[k];
       if (!at || g.a < 0.02) return;
-      const ground = b.groundAt(g.y);
-      if (ground === "none") return;
+      // On the opening's sky, where the groups in front have their own
+      // colors, the ones further off are paper white gone off into the sky,
+      // as on the sky of a part. Never on paper.
+      const under = b.groundAt(g.y);
+      if (under === "none" || under === "paper") return;
+      const ground = under === "open" ? "sky" : under;
       const near = clamp(AROUND_HAZE[0] - AROUND_HAZE[1] * at.d);
-      const shown = (1 - near) * (1 - AROUND_BACK * any) * g.a * this.v.hold;
+      const shown = (1 - near) * (1 - AROUND_BACK * any) * g.a;
       c.save();
       c.translate(g.x, g.y);
-      // Their dots fade further than their sheets, so the book club's is
-      // the only bright one.
-      this.sheets(g, k + 1, ground, step50(1 - shown), step50(1 - shown * 0.7));
+      // Their dots fade further than their sheets, so the dots of the groups
+      // in front are the only bright ones. In the opening's sky, where the
+      // account is a hole in the cloud, it's a hole in theirs too.
+      const dot = under === "open" ? 1 : step50(1 - shown * 0.7);
+      this.sheets(g, k + 1, ground, step50(1 - shown), dot);
       c.restore();
     });
   }

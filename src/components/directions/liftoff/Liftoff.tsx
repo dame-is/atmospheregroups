@@ -105,7 +105,7 @@ const SAYS = [CHAPTERS[0].title, CHAPTERS[1].title] as const;
 // the rest.
 const FIGURES = [
   "The groups are shut in FriendCorp's app with the word, out of sight. The app is a window, and FriendCorp keeps making it worse: an ad and bars that sell upgrades come down over the word, notices pop up over it, and more small print comes up along the bottom, faster each time. The word has less and less room, and the window swells.",
-  "The window has burst. The groups have risen out of it as clouds and float in the sky, each in its own color with its name under it.",
+  "The window has burst. The groups have risen out of it as clouds and float in the sky, each in its own color with its name under it. Further off, smaller and paler, other groups float among them.",
 ] as const;
 
 // After the burst the clouds rise, drift a little and come to rest, in
