@@ -13,22 +13,27 @@ import {
 import { Cloud } from "@/components/cloud/Cloud";
 import { useReducedMotion } from "@/components/motion/useReducedMotion";
 import {
+  CLOUD_FAR_OWN,
   CLOUD_PRESETS,
   CLOUD_SWATCHES,
   type CloudPreset,
   CLOUD_MAKER as COPY,
   cloudSays,
+  FAR_COLOR_NAMES,
+  type FarColor,
   GROUND_NAMES,
   layerName,
   SCHEME_NAMES,
 } from "@/content/cloud-maker";
 import { isHex, rgbOf } from "./color";
 import { Engine, LAYERS, type Look, PLUMES } from "./engine";
+import { Distance, FAR_MOST, type Far } from "./far";
 import s from "./maker.module.css";
 import {
   behind,
   GROUNDS,
   type Ground,
+  PAPER,
   rulesOn,
   SCHEMES,
   type Scheme,
@@ -68,6 +73,13 @@ interface Made {
   /** Whether the grid's rules are drawn over what's behind it. */
   grid: boolean;
   dot: boolean;
+  /** The clouds in the distance: how many, which arrangement, how far off
+   *  and how faded, 0 to 1, and what color they are. */
+  far: number;
+  farSeed: number;
+  farOff: number;
+  farHaze: number;
+  farColor: FarColor;
 }
 
 // The book club's cloud, as Liftoff draws it out under the sky, over the
@@ -85,7 +97,14 @@ const START: Made = {
   own: "#9abcff",
   grid: true,
   dot: true,
+  far: 0,
+  farSeed: 3,
+  farOff: 0.6,
+  farHaze: 0.55,
+  farColor: "same",
 };
+
+const FAR_COLORS: readonly FarColor[] = ["same", "paper", "own"];
 
 // The grounds with a name, each a chip. The reader's own is the picker after them.
 const NAMED = GROUNDS.filter((g) => g !== "custom");
@@ -130,6 +149,7 @@ export function CloudMaker() {
           strip: stripOf(made.ground, night),
           rules: made.grid ? rules : null,
           columns: stageRef.current ? columnsOf(stageRef.current) : 8,
+          far: live.current?.distance.stills() ?? { width: 0, clouds: [] },
         }
       : null;
   const colors = useMemo(
@@ -153,18 +173,51 @@ export function CloudMaker() {
     [made.seed, made.plumes, made.layers, made.size, made.dot, colors],
   );
 
+  // The clouds in the distance, and each one's three sheets' colors before
+  // any haze: the cloud's own back, middle and front, or paper white, or one
+  // of the site's colors each, fading the way the site's clouds do.
+  const far: Far = useMemo(
+    () => ({
+      count: made.far,
+      seed: made.farSeed,
+      off: made.farOff,
+      haze: made.farHaze,
+      dot: made.dot,
+    }),
+    [made.far, made.farSeed, made.farOff, made.farHaze, made.dot],
+  );
+  const tints = useMemo(() => {
+    const faded = (base: string) =>
+      sheetColors({ base, scheme: "mono", fade: SITE_FADE, pins: [] }, 3, ground);
+    if (made.farColor === "paper") return [faded(PAPER)];
+    if (made.farColor === "own") return CLOUD_FAR_OWN.map(faded);
+    const last = colors.length - 1;
+    return [[colors[0], colors[Math.floor(last / 2)], colors[last]]];
+  }, [made.farColor, colors, ground]);
+
   const stageRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  // The engine, and a way to have it drawn again, once it's set up.
-  const live = useRef<{ engine: Engine; redraw: () => void } | null>(null);
+  const farRef = useRef<HTMLCanvasElement>(null);
+  // The engine, the clouds in the distance, and a way to have them drawn
+  // again, once they're set up.
+  const live = useRef<{ engine: Engine; distance: Distance; redraw: () => void } | null>(null);
   const lookRef = useRef(look);
   lookRef.current = look;
+  const behindRef = useRef({ far, tints, ground });
+  behindRef.current = { far, tints, ground };
 
   useEffect(() => {
     const stage = stageRef.current;
     const canvas = canvasRef.current;
-    if (still === null || !stage || !canvas) return;
+    const farCanvas = farRef.current;
+    if (still === null || !stage || !canvas || !farCanvas) return;
     const engine = new Engine(canvas);
+    const distance = new Distance(farCanvas);
+    // The clouds in the distance, then the cloud, moved on and drawn.
+    const step = (dt: number, held: boolean) => {
+      distance.step(dt, held, aliveRef.current);
+      engine.step(dt, held, aliveRef.current);
+    };
     let inView = true;
     let pageVisible = document.visibilityState === "visible";
     let gone = false;
@@ -173,26 +226,31 @@ export function CloudMaker() {
 
     // Paused and come to rest, there's nothing to draw until something changes.
     const running = () =>
-      !still && !gone && inView && pageVisible && (aliveRef.current || !engine.quiet);
+      !still &&
+      !gone &&
+      inView &&
+      pageVisible &&
+      (aliveRef.current || !engine.quiet || !distance.quiet);
     const frame = (now: number) => {
       raf = 0;
       const dt = last ? Math.min(64, now - last) : 16;
       last = now;
-      engine.step(dt / 1000, false, aliveRef.current);
+      step(dt / 1000, false);
       if (running()) raf = requestAnimationFrame(frame);
       else last = 0;
     };
     // Moving, it's drawn every frame; still, once whenever something changes.
     const redraw = () => {
       if (gone) return;
-      if (still) engine.step(0, true);
+      if (still) step(0, true);
       else if (running() && !raf) raf = requestAnimationFrame(frame);
     };
 
     const measure = () => {
       engine.resize(stage.clientWidth, stage.clientHeight);
-      if (still) engine.step(0, true);
-      else if (!raf) engine.step(0, false, aliveRef.current);
+      distance.resize(stage.clientWidth, stage.clientHeight);
+      if (still) step(0, true);
+      else if (!raf) step(0, false);
     };
     const ro = new ResizeObserver(measure);
     ro.observe(stage);
@@ -208,8 +266,10 @@ export function CloudMaker() {
     document.addEventListener("visibilitychange", onVisibility);
 
     engine.resize(stage.clientWidth, stage.clientHeight);
+    distance.resize(stage.clientWidth, stage.clientHeight);
     engine.set(lookRef.current, still);
-    live.current = { engine, redraw };
+    distance.set(behindRef.current.far, behindRef.current.tints, behindRef.current.ground, still);
+    live.current = { engine, distance, redraw };
     redraw();
 
     return () => {
@@ -229,6 +289,14 @@ export function CloudMaker() {
     now.engine.set(look, still === true);
     now.redraw();
   }, [look, still]);
+
+  // And so are the clouds in the distance.
+  useEffect(() => {
+    const now = live.current;
+    if (!now) return;
+    now.distance.set(far, tints, ground, still === true);
+    now.redraw();
+  }, [far, tints, ground, still]);
 
   // Paused or playing again, the picture is drawn until it's caught up.
   // biome-ignore lint/correctness/useExhaustiveDependencies: `alive` is read from its ref; this only has to run when it changes
@@ -283,10 +351,15 @@ export function CloudMaker() {
           onPointerMove={(e) => lean(e.clientX)}
           onPointerLeave={() => lean(null)}
         >
+          {/* The clouds in the distance, under the cloud. They're told of in
+              the cloud's own label, so this one is kept from screen readers. */}
+          <div aria-hidden="true">
+            <canvas ref={farRef} />
+          </div>
           <canvas
             ref={canvasRef}
             role="img"
-            aria-label={cloudSays(made.plumes, made.layers, made.ground)}
+            aria-label={cloudSays(made.plumes, made.layers, made.ground, made.far)}
           />
           {still === false && (
             <button type="button" className={s.hold} onClick={() => setAlive((a) => !a)}>
@@ -302,7 +375,7 @@ export function CloudMaker() {
               seed={START.seed}
               on="sky"
               tint={START.base}
-              label={cloudSays(START.plumes, START.layers, START.ground)}
+              label={cloudSays(START.plumes, START.layers, START.ground, START.far)}
             />
           </noscript>
         </div>
@@ -471,6 +544,52 @@ export function CloudMaker() {
             />
             <span>{COPY.grid}</span>
           </label>
+        </Group>
+
+        <Group title={COPY.distance}>
+          <Slider
+            label={COPY.farCount}
+            value={made.far}
+            min={0}
+            max={FAR_MOST}
+            onChange={(n) => change({ far: n })}
+          />
+          {made.far > 0 && (
+            <>
+              <Slider
+                label={COPY.farOff}
+                value={Math.round(made.farOff * 100)}
+                min={0}
+                max={100}
+                show={false}
+                onChange={(v) => change({ farOff: v / 100 })}
+              />
+              <Slider
+                label={COPY.farHaze}
+                value={Math.round(made.farHaze * 100)}
+                min={0}
+                max={90}
+                show={false}
+                onChange={(v) => change({ farHaze: v / 100 })}
+              />
+              <Choice
+                label={COPY.farColor}
+                value={made.farColor}
+                options={FAR_COLORS}
+                names={FAR_COLOR_NAMES}
+                onChange={(farColor) => change({ farColor })}
+              />
+              <div className={s.row}>
+                <button
+                  type="button"
+                  className="btn"
+                  onClick={() => change({ farSeed: Math.floor(Math.random() * 1e6) })}
+                >
+                  {COPY.farShuffle}
+                </button>
+              </div>
+            </>
+          )}
         </Group>
 
         <Group title={COPY.save}>

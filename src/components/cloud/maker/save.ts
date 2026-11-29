@@ -1,8 +1,9 @@
 // Saving a cloud from the cloud maker, as a picture of it standing still: an
 // SVG, and a PNG made from that SVG. Either the cloud alone, with nothing
 // behind it, or the whole picture as the stage has it: the ground, the grid's
-// rules and the strip of field if they're on, and the cloud where it stands.
-// Its account is a hole through it both ways, so what's behind shows there.
+// rules and the strip of field if they're on, the clouds in the distance, and
+// the cloud where it stands. An account is a hole through its cloud both
+// ways, so what's behind shows there.
 //
 // Standing still, a cloud's plumes cross where they should, so each sheet is
 // drawn as one outline here, the way the site's still clouds are
@@ -10,8 +11,9 @@
 // (engine.ts). That leaves a file with one path a sheet, easy to take apart in
 // a drawing app.
 
-import { arcsOf } from "@/components/directions/liftoff/clouds";
+import { arcsOf, type Lobe, type Sheet } from "@/components/directions/liftoff/clouds";
 import { boxOf, type Look, placeOf, ringOf, shapeOf } from "./engine";
+import type { FarStill } from "./far";
 
 /** What's behind the cloud in a picture of the whole stage. */
 export interface Scene {
@@ -22,6 +24,9 @@ export interface Scene {
   rules: { color: string; strength: number } | null;
   /** How many columns the rules mark off: as many as the stage has. */
   columns: number;
+  /** The clouds in the distance as they stand, the furthest first, and the
+   *  width of the stage they're measured on. */
+  far: { width: number; clouds: FarStill[] };
 }
 
 const TAU = Math.PI * 2;
@@ -42,15 +47,30 @@ interface Saved {
   height: number;
 }
 
-// The cloud, drawn round the middle of its base, `unit` px to one unit of its
-// shape: what goes in <defs>, the cloud itself, and how wide and tall it is.
-function cloudOf(look: Look, unit: number) {
-  const { lobes, sheets } = shapeOf(look);
-  const { width, mid, hh } = boxOf(lobes);
+// A cloud to draw: its plumes, its sheets, back to front, each one's color,
+// and whether it has its account's dot.
+interface Drawn {
+  lobes: readonly Lobe[];
+  sheets: readonly Sheet[];
+  colors: readonly string[];
+  dot: boolean;
+}
+
+// The hole an account makes, round a point: the dot, and the line round it.
+const holeOf = (x: number, y: number, ring: number) =>
+  `<circle cx="${n(x)}" cy="${n(y)}" r="${n(ring)}" fill="none" stroke="#000" stroke-width="${n(Math.max(1, ring * 0.11))}"/>` +
+  `<circle cx="${n(x)}" cy="${n(y)}" r="${n(ring * 0.51)}" fill="#000"/>`;
+
+// A cloud drawn round the middle of its base, `unit` px to one unit of its
+// shape: what goes in <defs> (named by `id`), the cloud itself, how wide and
+// tall it is, and where its account is and how big the ring round it, if it
+// has one. Whoever draws it cuts the hole.
+function drawn(cloud: Drawn, unit: number, id: string) {
+  const { width, mid, hh } = boxOf(cloud.lobes);
   const w = width * unit;
   const h = hh * 2 * unit;
   const arcs = arcsOf(
-    lobes.map((l) => ({ x: (l.x - mid) * unit, y: -l.r * l.lift * unit, r: l.r * unit })),
+    cloud.lobes.map((l) => ({ x: (l.x - mid) * unit, y: -l.r * l.lift * unit, r: l.r * unit })),
   );
   // A sheet's outline: the cloud's, shrunk by `k` toward its base and moved
   // `dx` across.
@@ -67,49 +87,55 @@ function cloudOf(look: Look, unit: number) {
     return `${d}Z`;
   };
 
-  const layers = Math.min(look.layers, look.colors.length);
+  const layers = Math.min(cloud.sheets.length, cloud.colors.length);
   const back = path(1, 0);
-  const front = sheets[layers - 1];
+  const front = cloud.sheets[layers - 1];
   let inside = "";
   for (let i = 1; i < layers; i++) {
-    inside += `<path d="${path(sheets[i].k, sheets[i].dx * w)}" fill="${look.colors[i]}"/>`;
+    inside += `<path d="${path(cloud.sheets[i].k, cloud.sheets[i].dx * w)}" fill="${cloud.colors[i]}"/>`;
   }
-  let defs = `<clipPath id="cloud-back"><path d="${back}"/></clipPath>`;
-  let hole = "";
-  if (look.dot) {
-    const x = n(front.dx * w);
-    const y = n(-front.k * (h / 2));
-    const ring = ringOf(w, h * front.k);
-    const box = `x="${n(-w / 2 - PAD)}" y="${n(-h - PAD)}" width="${n(w + 2 * PAD)}" height="${n(h + 2 * PAD)}"`;
-    defs +=
-      `<mask id="cloud-account" maskUnits="userSpaceOnUse" ${box}><rect ${box} fill="#fff"/>` +
-      `<circle cx="${x}" cy="${y}" r="${n(ring)}" fill="none" stroke="#000" stroke-width="${n(Math.max(1, ring * 0.11))}"/>` +
-      `<circle cx="${x}" cy="${y}" r="${n(ring * 0.51)}" fill="#000"/></mask>`;
-    hole = ' mask="url(#cloud-account)"';
-  }
-  const body =
-    `<g${hole}><path d="${back}" fill="${look.colors[0]}"/>` +
-    `<g clip-path="url(#cloud-back)">${inside}</g></g>`;
-  return { defs, body, w, h };
+  return {
+    defs: `<clipPath id="${id}"><path d="${back}"/></clipPath>`,
+    body: `<path d="${back}" fill="${cloud.colors[0]}"/><g clip-path="url(#${id})">${inside}</g>`,
+    w,
+    h,
+    account: cloud.dot
+      ? { x: front.dx * w, y: -front.k * (h / 2), ring: ringOf(w, h * front.k) }
+      : null,
+  };
+}
+
+// The cloud being made, as something to draw: the sheets it has, of its six.
+function made(look: Look): Drawn {
+  const { lobes, sheets } = shapeOf(look);
+  const layers = Math.min(look.layers, look.colors.length);
+  return { lobes, sheets: sheets.slice(0, layers), colors: look.colors, dot: look.dot };
+}
+
+// A mask that cuts holes, named by `id`, over a box.
+function maskOf(id: string, box: { x: number; y: number; w: number; h: number }, holes: string) {
+  const at = `x="${n(box.x)}" y="${n(box.y)}" width="${n(box.w)}" height="${n(box.h)}"`;
+  return `<mask id="${id}" maskUnits="userSpaceOnUse" ${at}><rect ${at} fill="#fff"/>${holes}</mask>`;
 }
 
 /** The cloud alone as an SVG file's text, and how big it is. */
 export function svgOf(look: Look): Saved {
-  const { defs, body, w, h } = cloudOf(look, UNIT);
+  const { defs, body, w, h, account } = drawn(made(look), UNIT, "cloud-back");
   const box = { x: -w / 2 - PAD, y: -h - PAD, w: w + 2 * PAD, h: h + 2 * PAD };
+  const hole = account
+    ? maskOf("cloud-account", box, holeOf(account.x, account.y, account.ring))
+    : "";
   const text =
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${n(box.x)} ${n(box.y)} ${n(box.w)} ${n(box.h)}" width="${n(box.w)}" height="${n(box.h)}">` +
-    `<defs>${defs}</defs>${body}</svg>`;
+    `<defs>${defs}${hole}</defs><g${hole ? ' mask="url(#cloud-account)"' : ""}>${body}</g></svg>`;
   return { text, width: box.w, height: box.h };
 }
 
 /** The whole picture, the cloud where it stands on what's behind it. */
 export function pictureOf(look: Look, scene: Scene): Saved {
   const { w: W, h: H } = PICTURE;
-  const { lobes } = shapeOf(look);
-  const { width, hh } = boxOf(lobes);
-  const { unit, middle } = placeOf(width, hh, look.size, W, H);
-  const { defs, body } = cloudOf(look, unit);
+  const whole = { x: 0, y: 0, w: W, h: H };
+  let defs = "";
   let behind = `<rect width="${W}" height="${H}" fill="${scene.ground}"/>`;
   if (scene.strip) {
     const top = n(H * (1 - PICTURE.strip));
@@ -121,10 +147,46 @@ export function pictureOf(look: Look, scene: Scene): Saved {
     for (let i = 1; i < columns; i++) d += `M${n((i * W) / columns)} 0V${H}`;
     behind += `<path d="${d}" fill="none" stroke="${scene.rules.color}" stroke-opacity="${scene.rules.strength}" stroke-width="${PICTURE.rule}"/>`;
   }
+
+  // The clouds in the distance, the furthest first, scaled from the stage to
+  // the picture. Their accounts are holes through all of them, as on the stage.
+  if (scene.far.clouds.length && scene.far.width > 0) {
+    const f = W / scene.far.width;
+    let clouds = "";
+    let holes = "";
+    scene.far.clouds.forEach((cloud, i) => {
+      const sheets = [{ k: 1, dx: 0 }, ...cloud.sheets];
+      const one = drawn({ ...cloud, sheets }, cloud.unit * f, `far-back-${i}`);
+      const x = cloud.x * f;
+      const y = cloud.y * f;
+      defs += one.defs;
+      clouds += `<g transform="translate(${n(x)} ${n(y)})">${one.body}</g>`;
+      if (one.account) holes += holeOf(x + one.account.x, y + one.account.y, one.account.ring);
+    });
+    if (holes) defs += maskOf("far-accounts", whole, holes);
+    behind += `<g${holes ? ' mask="url(#far-accounts)"' : ""}>${clouds}</g>`;
+  }
+
+  const cloud = made(look);
+  const { width, hh } = boxOf(cloud.lobes);
+  const { unit, middle } = placeOf(width, hh, look.size, W, H);
+  const one = drawn(cloud, unit, "cloud-back");
+  const x = W / 2;
+  const y = middle + hh * unit;
+  defs += one.defs;
+  let hole = "";
+  if (one.account) {
+    defs += maskOf(
+      "cloud-account",
+      whole,
+      holeOf(x + one.account.x, y + one.account.y, one.account.ring),
+    );
+    hole = ' mask="url(#cloud-account)"';
+  }
   const text =
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">` +
     `<defs>${defs}</defs>${behind}` +
-    `<g transform="translate(${W / 2} ${n(middle + hh * unit)})">${body}</g></svg>`;
+    `<g${hole}><g transform="translate(${n(x)} ${n(y)})">${one.body}</g></g></svg>`;
   return { text, width: W, height: H };
 }
 

@@ -37,6 +37,13 @@ export const CLOUD_MAKER = {
   ground: "Behind it",
   grid: "Grid lines",
 
+  distance: "In the distance",
+  farCount: "More clouds",
+  farOff: "How far off",
+  farHaze: "How faded",
+  farColor: "Their color",
+  farShuffle: "Move them around",
+
   save: "Save",
   svg: "Save as SVG",
   png: "Save as PNG",
@@ -85,11 +92,33 @@ export function layerName(fromFront: number, layers: number): string {
   return `Layer ${fromFront + 1}`;
 }
 
-/** What the picture shows, for anyone who can't see it. */
-export function cloudSays(plumes: number, layers: number, ground: Ground): string {
+/** What the picture shows, for anyone who can't see it. `far` is how many
+ *  more clouds are in the distance. */
+export function cloudSays(plumes: number, layers: number, ground: Ground, far = 0): string {
   const sheets = layers === 1 ? "one layer" : `${layers} layers`;
-  return `A cloud of ${plumes} plumes and ${sheets} of cut paper, ${GROUND_SAYS[ground]}.`;
+  const more = far === 1 ? "one smaller cloud" : `${far} smaller clouds`;
+  const beyond = far > 0 ? `, with ${more} in the distance` : "";
+  return `A cloud of ${plumes} plumes and ${sheets} of cut paper, ${GROUND_SAYS[ground]}${beyond}.`;
 }
+
+/** What color the clouds in the distance are. */
+export type FarColor = "same" | "paper" | "own";
+
+export const FAR_COLOR_NAMES: Record<FarColor, string> = {
+  same: "Like the cloud",
+  paper: "Paper white",
+  own: "Each its own",
+};
+
+/** The colors the clouds in the distance take when each has its own, in turn:
+ *  the ones Liftoff's groups take once they're out under the sky. */
+export const CLOUD_FAR_OWN: readonly string[] = [
+  "#c9b8ff",
+  "#93e6bb",
+  "#ffa3c9",
+  "#f1eee6",
+  "#eeb111",
+];
 
 export interface CloudPreset {
   name: string;

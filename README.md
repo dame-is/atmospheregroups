@@ -169,10 +169,16 @@ organizers' "Same group, every app." and the app makers' opening. Behind it:
   over it or not. The stage is a square, a whole number of the page's columns wide, as many
   as fit in the height of the screen, so it's always all in view, its rules land on the
   page's and the grid runs through it. The rules are ink a tenth of the way on, as Liftoff
-  rules its own colors, or paper white on a ground too dark for ink. A cloud saves as an SVG
+  rules its own colors, or paper white on a ground too dark for ink. There can be up to
+  eight more clouds in the distance behind it (`far.ts`), on a canvas of their own: the
+  further off one is, the smaller it's drawn, the lower it stands and the further it's gone
+  off into what's behind it, as Liftoff draws the groups on hosts further off on moving
+  day. How many, how far off and how faded are the reader's to set, and so is their color:
+  the cloud's own, paper white, or one of the site's colors each. They drift across, the
+  nearer ones faster, and Move them around gives them new places. A cloud saves as an SVG
   or a PNG (`save.ts`): the whole picture as the stage has it, a square 1600 by 1600 with
-  as many columns ruled as the stage has, or the cloud on its own with nothing behind it.
-  Its account is a hole through it either way. Its own movement goes on for as long as it's on
+  as many columns ruled as the stage has and the clouds in the distance where they are, or
+  the cloud on its own with nothing behind it. Its account is a hole through it either way. Its own movement goes on for as long as it's on
   screen, so the stage has a Pause, which stops it where it is; a paused cloud still changes
   shape when it's asked to. With reduced motion it holds still and changes at once. The words and the ready-made palettes are in `src/content/cloud-maker.ts`, all
   drafts.

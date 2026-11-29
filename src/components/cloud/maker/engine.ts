@@ -130,8 +130,8 @@ export function ringOf(width: number, sheetHeight: number, least = 0) {
 // goes by the sheet's size, which says the same and holds while a sheet grows.
 const leanOf = (k: number) => clamp((1 - k) / (1 - FAR.k));
 
-// A value on a spring.
-class Val {
+/** A value on a spring. */
+export class Val {
   x: number;
   v = 0;
   to: number;
