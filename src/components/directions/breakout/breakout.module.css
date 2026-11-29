@@ -178,7 +178,9 @@
    end, all the same height and the same distance apart, as on the other
    pages (src/components/site/head.module.css). Plain links until 2026-11-29,
    when Dame asked for them all to be buttons: Get started filled with signal
-   mustard, and the rest ruled in ink, like the menu button on a phone. */
+   mustard, and the rest ruled in ink, like the menu button on a phone.
+   Their rules are muted, a third of the ink, since 2026-11-29, and come up
+   to full ink under the pointer. */
 .controls {
   display: flex;
   align-items: center;
@@ -200,12 +202,14 @@
   height: 32px;
   white-space: nowrap;
   text-decoration: none;
-  transition: background-color 0.2s ease;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease;
 }
 
 .nav a,
 .controls :global(.theme-toggle) {
-  border: 1px solid currentColor;
+  border: 1px solid color-mix(in oklab, currentColor 32%, transparent);
   color: inherit;
   background: none;
 }
@@ -220,6 +224,7 @@
 @media (hover: hover) {
   .nav a:hover,
   .controls :global(.theme-toggle):hover {
+    border-color: currentColor;
     background: color-mix(in oklab, currentColor 12%, transparent);
   }
 }
