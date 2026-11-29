@@ -223,7 +223,9 @@ const HUES = [SIGNAL, 3, PAPER, 4, 5, 3, PAPER];
 // the hour: by night the paper is the night sky and the ink is paper, as in
 // liftoff.module.css. COLORS[PAPER] stays the paper white of anything on a color.
 // `mark` is the signal for a small mark straight on the paper: by day the
-// mustard is too light to see there, so it's deeper (--signal-deep).
+// mustard is too light to see there, so it's deeper (--signal-deep). These
+// are what's drawn where the page doesn't say; where it does, its own tokens
+// win (setNight), so the canvas and the CSS can't drift apart.
 const DAY = {
   ink: "#121211",
   paper: "#f1eee6",
@@ -234,15 +236,46 @@ const DAY = {
 const NIGHT = {
   ink: "#eeebe3",
   paper: "#0c1020",
-  sky: "#2550d8",
-  field: "#127a43",
+  sky: "#162d7c",
+  field: "#0b4c2b",
   mark: "#eeb111",
 };
 let hour = DAY;
 
-/** Day or night. The next frame is drawn in its colors. */
-export function setNight(night: boolean) {
-  hour = night ? NIGHT : DAY;
+/** Day or night. The next frame is drawn in its colors: the page's own, read
+ *  from its tokens on `page`, an element in it, where given. */
+export function setNight(night: boolean, page?: Element) {
+  const base = night ? NIGHT : DAY;
+  hour = page ? { ...base, ...tokensOn(page) } : base;
+}
+
+// The page's colors for what's drawn here, as #rrggbb, read off a hidden
+// probe in it, which resolves light-dark() for the hour. A token the page
+// doesn't set is left out.
+const TOKENS = {
+  ink: "--ink",
+  paper: "--paper",
+  sky: "--sky",
+  field: "--field",
+  mark: "--signal-deep",
+} as const;
+function tokensOn(page: Element) {
+  const probe = document.createElement("span");
+  probe.style.display = "none";
+  page.appendChild(probe);
+  const out: Partial<Record<keyof typeof TOKENS, string>> = {};
+  for (const [key, token] of Object.entries(TOKENS) as [keyof typeof TOKENS, string][]) {
+    probe.style.color = `var(${token}, rgb(1, 2, 3))`;
+    const color = getComputedStyle(probe).color;
+    const parts = color.match(/[\d.]+/g);
+    if (!parts || parts.length < 3 || color.replace(/\s/g, "") === "rgb(1,2,3)") continue;
+    out[key] = `#${parts
+      .slice(0, 3)
+      .map((v) => Math.round(Number(v)).toString(16).padStart(2, "0"))
+      .join("")}`;
+  }
+  probe.remove();
+  return out;
 }
 
 // Which of Orbit's groups come along, the book club first.

@@ -354,7 +354,7 @@ export function Liftoff({ prompt, foot }: { prompt: string; foot?: ReactNode }) 
     // (globals.css) by the switch.
     const hour = () => {
       const night = getComputedStyle(document.documentElement).getPropertyValue("--night");
-      setNight(night.trim() === "1");
+      setNight(night.trim() === "1", stage);
       start();
     };
     const themed = new MutationObserver(hour);

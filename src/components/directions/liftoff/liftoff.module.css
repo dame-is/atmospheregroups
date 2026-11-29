@@ -6,8 +6,9 @@
 
 /* By night the paper turns to the night sky and the ink to paper, as on the
    rest of the site (src/app/site.css). The sky and the field stay their
-   colors, a little deeper, and what's written on them stays paper white.
-   clouds.ts draws in the same colors. A part lent to another page brings the
+   colors, darker, as they'd be at night, and what's written on them stays
+   paper white. clouds.ts reads these tokens and draws in the same colors. A
+   part lent to another page brings the
    same tokens on a div of its own (.lent, MovingDay.tsx). */
 /* The grid's rules, drawn on the page like lines on paper: on each part's
    own color, under everything in it, so the words, the pictures and the
@@ -36,8 +37,8 @@ div.root.lent {
   --paper-2: light-dark(#dcdad3, #1f2539);
   --ink: light-dark(#121211, #eeebe3);
   --ink-soft: light-dark(rgb(18 18 17 / 0.62), rgb(238 235 227 / 0.68));
-  --sky: light-dark(#2a5cf0, #2550d8);
-  --field: light-dark(#14864a, #127a43);
+  --sky: light-dark(#2a5cf0, #162d7c);
+  --field: light-dark(#14864a, #0b4c2b);
   --signal: #eeb111;
   --signal-deep: light-dark(#9c6f00, #eeb111);
   --rule: light-dark(rgb(18 18 17 / 0.1), rgb(238 235 227 / 0.07));

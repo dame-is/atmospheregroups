@@ -35,12 +35,12 @@
 
 .sky {
   bottom: 50%;
-  background: light-dark(#2a5cf0, #2550d8);
+  background: light-dark(#2a5cf0, #162d7c);
   transform-origin: 50% 100%;
 }
 
 .field {
   top: 50%;
-  background: light-dark(#14864a, #127a43);
+  background: light-dark(#14864a, #0b4c2b);
   transform-origin: 50% 0;
 }

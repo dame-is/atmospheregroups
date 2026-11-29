@@ -396,7 +396,7 @@ function usePart(spec: Spec, hooks?: Hooks) {
     // (globals.css) by the switch.
     const hour = () => {
       const night = getComputedStyle(document.documentElement).getPropertyValue("--night");
-      setNight(night.trim() === "1");
+      setNight(night.trim() === "1", root);
       redraw();
     };
     const themed = new MutationObserver(hour);
