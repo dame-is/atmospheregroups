@@ -146,8 +146,11 @@ organizers' "Same group, every app." and the app makers' opening. Behind it:
   `opengraph-image` convention, because that writes a file with no extension, which static
   hosts can't serve as a picture.
 
-- **The cloud maker** (`/cloud/`): one of the site's clouds on a stage, with its shape and
-  colors to change, for whoever finds it. Nothing links to it, it's marked noindex and left
+- **The cloud maker** (`/cloud/`): one of the site's clouds on a square stage, with its shape
+  and colors to change, for whoever finds it. On a wide screen the title and the controls
+  are beside the stage, not over it, so the whole square is on screen from the start; on a
+  narrow one the title comes first and the stage stays under the head while the controls
+  scroll. Nothing links to it, it's marked noindex and left
   out of the sitemap, and the launch build leaves it out until Dame has looked it over
   (`docs/hosting.md`). The cloud starts as the book club's, and its shape comes from the
   same code as Liftoff's clouds (`lobesFor` and `sheetsFor` in
@@ -163,11 +166,13 @@ organizers' "Same group, every app." and the app makers' opening. Behind it:
   ready-made palettes, the first six of them the site's own colors. What's behind it is one
   of the site's flat colors (the sky, with or without the strip of field along the bottom,
   the field, paper, mustard or ink) or any color of the reader's own, with the grid's rules
-  over it or not. The stage takes eight of the page's columns, so its rules land on the
-  page's and the grid runs through it; they're ink a tenth of the way on, as Liftoff rules
-  its own colors, or paper white on a ground too dark for ink. A cloud saves as an SVG or a
-  PNG (`save.ts`): the whole picture as the stage has it, 1600 by 1200, or the cloud on its
-  own with nothing behind it. Its account is a hole through it either way. Its own movement goes on for as long as it's on
+  over it or not. The stage is a square, a whole number of the page's columns wide, as many
+  as fit in the height of the screen, so it's always all in view, its rules land on the
+  page's and the grid runs through it. The rules are ink a tenth of the way on, as Liftoff
+  rules its own colors, or paper white on a ground too dark for ink. A cloud saves as an SVG
+  or a PNG (`save.ts`): the whole picture as the stage has it, a square 1600 by 1600 with
+  as many columns ruled as the stage has, or the cloud on its own with nothing behind it.
+  Its account is a hole through it either way. Its own movement goes on for as long as it's on
   screen, so the stage has a Pause, which stops it where it is; a paused cloud still changes
   shape when it's asked to. With reduced motion it holds still and changes at once. The words and the ready-made palettes are in `src/content/cloud-maker.ts`, all
   drafts.

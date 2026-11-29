@@ -20,6 +20,8 @@ export interface Scene {
   strip: string | null;
   /** The grid's rules, if they're on: their color and how strong they are. */
   rules: { color: string; strength: number } | null;
+  /** How many columns the rules mark off: as many as the stage has. */
+  columns: number;
 }
 
 const TAU = Math.PI * 2;
@@ -27,11 +29,10 @@ const TAU = Math.PI * 2;
 // is two to three units wide.
 const UNIT = 240;
 const PAD = 12;
-// A picture of the whole stage: its size, the stage's own shape on a wide
-// screen, how much of its height the strip takes and how many columns the
-// rules mark off, both as on the stage (maker.module.css), and how thick a
-// rule is.
-const PICTURE = { w: 1600, h: 1200, strip: 0.13, columns: 8, rule: 2 };
+// A picture of the whole stage: its size, square as the stage is, how much
+// of its height the strip takes, as on the stage (maker.module.css), and how
+// thick a rule is.
+const PICTURE = { w: 1600, h: 1600, strip: 0.13, rule: 2 };
 
 const n = (v: number) => Number(v.toFixed(2));
 
@@ -116,7 +117,8 @@ export function pictureOf(look: Look, scene: Scene): Saved {
   }
   if (scene.rules) {
     let d = "";
-    for (let i = 1; i < PICTURE.columns; i++) d += `M${n((i * W) / PICTURE.columns)} 0V${H}`;
+    const columns = Math.max(1, Math.round(scene.columns));
+    for (let i = 1; i < columns; i++) d += `M${n((i * W) / columns)} 0V${H}`;
     behind += `<path d="${d}" fill="none" stroke="${scene.rules.color}" stroke-opacity="${scene.rules.strength}" stroke-width="${PICTURE.rule}"/>`;
   }
   const text =

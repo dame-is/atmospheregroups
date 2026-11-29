@@ -41,7 +41,7 @@ export const CLOUD_MAKER = {
   svg: "Save as SVG",
   png: "Save as PNG",
   whole: "With what's behind it",
-  savedWhole: "The whole picture, 1600 by 1200.",
+  savedWhole: "The whole picture, 1600 by 1600.",
   savedAlone: "The cloud alone, with nothing behind it.",
   reset: "Start over",
   noScript: "Changing the cloud needs JavaScript. This is the one it starts as.",

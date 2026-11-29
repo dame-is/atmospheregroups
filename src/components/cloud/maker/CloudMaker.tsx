@@ -36,7 +36,7 @@ import {
   sheetColors,
   stripOf,
 } from "./palette";
-import { savePng, saveSvg } from "./save";
+import { type Scene, savePng, saveSvg } from "./save";
 
 // The cloud maker: one of the site's clouds on a stage, and everything about
 // it to change beside it. The cloud is drawn and moved by engine.ts, colored
@@ -98,6 +98,15 @@ function watchTheme(change: () => void) {
 }
 const isNight = () => document.documentElement.getAttribute("data-theme") === "dark";
 
+// How many of the page's columns the stage takes, which is how many its rules
+// mark off (maker.module.css). The page's columns are measured off the grid
+// drawn behind every page (.site-grid, GridLight.tsx).
+function columnsOf(stage: HTMLElement): number {
+  const [first, second] = document.querySelectorAll<HTMLElement>(".site-grid span");
+  const column = first && second ? second.offsetLeft - first.offsetLeft : 0;
+  return column > 0 ? Math.max(1, Math.round(stage.clientWidth / column)) : 8;
+}
+
 export function CloudMaker() {
   const [made, setMade] = useState<Made>(START);
   const change = (next: Partial<Made>) => setMade((m) => ({ ...m, ...next }));
@@ -113,9 +122,16 @@ export function CloudMaker() {
   const rules = rulesOn(ground);
   // Whether a saved picture has what's behind the cloud in it, or the cloud alone.
   const [whole, setWhole] = useState(true);
-  const scene = whole
-    ? { ground, strip: stripOf(made.ground, night), rules: made.grid ? rules : null }
-    : null;
+  // Read as it's saved, since how many columns the stage takes goes by the screen.
+  const scene = (): Scene | null =>
+    whole
+      ? {
+          ground,
+          strip: stripOf(made.ground, night),
+          rules: made.grid ? rules : null,
+          columns: stageRef.current ? columnsOf(stageRef.current) : 8,
+        }
+      : null;
   const colors = useMemo(
     () =>
       sheetColors(
@@ -462,14 +478,14 @@ export function CloudMaker() {
             <button
               type="button"
               className="btn btn-solid"
-              onClick={() => saveSvg(look, scene, COPY.file)}
+              onClick={() => saveSvg(look, scene(), COPY.file)}
             >
               {COPY.svg}
             </button>
             <button
               type="button"
               className="btn"
-              onClick={() => void savePng(look, scene, COPY.file)}
+              onClick={() => void savePng(look, scene(), COPY.file)}
             >
               {COPY.png}
             </button>
