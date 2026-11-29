@@ -18,7 +18,9 @@
 // and each of the four things its account holds can be picked out: a sheet,
 // the dot or the line round it. The page asks which one is under a point
 // (hit) and says which one to pick out (focus). The names of the four are the
-// page's own buttons, laid over the canvas where notes() says.
+// page's own buttons, laid over the canvas where notes() says. Other groups
+// float further off round it, smaller and paler, so it isn't alone up there
+// and stands out among them.
 //
 // No libraries. The page runs the clock and calls step(); this only knows
 // where every cloud should be and draws it.
@@ -42,6 +44,9 @@ export interface Places {
   sky?: Rect;
   /** Where the book club sits under "Sociable, durable, and portable." */
   hold?: Rect;
+  /** Round it there: the room the other groups float in further off, and
+   *  what they keep clear of besides the book club and its notes. */
+  around?: { room: Rect; clear: Rect[] };
   /** The room over the band of kinds of groups, which the book club rides along. */
   ride?: Rect;
   /** Moving day: the room the book club travels through, and the two hosts'
@@ -246,6 +251,31 @@ const NARROW = [0, 1, 3, 2, 6];
 // palest; the page draws their plots as pale (.farPlot).
 const FAR = [1, 3, 5, 2, 6, 4];
 const HAZE = 0.75;
+// The groups further off round the book club held still: which of Orbit's
+// groups, where in the room round it each would be if nothing were in the way
+// (across and down, 0 to 1), and how near it is (d, where 1 is as near as the
+// book club). The nearer, the bigger it's drawn and the less it's faded
+// toward the field. Each finds the nearest place to its own that keeps clear
+// of the book club and its notes, of what the page says to keep clear of, and
+// of the ones placed before it. One that has no room near its place, even a
+// little smaller, isn't drawn. On a phone only the first four come.
+const AROUND = [
+  { pick: 3, u: 0.12, v: 0.3, d: 0.75 },
+  { pick: 1, u: 0.8, v: 0.16, d: 0.5 },
+  { pick: 5, u: 0.93, v: 0.62, d: 0.62 },
+  { pick: 4, u: 0.5, v: 0.93, d: 0.45 },
+  { pick: 6, u: 0.6, v: 0.06, d: 0.38 },
+  { pick: 2, u: 0.3, v: 0.62, d: 0.55 },
+] as const;
+// How far toward the field one as near as the book club would be faded, and
+// how much less that is for each step nearer. Even the nearest is paler than
+// the book club's back sheet (FADE). With one of the four things the book
+// club's account holds picked out, they fade further, by this much.
+const AROUND_HAZE = [0.97, 0.52] as const;
+const AROUND_BACK = 0.45;
+// How far they shift away from a mouse over the picture, in px, as the book
+// club's front sheet leans toward it: the further off, the more.
+const PARALLAX = 26;
 
 // In seconds: how long each cloud leaves after the one before, how long one
 // takes to float up to its place, and how long after the first has left
@@ -273,6 +303,10 @@ const REST = [0, 0, 0];
 // of its height, and how fast, in radians a second.
 const HOVER = 0.045;
 const HOVER_RATE = 0.8;
+// How big it can be drawn held still where its room runs the width of the
+// part, as on a tablet held upright, beside 2.1 where it shares the width
+// with the note.
+const HELD_WIDE = 3.2;
 // Picking out one of the four things the account holds: how far the others
 // fade toward the paper, how much darker the one picked out gets, and how
 // much its sheet swells.
@@ -632,6 +666,12 @@ export class Clouds {
   private groups: Group[] = [];
   // Moving day's groups on the hosts further off. Only a part has them.
   private far: Group[] = [];
+  // The groups round the book club held still (AROUND), where each is placed
+  // and how big, whether it found the room, and how far it has come on.
+  // Only a part has them.
+  private around: Group[] = [];
+  private aroundAt: { x: number; y: number; s: number; d: number; on: boolean }[] = [];
+  private aroundOn: number[] = [];
   private P: Places | null = null;
   // How big the clouds are drawn in the sky, to make use of its room, and
   // whether there's the room for all their names or only the book club's.
@@ -691,7 +731,7 @@ export class Clouds {
     const tier = this.small ? "s" : "l";
     if (tier !== this.built) this.build(tier);
     this.big = this.small ? 1 : clamp(w / 1440, 1, 1.4);
-    for (const g of [...this.groups, ...this.far]) {
+    for (const g of [...this.groups, ...this.far, ...this.around]) {
       g.unit = g.base * this.big;
       g.hw = g.shape.hw * g.unit;
       g.hh = g.shape.hh * g.unit;
@@ -701,6 +741,7 @@ export class Clouds {
   place(places: Places) {
     this.P = places;
     this.layout();
+    this.arrangeAround();
   }
 
   // Where a mouse is over the picture, measured from its middle: -0.5 at the
@@ -803,6 +844,10 @@ export class Clouds {
     };
     this.groups = picks.map(make);
     this.far = this.opts.single ? FAR.map((pick, k) => make(pick, k + 1)) : [];
+    const around = this.opts.single ? AROUND.slice(0, this.small ? 4 : AROUND.length) : [];
+    this.around = around.map((a, k) => make(a.pick, k + 1));
+    this.aroundAt = [];
+    this.aroundOn = this.around.map(() => 0);
   }
 
   // ----------------------------------------------------------------- layout
@@ -813,7 +858,9 @@ export class Clouds {
     if (!P?.sky || !this.groups.length) return;
     const tall = P.sky.h > (this.small ? 190 : 210);
     this.named = tall || !this.small;
-    let scale = this.small ? 1.5 : 1.4;
+    // On a screen taller than it's wide, a tablet held upright, the sky is
+    // tall, and the clouds are as big as it has the room for up to more.
+    let scale = this.small ? 1.5 : this.H > this.W ? 2.2 : 1.4;
     let found = this.arrange(P.sky, scale);
     while (!found.fits && scale > 0.5) {
       scale -= 0.05;
@@ -892,6 +939,99 @@ export class Clouds {
       }
     }
     return { fits, at: at.map((p, i) => ({ x: p.x, y: p.y - boxes[i].drop })) };
+  }
+
+  // Where the book club sits held still, and how big: the figure, the cloud
+  // and its notes, in the middle of its room. Where that room runs the width
+  // of the part, as on a tablet held upright (liftoff.module.css), it can be
+  // bigger than beside the note; on a phone it's as big as the width allows.
+  private holdAt(g: Group, hold: Rect) {
+    const notes = this.small ? 108 : 160;
+    const pad = this.small ? 14 : 24;
+    const wide = (hold.w - notes - pad * 2) / (g.hw * 2);
+    const high = (hold.h - pad * 2) / (g.hh * 2);
+    const most = this.small ? 2 : hold.w > this.W * 0.7 ? HELD_WIDE : 2.1;
+    const s = clamp(Math.min(wide, high), 0.5, most);
+    return {
+      x: hold.x + Math.max(g.hw * s + pad, (hold.w - notes) / 2),
+      y: hold.y + hold.h / 2,
+      s,
+    };
+  }
+
+  // How big the names of the notes are set, beside the book club held still
+  // at a scale: bigger on a wide screen, and beside a cloud drawn bigger than
+  // usual, as on a tablet held upright.
+  private noteSizeAt(s: number) {
+    return this.small ? 12.5 : 14.5 * Math.min(Math.max(this.big, s / 2.1), 1.25);
+  }
+
+  // The places of the groups round the book club held still (AROUND). The
+  // book club's figure takes the cloud, the line round it and its notes out
+  // to the end of their names, as high and low as it hovers.
+  private arrangeAround() {
+    const P = this.P;
+    const main = this.groups[0];
+    this.aroundAt = [];
+    if (!P?.hold || !P.around || !main || !this.around.length) return;
+    const { room, clear } = P.around;
+    const held = this.holdAt(main, P.hold);
+    const pad = (this.small ? 9 : 13) * (1 + (held.s - 1) * 0.4);
+    const left = held.x - main.hw * held.s - pad;
+    const lx = held.x + main.hw * held.s + pad + (this.small ? 20 : 38);
+    this.font(this.noteSizeAt(held.s), 520);
+    const names = this.opts.notes ?? [];
+    const label = Math.max(0, ...names.map((n) => this.ctx.measureText(n).width)) + 26;
+    const high = main.hh * held.s * (1 + HOVER) + pad;
+    const taken: Rect[] = [
+      ...clear.filter((r) => r.w > 0 && r.h > 0),
+      { x: left, y: held.y - high, w: lx + label - left, h: high * 2 },
+    ];
+    const gap = this.small ? 10 : 18;
+    const free = (x: number, y: number, hw: number, hh: number) =>
+      !taken.some(
+        (r) =>
+          x + hw + gap > r.x &&
+          x - hw - gap < r.x + r.w &&
+          y + hh + gap > r.y &&
+          y - hh - gap < r.y + r.h,
+      );
+    // The nearest free place to (tx, ty) for a cloud that size, no further
+    // than `reach`, looked for on a grid.
+    const reach = Math.max(room.w, room.h) * 0.25;
+    const grid = this.small ? 4 : 6;
+    const nearest = (tx: number, ty: number, hw: number, hh: number) => {
+      let best: { x: number; y: number } | null = null;
+      let far = reach;
+      for (let y = room.y + hh; y <= room.y + room.h - hh; y += grid) {
+        if (Math.abs(y - ty) > far) continue;
+        for (let x = room.x + hw; x <= room.x + room.w - hw; x += grid) {
+          const d = Math.hypot(x - tx, y - ty);
+          if (d < far && free(x, y, hw, hh)) {
+            far = d;
+            best = { x, y };
+          }
+        }
+      }
+      return best;
+    };
+    this.around.forEach((g, k) => {
+      const a = AROUND[k];
+      const tx = room.x + a.u * room.w;
+      const ty = room.y + a.v * room.h;
+      for (const smaller of [1, 0.8]) {
+        const s = held.s * a.d * smaller;
+        const hw = g.hw * s;
+        const hh = g.hh * s * (1 + HOVER);
+        const at = nearest(tx, ty, hw, hh);
+        if (!at) continue;
+        this.aroundAt[k] = { x: at.x, y: at.y, s, d: a.d, on: true };
+        taken.push({ x: at.x - hw, y: at.y - hh, w: hw * 2, h: hh * 2 });
+        return;
+      }
+      const was = this.aroundAt[k];
+      this.aroundAt[k] = { x: was?.x ?? tx, y: was?.y ?? ty, s: held.s * a.d, d: a.d, on: false };
+    });
   }
 
   // Where the account is on a cloud: in the middle of its front sheet,
@@ -1018,14 +1158,10 @@ export class Clouds {
       if (i === 0 && scene >= 2) {
         a = scene < 5 ? 1 : 0;
         if (scene === 2 && P.hold) {
-          // The figure, the cloud and its notes, sits in the middle of its room.
-          const notes = this.small ? 108 : 160;
-          const pad = this.small ? 14 : 24;
-          const wide = (P.hold.w - notes - pad * 2) / (g.hw * 2);
-          const high = (P.hold.h - pad * 2) / (g.hh * 2);
-          s = clamp(Math.min(wide, high), 0.5, this.small ? 2 : 2.1);
-          tx = P.hold.x + Math.max(g.hw * s + pad, (P.hold.w - notes) / 2);
-          ty = P.hold.y + P.hold.h / 2;
+          const held = this.holdAt(g, P.hold);
+          s = held.s;
+          tx = held.x;
+          ty = held.y;
           // It hovers a little, slowly up and down, round where it rests. If
           // where it rests moves, the notes glide there along with it.
           this.rest = snap || !Number.isFinite(this.rest) ? ty : approach(this.rest, ty, 2.8, dt);
@@ -1034,10 +1170,13 @@ export class Clouds {
           // Over the band, with room under it for the lines down to the apps.
           // The cloud is sized with the shortest lines, and the lines take
           // what room is left over it, up to the longest.
+          // On a tablet held upright there's sky to spare over the band, so
+          // the cloud can take more of the width and be bigger.
           const [least, most] = TETHER[this.small ? 0 : 1];
+          const upright = !this.small && this.H > this.W;
           const high = (P.ride.h - least - 12) / (g.hh * 2);
-          const wide = (P.ride.w * 0.44) / (g.hw * 2);
-          s = clamp(Math.min(wide, high), 0.5, 2.1);
+          const wide = (P.ride.w * (upright ? 0.56 : 0.44)) / (g.hw * 2);
+          s = clamp(Math.min(wide, high), 0.5, upright ? 3 : 2.1);
           const tether = clamp(P.ride.h - 12 - g.hh * 2 * s, least, most);
           const left = P.ride.x + g.hw * s + 6;
           const right = P.ride.x + P.ride.w - g.hw * s - 6;
@@ -1178,6 +1317,40 @@ export class Clouds {
       g.sink = 0;
     });
 
+    // The groups round the book club held still come up out of the field one
+    // after another as the part begins, a little after it, and then float
+    // where they are: drifting a little, hovering more slowly the further off
+    // they are, and shifting away from a mouse. Placed again, as when a card
+    // opens on a phone, they glide to their new places, and one with no room
+    // there fades out.
+    this.around.forEach((g, k) => {
+      const at = this.aroundAt[k];
+      const on = scene === 2 && !!at?.on;
+      this.aroundOn[k] = snap ? Number(on) : approach(this.aroundOn[k], on ? 1 : 0, 4, dt);
+      g.a = this.aroundOn[k] * easeOut(clamp((b.play - 0.06 - k * 0.05) / 0.22));
+      if (!at) return;
+      const off = 1 - at.d;
+      let x = at.x - this.toward * PARALLAX * off * this.big;
+      let y = at.y + (1 - g.a) * g.hh * at.s * 0.25;
+      if (!still) {
+        x += Math.sin(this.t * 0.13 + g.seed) * 4 * at.s;
+        y += Math.sin(this.t * HOVER_RATE * (0.5 + 0.5 * at.d) + g.seed) * g.hh * at.s * HOVER;
+      }
+      if (snap || !g.out) {
+        g.out = true;
+        g.x = x;
+        g.y = y;
+        g.s = at.s;
+      } else {
+        g.x = approach(g.x, x, 2.8, dt);
+        g.y = approach(g.y, y, 2.8, dt);
+        g.s = approach(g.s, at.s, 2.8, dt);
+      }
+      const width = g.hw * 2 * g.s;
+      g.lean = still ? 0 : Math.sin(this.t * 0.37 + g.seed * 1.3) * 0.014 * width;
+      g.sink = 0;
+    });
+
     this.draw(b);
   }
 
@@ -1206,6 +1379,7 @@ export class Clouds {
       this.drawFar();
       this.drawShadow();
     }
+    if (this.v.hold > 0.01) this.drawAround(b);
     // The book club last, over the others on their way out of the box.
     for (let i = this.groups.length - 1; i >= 0; i--) this.drawCloud(i, b);
     if (this.v.sky > 0.01) this.drawNames();
@@ -1272,8 +1446,9 @@ export class Clouds {
 
   // The three sheets of a cloud, back to front, and the account on the front
   // one, drawn round the middle of the cloud. `haze` is how far the whole
-  // cloud goes off toward what's behind it, for one further away.
-  private sheets(g: Group, i: number, ground: Ground, haze = 0) {
+  // cloud goes off toward what's behind it, for one further away, and
+  // `dotHaze` how far its account's dot does, if that's further.
+  private sheets(g: Group, i: number, ground: Ground, haze = 0, dotHaze = haze) {
     const c = this.ctx;
     const body = ground === "open" ? COLORS[g.hue] : ground === "paper" ? hour.ink : COLORS[PAPER];
     const behind = ground === "paper" ? hour.paper : ground === "field" ? hour.field : hour.sky;
@@ -1312,7 +1487,7 @@ export class Clouds {
     let dot = COLORS[SIGNAL];
     if (ground === "open") dot = behind;
     else if (ground === "paper" && i > 0) dot = COLORS[g.hue];
-    if (haze) dot = mix(dot, behind, step50(haze));
+    if (dotHaze) dot = mix(dot, behind, step50(dotHaze));
     const alpha = c.globalAlpha;
     c.globalAlpha = alpha * (1 - 0.55 * (any - lit[0]));
     c.strokeStyle = behind;
@@ -1514,7 +1689,7 @@ export class Clouds {
     } else {
       this.hits = null;
     }
-    this.noteSize = this.small ? 12.5 : 14.5 * Math.min(this.big, 1.25);
+    this.noteSize = this.noteSizeAt(g.s);
     this.noteAt = names.map((_, k) => ({
       x: lx,
       y: ys[k],
@@ -1597,6 +1772,29 @@ export class Clouds {
       c.save();
       c.translate(g.x, g.y);
       this.sheets(g, k + 1, "paper", step50(haze));
+      c.restore();
+    });
+  }
+
+  // The groups round the book club held still, behind it, each as pale as it
+  // is far, and coming up out of the field as it arrives. With one of the
+  // four things the book club's account holds picked out, they fade further.
+  private drawAround(b: Beat) {
+    const c = this.ctx;
+    const any = Math.max(...this.lit);
+    c.globalAlpha = 1;
+    this.around.forEach((g, k) => {
+      const at = this.aroundAt[k];
+      if (!at || g.a < 0.02) return;
+      const ground = b.groundAt(g.y);
+      if (ground === "none") return;
+      const near = clamp(AROUND_HAZE[0] - AROUND_HAZE[1] * at.d);
+      const shown = (1 - near) * (1 - AROUND_BACK * any) * g.a * this.v.hold;
+      c.save();
+      c.translate(g.x, g.y);
+      // Their dots fade further than their sheets, so the book club's is
+      // the only bright one.
+      this.sheets(g, k + 1, ground, step50(1 - shown), step50(1 - shown * 0.7));
       c.restore();
     });
   }

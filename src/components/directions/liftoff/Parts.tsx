@@ -82,7 +82,7 @@ import { STEPS, startShare } from "./start";
 // the rest.
 const FIGURES = {
   lasting:
-    "Overdue Book Club up close, a cloud made of three sheets: the back one is its members, the middle one its roles, and the front one, with a dot on it, its account. A dashed line round the cloud is its rules.",
+    "Overdue Book Club up close, a cloud made of three sheets: the back one is its members, the middle one its roles, and the front one, with a dot on it, its account. A dashed line round the cloud is its rules. Further off, smaller and paler, other groups float round it.",
   surf: "Overdue Book Club's cloud rides along a band naming kinds of groups: friends, neighborhoods, book clubs, fandoms, run clubs and more. Two lines run down from it to the band, with dots going down one and up the other.",
   move: "Overdue Book Club's cloud stands on Host A's plot of ground, and two notices go up on the plot: prices going up, and closing in March. The cloud lifts off, leaves them there, and lands on Host B's plot. Further off, smaller and paler, other groups stand on other hosts' plots.",
 } as const;
@@ -161,17 +161,29 @@ const LASTING: Spec = {
   play: 2400,
   ms: 8500,
   idle: true,
-  // On a phone the card on one of the four comes up over the bottom of the
-  // cloud's room, and the cloud makes way for it, above it.
+  // On a phone, or a tablet held upright, the card on one of the four comes
+  // up over the bottom of the cloud's room, and the cloud makes way for it,
+  // above it. The other groups
+  // float round it under the statement, from the top of the cloud's room
+  // down, clear of the note and the way on.
   place: (root) => {
     const hold = room(root, "hold");
+    const under = room(root, "around");
     const card = root.querySelector("[data-card]");
     if (card) {
       const at = rectIn(card, root);
       const over = at.x < hold.x + hold.w / 2 && at.y > hold.y && at.y < hold.y + hold.h;
       if (over) hold.h = Math.max(96, at.y - hold.y - 8);
     }
-    return { hold };
+    const top = hold.y;
+    const around = {
+      room: { x: under.x, y: top, w: under.w, h: under.y + under.h - top },
+      clear: [
+        rectIn(root.querySelector(`.${s.note}`), root),
+        rectIn(root.querySelector(`.${s.corner}`), root),
+      ],
+    };
+    return { hold, around };
   },
   write: (slide, put, p) => {
     put(slide, "--w", span(p, 0.08, 0.78));
@@ -457,7 +469,8 @@ function Part({
 // name, or at the part of the cloud it names, picks that part out on the
 // cloud; picking it, or tapping the part, opens a card on it: what it is, how
 // it looks in the book club and where the docs say more. Esc, the card's own
-// button or a tap anywhere else closes it.
+// button or a tap anywhere else closes it. Other groups float further off
+// round it, smaller and paler (AROUND in clouds.ts).
 //
 // The names are in the order of the cloud, back to front, and then the line
 // round it. Each is its place in ONCE.made, which is the order of the notes.
@@ -620,7 +633,7 @@ export function Lasting({ next }: { next: string }) {
           </span>
         </span>
       </h2>
-      <div className={s.under}>
+      <div className={s.under} data-room="around">
         <p className={s.note}>{LASTING_WORDS.note}</p>
         <div className={s.hold} data-room="hold" aria-hidden="true" />
         {name && hold ? (

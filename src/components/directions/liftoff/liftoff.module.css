@@ -1260,6 +1260,32 @@ div.root.lent {
   }
 }
 
+/* Between a tablet and a laptop the opening's words are stacked too, as on
+   narrower screens: side by side, the sentence ran under the controls in
+   the corner, which need more than the three columns there. */
+@media (960px < width < 1200px) {
+  .title {
+    grid-column: 1 / -1;
+    font-size: clamp(26px, min(4.6cqw, 5.6cqh), 46px);
+  }
+
+  .sub {
+    grid-column: 1 / span 5;
+    margin-top: 12px;
+  }
+
+  /* Part three: the cloud's room takes six columns beside the note's three,
+     so on a tablet on its side the cloud isn't small (clouds.ts). Held
+     upright, the part is stacked instead (below). */
+  .lasting .note {
+    grid-column: 1 / span 3;
+  }
+
+  .hold {
+    grid-column: 4 / span 6;
+  }
+}
+
 /* Phones. The opening's controls take the bottom row, from edge to edge,
    and its words sit above them. */
 @media (max-width: 560px) {
@@ -1331,33 +1357,9 @@ div.root.lent {
     white-space: pre;
   }
 
-  .under {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: minmax(0, 1fr) auto;
-    row-gap: 12px;
-  }
-
-  /* On phones the notes can run the width, so each keeps clear of the way
-     on, in the corner beside it. */
-  .lasting .note {
-    grid-column: 1;
-    grid-row: 2;
-    margin-right: var(--clear);
-  }
-
-  .hold {
-    grid-column: 1;
-    grid-row: 1;
-  }
-
-  /* The card comes up along the bottom of the cloud's room, over the note,
-     and leaves the cloud at least a third of the room above it. */
+  /* The card is a little tighter on a phone. Part three is stacked here,
+     as on any screen taller than it is wide (below). */
   .card {
-    grid-column: 1;
-    grid-row: 1 / -1;
-    left: 0;
-    width: auto;
-    max-height: 66%;
     gap: 12px;
     padding: 14px 14px 14px 16px;
     font-size: 15px;
@@ -1503,6 +1505,44 @@ div.root.lent {
     .surf {
       padding-bottom: calc(var(--deck) + 32px);
     }
+  }
+}
+
+/* A part taller than it is wide, as on a phone or a tablet held upright:
+   part three is stacked, the cloud's room across the width, where the cloud
+   has the room to be big (clouds.ts), and the note under it. Until
+   2026-11-29 only phones were; a tablet had the cloud in a narrow column
+   beside the note. */
+@container (orientation: portrait) {
+  .under {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) auto;
+    row-gap: 12px;
+  }
+
+  /* The note can run the width, so it keeps clear of the way on, in the
+     corner beside it. */
+  .lasting .note {
+    grid-column: 1;
+    grid-row: 2;
+    margin-right: var(--clear);
+  }
+
+  .hold {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  /* The card comes up along the bottom of the cloud's room, over the note,
+     no wider than reads well, and leaves the cloud at least a third of the
+     room above it. */
+  .card {
+    grid-column: 1;
+    grid-row: 1 / -1;
+    left: 0;
+    width: auto;
+    max-width: 520px;
+    max-height: 66%;
   }
 }
 
