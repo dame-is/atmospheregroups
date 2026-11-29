@@ -35,11 +35,14 @@ export const CLOUD_MAKER = {
   unpin: "Back to the palette",
 
   ground: "Behind it",
+  grid: "Grid lines",
 
   save: "Save",
   svg: "Save as SVG",
   png: "Save as PNG",
-  saveNote: "The cloud alone, with nothing behind it.",
+  whole: "With what's behind it",
+  savedWhole: "The whole picture, 1600 by 1200.",
+  savedAlone: "The cloud alone, with nothing behind it.",
   reset: "Start over",
   noScript: "Changing the cloud needs JavaScript. This is the one it starts as.",
   file: "cloud",
@@ -55,10 +58,24 @@ export const SCHEME_NAMES: Record<Scheme, string> = {
 };
 
 export const GROUND_NAMES: Record<Ground, string> = {
+  horizon: "Sky and field",
   sky: "Sky",
   field: "Field",
   paper: "Paper",
   signal: "Mustard",
+  ink: "Ink",
+  custom: "A color of your own",
+};
+
+// Where the cloud is, for the line that says what the picture shows.
+const GROUND_SAYS: Record<Ground, string> = {
+  horizon: "on the sky, over a strip of field",
+  sky: "on the sky",
+  field: "on the field",
+  paper: "on paper",
+  signal: "on mustard",
+  ink: "on ink",
+  custom: "on a color of your own",
 };
 
 /** A layer's name in the list of each layer's color, counted from the front. */
@@ -71,7 +88,7 @@ export function layerName(fromFront: number, layers: number): string {
 /** What the picture shows, for anyone who can't see it. */
 export function cloudSays(plumes: number, layers: number, ground: Ground): string {
   const sheets = layers === 1 ? "one layer" : `${layers} layers`;
-  return `A cloud of ${plumes} plumes and ${sheets} of cut paper, on ${GROUND_NAMES[ground].toLowerCase()}.`;
+  return `A cloud of ${plumes} plumes and ${sheets} of cut paper, ${GROUND_SAYS[ground]}.`;
 }
 
 export interface CloudPreset {
@@ -85,13 +102,13 @@ export interface CloudPreset {
 }
 
 export const CLOUD_PRESETS: CloudPreset[] = [
-  { name: "Mustard", base: "#eeb111", scheme: "mono", fade: 0.58, ground: "sky" },
-  { name: "Lavender", base: "#c9b8ff", scheme: "mono", fade: 0.58, ground: "sky" },
-  { name: "Mint", base: "#93e6bb", scheme: "mono", fade: 0.58, ground: "sky" },
-  { name: "Pink", base: "#ffa3c9", scheme: "mono", fade: 0.58, ground: "sky" },
-  { name: "Paper", base: "#f1eee6", scheme: "mono", fade: 0.58, ground: "sky" },
+  { name: "Mustard", base: "#eeb111", scheme: "mono", fade: 0.58, ground: "horizon" },
+  { name: "Lavender", base: "#c9b8ff", scheme: "mono", fade: 0.58, ground: "horizon" },
+  { name: "Mint", base: "#93e6bb", scheme: "mono", fade: 0.58, ground: "horizon" },
+  { name: "Pink", base: "#ffa3c9", scheme: "mono", fade: 0.58, ground: "horizon" },
+  { name: "Paper", base: "#f1eee6", scheme: "mono", fade: 0.58, ground: "horizon" },
   { name: "Ink", base: "#121211", scheme: "mono", fade: 0.58, ground: "paper" },
-  { name: "Sunrise", base: "#ffa3c9", scheme: "analogous", fade: 0.2, ground: "sky" },
+  { name: "Sunrise", base: "#ffa3c9", scheme: "analogous", fade: 0.2, ground: "horizon" },
   { name: "Orchard", base: "#eeb111", scheme: "triadic", fade: 0.25, ground: "field" },
   { name: "Dusk", base: "#c9b8ff", scheme: "split", fade: 0.3, ground: "paper" },
 ];

@@ -107,6 +107,16 @@ export function boxOf(lobes: readonly Lobe[]) {
 }
 
 /**
+ * Where a cloud goes on a stage, or in a picture of one, `w` by `h`: how many
+ * px one unit of its shape is at this `size` (0 to 1), and how far down its
+ * middle is. `width` and `hh` are its shape's width and half its height.
+ */
+export function placeOf(width: number, hh: number, size: number, w: number, h: number) {
+  const wide = (size * ROOM * w * Math.sqrt(width / WIDEST)) / width;
+  return { unit: Math.min(wide, (TALL * h) / (hh * 2)), middle: h * MIDDLE };
+}
+
+/**
  * How big the ring round the account is on a cloud this wide, with its front
  * sheet this tall: a set share of the width, and no bigger than the sheet has
  * room for (`ring` in liftoff/clouds.ts).
@@ -373,13 +383,11 @@ export class Engine {
       lift: Math.max(1, l.lift.x),
     }));
     const { width, mid, hh } = boxOf(lobes);
-    const wide =
-      (clamp(this.size.x, 0.05, 1.2) * ROOM * this.W * Math.sqrt(width / WIDEST)) / width;
-    const unit = Math.min(wide, (TALL * this.H) / (hh * 2));
+    const { unit, middle } = placeOf(width, hh, clamp(this.size.x, 0.05, 1.2), this.W, this.H);
     const w = width * unit;
     const half = hh * unit;
     const cx = this.W / 2;
-    const base = this.H * MIDDLE + half + live * Math.sin(t * HOVER_RATE + 0.6) * half * HOVER;
+    const base = middle + half + live * Math.sin(t * HOVER_RATE + 0.6) * half * HOVER;
     const sway = live * Math.sin(t * 0.37 + 1.3) * SWAY * w;
     const lean = clamp(sway + this.toward * TOWARD * w, -LEAN_MOST * w, LEAN_MOST * w);
 

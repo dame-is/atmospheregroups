@@ -160,9 +160,14 @@ organizers' "Same group, every app." and the app makers' opening. Behind it:
   how the site's own clouds fade toward paper white, or analogous, complementary, split
   complementary, triadic or tetradic, with hues turned in OKLCH so they keep the front
   color's lightness (`palette.ts`, `color.ts`). Any layer can be set by hand, and there are
-  ready-made palettes, the first six of them the site's own colors. What's behind it is the
-  sky, the field, paper or mustard. A cloud saves as an SVG or a PNG, on its own, with its
-  account a hole through it (`save.ts`). Its own movement goes on for as long as it's on
+  ready-made palettes, the first six of them the site's own colors. What's behind it is one
+  of the site's flat colors (the sky, with or without the strip of field along the bottom,
+  the field, paper, mustard or ink) or any color of the reader's own, with the grid's rules
+  over it or not. The stage takes eight of the page's columns, so its rules land on the
+  page's and the grid runs through it; they're ink a tenth of the way on, as Liftoff rules
+  its own colors, or paper white on a ground too dark for ink. A cloud saves as an SVG or a
+  PNG (`save.ts`): the whole picture as the stage has it, 1600 by 1200, or the cloud on its
+  own with nothing behind it. Its account is a hole through it either way. Its own movement goes on for as long as it's on
   screen, so the stage has a Pause, which stops it where it is; a paused cloud still changes
   shape when it's asked to. With reduced motion it holds still and changes at once. The words and the ready-made palettes are in `src/content/cloud-maker.ts`, all
   drafts.

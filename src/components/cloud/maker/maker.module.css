@@ -57,9 +57,11 @@
   top: calc(var(--head) + 16px);
 }
 
-/* What's behind the cloud is a flat color, one of the site's four. On the
-   sky a strip of the field runs along the bottom, as it does at the foot of
-   every page; on any other ground it's let down out of sight. */
+/* What's behind the cloud is a flat color: one of the site's, by its token,
+   or the reader's own (--own, set by CloudMaker.tsx; palette.ts has the same
+   colors for the cloud and the saved picture to go by). The sky can have a
+   strip of the field along the bottom, as at the foot of every page; on any
+   other ground the strip is let down out of sight. */
 .stage {
   --ground: var(--sky);
   position: relative;
@@ -83,7 +85,16 @@
   --ground: var(--signal);
 }
 
-.stage::after {
+/* The foot's ink (foot.module.css). */
+.stage[data-ground="ink"] {
+  --ground: light-dark(#121211, #05070f);
+}
+
+.stage[data-ground="custom"] {
+  --ground: var(--own);
+}
+
+.stage::before {
   content: "";
   position: absolute;
   inset: auto 0 0;
@@ -93,8 +104,28 @@
   transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
-.stage[data-ground="sky"]::after {
+.stage[data-ground="horizon"]::before {
   transform: none;
+}
+
+/* The grid's rules, over the ground and the strip and under the cloud. The
+   stage takes eight of the page's columns, so a rule at the left of each
+   eighth lands on the page's own, and the grid runs on through the stage.
+   --rule-on is ink or paper white, whichever shows on the ground
+   (rulesOn in palette.ts). */
+.stage::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: linear-gradient(to right, var(--rule-on) 0 1px, transparent 1px);
+  background-size: calc(100% / 8) 100%;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.stage[data-grid]::after {
+  opacity: 1;
 }
 
 .stage canvas {
@@ -140,11 +171,13 @@
   top: 47%;
   width: 54%;
   height: auto;
+  z-index: 1;
   transform: translate(-50%, -50%);
 }
 
 /* Still (src/lib/motion.ts). */
 :where(:root[data-motion="reduce"]) .stage,
+:where(:root[data-motion="reduce"]) .stage::before,
 :where(:root[data-motion="reduce"]) .stage::after {
   transition: none;
 }
@@ -526,6 +559,13 @@ legend.label {
     aspect-ratio: auto;
     height: clamp(210px, 38svh, 420px);
     max-height: none;
+  }
+
+  /* Here the stage runs to the screen's edges, past the page's margins, so
+     its rules start at the margin and stand a column apart, as the page's do. */
+  .stage::after {
+    background-position: var(--m) 0;
+    background-size: calc((100% - 2 * var(--m)) / var(--cols)) 100%;
   }
 
   .panel {

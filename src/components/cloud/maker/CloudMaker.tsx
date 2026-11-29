@@ -22,17 +22,19 @@ import {
   layerName,
   SCHEME_NAMES,
 } from "@/content/cloud-maker";
-import { isHex } from "./color";
+import { isHex, rgbOf } from "./color";
 import { Engine, LAYERS, type Look, PLUMES } from "./engine";
 import s from "./maker.module.css";
 import {
   behind,
   GROUNDS,
   type Ground,
+  rulesOn,
   SCHEMES,
   type Scheme,
   SITE_FADE,
   sheetColors,
+  stripOf,
 } from "./palette";
 import { savePng, saveSvg } from "./save";
 
@@ -61,10 +63,15 @@ interface Made {
   /** Sheets colored by hand, front to back. */
   pins: (string | null)[];
   ground: Ground;
+  /** The reader's own color to go behind it, for the ground that's theirs. */
+  own: string;
+  /** Whether the grid's rules are drawn over what's behind it. */
+  grid: boolean;
   dot: boolean;
 }
 
-// The book club's cloud, as Liftoff draws it out under the sky.
+// The book club's cloud, as Liftoff draws it out under the sky, over the
+// horizon every page ends on, ruled the way Liftoff rules its own colors.
 const START: Made = {
   seed: 40,
   plumes: 5,
@@ -74,9 +81,14 @@ const START: Made = {
   scheme: "mono",
   fade: SITE_FADE,
   pins: [],
-  ground: "sky",
+  ground: "horizon",
+  own: "#9abcff",
+  grid: true,
   dot: true,
 };
+
+// The grounds with a name, each a chip. The reader's own is the picker after them.
+const NAMED = GROUNDS.filter((g) => g !== "custom");
 
 // Day or night, off <html>, where the theme switch keeps it (ThemeToggle.tsx).
 function watchTheme(change: () => void) {
@@ -97,7 +109,13 @@ export function CloudMaker() {
   const aliveRef = useRef(alive);
   aliveRef.current = alive;
 
-  const ground = behind(made.ground, night);
+  const ground = behind(made.ground, night, made.own);
+  const rules = rulesOn(ground);
+  // Whether a saved picture has what's behind the cloud in it, or the cloud alone.
+  const [whole, setWhole] = useState(true);
+  const scene = whole
+    ? { ground, strip: stripOf(made.ground, night), rules: made.grid ? rules : null }
+    : null;
   const colors = useMemo(
     () =>
       sheetColors(
@@ -239,6 +257,13 @@ export function CloudMaker() {
           ref={stageRef}
           className={s.stage}
           data-ground={made.ground}
+          data-grid={made.grid ? "" : undefined}
+          style={
+            {
+              "--own": made.own,
+              "--rule-on": `rgb(${rgbOf(rules.color).join(" ")} / ${rules.strength})`,
+            } as CSSProperties
+          }
           onPointerMove={(e) => lean(e.clientX)}
           onPointerLeave={() => lean(null)}
         >
@@ -247,13 +272,13 @@ export function CloudMaker() {
             role="img"
             aria-label={cloudSays(made.plumes, made.layers, made.ground)}
           />
-          {/* Without scripts nothing draws the cloud or moves the controls, so
-              the cloud it starts as stands here, drawn the still way. */}
           {still === false && (
             <button type="button" className={s.hold} onClick={() => setAlive((a) => !a)}>
               {alive ? COPY.pause : COPY.play}
             </button>
           )}
+          {/* Without scripts nothing draws the cloud or moves the controls, so
+              the cloud it starts as stands here, drawn the still way. */}
           <noscript>
             <Cloud
               className={s.fallback}
@@ -399,10 +424,37 @@ export function CloudMaker() {
             label={COPY.ground}
             hideLabel
             value={made.ground}
-            options={GROUNDS}
+            options={NAMED}
             names={GROUND_NAMES}
             onChange={(g) => change({ ground: g })}
-          />
+          >
+            <label
+              className={s.picker}
+              data-on={made.ground === "custom" ? "" : undefined}
+              style={
+                made.ground === "custom" ? ({ background: made.own } as CSSProperties) : undefined
+              }
+              title={GROUND_NAMES.custom}
+            >
+              <span className="visually-hidden">{GROUND_NAMES.custom}</span>
+              <input
+                type="color"
+                value={made.own}
+                onClick={() => change({ ground: "custom" })}
+                onChange={(e) =>
+                  isHex(e.target.value) && change({ ground: "custom", own: e.target.value })
+                }
+              />
+            </label>
+          </Choice>
+          <label className={s.check}>
+            <input
+              type="checkbox"
+              checked={made.grid}
+              onChange={(e) => change({ grid: e.target.checked })}
+            />
+            <span>{COPY.grid}</span>
+          </label>
         </Group>
 
         <Group title={COPY.save}>
@@ -410,15 +462,23 @@ export function CloudMaker() {
             <button
               type="button"
               className="btn btn-solid"
-              onClick={() => saveSvg(look, COPY.file)}
+              onClick={() => saveSvg(look, scene, COPY.file)}
             >
               {COPY.svg}
             </button>
-            <button type="button" className="btn" onClick={() => void savePng(look, COPY.file)}>
+            <button
+              type="button"
+              className="btn"
+              onClick={() => void savePng(look, scene, COPY.file)}
+            >
               {COPY.png}
             </button>
           </div>
-          <p className={s.note}>{COPY.saveNote}</p>
+          <label className={s.check}>
+            <input type="checkbox" checked={whole} onChange={(e) => setWhole(e.target.checked)} />
+            <span>{COPY.whole}</span>
+          </label>
+          <p className={s.note}>{whole ? COPY.savedWhole : COPY.savedAlone}</p>
           <button type="button" className={s.text} onClick={() => setMade(START)}>
             {COPY.reset}
           </button>
@@ -492,6 +552,7 @@ function Choice<T extends string>({
   options,
   names,
   onChange,
+  children,
 }: {
   label: string;
   hideLabel?: boolean;
@@ -499,6 +560,8 @@ function Choice<T extends string>({
   options: readonly T[];
   names: Record<T, string>;
   onChange: (value: T) => void;
+  /** Something more at the end of the row: a picker, for a choice of one's own. */
+  children?: ReactNode;
 }) {
   const name = useId();
   return (
@@ -517,6 +580,7 @@ function Choice<T extends string>({
             <span>{names[option]}</span>
           </label>
         ))}
+        {children}
       </div>
     </fieldset>
   );
@@ -524,7 +588,7 @@ function Choice<T extends string>({
 
 // A ready-made palette at a glance: its three sheets' colors on its ground.
 function Chip({ preset, night }: { preset: CloudPreset; night: boolean }) {
-  const ground = behind(preset.ground, night);
+  const ground = behind(preset.ground, night, "");
   const colors = sheetColors(
     { base: preset.base, scheme: preset.scheme, fade: preset.fade, pins: [] },
     3,

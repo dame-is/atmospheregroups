@@ -102,6 +102,11 @@ export function turn(hex: string, degrees: number): string {
   return hexOfLch({ ...lch, h: lch.h + degrees });
 }
 
+/** How light a color looks, 0 for black to 1 for white. */
+export function lightness(hex: string): number {
+  return lchOf(hex).l;
+}
+
 /** How far apart two colors look, about 0 to 1. */
 export function apart(a: string, b: string): number {
   const p = lchOf(a);
