@@ -3,6 +3,7 @@
 import Link from "next/link";
 import {
   type CSSProperties,
+  Fragment,
   type ReactNode,
   useCallback,
   useEffect,
@@ -14,6 +15,8 @@ import { useReducedMotion } from "@/components/motion/useReducedMotion";
 import { QuickStart } from "@/components/prompt/QuickStart";
 import { BOOK_CLUB } from "@/content/groups";
 import { prefersReducedMotion } from "@/lib/motion";
+import { SPEC_LEXICONS_HREF } from "@/lib/nav";
+import type { DraftNames } from "@/lib/proposal";
 import { ONCE, SURF, SURF_LINE } from "../breakout/copy";
 import { Letters } from "../breakout/Letters";
 import { easeOut, span } from "../breakout/useScene";
@@ -882,31 +885,85 @@ export function Move({ next }: { next: string }) {
   );
 }
 
+// A lexicon's name, which may break before each word in it, as at the
+// capital of getModSubjectHistory, rather than wherever it runs out of room.
+function humps(name: string): ReactNode {
+  return name.split(/(?=[A-Z])/).map((part, i) => (
+    // biome-ignore lint/suspicious/noArrayIndexKey: the parts of one name, in order
+    <Fragment key={i}>
+      {i > 0 && <wbr />}
+      {part}
+    </Fragment>
+  ));
+}
+
 // The last part: get started (WAYS in copy.ts). Reading the spec comes
-// first, as the one card, the field's. Under it, the button that copies the
-// agent quick start, `prompt` (src/content/prompts.ts), for someone to paste
-// into their AI app, drawn as it is in the phone menu (QuickStart.tsx). Until 2026-11-25 building with
-// your agent was a card of its own, the sky's, beside the spec's; Dame made
-// the spec the lead. The way down to `next` is in the corner.
-export function Ways({ prompt, next }: { prompt: string; next: string }) {
+// first, as the one card, in the paper's warm grey. Under it, the button that
+// copies the agent quick start, `prompt` (src/content/prompts.ts), for
+// someone to paste into their AI app, drawn as it is in the phone menu
+// (QuickStart.tsx). Until 2026-11-25 building with your agent was a card of
+// its own, the sky's, beside the spec's; Dame made the spec the lead. Beside
+// them, or under them on a narrower screen, the lexicons the spec defines,
+// `lexicons`, read from the spec's files where the page is built, each a
+// link to its page. The part grows to hold them where the screen is short.
+// The way down to `next` is in the corner.
+export function Ways({
+  prompt,
+  next,
+  lexicons = [],
+}: {
+  prompt: string;
+  next: string;
+  lexicons?: DraftNames[];
+}) {
   const { spec } = WAYS;
+  const listed = lexicons.filter((k) => k.names.length);
   return (
-    <section id="lo-ways" className={s.part} aria-labelledby="lo-ways-h">
+    <section id="lo-ways" className={`${s.part} ${s.grows}`} aria-labelledby="lo-ways-h">
       <div className={`${s.slide} ${s.ways}`}>
         <h2 id="lo-ways-h" className={s.waysTitle}>
           {WAYS.title}
           <span className={s.waysStop}>.</span>
         </h2>
-        <ul className={s.doors}>
-          <li className={s.read}>
-            <Link href={spec.href} className={s.door} aria-label={`${spec.name}. ${spec.line}`}>
-              <Door name={spec.name} line={spec.line} go={spec.go} />
-            </Link>
-          </li>
-        </ul>
-        <div className={s.waysQuick}>
-          <QuickStart prompt={prompt} />
+        <div className={s.waysLeft}>
+          <ul className={s.doors}>
+            <li className={s.read}>
+              <Link href={spec.href} className={s.door} aria-label={`${spec.name}. ${spec.line}`}>
+                <Door name={spec.name} line={spec.line} go={spec.go} />
+              </Link>
+            </li>
+          </ul>
+          <div className={s.waysQuick}>
+            <QuickStart prompt={prompt} />
+          </div>
         </div>
+        {listed.length ? (
+          <div className={s.lexicons}>
+            <h3 id="lo-ways-lex" className={s.lexTitle}>
+              {WAYS.lexicons.title}
+            </h3>
+            <div className={s.lexKinds}>
+              {listed.map((kind) => (
+                <div key={kind.title}>
+                  <h4 className={s.lexKind}>{kind.title}</h4>
+                  <ul className={s.lexNames}>
+                    {kind.names.map((l) => (
+                      <li key={l.href}>
+                        <Link href={l.href}>
+                          <code>{humps(l.name)}</code>
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </div>
+            <Link href={SPEC_LEXICONS_HREF} className={s.lexAll}>
+              {WAYS.lexicons.all}
+              <span aria-hidden="true">→</span>
+            </Link>
+          </div>
+        ) : null}
         <Onward to={next} className={s.corner} />
       </div>
     </section>

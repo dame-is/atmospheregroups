@@ -1186,6 +1186,123 @@ div.root.lent {
   grid-template-columns: 1fr 1fr;
 }
 
+/* The card and the quick start stand in the left half, and the lexicons the
+   spec defines in the columns past it (Ways in Parts.tsx). */
+.waysLeft {
+  grid-column: 1 / span 6;
+  grid-row: 2;
+  align-self: start;
+  display: grid;
+}
+
+.waysLeft .doors,
+.waysLeft .waysQuick {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* A part that grows to hold what's in it where the screen is short, instead
+   of a screen exactly: the lexicons under the card on a narrow screen. Its
+   height is no longer the screen's, so it's measured only across, and its
+   type goes by the screen's height (cqh falls back to svh). */
+.grows {
+  height: auto;
+  min-height: max(100svh, 560px);
+  container-type: inline-size;
+}
+
+.grows > .slide {
+  position: relative;
+  min-height: max(100svh, 560px);
+}
+
+.lexicons {
+  grid-column: 8 / -1;
+  grid-row: 2;
+  align-self: start;
+  --hair: color-mix(in srgb, var(--ink) 18%, transparent);
+}
+
+.lexTitle {
+  margin: 0 0 10px;
+  padding-left: 6px;
+  font-size: 19px;
+  font-weight: 400;
+  line-height: 1.2;
+  font-variation-settings:
+    "wdth" 100,
+    "wght" 600;
+}
+
+.lexKinds {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 18px;
+  border-top: 1px solid var(--hair);
+}
+
+.lexKind {
+  margin: 12px 0 4px;
+  padding-left: 6px;
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 1.2;
+  font-variation-settings:
+    "wdth" 100,
+    "wght" 600;
+}
+
+.lexNames {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lexNames a {
+  display: block;
+  padding: 4px 6px;
+  color: inherit;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.lexNames code {
+  font-family: var(--font-code), ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 14px;
+}
+
+.lexAll {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  margin-top: 6px;
+  padding: 0 6px;
+  color: inherit;
+  font-size: 15px;
+  text-decoration: none;
+  font-variation-settings:
+    "wdth" 100,
+    "wght" 560;
+}
+
+.lexAll span {
+  color: var(--signal-deep);
+}
+
+@media (hover: hover) {
+  .lexNames a:hover,
+  .lexAll:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+}
+
+.lexNames a:focus-visible,
+.lexAll:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -2px;
+}
+
 .waysQuick > button {
   max-width: none;
 }
@@ -1266,6 +1383,18 @@ div.root.lent {
     grid-column: 1 / span 4;
     grid-row: 3;
     margin-top: 0;
+  }
+
+  /* Get started: the card and the quick start in four of the six columns,
+     and the lexicons under them. */
+  .waysLeft {
+    grid-column: 1 / span 4;
+  }
+
+  .lexicons {
+    grid-column: 1 / span 5;
+    grid-row: 3;
+    margin-top: 22px;
   }
 }
 
@@ -1496,6 +1625,11 @@ div.root.lent {
 
   .doors li {
     min-height: 0;
+  }
+
+  .waysLeft,
+  .lexicons {
+    grid-column: 1 / -1;
   }
 
   /* Short phones, where a browser's bars leave little height: the sentence
