@@ -314,6 +314,9 @@
   overflow: hidden;
   border-radius: var(--crop, 50%);
   background: #14864a;
+  /* The group's own green, inside a made-up app that doesn't turn with the
+     hour, so its cloud's holes don't either (Cloud.tsx). */
+  --cloud-ground: #14864a;
 }
 
 .avCloud {
