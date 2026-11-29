@@ -181,7 +181,7 @@ const RING_LEAST = 6;
 // how fast, and how far the sheets sway and lean, as shares of its width.
 const BREATH = 0.03;
 const SHEET_BREATH = 0.012;
-const HOVER = 0.045;
+export const HOVER = 0.045;
 const HOVER_RATE = 0.8;
 const SWAY = 0.014;
 const TOWARD = 0.07;

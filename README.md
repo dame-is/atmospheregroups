@@ -175,7 +175,10 @@ organizers' "Same group, every app." and the app makers' opening. Behind it:
   off into what's behind it, as Liftoff draws the groups on hosts further off on moving
   day. How many, how far off and how faded are the reader's to set, and so is their color:
   the cloud's own, paper white, or one of the site's colors each. They drift across, the
-  nearer ones faster, and Move them around gives them new places. A cloud saves as an SVG
+  nearer ones faster, and Move them around gives them new places. They can be kept clear of
+  the cloud, and are to start with: then they stand only in the sky over it and under it,
+  no nearer than the room asked for, so they still drift the whole way across and never
+  pass behind it. One too tall for the sky that's left is made smaller, so the room holds. A cloud saves as an SVG
   or a PNG (`save.ts`): the whole picture as the stage has it, a square 1600 by 1600 with
   as many columns ruled as the stage has and the clouds in the distance where they are, or
   the cloud on its own with nothing behind it. Its account is a hole through it either way. Its own movement goes on for as long as it's on

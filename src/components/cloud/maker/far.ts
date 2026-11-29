@@ -13,6 +13,10 @@
 // the other side. That and their breathing stop with the cloud's own
 // movement (Pause), and with reduced motion they stand still.
 //
+// They can be kept clear of the cloud being made. Then they stand only in the
+// sky over it and under it, no nearer than the room asked for, so they can
+// still drift the whole way across and never pass behind it.
+//
 // Their shapes don't change, so each is drawn as an outline with the sheets
 // in front clipped to it, as Liftoff draws its clouds, not as the discs the
 // cloud being made is drawn with (engine.ts).
@@ -25,7 +29,7 @@ import {
   sheetsFor,
 } from "@/components/directions/liftoff/clouds";
 import { hexOf, type Rgb, rgbOf } from "./color";
-import { boxOf, ringOf, Val } from "./engine";
+import { boxOf, HOVER, placeOf, ringOf, Val } from "./engine";
 import { PAPER } from "./palette";
 
 /** The most clouds there can be in the distance. */
@@ -42,6 +46,17 @@ export interface Far {
   haze: number;
   /** Whether each has its account's dot, as the cloud being made does. */
   dot: boolean;
+  /** The least room kept between them and the cloud being made, as a share
+   *  of the stage's height, or null if they may stand behind it. */
+  clear: number | null;
+}
+
+/** The cloud being made, to keep clear of: its shape's width and half its
+ *  height (boxOf in engine.ts), and how big it's drawn, 0 to 1. */
+export interface Kept {
+  width: number;
+  hh: number;
+  size: number;
 }
 
 /** One of them standing still, for a saved picture, in px on the stage. */
@@ -107,6 +122,10 @@ const DRIFT = [0.011, 0.0035] as const;
 // further off it is the nearer the bottom of that, by this much of the way.
 const DOWN = [0.13, 0.76] as const;
 const SINK = 0.4;
+// Kept clear of the cloud, they have the sky over it and under it to stand
+// in: from just under the top of the stage to just over where the strip of
+// field would be, as shares of the stage's height.
+const SKY = [0.03, 0.86] as const;
 // The most haze there is, how far toward paper white a color goes before it
 // goes off into the ground, as a share of its haze, and how far past being
 // just out of sight at one side a cloud drifts before it comes back on at
@@ -176,6 +195,13 @@ export class Distance {
     ],
   }));
   private placed = false;
+  // What they were last asked to be, to work out again if the stage changes.
+  private asked: {
+    far: Far;
+    tints: readonly (readonly string[])[];
+    ground: string;
+    kept: Kept;
+  } | null = null;
   private dot = true;
   private dotOn = new Val(1);
   private t = 0;
@@ -195,15 +221,44 @@ export class Distance {
     this.dpr = Math.min(2, window.devicePixelRatio || 1);
     this.canvas.width = Math.round(w * this.dpr);
     this.canvas.height = Math.round(h * this.dpr);
+    // Where the cloud stands goes by the stage's shape, and so does the room
+    // round it.
+    if (this.asked) this.aim();
   }
 
   /**
    * What the clouds in the distance should be. `tints` are each one's three
-   * sheets' colors, back to front, before any haze, and `ground` is what
-   * they go off into. They go there as step() is called, or at once the
-   * first time and whenever `snap` says.
+   * sheets' colors, back to front, before any haze, `ground` is what they go
+   * off into, and `kept` is the cloud being made, for keeping clear of. They
+   * go there as step() is called, or at once the first time and whenever
+   * `snap` says.
    */
-  set(far: Far, tints: readonly (readonly string[])[], ground: string, snap = false) {
+  set(far: Far, tints: readonly (readonly string[])[], ground: string, kept: Kept, snap = false) {
+    this.asked = { far, tints, ground, kept };
+    this.aim();
+    if (!this.placed || snap) this.settle();
+    this.placed = true;
+  }
+
+  // The sky there is to stand in clear of the cloud being made, over it and
+  // under it: each from its top to its bottom, as shares of the stage's
+  // height. `room` is the least room kept between the two.
+  private skies(kept: Kept, room: number) {
+    const w = this.W || 1;
+    const h = this.H || 1;
+    const { unit, middle } = placeOf(kept.width, kept.hh, clamp(kept.size), w, h);
+    // As tall as it is at the top and the bottom of its hover.
+    const reach = (kept.hh * unit * (1 + HOVER)) / h;
+    return {
+      over: [SKY[0], middle / h - reach - room] as const,
+      under: [middle / h + reach + room, SKY[1]] as const,
+    };
+  }
+
+  // Where each one should be, from what was asked.
+  private aim() {
+    if (!this.asked) return;
+    const { far, tints, ground, kept } = this.asked;
     const count = clamp(Math.round(far.count), 0, FAR_MOST);
     const off = lerp(NEAREST, 1, clamp(far.off));
     this.slots.forEach((slot, i) => {
@@ -226,8 +281,39 @@ export class Distance {
       slot.far = d;
       slot.speed = lerp(DRIFT[0], DRIFT[1], d);
       slot.x.to = across;
-      slot.y.to = lerp(DOWN[0], DOWN[1], lerp(down, d, SINK));
       slot.wide.to = lerp(WIDE[0], WIDE[1], d);
+      // How far down the sky it is, 0 to 1: its own place, and lower the
+      // further off it is.
+      const low = lerp(down, d, SINK);
+      slot.y.to = lerp(DOWN[0], DOWN[1], low);
+      if (far.clear !== null) {
+        const shape = shapesOf()[i];
+        // How tall it is at a width, as a share of the stage's height.
+        const tall = (wide: number) =>
+          (shape.hh * 2 * wide * (this.W || 1)) / (shape.width * (this.H || 1));
+        const { over, under } = this.skies(kept, Math.max(0, far.clear));
+        const most = Math.max(over[1] - over[0], under[1] - under[0]);
+        // Too tall for either sky, it's made as small as fits in the taller,
+        // so the room round the cloud holds.
+        if (most > 0 && tall(slot.wide.to) > most) slot.wide.to *= most / tall(slot.wide.to);
+        const height = tall(slot.wide.to);
+        // How far its middle can go in each, or nowhere if it doesn't fit.
+        const fits = (sky: readonly [number, number]) => sky[1] - sky[0] - height;
+        const above = fits(over) >= -1e-6 ? Math.max(0, fits(over)) : -1;
+        const below = fits(under) >= -1e-6 ? Math.max(0, fits(under)) : -1;
+        if (above < 0 && below < 0) {
+          // No sky at all either way: the top of the stage.
+          slot.y.to = SKY[0] + height / 2;
+        } else {
+          // The same place down the sky, in what there is over the cloud and
+          // under it taken as one stretch.
+          const along = low * (Math.max(0, above) + Math.max(0, below));
+          const up = above >= 0 && (below < 0 || along < above);
+          slot.y.to = up
+            ? over[0] + height / 2 + Math.min(along, above)
+            : under[0] + height / 2 + (along - Math.max(0, above));
+        }
+      }
       slot.to = [0, 1, 2].map((n) => hazed(tint[n] ?? ground, ground, haze)) as Slot["to"];
       // One that wasn't there comes on where it belongs, in its own colors.
       if (fresh) {
@@ -240,8 +326,6 @@ export class Distance {
     });
     this.dot = far.dot;
     this.dotOn.to = far.dot ? 1 : 0;
-    if (!this.placed || snap) this.settle();
-    this.placed = true;
   }
 
   private settle() {

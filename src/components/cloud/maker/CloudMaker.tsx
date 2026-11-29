@@ -11,6 +11,7 @@ import {
   useSyncExternalStore,
 } from "react";
 import { Cloud } from "@/components/cloud/Cloud";
+import { lobesFor } from "@/components/directions/liftoff/clouds";
 import { useReducedMotion } from "@/components/motion/useReducedMotion";
 import {
   CLOUD_FAR_OWN,
@@ -26,8 +27,8 @@ import {
   SCHEME_NAMES,
 } from "@/content/cloud-maker";
 import { isHex, rgbOf } from "./color";
-import { Engine, LAYERS, type Look, PLUMES } from "./engine";
-import { Distance, FAR_MOST, type Far } from "./far";
+import { boxOf, Engine, LAYERS, type Look, PLUMES } from "./engine";
+import { Distance, FAR_MOST, type Far, type Kept } from "./far";
 import s from "./maker.module.css";
 import {
   behind,
@@ -80,6 +81,10 @@ interface Made {
   farOff: number;
   farHaze: number;
   farColor: FarColor;
+  /** Whether they keep clear of the cloud, and by how much room at least,
+   *  as a share of the stage's height. */
+  farClear: boolean;
+  farRoom: number;
 }
 
 // The book club's cloud, as Liftoff draws it out under the sky, over the
@@ -102,6 +107,8 @@ const START: Made = {
   farOff: 0.6,
   farHaze: 0.55,
   farColor: "same",
+  farClear: true,
+  farRoom: 0.05,
 };
 
 const FAR_COLORS: readonly FarColor[] = ["same", "paper", "own"];
@@ -183,9 +190,16 @@ export function CloudMaker() {
       off: made.farOff,
       haze: made.farHaze,
       dot: made.dot,
+      clear: made.farClear ? made.farRoom : null,
     }),
-    [made.far, made.farSeed, made.farOff, made.farHaze, made.dot],
+    [made.far, made.farSeed, made.farOff, made.farHaze, made.dot, made.farClear, made.farRoom],
   );
+  // The cloud itself, for them to keep clear of: how wide and tall its shape
+  // is, and how big it's drawn.
+  const kept: Kept = useMemo(() => {
+    const { width, hh } = boxOf(lobesFor(0, made.seed, made.plumes));
+    return { width, hh, size: made.size };
+  }, [made.seed, made.plumes, made.size]);
   const tints = useMemo(() => {
     const faded = (base: string) =>
       sheetColors({ base, scheme: "mono", fade: SITE_FADE, pins: [] }, 3, ground);
@@ -203,8 +217,8 @@ export function CloudMaker() {
   const live = useRef<{ engine: Engine; distance: Distance; redraw: () => void } | null>(null);
   const lookRef = useRef(look);
   lookRef.current = look;
-  const behindRef = useRef({ far, tints, ground });
-  behindRef.current = { far, tints, ground };
+  const behindRef = useRef({ far, tints, ground, kept });
+  behindRef.current = { far, tints, ground, kept };
 
   useEffect(() => {
     const stage = stageRef.current;
@@ -268,7 +282,8 @@ export function CloudMaker() {
     engine.resize(stage.clientWidth, stage.clientHeight);
     distance.resize(stage.clientWidth, stage.clientHeight);
     engine.set(lookRef.current, still);
-    distance.set(behindRef.current.far, behindRef.current.tints, behindRef.current.ground, still);
+    const at = behindRef.current;
+    distance.set(at.far, at.tints, at.ground, at.kept, still);
     live.current = { engine, distance, redraw };
     redraw();
 
@@ -294,9 +309,9 @@ export function CloudMaker() {
   useEffect(() => {
     const now = live.current;
     if (!now) return;
-    now.distance.set(far, tints, ground, still === true);
+    now.distance.set(far, tints, ground, kept, still === true);
     now.redraw();
-  }, [far, tints, ground, still]);
+  }, [far, tints, ground, kept, still]);
 
   // Paused or playing again, the picture is drawn until it's caught up.
   // biome-ignore lint/correctness/useExhaustiveDependencies: `alive` is read from its ref; this only has to run when it changes
@@ -579,6 +594,24 @@ export function CloudMaker() {
                 names={FAR_COLOR_NAMES}
                 onChange={(farColor) => change({ farColor })}
               />
+              <label className={s.check}>
+                <input
+                  type="checkbox"
+                  checked={made.farClear}
+                  onChange={(e) => change({ farClear: e.target.checked })}
+                />
+                <span>{COPY.farClear}</span>
+              </label>
+              {made.farClear && (
+                <Slider
+                  label={COPY.farRoom}
+                  value={Math.round(made.farRoom * 100)}
+                  min={0}
+                  max={16}
+                  show={false}
+                  onChange={(v) => change({ farRoom: v / 100 })}
+                />
+              )}
               <div className={s.row}>
                 <button
                   type="button"

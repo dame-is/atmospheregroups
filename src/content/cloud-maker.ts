@@ -43,6 +43,8 @@ export const CLOUD_MAKER = {
   farHaze: "How faded",
   farColor: "Their color",
   farShuffle: "Move them around",
+  farClear: "Keep clear of the cloud",
+  farRoom: "How much room",
 
   save: "Save",
   svg: "Save as SVG",
