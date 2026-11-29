@@ -51,41 +51,40 @@ export function Head({ prompt }: { prompt: string }) {
         </span>
       </Link>
 
-      <nav className={s.nav} aria-label="Main">
-        {MAIN_LINKS.map((link) => (
-          <Link key={link.href} href={link.href} aria-current={current(link.href)}>
-            {link.label}
-          </Link>
-        ))}
-      </nav>
-
-      <Link href={`/#${GET_STARTED.id}`} className={s.start}>
-        {GET_STARTED.label}
-      </Link>
-
-      <div className={s.end}>
-        <ThemeToggle />
-        <Menu className={s.menu}>
-          <summary>
-            <span className={s.open}>Menu</span>
-            <span className={s.shut}>Close</span>
-          </summary>
-          <div className={s.sheet}>
-            <nav aria-label="Main">
-              <Link href="/" aria-current={pathname === "/" ? "page" : undefined}>
-                Home
-              </Link>
-              {MAIN_LINKS.map((link) => (
-                <Link key={link.href} href={link.href} aria-current={current(link.href)}>
-                  {link.label}
-                </Link>
-              ))}
-            </nav>
-            <MenuQuickStart prompt={prompt} className={s.ai} />
-            <ThemeSwitch className={s.switch} />
-          </div>
-        </Menu>
+      <div className={s.controls}>
+        <nav className={s.nav} aria-label="Main">
+          {MAIN_LINKS.map((link) => (
+            <Link key={link.href} href={link.href} aria-current={current(link.href)}>
+              {link.label}
+            </Link>
+          ))}
+        </nav>
+        <Link href={`/#${GET_STARTED.id}`} className={s.start}>
+          {GET_STARTED.label}
+        </Link>
+        <ThemeToggle size={16} />
       </div>
+
+      <Menu className={s.menu}>
+        <summary>
+          <span className={s.open}>Menu</span>
+          <span className={s.shut}>Close</span>
+        </summary>
+        <div className={s.sheet}>
+          <nav aria-label="Main">
+            <Link href="/" aria-current={pathname === "/" ? "page" : undefined}>
+              Home
+            </Link>
+            {MAIN_LINKS.map((link) => (
+              <Link key={link.href} href={link.href} aria-current={current(link.href)}>
+                {link.label}
+              </Link>
+            ))}
+          </nav>
+          <MenuQuickStart prompt={prompt} className={s.ai} />
+          <ThemeSwitch className={s.switch} />
+        </div>
+      </Menu>
       {reading ? <ReadingRule /> : null}
     </header>
   );

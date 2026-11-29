@@ -81,10 +81,10 @@ function turn(from: Element, theme: Theme) {
   transition.finished.finally(() => root.classList.remove("theme-turning"));
 }
 
-function Icon({ theme }: { theme: Theme }) {
+function Icon({ theme, size = 18 }: { theme: Theme; size?: number }) {
   if (theme === "light") {
     return (
-      <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true">
+      <svg viewBox="0 0 20 20" width={size} height={size} aria-hidden="true">
         <circle cx="10" cy="10" r="3.6" fill="currentColor" />
         <g stroke="currentColor" strokeWidth="1.6" strokeLinecap="round">
           <path d="M10 1.8v2.2M10 16v2.2M1.8 10H4M16 10h2.2M4.2 4.2l1.6 1.6M14.2 14.2l1.6 1.6M4.2 15.8l1.6-1.6M14.2 5.8l1.6-1.6" />
@@ -93,14 +93,15 @@ function Icon({ theme }: { theme: Theme }) {
     );
   }
   return (
-    <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true">
+    <svg viewBox="0 0 20 20" width={size} height={size} aria-hidden="true">
       <path d="M15.8 12.6A6.6 6.6 0 0 1 7.4 4.2a6.6 6.6 0 1 0 8.4 8.4Z" fill="currentColor" />
     </svg>
   );
 }
 
-// The icon button in the running head. It shows the theme you're in.
-export function ThemeToggle() {
+// The icon button in the running head. It shows the theme you're in. The
+// heads that set it in a ruled square draw the icon a little smaller (`size`).
+export function ThemeToggle({ size }: { size?: number }) {
   const theme = useTheme();
 
   // Hold the space on the server, so the header doesn't shift on load.
@@ -115,7 +116,7 @@ export function ThemeToggle() {
       aria-label={`Theme: ${LABEL[theme]}. Switch to ${LABEL[next]}.`}
       onClick={(e) => turn(e.currentTarget, next)}
     >
-      <Icon theme={theme} />
+      <Icon theme={theme} size={size} />
     </button>
   );
 }
