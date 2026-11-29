@@ -55,9 +55,10 @@ export interface Audience {
    * The same group in one app after another, on a phone, after the story
    * (src/components/audience/EveryApp.tsx). Only the organizers' page has it.
    * The apps are in src/content/demo-apps.ts. `stays` is said beside the
-   * phone, by the group's row.
+   * phone, by the group's row. `app`, if given, is said by the app in place
+   * of which app is up, so that label holds still.
    */
-  apps?: { title: string; lede: string; stays: string };
+  apps?: { title: string; lede: string; stays: string; app?: string };
   /**
    * Moving day after the apps: the group moves to another host and keeps
    * everyone, the part the landing page had until the launch took it off

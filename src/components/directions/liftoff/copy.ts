@@ -245,9 +245,15 @@ if (!organizers?.apps) throw new Error('No "organizers" with apps in src/content
 // page keeps.
 // The landing page has its own lede and its own line under "The group"
 // (Dame's words, 2026-11-25); the organizers' page keeps the ones in
-// audiences.ts.
+// audiences.ts. Under "The app" it has a line too, in place of the name of
+// the app that's up, which changed with each one (Dame's words, 2026-11-29).
 export const EVERY = {
-  apps: { ...organizers.apps, lede: "No more starting over.", stays: "Works across experiences." },
+  apps: {
+    ...organizers.apps,
+    lede: "No more starting over.",
+    stays: "Works across experiences.",
+    app: "Recognizes and welcomes the group.",
+  },
   group: organizers.group,
   cloud: organizers.cloud,
 };

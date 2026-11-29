@@ -88,6 +88,7 @@
 
 .label > span {
   color: color-mix(in srgb, var(--on-color) 84%, transparent);
+  text-wrap: balance;
 }
 
 /* The group's label, level with its row on the screen, 123 down. */
