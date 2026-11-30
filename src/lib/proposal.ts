@@ -59,11 +59,6 @@ export const PROPOSAL_PREFIX = STANDARD_PREFIX;
 export const PROPOSAL_HREF = SPEC_HREF;
 export const PROPOSAL_LEXICONS_HREF = SPEC_LEXICONS_HREF;
 
-// The people whose commits make up the proposal's history, by name.
-// `pnpm proposal update` lists who it finds there, by the names they commit
-// under, to check against this.
-export const AUTHORS = ["Daniel Holmgren", "Bryan Newbold"];
-
 // Anchors the spec links to that its headings no longer make, and the
 // heading each one is now. Empty since 2026-11-25, when the spec fixed its
 // one stale link.

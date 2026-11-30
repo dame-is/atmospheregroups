@@ -82,12 +82,7 @@ function update(rev) {
     const source = { repo: REPO, commit, date };
     writeFileSync(join(OUT, "source.json"), `${JSON.stringify(source, null, 2)}\n`);
 
-    // The site credits the people in the spec's history by name
-    // (AUTHORS in src/lib/proposal.ts). Git only knows them by what they
-    // commit as, so say who's there and leave the matching to a person.
-    const names = [...new Set(git(work, "log", "--format=%an").split("\n"))];
     console.log(`Copied ${REPO} at ${commit.slice(0, 7)} (${date}) into proposal/`);
-    console.log(`Commits by: ${names.join(", ")}. Check AUTHORS in src/lib/proposal.ts.`);
   } finally {
     rmSync(work, { recursive: true, force: true });
   }

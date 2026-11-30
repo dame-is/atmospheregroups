@@ -6,7 +6,6 @@ import s from "@/components/docs/docs.module.css";
 import { newTab, out } from "@/components/site/NewTab";
 import { PUBLISHED_HREF } from "@/lib/nav";
 import {
-  AUTHORS,
   commitUrl,
   draftGroups,
   onTangled,
@@ -85,15 +84,10 @@ export async function ProposalFrame({
   );
 }
 
-function list(names: string[]): string {
-  return names.length < 2
-    ? names.join("")
-    : `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`;
-}
-
-// Where the page came from, which commit of the spec, who it's by and under
-// what license, as CC BY asks. On paper, the page's own address instead of
-// the pages around it. The words are a draft for Dame.
+// Where the page came from, which commit of the spec and under what license,
+// as CC BY asks. It doesn't name the people in the spec's history, who asked
+// to be left off (docs/proposal.md). On paper, the page's own address instead
+// of the pages around it. The words are a draft for Dame.
 function Foot({ href, prev, next }: { href: string; prev?: NavPage; next?: NavPage }) {
   const { repo, commit } = proposalSource();
   return (
@@ -107,7 +101,7 @@ function Foot({ href, prev, next }: { href: string; prev?: NavPage; next?: NavPa
         <a href={commitUrl()} {...newTab(commitUrl())}>
           {commit.slice(0, 7)}
         </a>{" "}
-        of {proposalDate()}, with commits by {list(AUTHORS)}.{" "}
+        of {proposalDate()}.{" "}
         {href === PROPOSAL_HREF ? (
           <>
             The words are the spec's own, under{" "}
