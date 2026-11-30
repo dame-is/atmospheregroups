@@ -6,6 +6,7 @@ import { EXTERNAL, GET_STARTED, PUBLISHED_HREF, SPEC_HREF, SPEC_LEXICONS_HREF } 
 import { site } from "@/lib/site";
 import s from "./foot.module.css";
 import { Mark } from "./Mark";
+import { NEW_TAB, NewTabNote } from "./NewTab";
 
 // The colors in the foot's color bar: the day's, whatever the hour.
 const SWATCHES = [
@@ -19,8 +20,12 @@ const SWATCHES = [
 // The first column is the landing page's Get started, with its two ways on:
 // building with your agent, which opens the landing page there, and reading
 // the spec. Until 2026-11-24 the foot also went to the docs, which aren't
-// part of the launch (docs/hosting.md).
-const COLUMNS = [
+// part of the launch (docs/hosting.md). The forum opens in a new tab
+// (NewTab.tsx).
+const COLUMNS: {
+  title: string;
+  links: { href: string; label: string; newTab?: boolean }[];
+}[] = [
   {
     title: "Get started",
     links: [
@@ -40,7 +45,7 @@ const COLUMNS = [
     title: "Around it",
     links: [
       { href: "/projects/", label: "Projects" },
-      { href: EXTERNAL.workingGroup, label: "Working group forum" },
+      { href: EXTERNAL.workingGroup, label: "Working group forum", newTab: true },
       { href: EXTERNAL.bluesky, label: "Bluesky" },
       { href: EXTERNAL.atproto, label: "atproto.com" },
     ],
@@ -92,7 +97,10 @@ export function Foot() {
                   {link.href.startsWith("/") ? (
                     <Link href={link.href}>{link.label}</Link>
                   ) : (
-                    <a href={link.href}>{link.label}</a>
+                    <a href={link.href} {...(link.newTab ? NEW_TAB : {})}>
+                      {link.label}
+                      {link.newTab ? <NewTabNote /> : null}
+                    </a>
                   )}
                 </li>
               ))}

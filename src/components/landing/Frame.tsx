@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { MenuQuickStart } from "@/components/prompt/MenuQuickStart";
 import { Mark } from "@/components/site/Mark";
 import { Menu } from "@/components/site/Menu";
+import { NEW_TAB, NewTabNote } from "@/components/site/NewTab";
 import { ThemeSwitch, ThemeToggle } from "@/components/site/ThemeToggle";
 import { GET_STARTED, MAIN_LINKS } from "@/lib/nav";
 import { site } from "@/lib/site";
@@ -57,8 +58,9 @@ export function Head({
       <div className={s.controls}>
         <nav className={s.nav} aria-label="Main">
           {MAIN_LINKS.map((link) => (
-            <Link key={link.href} href={link.href}>
+            <Link key={link.href} href={link.href} {...(link.newTab ? NEW_TAB : {})}>
               {link.label}
+              {link.newTab ? <NewTabNote /> : null}
             </Link>
           ))}
         </nav>
@@ -77,8 +79,9 @@ export function Head({
         <div className={s.sheet}>
           <nav aria-label="Main">
             {MAIN_LINKS.map((link) => (
-              <Link key={link.href} href={link.href}>
+              <Link key={link.href} href={link.href} {...(link.newTab ? NEW_TAB : {})}>
                 {link.label}
+                {link.newTab ? <NewTabNote /> : null}
               </Link>
             ))}
           </nav>

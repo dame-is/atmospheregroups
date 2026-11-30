@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Breath } from "@/components/motion/Breath";
+import { NEW_TAB, NewTabNote } from "@/components/site/NewTab";
 import { PROJECTS } from "@/content/projects";
 import { EXTERNAL } from "@/lib/nav";
 import { site } from "@/lib/site";
@@ -50,7 +51,11 @@ export default function ProjectsPage() {
       )}
       <p className={s.note}>
         Building something with {site.name}? Say so on the{" "}
-        <a href={EXTERNAL.forumThread}>community forum</a>.
+        <a href={EXTERNAL.forumThread} {...NEW_TAB}>
+          community forum
+          <NewTabNote />
+        </a>
+        .
       </p>
     </div>
   );
