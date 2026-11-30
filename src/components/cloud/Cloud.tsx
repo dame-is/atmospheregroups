@@ -147,6 +147,57 @@ export function cloudBox(members = 58, seed = 40) {
   };
 }
 
+/**
+ * A cloud as plain shapes and colors, for a picture that can't read the
+ * page's tokens or mix colors as it draws: the share pictures
+ * (src/components/share/), which Next's ImageResponse renders. The same
+ * drawing as Cloud below, with every color worked out here. `behind` is the
+ * color it stands on. `tint` is the group's own color; without one it's drawn
+ * in `ink`. `light` says the ground is a light one, like the day's paper,
+ * where a color's back sheets go deeper to keep the cloud's shape.
+ */
+export function cloudArt({
+  members = 58,
+  seed = 40,
+  behind,
+  tint,
+  ink = PAPER,
+  light = false,
+}: {
+  members?: number;
+  seed?: number;
+  behind: string;
+  tint?: string;
+  ink?: string;
+  light?: boolean;
+}) {
+  const { o, sheets, width, ring, box, account } = layout(members, seed);
+  const colored = tint !== undefined && tint !== PAPER;
+  const body = tint ?? ink;
+  // As #rrggbb, which every renderer reads.
+  const hex = (color: string) =>
+    `#${(color.match(/[\d.]+/g) ?? [])
+      .slice(0, 3)
+      .map((v) => Math.round(Number(v)).toString(16).padStart(2, "0"))
+      .join("")}`;
+  const faded = (k: 0 | 1) => {
+    if (!colored) return hex(mix(body, behind, FADE[k]));
+    return hex(light ? deeper(tint, DEEPEN[k].l, DEEPEN[k].s) : mix(tint, PAPER, FADE[k]));
+  };
+  return {
+    box,
+    aspect: box.w / box.h,
+    back: { d: path(o), fill: faded(0) },
+    front: sheets.map((sheet, i) => ({
+      d: path(o, sheet.k, sheet.dx * width),
+      fill: i ? body : faded(1),
+    })),
+    account: { x: n(account.x), y: n(account.y) },
+    ring: { r: n(ring), stroke: behind },
+    dot: { r: n(ring * 0.51), fill: tint ? behind : SIGNAL },
+  };
+}
+
 export function Cloud({
   members = 58,
   seed = 40,

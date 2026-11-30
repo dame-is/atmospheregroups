@@ -18,6 +18,7 @@ import {
   isExtension,
   isHost,
   isStandard,
+  KIND,
   type LexDef,
   type Lexicon,
   refHref,
@@ -35,16 +36,6 @@ import {
 } from "@/lib/proposal";
 import s from "./lexicon.module.css";
 import { breakable } from "./Nsid";
-
-const KIND: Record<string, string> = {
-  record: "A record",
-  space: "A space type",
-  query: "A method (query)",
-  procedure: "A method (procedure)",
-  subscription: "A subscription",
-  "permission-set": "A permission set",
-  defs: "Shared definitions",
-};
 
 export function LexiconDoc({
   lexicon,

@@ -5,14 +5,16 @@ import prose from "@/components/docs/prose.module.css";
 import { Breath } from "@/components/motion/Breath";
 import { Nsid } from "@/components/Nsid";
 import { ProposalFrame } from "@/components/proposal/ProposalFrame";
+import { PAGES } from "@/content/pages";
+import { pageMeta } from "@/lib/meta";
 import { PUBLISHED_HREF } from "@/lib/nav";
 import { draftGroups, onTangled, PROPOSAL_HREF, PROPOSAL_LEXICONS_HREF } from "@/lib/proposal";
-import { site } from "@/lib/site";
 
-export const metadata: Metadata = {
-  title: "The spec's lexicons",
-  description: `Every schema the spec for ${site.name} defines, one page each, from its repository.`,
-};
+export const metadata: Metadata = pageMeta({
+  title: PAGES.specLexicons.title,
+  description: PAGES.specLexicons.description,
+  path: PAGES.specLexicons.href,
+});
 
 // The spec's lexicons by kind, in the order its tables give them
 // (draftGroups in src/lib/proposal.ts). The words are a draft for Dame.
@@ -21,7 +23,7 @@ export default async function ProposalLexicons() {
   return (
     <ProposalFrame href={PROPOSAL_LEXICONS_HREF}>
       <DocTitle>
-        <Breath>The spec's lexicons</Breath>
+        <Breath>{PAGES.specLexicons.title}</Breath>
       </DocTitle>
       <p>
         Every schema <Link href={PROPOSAL_HREF}>the spec</Link> defines, one page each, from the

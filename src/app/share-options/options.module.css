@@ -1,0 +1,121 @@
+/* The share pictures' options page. */
+
+.page {
+  padding: clamp(40px, 6vw, 88px) var(--m) clamp(80px, 10vw, 140px);
+}
+
+.head {
+  max-width: 62rem;
+  margin-bottom: clamp(32px, 5vw, 64px);
+  padding-left: 6px;
+}
+
+.title {
+  margin: 0 0 20px;
+  font-size: clamp(40px, 6vw, 96px);
+  font-weight: 400;
+  line-height: 0.92;
+  letter-spacing: -0.02em;
+  font-variation-settings:
+    "wdth" 120,
+    "wght" 860;
+  text-wrap: balance;
+}
+
+.lede {
+  max-width: 44rem;
+  margin: 0;
+  font-size: clamp(17px, 1.4vw, 20px);
+  line-height: 1.35;
+  color: var(--ink-soft);
+}
+
+.designs,
+.row {
+  padding: 28px 6px 0;
+  border-top: 1px solid var(--edge);
+}
+
+.designs h2,
+.row h2 {
+  margin: 0 0 20px;
+  font-size: clamp(22px, 2.2vw, 30px);
+  font-weight: 400;
+  line-height: 1.1;
+  font-variation-settings:
+    "wdth" 112,
+    "wght" 720;
+}
+
+.designs dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 20px 32px;
+  margin: 0 0 40px;
+}
+
+.designs dt {
+  font-variation-settings:
+    "wdth" 100,
+    "wght" 680;
+}
+
+.designs dd {
+  margin: 2px 0 0;
+  font-size: 15px;
+  line-height: 1.4;
+  color: var(--ink-soft);
+}
+
+.path {
+  margin-left: 8px;
+  font-family: var(--code);
+  font-size: 0.6em;
+  font-variation-settings: normal;
+  color: var(--ink-soft);
+}
+
+.pictures {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr));
+  gap: 28px 24px;
+  margin: 0 0 56px;
+  padding: 0;
+  list-style: none;
+}
+
+.pictures figure {
+  margin: 0;
+}
+
+.pictures a {
+  display: block;
+}
+
+.pictures img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--edge);
+}
+
+.pictures figcaption {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  margin-top: 8px;
+  font-size: 15px;
+  font-variation-settings:
+    "wdth" 100,
+    "wght" 620;
+}
+
+.used {
+  padding: 1px 8px 2px;
+  font-size: 13px;
+  color: var(--signal-deep);
+  border: 1px solid var(--signal-deep);
+  font-variation-settings:
+    "wdth" 100,
+    "wght" 540;
+}

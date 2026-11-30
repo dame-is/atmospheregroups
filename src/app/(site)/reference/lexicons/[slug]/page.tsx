@@ -3,7 +3,8 @@ import { notFound } from "next/navigation";
 import { LexiconDoc, UsedByCard } from "@/components/LexiconDoc";
 import { ProposalFrame } from "@/components/proposal/ProposalFrame";
 import { PROJECTS } from "@/content/projects";
-import { allLexicons, getLexiconBySlug, slugOf } from "@/lib/lexicons";
+import { allLexicons, describe, getLexiconBySlug, slugOf } from "@/lib/lexicons";
+import { pageMeta } from "@/lib/meta";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -32,7 +33,7 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const lexicon = getLexiconBySlug((await params).slug);
   if (!lexicon) return {};
-  return { title: lexicon.id, description: lexicon.description };
+  return pageMeta({ title: lexicon.id, description: describe(lexicon), path: lexicon.href });
 }
 
 export default async function LexiconPage({ params }: Props) {

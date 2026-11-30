@@ -17,7 +17,7 @@
 
 import { readdirSync, readFileSync } from "node:fs";
 import { join, relative, sep } from "node:path";
-import { STANDARD_PREFIX } from "./site";
+import { STANDARD_PREFIX, site } from "./site";
 
 // The reference host's schemas.
 export const HOST_PREFIX = "fyi.opensocial.";
@@ -87,6 +87,86 @@ export function isHost(lexicon: Lexicon): boolean {
 /** Whether a schema is one of the host's extensions beyond the spec. */
 export function isExtension(lexicon: Lexicon): boolean {
   return isHost(lexicon) && HOST_EXTENSIONS.has(lexicon.id.slice(HOST_PREFIX.length));
+}
+
+// What kind of thing a schema is, in words, by its main def's type.
+export const KIND: Record<string, string> = {
+  record: "A record",
+  space: "A space type",
+  query: "A method (query)",
+  procedure: "A method (procedure)",
+  subscription: "A subscription",
+  "permission-set": "A permission set",
+  defs: "Shared definitions",
+};
+
+// The same as the start of a sentence, which needs a word for every kind.
+const KIND_IN_A_SENTENCE: Record<string, string> = {
+  ...KIND,
+  object: "An object",
+  token: "A token",
+};
+
+/**
+ * What a schema is and whose, in a few words: "A record in the spec". Its
+ * share picture says it (src/lib/share/cards.ts), and its description for
+ * search results and link previews opens with it, as a sentence. A draft
+ * for Dame.
+ */
+export function whatItIs(lexicon: Lexicon): { short: string; sentence: string } {
+  const kind = KIND_IN_A_SENTENCE[lexicon.kind] ?? "A schema";
+  if (lexicon.set === "proposal") {
+    return { short: `${kind} in the spec`, sentence: `${kind} in the spec for ${site.name}.` };
+  }
+  if (isStandard(lexicon)) {
+    return {
+      short: `${kind} in the standard`,
+      sentence: `${kind} in the ${site.name} standard, as published on the network.`,
+    };
+  }
+  if (isExtension(lexicon)) {
+    return {
+      short: `${kind} on the reference host`,
+      sentence: `${kind} the reference host at opensocial.fyi serves beyond the spec.`,
+    };
+  }
+  if (isHost(lexicon)) {
+    return {
+      short: `${kind} on the reference host`,
+      sentence: `${kind} the reference host at opensocial.fyi publishes.`,
+    };
+  }
+  return {
+    short: `${kind} from another namespace`,
+    sentence: `${kind} from another namespace, which the schemas here refer to.`,
+  };
+}
+
+/**
+ * A schema's page, in a sentence or two, for search results and link
+ * previews: what it is and whose, then the schema's own description. The
+ * first part tells the spec's copy of a schema from the published one, which
+ * share a name and a description, and stands alone for a schema that has no
+ * description.
+ */
+export function describe(lexicon: Lexicon): string {
+  const what = whatItIs(lexicon).sentence;
+  return lexicon.description ? `${what} ${opening(lexicon.description, 240)}` : what;
+}
+
+/**
+ * The opening of a text that may run long, as some schemas' descriptions do:
+ * its first sentence, and as many of the next as keep it within `most`
+ * characters. Never part of a sentence.
+ */
+export function opening(text: string, most: number): string {
+  const sentences = text.match(/[^.!?]+[.!?]+(?=\s|$)|[^.!?]+$/g)?.map((s) => s.trim()) ?? [text];
+  let kept = sentences[0];
+  for (const next of sentences.slice(1)) {
+    if (kept.length + 1 + next.length > most) break;
+    kept = `${kept} ${next}`;
+  }
+  return kept;
 }
 
 // A value with its objects' keys in order, so two schemas compare by what

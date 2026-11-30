@@ -52,7 +52,10 @@ https://discourse.atmosphere.community/t/website-for-opensocial-group/1308
 - **Content lives in data files.** The landing page's words, its Get started among them,
   are in `src/components/landing/copy.ts`, and its made-up groups in `groups.ts` beside it;
   the directory reads `src/content/projects.ts`, which the team (later the stewards)
-  curates, and so do the landing page, the foot and the lexicon pages.
+  curates, and so do the landing page, the foot and the lexicon pages. What the spec's
+  page, the lists of lexicons and the directory are called, in their tabs, in search
+  results and in link previews, is in `src/content/pages.ts`; each page's share picture
+  reads the same words (`docs/site.md`).
   Don't add projects on your own; the examples in `src/content/groups.ts` are made up. A
   project's `uses` (which schemas it reads, writes, calls or serves) are claims about a real
   project, so take them only from something public, like the docs or the project itself. The

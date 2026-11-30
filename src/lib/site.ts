@@ -12,8 +12,11 @@
 // standard" until 2026-11-24, when the site started calling it a spec, then
 // "An open spec" until 2026-11-25, when Dame asked for "Open specification".
 // `about` is the line under
-// the name in the foot, which the share picture carries too
-// (src/lib/share.ts).
+// the name in the foot, which the landing page's title and its share picture
+// carry too (src/app/layout.tsx, src/lib/share/cards.ts). `description` is
+// the sentence that opens llms.txt (src/lib/llms.ts). Until 2026-11-30 it was
+// every page's description as well; the pages now say their own
+// (src/lib/meta.ts), and the landing page's is its own opening line.
 //
 // SITE_URL      the canonical origin. If unset on Vercel, the project's
 //               production domain (VERCEL_PROJECT_PRODUCTION_URL, which

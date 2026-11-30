@@ -1,14 +1,20 @@
 import type { Metadata } from "next";
 import { Breath } from "@/components/motion/Breath";
+import { PAGES } from "@/content/pages";
 import { PROJECTS } from "@/content/projects";
+import { pageMeta } from "@/lib/meta";
 import { EXTERNAL } from "@/lib/nav";
 import { site } from "@/lib/site";
 import s from "./projects.module.css";
 
-export const metadata: Metadata = {
-  title: "Projects",
-  description: "Apps, group hosts and experiments that use Atmosphere Groups.",
-};
+// Its tab says Projects, as the running head does. A shared link goes by
+// the page's top line, which says what the projects have in common.
+export const metadata: Metadata = pageMeta({
+  title: PAGES.projects.title,
+  shareTitle: PAGES.projects.heading,
+  description: PAGES.projects.description,
+  path: PAGES.projects.href,
+});
 
 // The curated directory, from src/content/projects.ts. One ruled row a
 // project, its name widening as you point at it, like the ways in on the
@@ -19,7 +25,7 @@ export default function ProjectsPage() {
     <div className={s.page}>
       <header className={s.head}>
         <h1 className={s.title}>
-          <Breath>{`Already using ${site.name}`}</Breath>
+          <Breath>{PAGES.projects.heading}</Breath>
         </h1>
         <p className={s.lede}>
           Apps, group hosts and experiments that use the standard, as examples for anyone who wants
