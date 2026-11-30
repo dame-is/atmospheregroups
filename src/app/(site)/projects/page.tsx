@@ -1,14 +1,16 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Breath } from "@/components/motion/Breath";
 import { PAGES } from "@/content/pages";
-import { PROJECTS } from "@/content/projects";
+import { OPENINGS, PROJECTS } from "@/content/projects";
 import { pageMeta } from "@/lib/meta";
 import { EXTERNAL } from "@/lib/nav";
 import { site } from "@/lib/site";
 import s from "./projects.module.css";
 
 // Its tab says Projects, as the running head does. A shared link goes by
-// the page's top line, which says what the projects have in common.
+// the page's top line, which says what the projects have in common, and its
+// description is the page's own lede.
 export const metadata: Metadata = pageMeta({
   title: PAGES.projects.title,
   shareTitle: PAGES.projects.heading,
@@ -18,7 +20,13 @@ export const metadata: Metadata = pageMeta({
 
 // The curated directory, from src/content/projects.ts. One ruled row a
 // project, its name widening as you point at it, like the ways in on the
-// landing page.
+// landing page. After the projects come the openings, the same two the
+// landing page has: rows still to be filled, each asking the next project in.
+// There they're windows outlined in dashes; here the rule under each is
+// dashed and its name is in the softer ink.
+//
+// The lede is Dame's (2026-11-30), kept in src/content/pages.ts with the
+// page's other words.
 export default function ProjectsPage() {
   const hasDrafts = PROJECTS.some((p) => p.draft);
   return (
@@ -27,10 +35,7 @@ export default function ProjectsPage() {
         <h1 className={s.title}>
           <Breath>{PAGES.projects.heading}</Breath>
         </h1>
-        <p className={s.lede}>
-          Apps, group hosts and experiments that use the standard, as examples for anyone who wants
-          to get involved. The team picks what's shown here.
-        </p>
+        <p className={s.lede}>{PAGES.projects.description}</p>
       </header>
 
       <ul className={s.list}>
@@ -47,6 +52,31 @@ export default function ProjectsPage() {
             </a>
           </li>
         ))}
+        {OPENINGS.map((o) => {
+          const inner = (
+            <>
+              <span className={s.name}>{o.name}</span>
+              <span className={s.summary}>{o.meta}</span>
+              <span className={s.host}>{o.to}</span>
+              <span className="arrow" aria-hidden="true">
+                →
+              </span>
+            </>
+          );
+          return (
+            <li key={o.name} className={s.open}>
+              {o.href.startsWith("/") ? (
+                <Link href={o.href} className={s.row}>
+                  {inner}
+                </Link>
+              ) : (
+                <a href={o.href} className={s.row}>
+                  {inner}
+                </a>
+              )}
+            </li>
+          );
+        })}
       </ul>
 
       {hasDrafts && (

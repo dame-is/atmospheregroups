@@ -84,6 +84,23 @@ again.
 The build downloads the fonts from Google Fonts, so it needs network access. Vercel and
 Cloudflare builds have it.
 
+### Analytics
+
+The site counts visits with [Vercel Web Analytics](https://vercel.com/docs/analytics),
+through `@vercel/analytics` in the root layout (`src/app/layout.tsx`). Vercel says it uses
+no third-party cookies and tells visitors apart by a hash of the request, which it discards
+after 24 hours ([its privacy notes](https://vercel.com/docs/analytics/privacy-policy)). It
+counts a view when a page loads and again on each link inside the site, since those don't
+load a whole new page. The numbers are in the project's Analytics tab on Vercel, where Web
+Analytics has to be turned on once before anything is counted.
+
+The page loads Vercel's script from a path on the site that only Vercel serves:
+`/_vercel/insights/script.js`, or a random path Vercel picks at build time and hands the
+package. So the layout adds it only when Vercel builds the site. Vercel sets `VERCEL=1` on its
+builds, and `site.analytics` in `src/lib/site.ts` reads it. A build anywhere else, `pnpm build`
+on your own machine included, has no analytics and asks for nothing. Preview builds on Vercel
+count too, and the Analytics tab can show production and previews apart.
+
 ## Cloudflare (later)
 
 Either of these should work with no code changes. Neither has been tried yet.
@@ -106,6 +123,9 @@ then `pnpm build && npx wrangler deploy`. Cloudflare's default `html_handling`
 
 **Pages.** Connect the repo with build command `pnpm build` and output directory `out`.
 Set the Node version with the `NODE_VERSION` variable or `.nvmrc` (already in the repo).
+
+Either way the analytics stay behind, since they're Vercel's (see Analytics above). Counting
+visits on Cloudflare would need its own analytics, which hasn't been looked into.
 
 ## Anywhere else
 

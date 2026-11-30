@@ -4,8 +4,9 @@
 //
 // Besides the directory, the landing page shows the ones marked `landing`,
 // then fills the row of three with OPENINGS, places that ask the next project
-// in. The foot lists them all by name, and each lexicon's page lists the
-// projects whose `uses` name it.
+// in. The directory ends with the openings too, all of them, after its
+// projects. The foot lists the projects by name, and each lexicon's page lists
+// the projects whose `uses` name it.
 
 import { GET_STARTED } from "@/lib/nav";
 import { BOOK_CLUB, type ExampleGroup } from "./groups";
@@ -95,17 +96,20 @@ export const LANDING_PLACES = 3;
 
 /**
  * The empty places on the landing page, after the projects marked `landing`,
- * in this order, as many as it takes to fill LANDING_PLACES. Each asks the
- * next project in. A draft for Dame to rewrite. "Your app here" went to the
- * docs' guide for an app that's already running until 2026-11-24; with the
- * docs off the site it goes to the landing page's Get started. "Your project
- * here" went to the forum thread until 2026-11-30, when Dame asked for it to
- * go to Get started too.
+ * in this order, as many as it takes to fill LANDING_PLACES, and at the end of
+ * the directory, where all of them show. Each asks the next project in. `to`
+ * names where it goes, and the directory shows it beside the arrow, where a
+ * project's row has its address. A draft for Dame to rewrite. "Your app here"
+ * went to the docs' guide for an app that's already running until 2026-11-24;
+ * with the docs off the site it goes to the landing page's Get started. "Your
+ * project here" went to the forum thread until 2026-11-30, when Dame asked for
+ * it to go to Get started too.
  */
 export interface Opening {
   name: string;
   meta: string;
   href: string;
+  to: string;
 }
 
 export const OPENINGS: Opening[] = [
@@ -113,11 +117,13 @@ export const OPENINGS: Opening[] = [
     name: "Your app here",
     meta: "Add groups to the app you already have",
     href: `/#${GET_STARTED.id}`,
+    to: GET_STARTED.label,
   },
   {
     name: "Your project here",
     meta: "Start something new with groups",
     href: `/#${GET_STARTED.id}`,
+    to: GET_STARTED.label,
   },
 ];
 

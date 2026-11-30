@@ -8,9 +8,11 @@
 //
 // `title` is the page's name. `heading` is what its top line says, where
 // that isn't its name. `description` is a sentence for search results and
-// link previews, and `line` what its picture says under the title, where
-// that's something other than the description. All of them are drafts for
-// Dame to rewrite (2026-11-30).
+// link previews. `picture` is what its share picture says in its big
+// letters, where that isn't its name or its top line, and `line` what the
+// picture says under them, where that's something other than the
+// description. They're drafts for Dame to rewrite (2026-11-30), but for the
+// directory's lede and the spec's picture, which are Dame's.
 
 import { PUBLISHED_HREF, SPEC_HREF, SPEC_LEXICONS_HREF } from "@/lib/nav";
 import { site } from "@/lib/site";
@@ -19,6 +21,9 @@ export const PAGES = {
   spec: {
     href: SPEC_HREF,
     title: "The spec",
+    // In its picture the whole word, at Dame's ask (2026-11-30), for the
+    // spec's picture and its lexicons'. The list of them follows it, below.
+    picture: "Specification",
     // The page's own lede, the spec's first sentence, is its description
     // (specLede in src/lib/proposal.ts). This stands in if the spec ever
     // opens some other way.
@@ -27,6 +32,9 @@ export const PAGES = {
   specLexicons: {
     href: SPEC_LEXICONS_HREF,
     title: "The spec's lexicons",
+    // A draft, after the spec's own picture, and to pair with the picture
+    // of the published ones.
+    picture: "Specification lexicons",
     description: `Every schema the spec for ${site.name} defines, one page each, from its repository.`,
     line: "Every schema the spec defines, one page each.",
   },
@@ -40,8 +48,9 @@ export const PAGES = {
     href: "/projects/",
     title: "Projects",
     heading: `Already using ${site.name}`,
-    description: `Apps, group hosts and experiments that use ${site.name}, as examples for anyone who wants to get involved.`,
-    line: "Apps, group hosts and experiments that use the standard.",
+    // The page's lede, which is Dame's (2026-11-30), and its first sentence.
+    description: `A selection of high quality apps, experiences, and projects that support the specification. Build something for ${site.name} for a chance to appear here.`,
+    line: "A selection of high quality apps, experiences, and projects that support the specification.",
   },
   // The page for an address with nothing at it (src/app/not-found.tsx).
   missing: {

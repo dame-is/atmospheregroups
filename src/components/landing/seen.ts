@@ -8,10 +8,11 @@
 // before the script gets going; liftoff.module.css and box.module.css read
 // the mark. No "use client", so the server layout can import the script.
 
-// Off for now, while the site is being worked on, so the box plays on every
-// visit. Set it back to true before launch to have return visits open on the
-// sky. While it's off nothing is read or stored.
-export const REMEMBER = false;
+// On. It was off while the site was being worked on, so the box played on
+// every visit; set it to false to have that again, and nothing is read or
+// stored. To see the box again in a browser that has seen it burst, remove
+// "liftoff-seen" from the site's localStorage.
+export const REMEMBER = true;
 
 export const SEEN_KEY = "liftoff-seen";
 export const SEEN_ATTR = "data-liftoff-seen";

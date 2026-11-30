@@ -38,9 +38,10 @@ The first time a browser comes to the page it opens on the box. Once it has seen
 it's remembered in localStorage (`landing/seen.ts`), and every visit after that opens on the
 sky and the field, with the box already gone and the clouds rising out of where it was. The
 root layout's inline script reads it before the first paint, so the shut box never shows
-for a moment first. This is switched off for now, while
-the site is being worked on, so every visit opens on the box: `REMEMBER` in `landing/seen.ts`
-turns it back on. A reader who has asked for less motion (see Motion in [site.md](site.md)) always gets the opening that way, with nothing moving: the group already out on
+for a moment first. It was switched off while the site was being worked on, so every visit
+opened on the box, and switched back on on 2026-11-30: `REMEMBER` in `landing/seen.ts`. To see
+the box again in a browser that has seen it burst, remove `liftoff-seen` from the site's
+localStorage. A reader who has asked for less motion (see Motion in [site.md](site.md)) always gets the opening that way, with nothing moving: the group already out on
 the sky, under "Owned by their people, not by their apps.".
 
 For a while there was a switch in the head to try the opening scrolled through instead,
