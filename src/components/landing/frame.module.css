@@ -81,6 +81,10 @@
     "wght" 480;
 }
 
+/* The name and what follows it are drawn as the other pages draw theirs
+   (globals.css), not with the landing page's own text rendering. With that,
+   Chrome set the tagline a pixel higher here than on every other page, and
+   the stage's letters a pixel high in their chip. */
 .brand {
   margin-right: auto;
   display: inline-flex;
@@ -88,6 +92,7 @@
   gap: 9px;
   height: var(--head);
   white-space: nowrap;
+  text-rendering: optimizeLegibility;
 }
 
 .name {
@@ -118,7 +123,7 @@
 /* The stage after it, as a small chip: "Beta" in the signal's type color,
    ruled in the signal, square like the site's other blocks. A round pill
    until 2026-11-25, when Dame asked for squared corners. Sized in em so it
-   follows the tagline down on a phone. */
+   follows the tagline down on a phone, where it's filled instead (below). */
 .stage {
   display: inline-block;
   margin-left: 0.6em;
@@ -488,13 +493,18 @@
 }
 
 /* Where the tagline won't fit beside the name, it goes under it, and the
-   mark stands beside the two, drawn bigger to match: from the top of the
-   name's capitals down to the line the tagline sits on. Its column is set
-   to its own width, so a tight head can't squeeze it back to its small
-   size. */
+   mark stands beside the two, drawn bigger to match: 30px tall, a little
+   over the height of the two lines, so it stands just above the name's
+   capitals and just below the stage's chip. It ran from the top of the
+   capitals down to the line the tagline sits on, 25.5px, until 2026-11-30,
+   when Dame picked this from four sizes drawn side by side. Its column is
+   set to its own width, so a tight head can't squeeze it back to its small
+   size. It's taller than the two lines and the gap between them, and would
+   push them apart to fit, so its margins keep that height out of the
+   rows. */
 @media (max-width: 560px) {
   .brand {
-    --mark-h: 25.5px;
+    --mark-h: 30px;
     display: inline-grid;
     grid-template-columns: calc(var(--mark-h) * 22 / 14) auto;
     align-content: center;
@@ -505,6 +515,7 @@
     grid-row: 1 / span 2;
     width: 100%;
     height: var(--mark-h);
+    margin-block: -3px;
   }
 
   .tagline {
@@ -512,6 +523,24 @@
     padding-left: 0;
     border-left: 0;
     font-size: 11.5px;
+  }
+
+  /* Under the name the stage is a filled chip: ink on signal mustard, with
+     no rule. The ruled chip's box was taller than the tagline's line, so it
+     stretched the second row, which lifted the name off the top of the mark
+     and set the two lines further apart. This one is shorter, and its
+     margins take the rest of its height off the line, so the row is as tall
+     as the tagline alone. Its height is the typeface's own line with the
+     same sliver of padding over and under it, which leaves as much mustard
+     above its capital as below its letters. Dame picked it on 2026-11-30
+     from four ways to fix that, drawn side by side. */
+  .stage {
+    margin-block: -0.4em;
+    padding: 0.05em 0.42em;
+    border: 0;
+    background: var(--signal);
+    color: #121211;
+    line-height: normal;
   }
 }
 
@@ -524,7 +553,7 @@
   }
 
   .brand {
-    --mark-h: 23px;
+    --mark-h: 27px;
   }
 
   .name {
