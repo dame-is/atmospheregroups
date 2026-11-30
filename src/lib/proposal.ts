@@ -3,8 +3,9 @@
 // sends old links on): its text and its draft lexicons, from the copy in proposal/ (made by
 // `pnpm proposal update`, scripts/proposal.mjs). Runs at build time only.
 //
-// The proposal is someone else's document, kept on tangled under the
-// standard's earlier name, so the site shows it as written: its words, its
+// The proposal is someone else's document, kept on tangled. The copy is from
+// before it moved there from opensocial.group/proposal and took the
+// standard's new name, and the site shows it as written: its words, its
 // names (group.opensocial.*) and its headings. What the site does to it:
 //
 // - Its README and proposal.md become one page. Left out are the README's

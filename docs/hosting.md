@@ -163,11 +163,17 @@ Publishing the `org.atmospheregroups.*` lexicons will need a `_lexicon.atmospher
 TXT record (see `docs/lexicons.md`). Nothing else about the new domain's DNS has been
 checked from this repo.
 
+`_atproto.atmospheregroups.org` has a TXT record (`did=did:plc:epbi6paber3mxm7237xkwvj5`)
+that makes atmospheregroups.org the standard's atproto handle, the one its Bluesky account
+and its repository on tangled go by (checked 2026-11-30). Moving hosts must leave it in
+place, or the handle breaks.
+
 The old domain, opensocial.group, does other jobs, so anything done with it, such as
 sending it on to the new one, has to leave them alone. As of 2026-11-04:
 
-- `_atproto.opensocial.group` has a TXT record (`did=did:plc:epbi6paber3mxm7237xkwvj5`)
-  that makes opensocial.group an atproto handle. Removing it breaks that account's handle.
+- `_atproto.opensocial.group` has a TXT record pointing at the same account. It was that
+  account's handle until the account moved to atmospheregroups.org; on 2026-11-30 the record
+  was still there, though the account's DID document no longer names opensocial.group.
 - The apex currently points at what looks like the registrar's parking address, with an
   SPF record for the registrar's email forwarding.
 

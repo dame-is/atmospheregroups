@@ -74,7 +74,7 @@ https://discourse.atmosphere.community/t/website-for-opensocial-group/1308
   `src/lib/site.ts`, because none of them is final. Read them from there rather than
   spelling them out in components. The old name stays where it belongs to someone else:
   the reference host at opensocial.fyi, its `fyi.opensocial.*` schemas, Chad's docs at
-  docs.opensocial.fyi, and the proposal on tangled under `opensocial.group`.
+  docs.opensocial.fyi, and the site's copy of the proposal (its `group.opensocial.*` drafts).
 - **Writing on the site.** Public copy must not read as AI-written: no em dashes, no stock
   phrases, no hype words, plain sentences that end on something concrete. Anything you
   write is a draft for Dame to rewrite, so mark it as one. Check claims against the

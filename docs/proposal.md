@@ -11,8 +11,9 @@ the drafts' records and methods by name, each a link to its page, from the same 
 (`draftNames` in `src/lib/proposal.ts`), so an update to the copy reaches it too.
 
 The proposal is written on tangled, at
-[tangled.org/opensocial.group/proposal](https://tangled.org/opensocial.group/proposal),
-under the standard's earlier name. Its history has commits by Daniel Holmgren (as `dholms`)
+[tangled.org/atmospheregroups.org/spec](https://tangled.org/atmospheregroups.org/spec). It
+was at tangled.org/opensocial.group/proposal, under the standard's earlier name, until it
+moved in November 2026, and the old address is gone. The copy here is from before the move. Its history has commits by Daniel Holmgren (as `dholms`)
 and Bryan Newbold. The site credits them by name (`AUTHORS` in `src/lib/proposal.ts`).
 
 ## The copy
@@ -66,6 +67,14 @@ schemas.
 
 ## Open questions
 
+- **Upstream has moved on.** The copy is at `81f0e6f` (2026-11-22). By 2026-11-30 the
+  repository on tangled had ten more commits on main, up to `0885261` (2026-11-27). Among
+  them: `proposal.md` became `spec.md`, the drafts moved from `group.opensocial.*` to
+  `org.atgrp.*` (not the `org.atmospheregroups.*` the site shows), the README is titled
+  "Atmosphere Groups", and there are license files (MIT and CC BY 4.0). `pnpm proposal update`
+  with no commit stops for now, because it looks for `proposal.md`. Taking the new version
+  means changing the script and `src/lib/proposal.ts`, and settling the name in
+  `docs/lexicons.md`.
 - **Permission.** The proposal's repository has no license file. Showing a copy here, with
   credit and a link to the source, seems in the spirit of a proposal written in public, but
   nobody has asked its authors yet.

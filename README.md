@@ -12,15 +12,15 @@ and the apps that talk to them share. The idea for the site came from Bryan Newb
 [post on the atmosphere community forum](https://discourse.atmosphere.community/t/website-for-opensocial-group/1308)
 on 2026-10-02, with [standard.site](https://standard.site) as the model.
 
-The spec isn't written here. It's the proposal on tangled,
-[tangled.org/opensocial.group/proposal](https://tangled.org/opensocial.group/proposal), and the
+The spec isn't written here. It's on tangled,
+[tangled.org/atmospheregroups.org/spec](https://tangled.org/atmospheregroups.org/spec), and the
 site shows a copy of it. The standard is talked over in the
 [community standards working group](https://discourse.atmosphere.community/c/wg/community-standards-wg/46)
 on the same forum.
 
 The standard was called Open Social until 2026-11-17. The reference host, its published
-schemas (`fyi.opensocial.*`) and the proposal on tangled (under `opensocial.group`) still use
-that name. The site's own name, domain and lexicon prefix aren't final either, so each is set
+schemas (`fyi.opensocial.*`) and the site's copy of the spec (its drafts are
+`group.opensocial.*`) still use that name. The site's own name, domain and lexicon prefix aren't final either, so each is set
 once, in `src/lib/site.ts`.
 
 ## Running it

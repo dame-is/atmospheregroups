@@ -1,9 +1,13 @@
 // The site's main sections, used by the running head and the footer.
 
 export const EXTERNAL = {
-  // Where the spec is written, which calls itself a proposal. The site shows
-  // a copy of it at /spec/ (src/lib/proposal.ts).
-  proposal: "https://tangled.org/opensocial.group/proposal",
+  // Where the spec is written, on tangled. The site shows a copy of it at
+  // /spec/ (src/lib/proposal.ts), from before it moved here from
+  // tangled.org/opensocial.group/proposal, which is gone (2026-11-30).
+  proposal: "https://tangled.org/atmospheregroups.org/spec",
+  // The standard's account on Bluesky. The handle is the account's, set on
+  // the network, so it's spelled out here rather than read from site.domain.
+  bluesky: "https://bsky.app/profile/atmospheregroups.org",
   // The thread on the atmosphere community forum that started this site.
   forumThread: "https://discourse.atmosphere.community/t/website-for-opensocial-group/1308",
   // The community standards working group's category on the same forum,

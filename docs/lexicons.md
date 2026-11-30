@@ -39,7 +39,7 @@ servers.
 
 The published `fyi.opensocial` schemas and the proposal's own drafts are not the same. The
 drafts live in `lexicons/group/opensocial/` of
-[the proposal repo on tangled](https://tangled.org/opensocial.group/proposal), already under
+[the proposal repo on tangled](https://tangled.org/atmospheregroups.org/spec), already under
 `group.opensocial` names, and differ in places. For example, the proposal has an `invites`
 space where the published set has `inbox`. As of 2026-11-13 the published `access` record
 had `people` and `writableBy` beside the proposal's `public` and `grants` (on 2026-11-04 it

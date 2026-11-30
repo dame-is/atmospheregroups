@@ -17,7 +17,9 @@ import { cpSync, existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } fro
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-const REPO = "https://tangled.org/opensocial.group/proposal";
+// It was at tangled.org/opensocial.group/proposal until it moved here, in
+// November 2026.
+const REPO = "https://tangled.org/atmospheregroups.org/spec";
 const ROOT = join(import.meta.dirname, "..");
 const OUT = join(ROOT, "proposal");
 

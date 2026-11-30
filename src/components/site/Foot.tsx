@@ -41,6 +41,7 @@ const COLUMNS = [
     links: [
       { href: "/projects/", label: "Projects" },
       { href: EXTERNAL.workingGroup, label: "Working group forum" },
+      { href: EXTERNAL.bluesky, label: "Bluesky" },
       { href: EXTERNAL.atproto, label: "atproto.com" },
     ],
   },
