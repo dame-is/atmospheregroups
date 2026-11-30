@@ -12,7 +12,7 @@
 //
 // DEMO_APPS_NOTE is said under the row of apps, small, so nobody takes them
 // for real apps that support the standard. The real ones are in the directory
-// (src/content/projects.ts). A draft for Dame to rewrite.
+// (src/content/projects.ts). Dame's words, 2026-11-30.
 
 export type DemoAppKey = "showbill" | "pinhole" | "dogear" | "natter" | "legwork";
 
@@ -24,7 +24,7 @@ export interface DemoApp {
   says: string;
 }
 
-export const DEMO_APPS_NOTE = "These apps are made-up examples.";
+export const DEMO_APPS_NOTE = "Apps shown are for illustrative purposes.";
 
 export const DEMO_APPS: DemoApp[] = [
   {
