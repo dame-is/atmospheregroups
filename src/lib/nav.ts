@@ -31,9 +31,8 @@ export const PUBLISHED_HREF = "/reference/lexicons/";
 // The spec comes first: it and its lexicons are the place to read what the
 // standard is. Its lexicons, and the reference of the published ones, are
 // reached through it, as its frame lists them. The docs aren't linked for the
-// launch, and neither are the pages for app makers and community organizers,
-// which leaves them out (docs/hosting.md); the landing page makes the case on
-// its own. Discuss is the one link off the site: the working group's forum.
+// launch, which leaves them out (docs/hosting.md); the landing page makes the
+// case on its own. Discuss is the one link off the site: the working group's forum.
 export const MAIN_LINKS = [
   { href: SPEC_HREF, label: "Spec" },
   { href: "/projects/", label: "Projects" },
@@ -43,21 +42,7 @@ export const MAIN_LINKS = [
 // The one button in the running head, on a wide screen: it goes to the
 // landing page's Get started, with its two ways, building with your agent
 // and reading the spec. `id` is
-// that section's (Ways, in src/components/directions/liftoff/Parts.tsx), so
+// that section's (Ways, in src/components/landing/Parts.tsx), so
 // on the landing page it scrolls down to them, and from any other page it
 // opens the landing page there.
 export const GET_STARTED = { label: "Get started", id: "lo-ways" };
-
-// The first pass at a landing page keeps the header and footer it had, with
-// a door for each of its three audiences (src/app/first-pass/).
-export const FIRST_PASS_AUDIENCES = [
-  { href: "/friends/", label: "Friends & family" },
-  { href: "/organizers/", label: "Organizers" },
-  { href: "/makers/", label: "Builders" },
-];
-
-export const FIRST_PASS_LINKS = [
-  ...FIRST_PASS_AUDIENCES,
-  { href: "/projects/", label: "Projects" },
-  { href: "/docs/", label: "Docs" },
-];

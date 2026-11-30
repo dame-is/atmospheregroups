@@ -1,17 +1,17 @@
 // What the share picture says (src/app/share.png/route.tsx), and how its
 // words fit their space. Each is read from the copy it repeats, so the
 // picture can't fall out of step with the site: the name (site.ts), the
-// landing page's headline once the group is set free (Orbit's second
-// chapter, in orbit/data.ts) and the line under the name in the foot
+// landing page's headline once the group is set free (OPENING in the
+// landing page's copy.ts) and the line under the name in the foot
 // (site.about). The alt text is made from the same three.
 
-import { CHAPTERS } from "@/components/directions/orbit/data";
+import { OPENING } from "@/components/landing/copy";
 import { site } from "@/lib/site";
 import widths from "../../assets/share/widths.json";
 
 export const SHARE = {
   name: site.name,
-  headline: CHAPTERS[1].title,
+  headline: OPENING[1].title,
   line: site.about,
 };
 

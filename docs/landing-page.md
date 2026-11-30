@@ -1,0 +1,157 @@
+# The landing page
+
+Liftoff is the landing page, picked from seven explorations for it. It joined two of them,
+Breakout and Orbit. The explorations were kept in the repo until 2026-11-30, and the notes on
+them went with them.
+
+Liftoff (`/`, `src/components/landing/`) is Breakout and Orbit as one page.
+From Breakout it takes the poster: FriendCorp's box with sky and field behind
+it, one big statement to a screen, the grid, the type that moves along its width and weight,
+and the two doors. From Orbit it takes its opening, which plays on its own, and who is in the
+picture.
+
+Only the opening plays on its own: one screen in two parts, the group shut in the box and
+then set free (`Liftoff.tsx`). It plays once and stays on the sky. Below it the page scrolls
+like any other, with nothing taking over the scroll: the four parts after the opening are
+sections in the page's ordinary flow, a screen each (`Parts.tsx`). Each of the first three
+plays once when most of it has scrolled into view, keeps moving for as long as the part was
+on screen when the whole page played as a set of stories, then slows to a stop (except
+"Sociable, durable, and portable.", whose cloud keeps hovering in place while it's on screen, and "Surf the
+web, together.", where the cloud keeps bobbing and the dots keep running along its lines). Its clock
+only runs while it's on screen, so it waits for anyone who scrolls away part way through, and
+a part that's already on screen or above it when the page loads is shown played. The
+opening's bottom corner, as far up from the bottom as the margin is in from the sides, holds
+two ways in and a way down the page. The ways in are Read the spec and a small button
+that copies the agent quick start (`START` in `landing/copy.ts`), so someone who doesn't need
+the pitch can start without scrolling to Get started. On phones narrower than 360px the
+copy button says just Prompt beside its icon, so the row fits. Until 2026-11-25 the row also
+had Next, which burst the box straight away, after the burst Rewind, which shut the group back
+in and played the opening again, and Pause, which stopped the whole picture. Dame swapped Next
+and Rewind for the ways in, and then took Pause off. So that nothing keeps moving with no way
+to stop it, the clouds come to rest a few seconds after the burst: they rise, drift a little
+and slow to a stop, and the picture stops being drawn (`SETTLE` in `landing/Liftoff.tsx`). A
+mouse over the picture still leans their sheets toward it. The box itself is on screen for
+4.8 seconds before it bursts (6.5 until Dame had it cut under 5 on 2026-11-25), with
+everything done to it brought closer together to fit.
+
+The first time a browser comes to the page it opens on the box. Once it has seen the box burst
+it's remembered in localStorage (`landing/seen.ts`), and every visit after that opens on the
+sky and the field, with the box already gone and the clouds rising out of where it was. The
+root layout's inline script reads it before the first paint, so the shut box never shows
+for a moment first. This is switched off for now, while
+the site is being worked on, so every visit opens on the box: `REMEMBER` in `landing/seen.ts`
+turns it back on. A reader who has asked for less motion (see Motion in [site.md](site.md)) always gets the opening that way, with nothing moving: the group already out on
+the sky, under "Owned by their people, not by their apps.".
+
+For a while there was a switch in the head to try the opening scrolled through instead,
+Autoplay or Scroll. Autoplay was kept, and the switch is gone.
+
+The groups are in it, as clouds drawn on a canvas (`clouds.ts`): all of them on one over the
+opening, and the book club alone on one over each of the parts after it. Nobody is drawn one by one. Each cloud is three
+sheets of cut paper standing on one base: the back sheet is the group's members, the middle
+one its roles, and the front one, with a ringed dot on it, its account. A bigger group is a
+bigger cloud.
+
+First they're shut in the box with the word, out of sight. Liftoff's box is its own (`Box.tsx`,
+run by `pressure.ts`), and where Breakout's is opened, this one bursts. While the first part
+plays, FriendCorp makes the box worse: a line of small print comes up in its floor, then a
+notice is stuck over it, and so on, sooner each time. The word has less room with each one, so
+it puts on weight and swells a notch, and the box swells with it. The frame is one drawing,
+not four walls, so all four sides bow out together. In between, the pressure boils: the box
+rumbles, never the same way twice, and a side bulges here or there for a moment, more often
+and harder as the pressure builds. A small box, as on a phone or a tablet,
+hasn't the room for all of it: its floor shows only the newest lines, one or two on a phone,
+each new one pushing the oldest out under it, and the notices go round the edges of the box, so
+the word can still be read (`edge` in `landing/copy.ts`). When the first part is over, the frame
+cracks, holds still for an instant and bursts into ten pieces, which are thrown off the screen
+with the small print and the notices. The sky and the field open out from the horizon in the
+same moment, which is where the page goes from black and white to color, and the word runs out
+to its full width. Then the clouds rise out of where the box was, one after another, in their
+groups' own colors, and float in the sky, each with its name under it (seven of them on a wide
+screen, five on a phone). All of it is worked out from one clock, so a return visit starts
+the clock just after the burst.
+
+In the parts after that Overdue Book Club carries on alone, coming down into its place as each
+one comes into view: held still
+under "Sociable, durable, and portable.", on the field so it doesn't run on from the paper of the part
+before it, with a note on each thing its account holds pointing at the
+sheet that stands for it, and a dashed line round the cloud for its rules. There it hovers
+slowly in place while the names of the notes stay put, and the dashed line creeps round it.
+Each name is a button: pointing at a name or at the part of the cloud it names picks that part
+out (its sheet darkens and swells, the rest fade back), and picking it opens a card on it,
+with what it is, how it looks in the book club and a link to the docs page on it. The cards'
+wording is in `landing/copy.ts` (`HOLDS`). On a phone the card comes up along the bottom and
+the cloud moves up to make room. In the next part, "Change hosts. Keep everyone.", on paper
+between the field before it and the sky after it, it moves to another host, as in Orbit's
+fourth chapter. Two made-up hosts' plots of
+ground stand on one line. The cloud stands at the far end of the first while two notices like
+FriendCorp's are slapped on the near end, one after the other, saying why a group would leave:
+prices going up, and closing in March. Then it lifts off, goes up before it goes across, and
+lands in the middle of the second with a little hop, its shadow on the ground under it. The
+notices stay behind. Further off, in the room over the two, are six more hosts' plots without
+names, each with another of the opening's groups on it, smaller, paler and higher up the
+further away it is (`FAR` in `Parts.tsx` and in `clouds.ts`). They come up out of the paper
+as the part begins, and the book club flies in front of them. The statement comes in a line at a time, the first as the group leaves
+and the second as it lands. In the fifth it rides along the band of app names in "Surf the
+web, together." Once the ride is over, a mouse over the part draws the cloud along the band
+until it's under the mouse, where it stays when the mouse goes; on a phone it stays at the
+end of its ride. A sheet swells a little as its note
+comes on, and all three as the cloud lands. A cloud is drawn by what's behind it: ink on
+paper, its group's color on the opening's sky, and paper on the sky and the field of the
+later parts. The controls in the opening go from ink to paper as the sky and the field open
+out under them.
+
+The order of those parts goes from the group to the apps: what its account holds, that it can
+change hosts, and that it shows up in every app. Their colors take turns with paper and ink,
+so no two colors meet: the field, paper, the sky, paper, ink, and then Get started's paper and
+field. Then come two parts for the two ways in, each of which began on a page of its own.
+They're a pair: one group in every app, and then one person's groups coming into one app.
+First, after "Surf the web, together.", which it shows, "Same group, every app."
+(`EveryApp.tsx`), for community organizers, on paper, without the field behind the phone: on a wide screen the title, the lede
+and the apps, as a list,
+at the left, and the phone at the right between its labels, as tall as the screen has room
+for. On a narrower screen the words go over the phone and the part grows to hold them, and the
+phone is as tall as the screen has room for on its own, so it's whole once it's scrolled to.
+Its title, group and lines are in `EVERY` (`landing/copy.ts`), and under the title it says
+just "No more starting over." in place of the organizers' page's lede. That line
+headed the part after it until 2026-11-25, when Dame gave that part "Sociable, durable, and
+portable." and its own note (`LASTING_WORDS` in `landing/copy.ts`). Then the
+part for app makers (`Bring.tsx`), which opened their page: "Let your users bring
+their squad with them." and its lede at the left, and at the right a picture of Nia
+signing in and her groups coming into an app (`Squad.tsx`). It's on ink, where its page had
+it on the sky, and the doors' band of ink carries it on. It's at least a screen tall, growing where it needs to, as on a phone, where the words stand
+over the picture. Both wait until most of the part is in view: the title lets its breath out
+and the picture plays, once. The title and lede are in `BRING` (`landing/copy.ts`).
+The last part is Get started, on paper (`Ways` in `Parts.tsx`, words in `WAYS` in
+`landing/copy.ts`). Read the spec leads, a card on the field in half the width, which goes to
+the spec. Under it, as wide, is the agent quick start as it is in the phone menu: Build with
+your agent over "A prompt to paste into any AI app", on signal mustard, turning to ink once
+it has copied. Until 2026-11-25 the quick start was a card of its own on the sky, beside the
+spec's; before 2026-11-24 the two were doors the height of the screen in giant type.
+
+Under Get started come the projects, on the deeper paper so they stand apart from the paper
+above and the foot's ink below, and then the site's foot, the same as on every other page
+(Breakout's ending until 2026-11-25). The section that showed the same group in one app after
+another used to sit between them. It moved to the organizers' page, was drawn again there as a
+phone, and came back to the landing page before the part for app makers (see above).
+
+A cloud's sheets aren't stuck together. The two in front sway a little, trail behind when
+the cloud moves and lean toward a mouse over the picture, and each sheet gets a touch bigger
+and smaller in its own time, so a cloud has some depth to it.
+
+All of Liftoff's wording is in `landing/copy.ts`, and all of it is a draft. Some of it began
+elsewhere: its first two parts say what Orbit's first two chapters said, its statements and the
+names on the box are Breakout's, and the two parts for the ways in are their pages'. The line
+under the second part names atproto, so the page says what the network is where the group is
+first set free and not only at the end. It also uses Breakout's frame and typeface
+(`Frame.tsx`, `frame.module.css`), and Orbit's groups (`groups.ts`). On a phone each door's name
+wraps a piece to a line ("Agent" over "quick start", "Read the" over "docs"), and a sign in
+its corner stands in for what it does (an arrow for the docs, the copy icon for the quick
+start, a check once it has copied), with its line over its name. On a touch screen
+that line is always showing, so the page measures whether each door has the room for it, and
+where one hasn't, both doors are down to their names. On a short phone the sentence under each
+statement gives way too, so the picture keeps its room. With reduced motion nothing plays by
+itself and nothing moves: the opening is the box at its worst, with all its small print and
+notices on it, until Next shows the group out, and each part after it is shown played and
+still. Without scripts the opening shows the group already out, and the parts after it their
+type, without the clouds.

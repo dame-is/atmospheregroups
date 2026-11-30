@@ -1,0 +1,240 @@
+# How the site is put together
+
+What's on the site, how each part works and where it lives in the code. The README has the
+commands. The landing page has its own notes, in [landing-page.md](landing-page.md), and the
+other notes here go further into hosting, the lexicons, the proposal and building with agents.
+
+## What's on it
+
+A first pass at the whole site in Liftoff's look. Liftoff, the landing page design that was
+picked ([landing-page.md](landing-page.md)), is the home page at `/`. Its last part, Get started, leads with Read the
+spec, with the agent quick start under it, drawn as it is in the phone menu. Just before it, two
+parts speak to the two ways in, community organizers and app makers. Behind it:
+
+- **"Same group, every app."** (`src/components/landing/EveryApp.tsx`), on the landing
+  page: a phone with five made-up apps wiping across its screen one after another behind a
+  line of the signal mustard. Each has its own name, mark, colors and layout (an events app,
+  a photos app, a book tracker, a chat app and a fitness tracker, drawn in `apps.tsx` and
+  listed in `src/content/demo-apps.ts`), and Matchbox Coffee Shop's row (its picture, name
+  and regulars) is drawn in the same place in every one, so it's the one thing on the screen
+  that doesn't move. Labels beside the phone point at the group and the app. It plays while
+  it's in view, with a bar under each app's name, like Liftoff's sections. The apps' names
+  are placeholders that haven't been checked against real apps yet, and since the landing
+  page shows them, they need checking before launch.
+- **Pages taken out on 2026-11-30.** The pages for each way in (app makers, community
+  organizers, and friends and family), six more explorations for the landing page and a
+  first pass at it were kept in the repo, out of the launch build, until 2026-11-30. The
+  landing page's parts for the two ways in, and some of its words and drawings, began in
+  them.
+- **The spec** (`/spec/`): the proposal for the standard in full, from a copy of its
+  repository on tangled (`proposal/`, made by `pnpm proposal update`), as written: its
+  README and `proposal.md` on one page, with its sections numbered the way a spec numbers
+  them and each lexicon's name linked to its page. While the docs are being written, it and
+  its lexicons are the place to read what the standard is, so the running head lists it
+  first. Each of its draft lexicons has a page under `/spec/lexicons/`, made by the same
+  component as the published schemas', which says where the proposal names it and links to
+  the reference host's schema of the same name. Its pages sit in the docs' frame, with their
+  own contents down the left: the text, then the lexicons by kind, in the order of the
+  proposal's own tables. What the site does to the text, and what's still open, is in
+  [proposal.md](proposal.md). Its old addresses under `/proposal/` send people on.
+- **The docs** (`/docs/`), adapted from [docs.opensocial.fyi](https://docs.opensocial.fyi),
+  which Chad Miller wrote. Each page says where it came from and credits him. They were
+  checked against the proposal and the schemas published on 2026-11-13, and the stale lines
+  the old site had (the alpha pin, "runs in production" and others) are fixed. Two pages are
+  new: What travels between apps (`/docs/what-travels/`), which every other page can point
+  to so none of them has to overclaim, and Quick start with an AI agent
+  (`/docs/quick-start/`), below.
+- **Section numbers** in the docs, the way a spec numbers its sections: the part, then the
+  page (Spaces, the first page of the second part, is 2.1), then the page's own sections
+  (2.1.1). They come from the order in `src/content/docs.ts` and show in the contents, each
+  page's title and section headings, On this page, the links under each page and llms.txt.
+- **On paper**: a docs page printed or saved as a PDF is the article alone, ink on white
+  whatever the screen was set to, with each link's address written after it, the page's
+  own address at the end and the sheets numbered where the browser can. The print rules
+  sit at the end of `site.css`, `head.module.css`, `foot.module.css`, `docs.module.css`
+  and `prose.module.css`.
+- **The works-with badge** (`/docs/build/badge/`): a badge an app's site can show, long
+  with the name or short, by day or night, and the HTML to show it with. The files are
+  SVGs in `public/badge/`, drawn with the words as outlines by `scripts/badge.py` from the
+  share picture's fonts, and committed. They spell out the site's name, so the build stops
+  if the name in `src/lib/site.ts` changes until they're drawn again (`src/lib/badge.ts`).
+  A draft: nobody checks yet whether an app that shows it works with groups.
+- **The lexicon reference** (`/reference/lexicons/`): a page per published schema, now the
+  standard's records, spaces and methods and the host's extensions (see [lexicons.md](lexicons.md)).
+  It's part of the docs: the head and the landing page link to Docs, and the lexicons are in
+  the docs' contents. Each page links to the proposal's draft of the same name, where there
+  is one.
+- **The agent quick start**: a short Markdown prompt that one tap copies, for someone to
+  paste into whatever AI app they use. It says what the standard is, points the agent at
+  the pages it needs and tells it what to ask first. The one the site copies is for adding
+  groups to an app. The landing page has it under Read the spec in Get started, and the
+  spec's page has it under the facts about its copy
+  (`QuickStart.tsx` in `src/components/prompt/`), and the running head has it in the menu on
+  a phone, on every page. The quick start page (`/docs/quick-start/`) shows it in full and says what the agent
+  reads. The prompts are in `src/content/prompts.ts`; what's still open is in
+  [building-with-agents.md](building-with-agents.md).
+- **The running head** has Spec, Projects and Discuss, which goes to the community
+  standards working group's category on the atmosphere community forum. The foot links
+  there too. After them, on a wide screen, come Get started and the day and night switch.
+  All of them are buttons of one height, the same distance apart: Get started filled with
+  signal mustard, the only thing in the head in it, and the rest ruled in a muted ink that
+  turns full under the pointer and on the section you're in. On the landing page Get
+  started scrolls down to its part; from any other page it opens the landing page there
+  (`GET_STARTED` in `src/lib/nav.ts`). On a phone the menu has the agent quick start
+  instead.
+- **The projects directory** (`/projects/`). The projects listed are placeholders until the
+  team picks them. The same list shows in three other places: a few of them on the landing
+  page under Get started, each a picture standing on the horizon; a line of their names in
+  the foot, with a link to all of them; and on each lexicon's page, the
+  projects that use that schema and what each does with it, with a card down the right.
+  Until the team adds screenshots, each project's picture is drawn
+  (`src/components/projects/Screen.tsx`). What Grain and the reference host do with each
+  schema is taken from the docs.
+- **`/llms.txt` and `/llms-full.txt`**: the proposal and the docs as one Markdown file, and
+  with every schema, published and drafted, generated from the same sources as the pages
+  (`src/lib/llms.ts`).
+- **Search** over the docs, the lexicon reference and the proposal's pages, at the head of
+  the docs' contents.
+  [Pagefind](https://pagefind.app) builds the index from the finished pages after
+  `next build` (`scripts/postbuild.mjs`), and the browser reads it, so it needs no server.
+  It isn't there under `pnpm dev`; use `pnpm build && pnpm preview` to try it.
+- **What a shared link looks like**: the icon (`src/app/icon.svg`, the mark), the
+  home-screen icon (`src/app/apple-icon.png`) and the share picture, at `/share.png`. The
+  picture is drawn at build time from the copy it repeats, so it can't fall out of step with
+  the site: the name, the landing page's headline once the group is set free (`OPENING` in
+  `src/components/landing/copy.ts`) and the line under the name in the foot (`site.about`), on a
+  band of sky over a strip of field. Its alt text is made from the same words
+  (`src/lib/share.ts`). Each line is fitted to its space using the fonts' own character
+  widths, and the build stops, saying which line, if one can't fit or uses a character the
+  fonts don't have. Its type is Roboto Flex fixed at three settings, since the renderer can't
+  move a variable font's axes; the files are in `assets/share/`, made by
+  `scripts/share-fonts.py`, which only needs running again if the picture's type changes.
+  The layout is in `src/app/share.png/route.tsx`. It's a route there, not Next's
+  `opengraph-image` convention, because that writes a file with no extension, which static
+  hosts can't serve as a picture.
+
+All the copy is a draft for Dame to rewrite.
+
+## The code
+
+Next.js (App Router), React and MDX, built as a static export: `pnpm build` writes plain
+HTML, CSS and JS to `out/`, so any static host can serve it.
+
+```
+src/app/                    routes
+  layout.tsx                fonts, theme and motion scripts
+  globals.css               base rules every page shares, and fallback tokens
+  site.css                  the site's tokens and type
+  page.tsx                  the home page: the landing page, Liftoff
+  (site)/                   the site's own pages, with the running head and the foot:
+    projects/               the directory
+        spec/                   the spec (the proposal) and its draft lexicons, from proposal/
+    docs/                   the docs, in MDX
+    reference/lexicons/     the lexicon reference, generated from lexicons/
+    proposal/                 the spec's old addresses, sending people on
+  llms.txt/, llms-full.txt/ the proposal and the docs as plain Markdown, for agents
+  not-found.tsx, robots.ts, sitemap.ts
+src/components/
+  site/                     running head, foot, mark, theme toggle, the frame pages sit in
+  prompt/                   the agent quick start: the button that copies a prompt, and a
+                            prompt shown in full for the quick start page
+  docs/                     the docs' frame: contents, on this page, notes, prose styles
+  proposal/                 the proposal's text, its contents and its frame
+  landing/                  the landing page, Liftoff, and everything only it uses
+  projects/                 a project's picture: its screenshot, or a drawing until there is one
+  cloud/                    a group drawn as Liftoff's cloud, standing still, in SVG
+  LexiconDoc.tsx            one schema as a reference page, published or drafted
+src/content/                the docs' order, projects, example groups, the made-up apps
+                            and the agent quick start's prompts
+src/lib/site.ts             site name, URL, and whether search engines may index it
+src/lib/fonts.ts            Roboto Flex and Roboto Mono
+src/lib/lexicons.ts         loads the schemas for the reference pages
+src/lib/proposal.ts         reads the proposal's copy: its text, as one page, and its drafts
+src/lib/llms.ts             makes llms.txt and llms-full.txt from the proposal and the docs
+src/lib/share.ts            the share picture's words, from the copy, and how they fit
+src/lib/badge.ts            the works-with badge's files and the HTML to show one
+src/mdx-components.tsx      components every MDX page gets
+lexicons.json, lexicons/    pinned lexicon schemas (see docs/lexicons.md)
+scripts/lexicons.mjs        fetches them from the network
+proposal/                   a copy of the proposal's repository at one commit (see docs/proposal.md)
+scripts/proposal.mjs        copies it from tangled
+assets/share/               the share picture's fonts (scripts/share-fonts.py makes them)
+public/badge/               the works-with badge (scripts/badge.py draws it)
+docs/                       notes for people working on the site
+```
+
+Any `page.mdx` under `src/app/` is a page. Export `metadata` from it to set the title. A
+docs page also goes in `src/content/docs.ts`, which orders the sidebar, the links under
+each page and llms.txt, numbers the pages, and says which old page it was adapted from.
+A page's sections are numbered from its `##` headings, so they don't carry numbers of
+their own. MDX pages get these components: `<Note title="...">` for asides;
+`<AgentPrompt name="...">`, which shows one of the agent quick start's prompts with a
+button that copies it (llms.txt writes it out as a code block); and `<Badges />` and
+`<BadgeHtml />`, the works-with badges and the HTML for one. Code is highlighted at build time by Shiki, in a day and a night theme.
+
+The look is Liftoff's, carried through: paper and ink, the sky and the field as flat colors,
+signal mustard for the one thing that matters on a screen, the twelve columns drawn as thin
+rules behind everything, and a running head ruled off underneath. On the landing page the
+rules are drawn on each part's own color, like lines on paper, so the type, the pictures and
+the cards sit on top of them (`--lines` in `liftoff.module.css`); until 2026-11-25 they were
+one layer over the whole page. The mustard is a fill, with
+ink on it; type and small marks straight on the day paper use a deeper mustard
+(`--signal-deep`), since the mustard itself is too light to read there. One typeface, Roboto
+Flex, does everything by moving along its width and weight, with Roboto Mono for code
+only. Both are loaded with `next/font` (`src/lib/fonts.ts`), which downloads them at build
+time and serves them from the site. The giant words (each door's name, the name in the
+foot) are sized to fill the width from their measured width in em, at optical size 144.
+
+The tokens are in `src/app/site.css`, on `.site`, the wrapper every one of the site's own
+pages sits in (`src/components/site/SiteFrame.tsx`), because `src/app/globals.css` sets some of
+the same names on `:root` as fallbacks. Day is the default, whatever
+the system is set to. A switch in the running head (in the menu, on a phone) turns it to night:
+the paper turns to the night sky and the ink to paper. Liftoff has the same night: its tokens are in
+`src/components/landing/liftoff.module.css`, and its clouds, which are drawn on a
+canvas, are told the hour (`setNight` in `clouds.ts`).
+
+### Motion
+
+Off the landing page the site moves in a few small ways, each taken from the landing page's
+story. All of them, and the landing page, stand still when the reader has asked for less
+motion, and none needs a server.
+
+A reader asks with their browser's or their system's setting (`prefers-reduced-motion`).
+There's no switch for it on the site for now; for a while there was one beside day and night.
+A script in `<head>` marks `<html>` with `data-motion`, `reduce` or `full`, from that setting
+before the first paint, and the styles and scripts go by the mark rather than the media
+query, so one place decides and a switch could come back without touching them
+(`src/lib/motion.ts`). If the setting changes while a page is open, the landing page sets its
+pictures up again, still or moving, at the part they were on. Without scripts there's no
+mark, and `globals.css` falls back on the media query, holding every animation and transition
+still.
+
+- **The mark** (`src/components/site/mark.module.css`): the cloud's three sheets rise into
+  place one after another as a page arrives, and lift apart a little when you point at the
+  name.
+- **Titles** (`src/components/motion/Breath.tsx`, `.breath` in `src/app/site.css`): a page's
+  title arrives narrow and opens to its width, a word at a time, without moving any line.
+- **Between parts of the site** (`src/components/motion/Horizon.tsx`): the sky opens up and
+  the field opens down over the page, and close on the new one. Not within the docs.
+- **Within the docs** (`src/components/motion/RollingNumber.tsx`, `DocArticle.tsx` and
+  `DocTitle.tsx` in `src/components/docs/`): moving from one page to another, the title's
+  number rolls to the new one like a counter, up going on through the docs and down going
+  back, and so does the number in the folded contents on a narrow screen. The rest of the
+  page rises in a moment behind the title, and its list of sections fades in. A page loaded
+  fresh, or reached from another part of the site, is just there.
+- **Day and night** (`turn` in `src/components/site/ThemeToggle.tsx`): the new theme opens
+  out in a circle from the switch, where the browser has view transitions.
+- **The foot** (`src/components/site/Foot.tsx`): it ends under open sky, as the landing
+  page's opening does. The name stands on the horizon, the first five groups from the landing
+  page drift across the sky over it (drawn by `src/components/cloud/Cloud.tsx`), and the
+  field under it holds the address, a press sheet's color bar of the site's colors and a
+  registration mark, and the way back up.
+- **The grid** (`src/components/motion/GridLight.tsx`): the column rules nearest the mouse
+  darken a little.
+- **The rule under the head** (`ReadingRule` in `src/components/site/Head.tsx`): on the
+  proposal, the docs and the lexicon reference it fills as the page is read.
+- **The page for a missing address** (`src/app/not-found.tsx`): the box with its lid up,
+  and the group out over it.
+
+Copy for the docs' order and the projects directory is in `src/content/`, and the landing
+page's is in `src/components/landing/copy.ts`.

@@ -49,12 +49,6 @@ export function Empty({
   );
 }
 
-// The horizon and an empty window, the size of a stamp, for a row of them in
-// a line of text.
-export function Stamp({ ground = "low" }: { ground?: "low" | "high" }) {
-  return <span className={`${s.stamp} ${ground === "high" ? s.high : ""}`} aria-hidden="true" />;
-}
-
 export function Screen({ project }: { project: Project }) {
   const { image, sketch, group } = project.screen;
   if (image) {

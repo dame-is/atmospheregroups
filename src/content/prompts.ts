@@ -6,10 +6,8 @@
 // "start" is the one the site copies: the landing page's Build with your
 // agent, beside Read the spec, and the running head's menu. It's also a
 // plain file at PROMPT_FILE (src/app/prompt.txt/route.ts), for when a
-// browser won't copy. "organizers" is for the community organizers' page,
-// which isn't part of the launch (docs/hosting.md), and copies it under
-// "Getting started". The app makers' page, also left out of the launch,
-// copies "start".
+// browser won't copy. Until 2026-11-30 there was a second, for the community
+// organizers' page, which went when that page was taken out of the repo.
 //
 // Until 2026-11-24 they pointed the agent at the docs, and the quick start
 // page in the docs (QUICK_START) showed them in full. The launch keeps people
@@ -69,30 +67,7 @@ Keep in mind:
 `;
 }
 
-function organizers(): string {
-  return `# Running a group with ${site.name}
-
-I run a community, and I'm looking at ${site.name}, ${ABOUT}
-
-Read these before you answer:
-- ${at("/organizers/")}: what it offers someone who runs a group
-- ${at(PROPOSAL_HREF)}: the spec, which covers roles and access, invites and moderation
-- ${at("/projects/")}: the apps and hosts that support groups today
-
-Then ask me about my community: what it is, about how many people, where it meets now and who helps run it. Help me plan:
-- which app or host to start it in, from the projects list
-- the roles, and who holds each one
-- how people join: open to anyone, ask to join, or invite only
-- the rules, and who handles reports
-
-Keep in mind:
-- ${STATUS}
-- Before inviting anyone, add a second admin, and a recovery key if the host offers one.
-- Don't ask me for a password. I'll sign in to apps myself.
-`;
-}
-
-export type PromptName = "start" | "organizers";
+export type PromptName = "start";
 
 export interface Prompt {
   /** What the button copies. */
@@ -113,11 +88,6 @@ const PROMPTS: Record<PromptName, { build: () => string; blurb: string; anchor?:
       "It points the agent at the spec and every schema, then asks what you're making and what a group should do in it. It's the one the landing page copies.",
     anchor: "adding-groups-to-your-app",
   },
-  organizers: {
-    build: organizers,
-    blurb:
-      "It points the agent at the spec, then asks about your community and helps you plan the group.",
-  },
 };
 
 export function isPromptName(name: string): name is PromptName {
@@ -131,12 +101,4 @@ export function agentPrompt(name: PromptName): Prompt {
     blurb: p.blurb,
     href: p.anchor ? `${QUICK_START}#${p.anchor}` : undefined,
   };
-}
-
-// The prompt for a way in's page, by its slug in src/content/audiences.ts.
-// App makers copy the one the landing page does. Friends and family has none.
-export function wayInPrompt(slug: string): Prompt | undefined {
-  if (slug === "makers") return agentPrompt("start");
-  if (slug === "organizers") return agentPrompt("organizers");
-  return undefined;
 }

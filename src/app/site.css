@@ -1,13 +1,13 @@
 /*
-  The site's own pages: everything but the landing page and the directions,
-  which bring their own. Liftoff's look carried through: paper and ink, the
+  The site's own pages: everything but the landing page, which brings its
+  own. Liftoff's look carried through: paper and ink, the
   sky and the field as flat colors, signal mustard for the one thing that
   matters on a screen, the twelve-column grid drawn as thin rules, and one
   typeface, Roboto Flex, set by moving along its width and weight.
 
-  The tokens live on .site rather than :root, because the directions kept for
-  reference read some of the same names from globals.css. Liftoff sets the
-  same values (liftoff.module.css) over its frame's (breakout.module.css).
+  The tokens live on .site rather than :root, because globals.css sets some
+  of the same names on :root as fallbacks. The landing page sets the same
+  values (liftoff.module.css) over its frame's (frame.module.css).
 
   By night the paper turns to the night sky and the ink to paper. The sky and
   the field stay their colors, darker, as they'd be at night, and the signal
@@ -62,28 +62,6 @@
     "wght" 400;
   overflow-x: clip;
   -webkit-font-smoothing: antialiased;
-}
-
-/* A band of ink in a page of paper, so two parts in a row don't share a
-   color (the audience pages take turns, AudiencePage.tsx). The paper and the
-   ink swap, and the tones that go with them, so whatever is set in it reads
-   paper on ink by day and ink on paper by night without rules of its own.
-   The deeper mustard was for the day paper; here it's the mustard itself. */
-.site .on-ink {
-  --paper: light-dark(#121211, #eeebe3);
-  --paper-2: light-dark(#242422, #dcd8cd);
-  --paper-3: light-dark(#30302d, #cfcbc0);
-  --ink: light-dark(#f1eee6, #0c1020);
-  --ink-soft: light-dark(rgb(241 238 230 / 0.68), rgb(12 16 32 / 0.68));
-  --ink-faint: light-dark(rgb(241 238 230 / 0.45), rgb(12 16 32 / 0.45));
-  --line: light-dark(rgb(241 238 230 / 0.18), rgb(12 16 32 / 0.16));
-  --rule: light-dark(rgb(241 238 230 / 0.07), rgb(12 16 32 / 0.06));
-  /* Made again from this band's ink, which a token from .site can't follow. */
-  --edge: color-mix(in srgb, var(--ink) 40%, transparent);
-  --signal-deep: light-dark(#eeb111, #9c6f00);
-  --link: light-dark(#93adff, #1f4fe0);
-  background: var(--paper);
-  color: var(--ink);
 }
 
 @media (max-width: 960px) {
@@ -366,20 +344,6 @@
     display: block;
     min-height: 0;
     font-size: 14.5px;
-  }
-
-  /* A band of ink prints as the page around it does. */
-  .site .on-ink {
-    --paper: inherit;
-    --paper-2: inherit;
-    --paper-3: inherit;
-    --ink: inherit;
-    --ink-soft: inherit;
-    --ink-faint: inherit;
-    --line: inherit;
-    --rule: inherit;
-    --signal-deep: inherit;
-    --link: inherit;
   }
 
   .site-grid,

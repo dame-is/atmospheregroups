@@ -7,7 +7,7 @@
 // in. The foot lists them all by name, and each lexicon's page lists the
 // projects whose `uses` name it.
 
-import { EXTERNAL, GET_STARTED } from "@/lib/nav";
+import { GET_STARTED } from "@/lib/nav";
 import { BOOK_CLUB, type ExampleGroup } from "./groups";
 
 /** How a project uses a schema. Shown beside its name on the schema's page. */
@@ -98,7 +98,9 @@ export const LANDING_PLACES = 3;
  * in this order, as many as it takes to fill LANDING_PLACES. Each asks the
  * next project in. A draft for Dame to rewrite. "Your app here" went to the
  * docs' guide for an app that's already running until 2026-11-24; with the
- * docs off the site it goes to the landing page's Get started.
+ * docs off the site it goes to the landing page's Get started. "Your project
+ * here" went to the forum thread until 2026-11-30, when Dame asked for it to
+ * go to Get started too.
  */
 export interface Opening {
   name: string;
@@ -114,8 +116,8 @@ export const OPENINGS: Opening[] = [
   },
   {
     name: "Your project here",
-    meta: "Building with groups? Tell us on the forum",
-    href: EXTERNAL.forumThread,
+    meta: "Start something new with groups",
+    href: `/#${GET_STARTED.id}`,
   },
 ];
 
