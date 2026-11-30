@@ -5,6 +5,7 @@ import prose from "@/components/docs/prose.module.css";
 import { Breath } from "@/components/motion/Breath";
 import { Nsid } from "@/components/Nsid";
 import { ProposalFrame } from "@/components/proposal/ProposalFrame";
+import { out } from "@/components/site/NewTab";
 import { PAGES } from "@/content/pages";
 import { pageMeta } from "@/lib/meta";
 import { PUBLISHED_HREF } from "@/lib/nav";
@@ -27,7 +28,7 @@ export default async function ProposalLexicons() {
       </DocTitle>
       <p>
         Every schema <Link href={PROPOSAL_HREF}>the spec</Link> defines, one page each, from the
-        files in <a href={onTangled("lexicons/")}>its repository</a>.
+        files in <a {...out(onTangled("lexicons/"))}>its repository</a>.
       </p>
       <p>
         They're published on the network under the same names, and the reference host publishes its

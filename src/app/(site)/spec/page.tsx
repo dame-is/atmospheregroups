@@ -6,6 +6,7 @@ import { Breath } from "@/components/motion/Breath";
 import { QuickStart } from "@/components/prompt/QuickStart";
 import { ProposalFrame } from "@/components/proposal/ProposalFrame";
 import { ProposalText } from "@/components/proposal/ProposalText";
+import { newTab, out } from "@/components/site/NewTab";
 import { PAGES } from "@/content/pages";
 import { agentPrompt } from "@/content/prompts";
 import { pageMeta } from "@/lib/meta";
@@ -50,13 +51,19 @@ export default async function ProposalPage() {
         <div>
           <dt>Source</dt>
           <dd>
-            <a href={repo}>{repo.replace(/^https:\/\//, "")}</a>
+            <a href={repo} {...newTab(repo)}>
+              {repo.replace(/^https:\/\//, "")}
+            </a>
           </dd>
         </div>
         <div>
           <dt>This copy</dt>
           <dd>
-            Commit <a href={commitUrl()}>{commit.slice(0, 7)}</a>, {proposalDate()}
+            Commit{" "}
+            <a href={commitUrl()} {...newTab(commitUrl())}>
+              {commit.slice(0, 7)}
+            </a>
+            , {proposalDate()}
           </dd>
         </div>
         <div>
@@ -74,8 +81,8 @@ export default async function ProposalPage() {
         <div>
           <dt>License</dt>
           <dd>
-            The text <a href={onTangled("LICENSE-CC-BY-4.0.txt")}>CC BY 4.0</a>, the lexicons{" "}
-            <a href={onTangled("LICENSE-MIT.txt")}>MIT</a>
+            The text <a {...out(onTangled("LICENSE-CC-BY-4.0.txt"))}>CC BY 4.0</a>, the lexicons{" "}
+            <a {...out(onTangled("LICENSE-MIT.txt"))}>MIT</a>
           </dd>
         </div>
       </dl>

@@ -9,6 +9,7 @@ import { site } from "@/lib/site";
 import s from "./head.module.css";
 import { Mark } from "./Mark";
 import { Menu } from "./Menu";
+import { newTab } from "./NewTab";
 import { ThemeSwitch, ThemeToggle } from "./ThemeToggle";
 
 // The running head, as on the landing page: a strip of paper over the top of
@@ -54,7 +55,12 @@ export function Head({ prompt }: { prompt: string }) {
       <div className={s.controls}>
         <nav className={s.nav} aria-label="Main">
           {MAIN_LINKS.map((link) => (
-            <Link key={link.href} href={link.href} aria-current={current(link.href)}>
+            <Link
+              key={link.href}
+              href={link.href}
+              aria-current={current(link.href)}
+              {...newTab(link.href)}
+            >
               {link.label}
             </Link>
           ))}
@@ -76,7 +82,12 @@ export function Head({ prompt }: { prompt: string }) {
               Home
             </Link>
             {MAIN_LINKS.map((link) => (
-              <Link key={link.href} href={link.href} aria-current={current(link.href)}>
+              <Link
+                key={link.href}
+                href={link.href}
+                aria-current={current(link.href)}
+                {...newTab(link.href)}
+              >
                 {link.label}
               </Link>
             ))}

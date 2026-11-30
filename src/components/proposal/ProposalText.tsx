@@ -5,12 +5,14 @@ import type { ComponentProps } from "react";
 import { Fragment, jsx, jsxs } from "react/jsx-runtime";
 import { Pre } from "@/components/docs/Pre";
 import prose from "@/components/docs/prose.module.css";
+import { newTab } from "@/components/site/NewTab";
 import { proposalTree } from "@/lib/proposal";
 
 // The proposal's text (src/lib/proposal.ts), drawn with the same pieces as
 // the docs' MDX (src/mdx-components.tsx): tables in a scroller and code
 // blocks with a way to copy them. Links to the site's own pages, which are
-// most of the lexicons' names, move within the site without loading a page.
+// most of the lexicons' names, move within the site without loading a page,
+// and links off the site open in a new tab.
 const components: Partial<Components> = {
   table: (props: ComponentProps<"table">) => (
     <div className={prose.table}>
@@ -19,7 +21,11 @@ const components: Partial<Components> = {
   ),
   pre: Pre,
   a: ({ href = "", ...props }: ComponentProps<"a">) =>
-    href.startsWith("/") ? <Link href={href} {...props} /> : <a href={href} {...props} />,
+    href.startsWith("/") ? (
+      <Link href={href} {...props} />
+    ) : (
+      <a href={href} {...newTab(href)} {...props} />
+    ),
 };
 
 function draw(root: Root) {
