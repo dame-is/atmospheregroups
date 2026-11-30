@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import { seenScript } from "@/components/landing/seen";
 import { Horizon } from "@/components/motion/Horizon";
+import { NewTabNote } from "@/components/site/NewTab";
 import { themeScript } from "@/components/site/ThemeToggle";
 import { code, flex } from "@/lib/fonts";
 import { motionScript } from "@/lib/motion";
@@ -68,6 +69,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       <body>
         {children}
         <Horizon />
+        <NewTabNote />
       </body>
     </html>
   );

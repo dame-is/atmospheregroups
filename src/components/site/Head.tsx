@@ -9,7 +9,7 @@ import { site } from "@/lib/site";
 import s from "./head.module.css";
 import { Mark } from "./Mark";
 import { Menu } from "./Menu";
-import { NEW_TAB, NewTabNote } from "./NewTab";
+import { newTab } from "./NewTab";
 import { ThemeSwitch, ThemeToggle } from "./ThemeToggle";
 
 // The running head, as on the landing page: a strip of paper over the top of
@@ -59,10 +59,9 @@ export function Head({ prompt }: { prompt: string }) {
               key={link.href}
               href={link.href}
               aria-current={current(link.href)}
-              {...(link.newTab ? NEW_TAB : {})}
+              {...newTab(link.href)}
             >
               {link.label}
-              {link.newTab ? <NewTabNote /> : null}
             </Link>
           ))}
         </nav>
@@ -87,10 +86,9 @@ export function Head({ prompt }: { prompt: string }) {
                 key={link.href}
                 href={link.href}
                 aria-current={current(link.href)}
-                {...(link.newTab ? NEW_TAB : {})}
+                {...newTab(link.href)}
               >
                 {link.label}
-                {link.newTab ? <NewTabNote /> : null}
               </Link>
             ))}
           </nav>

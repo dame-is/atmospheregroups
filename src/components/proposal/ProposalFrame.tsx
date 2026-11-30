@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import type { NavPage, NavSection } from "@/components/docs/ContentsNav";
 import { DocsFrame } from "@/components/docs/DocsFrame";
 import s from "@/components/docs/docs.module.css";
+import { newTab, out } from "@/components/site/NewTab";
 import { PUBLISHED_HREF } from "@/lib/nav";
 import {
   AUTHORS,
@@ -98,20 +99,26 @@ function Foot({ href, prev, next }: { href: string; prev?: NavPage; next?: NavPa
   return (
     <footer className={s.docFoot}>
       <p className={s.credit}>
-        From <a href={repo}>the spec on tangled</a>, at commit{" "}
-        <a href={commitUrl()}>{commit.slice(0, 7)}</a> of {proposalDate()}, with commits by{" "}
-        {list(AUTHORS)}.{" "}
+        From{" "}
+        <a href={repo} {...newTab(repo)}>
+          the spec on tangled
+        </a>
+        , at commit{" "}
+        <a href={commitUrl()} {...newTab(commitUrl())}>
+          {commit.slice(0, 7)}
+        </a>{" "}
+        of {proposalDate()}, with commits by {list(AUTHORS)}.{" "}
         {href === PROPOSAL_HREF ? (
           <>
             The words are the spec's own, under{" "}
-            <a href={onTangled("LICENSE-CC-BY-4.0.txt")}>CC BY 4.0</a>. This site joins its README
-            and spec.md into one page, leaves out the second copy of its status note and the
+            <a {...out(onTangled("LICENSE-CC-BY-4.0.txt"))}>CC BY 4.0</a>. This site joins its
+            README and spec.md into one page, leaves out the second copy of its status note and the
             pointers between the two files, and links each lexicon's name to its page.
           </>
         ) : (
           <>
-            The schemas are the spec's, under <a href={onTangled("LICENSE-MIT.txt")}>MIT</a>, shown
-            as they are in its repository.
+            The schemas are the spec's, under <a {...out(onTangled("LICENSE-MIT.txt"))}>MIT</a>,
+            shown as they are in its repository.
           </>
         )}
       </p>

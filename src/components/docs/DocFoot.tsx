@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { newTab } from "@/components/site/NewTab";
 import { DOCS_CHECKED, findDoc } from "@/content/docs";
 import { site } from "@/lib/site";
 import s from "./docs.module.css";
@@ -27,8 +28,11 @@ export function DocFoot() {
       <p className={s.credit}>
         {page.from ? (
           <>
-            Adapted from <a href={page.from}>{page.title}</a> on docs.opensocial.fyi, written by
-            Chad Miller.
+            Adapted from{" "}
+            <a href={page.from} {...newTab(page.from)}>
+              {page.title}
+            </a>{" "}
+            on docs.opensocial.fyi, written by Chad Miller.
           </>
         ) : (
           <>Written for this site.</>

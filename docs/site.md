@@ -77,8 +77,7 @@ parts speak to the two ways in, community organizers and app makers. Behind it:
   [building-with-agents.md](building-with-agents.md).
 - **The running head** has Spec, Projects and Discuss, which goes to the community
   standards working group's category on the atmosphere community forum. The foot links
-  there too. Links to the forum, there and on the projects page, open in a new tab, with a
-  note for screen readers that says so (`src/components/site/NewTab.tsx`). After them, on a wide screen, come Get started and the day and night switch.
+  there too. After them, on a wide screen, come Get started and the day and night switch.
   All of them are buttons of one height, the same distance apart: Get started filled with
   signal mustard, the only thing in the head in it, and the rest ruled in a muted ink that
   turns full under the pointer and on the section you're in. On the landing page Get
@@ -175,6 +174,13 @@ their own. MDX pages get these components: `<Note title="...">` for asides;
 `<AgentPrompt name="...">`, which shows one of the agent quick start's prompts with a
 button that copies it (llms.txt writes it out as a code block); and `<Badges />` and
 `<BadgeHtml />`, the works-with badges and the HTML for one. Code is highlighted at build time by Shiki, in a day and a night theme.
+
+Every link off the site opens in a new tab, so the page someone was reading stays open
+behind it. The running heads, the foot, the projects, the spec's text and the docs' MDX all
+pass the address through `newTab()` in `src/components/site/NewTab.tsx`, which leaves links
+to the site's own pages alone. A screen reader hears that the link opens a tab from its
+description: one hidden note on every page, put there by the root layout, so the link's own
+words don't change. A new link to another site should go through `newTab()` or `out()` too.
 
 The look is Liftoff's, carried through: paper and ink, the sky and the field as flat colors,
 signal mustard for the one thing that matters on a screen, the twelve columns drawn as thin

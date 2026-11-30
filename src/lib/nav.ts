@@ -37,11 +37,12 @@ export const PUBLISHED_HREF = "/reference/lexicons/";
 // reached through it, as its frame lists them. The docs aren't linked for the
 // launch, which leaves them out (docs/hosting.md); the landing page makes the
 // case on its own. Discuss is the one link off the site: the working group's
-// forum, which opens in a new tab (src/components/site/NewTab.tsx).
-export const MAIN_LINKS: { href: string; label: string; newTab?: boolean }[] = [
+// forum, which opens in a new tab, as every link off the site does
+// (src/components/site/NewTab.tsx).
+export const MAIN_LINKS = [
   { href: SPEC_HREF, label: "Spec" },
   { href: "/projects/", label: "Projects" },
-  { href: EXTERNAL.workingGroup, label: "Discuss", newTab: true },
+  { href: EXTERNAL.workingGroup, label: "Discuss" },
 ];
 
 // The one button in the running head, on a wide screen: it goes to the
