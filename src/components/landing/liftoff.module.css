@@ -1083,6 +1083,9 @@ div.root.lent {
    the sky over the field, with their names in giant type, and until
    2026-11-25 two cards side by side, the sky's copying the quick start. */
 .ways {
+  /* The inset of what's in the way to the spec, and the quick start's from
+     its sides, so their words start on the same line. */
+  --door-pad: clamp(18px, 2.4cqw, 32px);
   display: grid;
   grid-template-columns: repeat(var(--cols), 1fr);
   align-content: center;
@@ -1149,7 +1152,7 @@ div.root.lent {
   flex: 1;
   display: grid;
   grid-template-rows: auto auto minmax(0, 1fr);
-  padding: clamp(18px, 2.4cqw, 32px);
+  padding: var(--door-pad);
   transition:
     background-color 0.3s ease,
     color 0.3s ease;
@@ -1288,13 +1291,13 @@ div.root.lent {
     "wght" 560;
 }
 
-.lexAll span {
+.lexAll [aria-hidden="true"] {
   color: var(--signal-deep);
 }
 
 @media (hover: hover) {
   .lexNames a:hover,
-  .lexAll:hover {
+  .lexAll:hover .goWords {
     text-decoration: underline;
     text-underline-offset: 3px;
   }
@@ -1306,8 +1309,12 @@ div.root.lent {
   outline-offset: -2px;
 }
 
+/* As wide as the card over it, and inset from its sides as far as what's in
+   the card is, so the two names start on the same line. It keeps its own
+   height. */
 .waysQuick > button {
   max-width: none;
+  padding-inline: var(--door-pad);
 }
 
 .go {
@@ -1338,7 +1345,7 @@ div.root.lent {
     transform: translateX(4px);
   }
 
-  .doors li:hover .go {
+  .doors li:hover .goWords {
     text-decoration: underline;
     text-underline-offset: 4px;
   }

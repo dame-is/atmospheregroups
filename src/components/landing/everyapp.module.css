@@ -1346,6 +1346,18 @@
   }
 }
 
+/* Under the row, a line saying the apps are made up (demo-apps.ts): small,
+   in the soft ink, as a caption sits under a picture in a book. It stays
+   without scripts, where the first app stands alone. */
+.note {
+  grid-column: 1 / -1;
+  margin: -10px 0 0;
+  font-size: 13px;
+  line-height: 1.35;
+  color: var(--ink-soft);
+  text-wrap: pretty;
+}
+
 .sr {
   position: absolute;
   width: 1px;
@@ -1436,7 +1448,8 @@
    the row under it are for the screen. */
 @media print {
   .picture,
-  .switch {
+  .switch,
+  .note {
     display: none;
   }
 }
@@ -1447,7 +1460,7 @@
    the web, together." and the part for app makers: a screen at least, on
    paper, without the field behind the phone, so it stands between the sky
    of the parts either side of it and no two colors meet. On a wide screen the title, the lede and the row of apps, standing
-   as a list, are at the left, and the phone is at the right between its
+   as a list with the note under it, are at the left, and the phone is at the right between its
    labels, as tall as the screen has room for. On a narrower one the words
    go over the phone and the part grows to hold them, and the phone is as
    tall as the screen has room for on its own. The way on to the next part
@@ -1462,7 +1475,7 @@
   position: relative;
   box-sizing: border-box;
   min-height: max(100svh, 560px);
-  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  grid-template-rows: auto auto minmax(0, 1fr) auto auto;
   row-gap: 22px;
   padding: calc(var(--head) + 36px) var(--m) var(--deck);
   background: var(--paper);
@@ -1542,6 +1555,14 @@
   margin-bottom: 8px;
 }
 
+/* The note under the list, closer to it than the gap between rows. */
+.part .note {
+  grid-column: 1 / span 4;
+  grid-row: 5;
+  max-width: 320px;
+  margin-top: -12px;
+}
+
 /* Narrower, or taller than it is wide, as a tablet held upright: the words
    over the phone, the row of apps across under it, and room at the bottom
    for the way on. The phone fits the screen's height on its own, and on a
@@ -1556,7 +1577,8 @@
 
   .part .h2,
   .part .lede,
-  .part .switch {
+  .part .switch,
+  .part .note {
     grid-column: 1 / -1;
   }
 
@@ -1575,6 +1597,10 @@
     column-gap: 10px;
     max-width: none;
     margin-top: 8px;
+  }
+
+  .part .note {
+    max-width: none;
   }
 
   .part .pick {

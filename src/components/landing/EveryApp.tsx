@@ -3,7 +3,7 @@
 import { type ReactNode, useCallback, useEffect, useRef, useState } from "react";
 import { Cloud } from "@/components/cloud/Cloud";
 import { useReducedMotion } from "@/components/motion/useReducedMotion";
-import { DEMO_APPS } from "@/content/demo-apps";
+import { DEMO_APPS, DEMO_APPS_NOTE } from "@/content/demo-apps";
 import type { ExampleGroup } from "@/content/groups";
 import { Faces, MARKS, SCREENS, TILES } from "./apps";
 import s from "./everyapp.module.css";
@@ -36,7 +36,8 @@ import s from "./everyapp.module.css";
 // (`children`).
 //
 // The apps and everything in them are made up (src/content/demo-apps.ts), and
-// the words here are a draft for Dame to rewrite.
+// a line under the row of apps says so, small. The words here are a draft
+// for Dame to rewrite.
 
 // How long each app stays up while it plays, and how long the wipe takes, in
 // ms. everyapp.module.css has the same wipe.
@@ -248,6 +249,7 @@ export function EveryApp({
           );
         })}
       </fieldset>
+      <p className={s.note}>{DEMO_APPS_NOTE}</p>
 
       {/* Says which app is up when it doesn't play by itself, so it isn't
           heard every few seconds. */}

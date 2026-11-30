@@ -109,10 +109,12 @@ export interface Lobe {
 }
 
 // One of the two sheets in front of the back one: how big it is beside the
-// back one, and how far across it stands, as a share of the cloud's width.
+// back one, and how far across it stands, as a share of the cloud's width,
+// at rest and when it has swelled all it does on its own (`swelled`).
 export interface Sheet {
   k: number;
   dx: number;
+  swelled: number;
 }
 
 // A cloud's shape, in units where its base is at 0 and it is about two wide:
@@ -550,11 +552,13 @@ export function lobesFor(dots: number, seed: number): Lobe[] {
 
 // The two sheets in front, fitted to one cloud. Each is as big as SHEETS
 // has it, and stands as far across as SHEETS asks if the back sheet has room
-// for it there. Where it doesn't, the back sheet would cut the front one off
-// along its own edge and leave a bite out of it, at a foot or in the notch
-// under a high bump. So a sheet that would stick out stands less far across,
-// just far enough in to keep a rim of the back sheet round it. The rim thins
-// to nothing at the base, where all three sheets stand.
+// for it there. Where it doesn't, the front one would stick out past the
+// back one's edge, at a foot or in the notch under a high bump. So a sheet
+// that would stick out stands less far across, just far enough in to keep a
+// rim of the back sheet round it. The rim thins to nothing at the base,
+// where all three sheets stand. A sheet that swells on its own, picked out
+// or as its note comes on, grows past where it was fitted, so it's fitted
+// again at that size, and moves in as it swells.
 const RIM = 0.02;
 const RIM_RISE = 0.25;
 
@@ -585,8 +589,8 @@ export function sheetsFor(lobes: Lobe[]): Sheet[] {
     }
     return least;
   };
-  return SHEETS.map(({ k, dx }) => {
-    if (room(k, dx) >= 0) return { k, dx };
+  const fit = (k: number, dx: number) => {
+    if (room(k, dx) >= 0) return dx;
     // Halve the way between where it sticks out and where it fits.
     let out = 0;
     let fits = 1;
@@ -595,7 +599,11 @@ export function sheetsFor(lobes: Lobe[]): Sheet[] {
       if (room(k, dx * (1 - t)) >= 0) fits = t;
       else out = t;
     }
-    return { k, dx: dx * (1 - fits) };
+    return dx * (1 - fits);
+  };
+  return SHEETS.map(({ k, dx }) => {
+    const at = fit(k, dx);
+    return { k, dx: at, swelled: fit(k * (1 + SWELL), at) };
   });
 }
 
@@ -1201,8 +1209,9 @@ export class Clouds {
   // wherever that has leaned to.
   private account(g: Group) {
     const front = g.shape.sheets[1];
+    const swell = g === this.groups[0] ? this.swell : REST;
     return {
-      x: g.x + front.dx * g.hw * 2 * g.s + g.lean,
+      x: g.x + lerp(front.dx, front.swelled, swell[2]) * g.hw * 2 * g.s + g.lean,
       y: g.y + g.hh * g.s * (1 - front.k) + g.sink,
     };
   }
@@ -1637,8 +1646,13 @@ export class Clouds {
     this.sheet(c, g, 0, swell);
     c.fillStyle = toward(tones[0]);
     c.fill();
-    // The two in front are cut off where the back one ends.
+    // The two in front stand on the back one's base, and what sinks below it
+    // is cut off there. Anywhere else, one that breathes, swells or leans
+    // past the back one's edge lies over it, as a sheet of paper would.
+    const base = g.hh * g.s;
     c.save();
+    c.beginPath();
+    c.rect(-width, -3 * base, width * 2, 4 * base);
     c.clip();
     for (const n of [1, 2]) {
       c.beginPath();
@@ -1651,7 +1665,7 @@ export class Clouds {
     // The account. Out in the opening's sky it's a hole in the cloud; after
     // that it's the mustard full stop, ringed in what's behind the cloud.
     const front = g.shape.sheets[1];
-    const x = front.dx * width + g.lean;
+    const x = lerp(front.dx, front.swelled, swell[2]) * width + g.lean;
     const y = g.hh * g.s * (1 - front.k) + g.sink;
     const r = this.ring(g) * (1 + 0.25 * swell[2]);
     let dot = COLORS[SIGNAL];
@@ -1698,11 +1712,13 @@ export class Clouds {
     const o = outline(g, g.s, 0, this.t + n * 2.3);
     // Each a touch bigger and smaller in its own time, as if breathing.
     const breath = 1 + 0.012 * Math.sin(this.t * 0.5 + m * 2.1 + g.seed);
+    // Swelling, it moves in to keep a rim of the back sheet round it.
+    const across = lerp(sheet.dx, sheet.swelled, swell[n]);
     trace(
       p,
       o,
       sheet.k * breath * (1 + SWELL * swell[n]),
-      sheet.dx * g.hw * 2 * g.s + LEAN[m] * g.lean,
+      across * g.hw * 2 * g.s + LEAN[m] * g.lean,
       LEAN[m] * g.sink,
     );
   }
@@ -1746,16 +1762,25 @@ export class Clouds {
     // Where each note points, in the order of the list: the account's dot,
     // high on the back sheet where nothing stands in front of it, the middle
     // sheet's left shoulder, and the line round the cloud at its lower right.
-    const pointsAt = (back: Outline, line: Outline, lean: number, sink: number, y: number) => {
+    const pointsAt = (
+      back: Outline,
+      line: Outline,
+      lean: number,
+      sink: number,
+      y: number,
+      swell: readonly number[],
+    ) => {
       let tallest = back.arcs[0];
       for (const q of back.arcs) if (q.y - q.r < tallest.y - tallest.r) tallest = q;
       const shoulder = back.arcs[1];
       const corner = line.arcs[line.arcs.length - 1];
+      const fx = lerp(front.dx, front.swelled, swell[2]) * width;
+      const mx = lerp(middle.dx, middle.swelled, swell[1]) * width;
       return [
-        { x: g.x + front.dx * width + lean, y: y + g.hh * g.s * (1 - front.k) + sink },
+        { x: g.x + fx + lean, y: y + g.hh * g.s * (1 - front.k) + sink },
         { x: g.x + tallest.x + tallest.r * 0.35, y: y + tallest.y - tallest.r * 0.55 },
         {
-          x: g.x + (shoulder.x - shoulder.r * 0.2) * middle.k + middle.dx * width + LEAN[0] * lean,
+          x: g.x + (shoulder.x - shoulder.r * 0.2) * middle.k + mx + LEAN[0] * lean,
           y:
             y +
             (shoulder.y - shoulder.r * 0.25) * middle.k +
@@ -1768,11 +1793,11 @@ export class Clouds {
         },
       ];
     };
-    const points = pointsAt(outline(g, g.s, 0, this.t), round, g.lean, g.sink, g.y);
+    const points = pointsAt(outline(g, g.s, 0, this.t), round, g.lean, g.sink, g.y, this.swell);
     // The names go by the cloud at rest: not hovering, breathing or leaning.
     const rest = Number.isFinite(this.rest) ? this.rest : g.y;
     const line = outline(g, g.s, pad, 0, 0);
-    const resting = pointsAt(outline(g, g.s, 0, 0, 0), line, 0, 0, rest);
+    const resting = pointsAt(outline(g, g.s, 0, 0, 0), line, 0, 0, rest, REST);
     // The names keep the order of what they point at, top to bottom.
     const gap = this.small ? 22 : 30;
     const order = [0, 1, 2, 3].sort((p, q) => resting[p].y - resting[q].y);
