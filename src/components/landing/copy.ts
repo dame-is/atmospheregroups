@@ -22,7 +22,7 @@ export const OPENING = [
     body: "Its data and context shouldn't be hard to move, switch, or use across platforms.",
   },
   {
-    title: "Owned by their people, not by their apps.",
+    title: "Owned by people, not by apps.",
     body: `With ${site.name}, a community gets its own account on the AT Protocol, so it works in any app that supports the standard.`,
   },
 ] as const;
