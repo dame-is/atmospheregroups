@@ -6,7 +6,7 @@
 
 .prompt {
   margin: 0 0 28px;
-  border-top: 1px solid var(--ink);
+  border-top: 1px solid var(--edge);
 }
 
 .top {

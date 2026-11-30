@@ -42,6 +42,8 @@ div.root.lent {
   --signal: #eeb111;
   --signal-deep: light-dark(#9c6f00, #eeb111);
   --rule: light-dark(rgb(18 18 17 / 0.1), rgb(238 235 227 / 0.07));
+  /* A line that divides things, as on the rest of the site (site.css). */
+  --edge: color-mix(in srgb, var(--ink) 40%, transparent);
   --on-color: #f1eee6;
 }
 

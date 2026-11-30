@@ -19,7 +19,7 @@
 .facts {
   display: grid;
   margin: -16px 0 40px;
-  border-top: 1px solid var(--ink);
+  border-top: 1px solid var(--edge);
   font-size: 15px;
 }
 
@@ -197,7 +197,7 @@ ul.muted {
   gap: 8px;
   margin-top: 32px;
   padding-top: 14px;
-  border-top: 1px solid var(--ink);
+  border-top: 1px solid var(--edge);
   font-size: 13.5px;
   line-height: 1.35;
   text-decoration: none;
