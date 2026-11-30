@@ -245,9 +245,15 @@ if (!organizers?.apps) throw new Error('No "organizers" with apps in src/content
 // page keeps.
 // The landing page has its own lede and its own line under "The group"
 // (Dame's words, 2026-11-25); the organizers' page keeps the ones in
-// audiences.ts.
+// audiences.ts. Under "The app" it has a line too, in place of the name of
+// the app that's up, which changed with each one (Dame's words, 2026-11-29).
 export const EVERY = {
-  apps: { ...organizers.apps, lede: "No more starting over.", stays: "Works across experiences." },
+  apps: {
+    ...organizers.apps,
+    lede: "No more starting over.",
+    stays: "Works across experiences.",
+    app: "Recognizes and welcomes the group.",
+  },
   group: organizers.group,
   cloud: organizers.cloud,
 };
@@ -290,6 +296,16 @@ export const WAYS = {
     name: "Read the spec",
     line: "What a group is on atproto, how apps and group hosts work with one, and the lexicons they share.",
     go: "Start reading",
+  },
+  // Beside the spec's card, the lexicons it defines, of the kinds named here
+  // (their titles on the spec's lexicons page, draftGroups in
+  // src/lib/proposal.ts), each a link to its page, and a link to all of them.
+  // Dame picked it on 2026-11-29 from five mockups for the room beside the
+  // card. The words are a draft for Dame.
+  lexicons: {
+    title: "The lexicons it defines",
+    kinds: ["Records", "Methods"],
+    all: "All its lexicons",
   },
 } as const;
 

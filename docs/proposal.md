@@ -6,7 +6,9 @@ ask (2026-11-24), while its own text still calls itself a proposal. It was at `/
 until then, and the old addresses send people on (`src/app/proposal/`). With the docs off
 the site for the launch (see [hosting.md](hosting.md)), the spec and its lexicons are the
 place to read what the standard is, so the running head lists Spec first. The published
-lexicons sit in the spec's frame too, after its own.
+lexicons sit in the spec's frame too, after its own. The landing page's Get started lists
+the drafts' records and methods by name, each a link to its page, from the same copy
+(`draftNames` in `src/lib/proposal.ts`), so an update to the copy reaches it too.
 
 The proposal is written on tangled, at
 [tangled.org/opensocial.group/proposal](https://tangled.org/opensocial.group/proposal),

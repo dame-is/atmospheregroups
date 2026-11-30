@@ -6,8 +6,9 @@
 
 /* By night the paper turns to the night sky and the ink to paper, as on the
    rest of the site (src/app/site.css). The sky and the field stay their
-   colors, a little deeper, and what's written on them stays paper white.
-   clouds.ts draws in the same colors. A part lent to another page brings the
+   colors, darker, as they'd be at night, and what's written on them stays
+   paper white. clouds.ts reads these tokens and draws in the same colors. A
+   part lent to another page brings the
    same tokens on a div of its own (.lent, MovingDay.tsx). */
 /* The grid's rules, drawn on the page like lines on paper: on each part's
    own color, under everything in it, so the words, the pictures and the
@@ -36,11 +37,13 @@ div.root.lent {
   --paper-2: light-dark(#dcdad3, #1f2539);
   --ink: light-dark(#121211, #eeebe3);
   --ink-soft: light-dark(rgb(18 18 17 / 0.62), rgb(238 235 227 / 0.68));
-  --sky: light-dark(#2a5cf0, #2550d8);
-  --field: light-dark(#14864a, #127a43);
+  --sky: light-dark(#2a5cf0, #162d7c);
+  --field: light-dark(#14864a, #0b4c2b);
   --signal: #eeb111;
   --signal-deep: light-dark(#9c6f00, #eeb111);
   --rule: light-dark(rgb(18 18 17 / 0.1), rgb(238 235 227 / 0.07));
+  /* A line that divides things, as on the rest of the site (site.css). */
+  --edge: color-mix(in srgb, var(--ink) 40%, transparent);
   --on-color: #f1eee6;
 }
 
@@ -1071,8 +1074,8 @@ div.root.lent {
 
 /* ------------------------------------------------ part five: get started */
 
-/* Get started, and under it the way to the spec, the field's, a card in
-   half the width, and under that, as wide, the button that copies the agent
+/* Get started, and under it the way to the spec, a card in half the width,
+   and under that, as wide, the button that copies the agent
    quick start (src/components/prompt/QuickStart.tsx), as in the phone menu. A statement like the
    other parts', on paper, with the way the size of a card, not of the
    screen. Until 2026-11-24 there were two doors the height of the screen,
@@ -1133,6 +1136,14 @@ div.root.lent {
   color: var(--on-color);
 }
 
+/* The way to the spec, in the warm grey of the paper's second tone, so it
+   stands on the paper without a color of its own. It was the field's until
+   2026-11-29, when the part before it took the field (Bring.tsx). */
+.read {
+  background: var(--paper-2);
+  color: var(--ink);
+}
+
 .door {
   flex: 1;
   display: grid;
@@ -1175,6 +1186,123 @@ div.root.lent {
   grid-column: 1 / -1;
   display: grid;
   grid-template-columns: 1fr 1fr;
+}
+
+/* The card and the quick start stand in the left half, and the lexicons the
+   spec defines in the columns past it (Ways in Parts.tsx). */
+.waysLeft {
+  grid-column: 1 / span 6;
+  grid-row: 2;
+  align-self: start;
+  display: grid;
+}
+
+.waysLeft .doors,
+.waysLeft .waysQuick {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* A part that grows to hold what's in it where the screen is short, instead
+   of a screen exactly: the lexicons under the card on a narrow screen. Its
+   height is no longer the screen's, so it's measured only across, and its
+   type goes by the screen's height (cqh falls back to svh). */
+.grows {
+  height: auto;
+  min-height: max(100svh, 560px);
+  container-type: inline-size;
+}
+
+.grows > .slide {
+  position: relative;
+  min-height: max(100svh, 560px);
+}
+
+.lexicons {
+  grid-column: 8 / -1;
+  grid-row: 2;
+  align-self: start;
+  --hair: color-mix(in srgb, var(--ink) 18%, transparent);
+}
+
+.lexTitle {
+  margin: 0 0 10px;
+  padding-left: 6px;
+  font-size: 19px;
+  font-weight: 400;
+  line-height: 1.2;
+  font-variation-settings:
+    "wdth" 100,
+    "wght" 600;
+}
+
+.lexKinds {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 18px;
+  border-top: 1px solid var(--hair);
+}
+
+.lexKind {
+  margin: 12px 0 4px;
+  padding-left: 6px;
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 1.2;
+  font-variation-settings:
+    "wdth" 100,
+    "wght" 600;
+}
+
+.lexNames {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lexNames a {
+  display: block;
+  padding: 4px 6px;
+  color: inherit;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.lexNames code {
+  font-family: var(--font-code), ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 14px;
+}
+
+.lexAll {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  margin-top: 6px;
+  padding: 0 6px;
+  color: inherit;
+  font-size: 15px;
+  text-decoration: none;
+  font-variation-settings:
+    "wdth" 100,
+    "wght" 560;
+}
+
+.lexAll span {
+  color: var(--signal-deep);
+}
+
+@media (hover: hover) {
+  .lexNames a:hover,
+  .lexAll:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+}
+
+.lexNames a:focus-visible,
+.lexAll:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -2px;
 }
 
 .waysQuick > button {
@@ -1258,6 +1386,44 @@ div.root.lent {
     grid-row: 3;
     margin-top: 0;
   }
+
+  /* Get started: the card and the quick start in four of the six columns,
+     and the lexicons under them. */
+  .waysLeft {
+    grid-column: 1 / span 4;
+  }
+
+  .lexicons {
+    grid-column: 1 / span 5;
+    grid-row: 3;
+    margin-top: 22px;
+  }
+}
+
+/* Between a tablet and a laptop the opening's words are stacked too, as on
+   narrower screens: side by side, the sentence ran under the controls in
+   the corner, which need more than the three columns there. */
+@media (960px < width < 1200px) {
+  .title {
+    grid-column: 1 / -1;
+    font-size: clamp(26px, min(4.6cqw, 5.6cqh), 46px);
+  }
+
+  .sub {
+    grid-column: 1 / span 5;
+    margin-top: 12px;
+  }
+
+  /* Part three: the cloud's room takes six columns beside the note's three,
+     so on a tablet on its side the cloud isn't small (clouds.ts). Held
+     upright, the part is stacked instead (below). */
+  .lasting .note {
+    grid-column: 1 / span 3;
+  }
+
+  .hold {
+    grid-column: 4 / span 6;
+  }
 }
 
 /* Phones. The opening's controls take the bottom row, from edge to edge,
@@ -1331,33 +1497,9 @@ div.root.lent {
     white-space: pre;
   }
 
-  .under {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: minmax(0, 1fr) auto;
-    row-gap: 12px;
-  }
-
-  /* On phones the notes can run the width, so each keeps clear of the way
-     on, in the corner beside it. */
-  .lasting .note {
-    grid-column: 1;
-    grid-row: 2;
-    margin-right: var(--clear);
-  }
-
-  .hold {
-    grid-column: 1;
-    grid-row: 1;
-  }
-
-  /* The card comes up along the bottom of the cloud's room, over the note,
-     and leaves the cloud at least a third of the room above it. */
+  /* The card is a little tighter on a phone. Part three is stacked here,
+     as on any screen taller than it is wide (below). */
   .card {
-    grid-column: 1;
-    grid-row: 1 / -1;
-    left: 0;
-    width: auto;
-    max-height: 66%;
     gap: 12px;
     padding: 14px 14px 14px 16px;
     font-size: 15px;
@@ -1487,6 +1629,11 @@ div.root.lent {
     min-height: 0;
   }
 
+  .waysLeft,
+  .lexicons {
+    grid-column: 1 / -1;
+  }
+
   /* Short phones, where a browser's bars leave little height: the sentence
      under each statement gives way, so the picture keeps its room, and the
      doors are down to their names. */
@@ -1503,6 +1650,44 @@ div.root.lent {
     .surf {
       padding-bottom: calc(var(--deck) + 32px);
     }
+  }
+}
+
+/* A part taller than it is wide, as on a phone or a tablet held upright:
+   part three is stacked, the cloud's room across the width, where the cloud
+   has the room to be big (clouds.ts), and the note under it. Until
+   2026-11-29 only phones were; a tablet had the cloud in a narrow column
+   beside the note. */
+@container (orientation: portrait) {
+  .under {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) auto;
+    row-gap: 12px;
+  }
+
+  /* The note can run the width, so it keeps clear of the way on, in the
+     corner beside it. */
+  .lasting .note {
+    grid-column: 1;
+    grid-row: 2;
+    margin-right: var(--clear);
+  }
+
+  .hold {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  /* The card comes up along the bottom of the cloud's room, over the note,
+     no wider than reads well, and leaves the cloud at least a third of the
+     room above it. */
+  .card {
+    grid-column: 1;
+    grid-row: 1 / -1;
+    left: 0;
+    width: auto;
+    max-width: 520px;
+    max-height: 66%;
   }
 }
 

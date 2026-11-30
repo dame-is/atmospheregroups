@@ -17,8 +17,9 @@ import s from "./everyapp.module.css";
 // slides a little as the next one comes over it.
 //
 // Beside the phone, on a wide screen, one label points at the group's row,
-// which stays, and one at the app, and says which app it is. On a phone both
-// go under it.
+// which stays, and one at the app, and says which app it is. Given a line for
+// the app (`apps.app`, as the landing page is), that label says the line
+// instead and holds still. On a phone both go under it.
 //
 // It plays on its own while most of it is on screen, an app every few
 // seconds, round and round, with a bar under each app's name that fills as it
@@ -163,15 +164,19 @@ export function EveryApp({
         <div className={`${s.label} ${s.forApp}`}>
           <i className={s.lead} />
           <b>The app</b>
-          <span key={at} className={s.appNow}>
-            <span className={s.tile} style={tile ? { background: tile, padding: 4 } : undefined}>
-              {MARKS[app.key]}
+          {apps.app ? (
+            <span>{apps.app}</span>
+          ) : (
+            <span key={at} className={s.appNow}>
+              <span className={s.tile} style={tile ? { background: tile, padding: 4 } : undefined}>
+                {MARKS[app.key]}
+              </span>
+              <span>
+                <b>{app.name}</b>
+                <small>{app.kind}</small>
+              </span>
             </span>
-            <span>
-              <b>{app.name}</b>
-              <small>{app.kind}</small>
-            </span>
-          </span>
+          )}
         </div>
 
         <div className={s.phone}>

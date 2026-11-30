@@ -43,11 +43,11 @@
   margin: 0;
   padding: 0;
   list-style: none;
-  border-top: 1px solid var(--ink);
+  border-top: 1px solid var(--edge);
 }
 
 .list li {
-  border-bottom: 1px solid var(--ink);
+  border-bottom: 1px solid var(--edge);
 }
 
 .row {

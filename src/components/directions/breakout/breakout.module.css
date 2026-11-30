@@ -100,7 +100,9 @@
 }
 
 /* The running head. The name sits at the left; everything after it is
-   gathered at the far right. */
+   gathered at the far right. Its line, and the rows of the phone menu, take
+   the page's line for dividing things (--edge) where it has one, as Liftoff
+   does, and the ink where it doesn't. */
 .head {
   position: fixed;
   top: 0;
@@ -113,7 +115,7 @@
   gap: 24px;
   padding: 0 var(--m);
   background: var(--paper);
-  border-bottom: 1px solid var(--ink);
+  border-bottom: 1px solid var(--edge, var(--ink));
   font-size: 13.5px;
   line-height: 1;
   font-variation-settings:
@@ -339,7 +341,7 @@
   align-items: center;
   min-height: 64px;
   padding: 0 6px;
-  border-bottom: 1px solid var(--ink);
+  border-bottom: 1px solid var(--edge, var(--ink));
   font-size: 32px;
   line-height: 1;
   font-variation-settings:

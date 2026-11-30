@@ -444,6 +444,26 @@ export interface DraftGroup {
   lexicons: Lexicon[];
 }
 
+/** Some kinds of draft by name, for a list of them outside the spec. */
+export interface DraftNames {
+  title: string;
+  names: { name: string; href: string }[];
+}
+
+/**
+ * The drafts of the kinds named, by their titles in draftGroups, each by its
+ * short name and its page, in the same order: for the list in the landing
+ * page's Get started (WAYS in Liftoff's copy.ts).
+ */
+export async function draftNames(kinds: readonly string[]): Promise<DraftNames[]> {
+  const groups = await draftGroups();
+  return kinds.flatMap((title) => {
+    const group = groups.find((g) => g.title === title);
+    if (!group) return [];
+    return [{ title, names: group.lexicons.map((l) => ({ name: shortName(l), href: l.href })) }];
+  });
+}
+
 /**
  * The drafts in groups, each group in the order of the proposal's tables at
  * the end ("at a glance"). Any the tables leave out follow, in the order the

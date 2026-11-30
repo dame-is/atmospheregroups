@@ -3,6 +3,7 @@
 import Link from "next/link";
 import {
   type CSSProperties,
+  Fragment,
   type ReactNode,
   useCallback,
   useEffect,
@@ -14,6 +15,8 @@ import { useReducedMotion } from "@/components/motion/useReducedMotion";
 import { QuickStart } from "@/components/prompt/QuickStart";
 import { BOOK_CLUB } from "@/content/groups";
 import { prefersReducedMotion } from "@/lib/motion";
+import { SPEC_LEXICONS_HREF } from "@/lib/nav";
+import type { DraftNames } from "@/lib/proposal";
 import { ONCE, SURF, SURF_LINE } from "../breakout/copy";
 import { Letters } from "../breakout/Letters";
 import { easeOut, span } from "../breakout/useScene";
@@ -82,8 +85,8 @@ import { STEPS, startShare } from "./start";
 // the rest.
 const FIGURES = {
   lasting:
-    "Overdue Book Club up close, a cloud made of three sheets: the back one is its members, the middle one its roles, and the front one, with a dot on it, its account. A dashed line round the cloud is its rules.",
-  surf: "Overdue Book Club's cloud rides along a band naming kinds of groups: friends, neighborhoods, book clubs, fandoms, run clubs and more. Two lines run down from it to the band, with dots going down one and up the other.",
+    "Overdue Book Club up close, a cloud made of three sheets: the back one is its members, the middle one its roles, and the front one, with a dot on it, its account. A dashed line round the cloud is its rules. Further off, smaller and paler, other groups float round it.",
+  surf: "Overdue Book Club's cloud rides along a band naming kinds of groups: friends, neighborhoods, book clubs, fandoms, run clubs and more. Two lines run down from it to the band, with dots going down one and up the other. Further off, smaller and paler, other groups float in the sky.",
   move: "Overdue Book Club's cloud stands on Host A's plot of ground, and two notices go up on the plot: prices going up, and closing in March. The cloud lifts off, leaves them there, and lands on Host B's plot. Further off, smaller and paler, other groups stand on other hosts' plots.",
 } as const;
 
@@ -161,17 +164,29 @@ const LASTING: Spec = {
   play: 2400,
   ms: 8500,
   idle: true,
-  // On a phone the card on one of the four comes up over the bottom of the
-  // cloud's room, and the cloud makes way for it, above it.
+  // On a phone, or a tablet held upright, the card on one of the four comes
+  // up over the bottom of the cloud's room, and the cloud makes way for it,
+  // above it. The other groups
+  // float round it under the statement, from the top of the cloud's room
+  // down, clear of the note and the way on.
   place: (root) => {
     const hold = room(root, "hold");
+    const under = room(root, "around");
     const card = root.querySelector("[data-card]");
     if (card) {
       const at = rectIn(card, root);
       const over = at.x < hold.x + hold.w / 2 && at.y > hold.y && at.y < hold.y + hold.h;
       if (over) hold.h = Math.max(96, at.y - hold.y - 8);
     }
-    return { hold };
+    const top = hold.y;
+    const around = {
+      room: { x: under.x, y: top, w: under.w, h: under.y + under.h - top },
+      clear: [
+        rectIn(root.querySelector(`.${s.note}`), root),
+        rectIn(root.querySelector(`.${s.corner}`), root),
+      ],
+    };
+    return { hold, around };
   },
   write: (slide, put, p) => {
     put(slide, "--w", span(p, 0.08, 0.78));
@@ -384,7 +399,7 @@ function usePart(spec: Spec, hooks?: Hooks) {
     // (globals.css) by the switch.
     const hour = () => {
       const night = getComputedStyle(document.documentElement).getPropertyValue("--night");
-      setNight(night.trim() === "1");
+      setNight(night.trim() === "1", root);
       redraw();
     };
     const themed = new MutationObserver(hour);
@@ -457,7 +472,8 @@ function Part({
 // name, or at the part of the cloud it names, picks that part out on the
 // cloud; picking it, or tapping the part, opens a card on it: what it is, how
 // it looks in the book club and where the docs say more. Esc, the card's own
-// button or a tap anywhere else closes it.
+// button or a tap anywhere else closes it. Other groups float further off
+// round it, smaller and paler (AROUND in clouds.ts).
 //
 // The names are in the order of the cloud, back to front, and then the line
 // round it. Each is its place in ONCE.made, which is the order of the notes.
@@ -620,7 +636,7 @@ export function Lasting({ next }: { next: string }) {
           </span>
         </span>
       </h2>
-      <div className={s.under}>
+      <div className={s.under} data-room="around">
         <p className={s.note}>{LASTING_WORDS.note}</p>
         <div className={s.hold} data-room="hold" aria-hidden="true" />
         {name && hold ? (
@@ -869,31 +885,85 @@ export function Move({ next }: { next: string }) {
   );
 }
 
+// A lexicon's name, which may break before each word in it, as at the
+// capital of getModSubjectHistory, rather than wherever it runs out of room.
+function humps(name: string): ReactNode {
+  return name.split(/(?=[A-Z])/).map((part, i) => (
+    // biome-ignore lint/suspicious/noArrayIndexKey: the parts of one name, in order
+    <Fragment key={i}>
+      {i > 0 && <wbr />}
+      {part}
+    </Fragment>
+  ));
+}
+
 // The last part: get started (WAYS in copy.ts). Reading the spec comes
-// first, as the one card, the field's. Under it, the button that copies the
-// agent quick start, `prompt` (src/content/prompts.ts), for someone to paste
-// into their AI app, drawn as it is in the phone menu (QuickStart.tsx). Until 2026-11-25 building with
-// your agent was a card of its own, the sky's, beside the spec's; Dame made
-// the spec the lead. The way down to `next` is in the corner.
-export function Ways({ prompt, next }: { prompt: string; next: string }) {
+// first, as the one card, in the paper's warm grey. Under it, the button that
+// copies the agent quick start, `prompt` (src/content/prompts.ts), for
+// someone to paste into their AI app, drawn as it is in the phone menu
+// (QuickStart.tsx). Until 2026-11-25 building with your agent was a card of
+// its own, the sky's, beside the spec's; Dame made the spec the lead. Beside
+// them, or under them on a narrower screen, the lexicons the spec defines,
+// `lexicons`, read from the spec's files where the page is built, each a
+// link to its page. The part grows to hold them where the screen is short.
+// The way down to `next` is in the corner.
+export function Ways({
+  prompt,
+  next,
+  lexicons = [],
+}: {
+  prompt: string;
+  next: string;
+  lexicons?: DraftNames[];
+}) {
   const { spec } = WAYS;
+  const listed = lexicons.filter((k) => k.names.length);
   return (
-    <section id="lo-ways" className={s.part} aria-labelledby="lo-ways-h">
+    <section id="lo-ways" className={`${s.part} ${s.grows}`} aria-labelledby="lo-ways-h">
       <div className={`${s.slide} ${s.ways}`}>
         <h2 id="lo-ways-h" className={s.waysTitle}>
           {WAYS.title}
           <span className={s.waysStop}>.</span>
         </h2>
-        <ul className={s.doors}>
-          <li className={s.field}>
-            <Link href={spec.href} className={s.door} aria-label={`${spec.name}. ${spec.line}`}>
-              <Door name={spec.name} line={spec.line} go={spec.go} />
-            </Link>
-          </li>
-        </ul>
-        <div className={s.waysQuick}>
-          <QuickStart prompt={prompt} />
+        <div className={s.waysLeft}>
+          <ul className={s.doors}>
+            <li className={s.read}>
+              <Link href={spec.href} className={s.door} aria-label={`${spec.name}. ${spec.line}`}>
+                <Door name={spec.name} line={spec.line} go={spec.go} />
+              </Link>
+            </li>
+          </ul>
+          <div className={s.waysQuick}>
+            <QuickStart prompt={prompt} />
+          </div>
         </div>
+        {listed.length ? (
+          <div className={s.lexicons}>
+            <h3 id="lo-ways-lex" className={s.lexTitle}>
+              {WAYS.lexicons.title}
+            </h3>
+            <div className={s.lexKinds}>
+              {listed.map((kind) => (
+                <div key={kind.title}>
+                  <h4 className={s.lexKind}>{kind.title}</h4>
+                  <ul className={s.lexNames}>
+                    {kind.names.map((l) => (
+                      <li key={l.href}>
+                        <Link href={l.href}>
+                          <code>{humps(l.name)}</code>
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </div>
+            <Link href={SPEC_LEXICONS_HREF} className={s.lexAll}>
+              {WAYS.lexicons.all}
+              <span aria-hidden="true">→</span>
+            </Link>
+          </div>
+        ) : null}
         <Onward to={next} className={s.corner} />
       </div>
     </section>

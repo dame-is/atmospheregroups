@@ -13,10 +13,13 @@ import { STEPS, startShare } from "./start";
 // brought onto the landing page, since that page isn't part of the launch.
 // Its title and lede are that page's (BRING in copy.ts), and so is the
 // picture beside them, an app that opens empty until Nia signs in and her
-// groups come into it (Squad.tsx). On ink, where its page has it on the
-// sky: the parts round it are the paper of the same group in every app
-// (EveryApp.tsx) and the paper of Get started, which holds the sky and the
-// field as two cards. By night the ink is paper, as everywhere.
+// groups come into it (Squad.tsx). On the field, where its page has it on
+// the sky: the part before it is the sky of "Surf the web, together.", so
+// the two stand as sky over field, and the part after it is the paper of Get
+// started. Until 2026-11-29 it was on ink, which by day was too dark and hid
+// the grid's rules; Dame picked the field from mockups of the field, a light
+// grey and a softer charcoal. The field stays the field by night, a little
+// deeper, as in part three, and the picture's clouds are drawn for it.
 //
 // The title lets its breath out (Breath.tsx) and the picture plays, once,
 // when a third of the screen has scrolled to it (start.ts), as the parts
@@ -67,7 +70,7 @@ export function Bring({ next }: { next: string }) {
         </h2>
         <p className={s.lede}>{BRING.lede}</p>
       </div>
-      <Squad className={s.picture} held={!play} />
+      <Squad className={s.picture} held={!play} on="field" />
       <Onward to={next} className={lo.corner} />
     </section>
   );

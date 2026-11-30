@@ -7,6 +7,7 @@ import { Icon } from "@/components/Icon";
 import { useReducedMotion } from "@/components/motion/useReducedMotion";
 import { CopyPrompt } from "@/components/prompt/CopyPrompt";
 import { COPY } from "@/components/prompt/words";
+import type { DraftNames } from "@/lib/proposal";
 import { site } from "@/lib/site";
 import bo from "../breakout/breakout.module.css";
 import { Head } from "../breakout/Frame";
@@ -105,7 +106,7 @@ const SAYS = [CHAPTERS[0].title, CHAPTERS[1].title] as const;
 // the rest.
 const FIGURES = [
   "The groups are shut in FriendCorp's app with the word, out of sight. The app is a window, and FriendCorp keeps making it worse: an ad and bars that sell upgrades come down over the word, notices pop up over it, and more small print comes up along the bottom, faster each time. The word has less and less room, and the window swells.",
-  "The window has burst. The groups have risen out of it as clouds and float in the sky, each in its own color with its name under it.",
+  "The window has burst. The groups have risen out of it as clouds and float in the sky, each in its own color with its name under it. Further off, smaller and paler, other groups float among them.",
 ] as const;
 
 // After the burst the clouds rise, drift a little and come to rest, in
@@ -114,7 +115,16 @@ const FIGURES = [
 // picture keeps it drawn for `stir` after it stops.
 const SETTLE = { from: 2, to: 4.5, done: 5.5, stir: 1.5 } as const;
 
-export function Liftoff({ prompt, foot }: { prompt: string; foot?: ReactNode }) {
+export function Liftoff({
+  prompt,
+  foot,
+  lexicons,
+}: {
+  prompt: string;
+  foot?: ReactNode;
+  /** The spec's lexicons for Get started, read where the page is built. */
+  lexicons?: DraftNames[];
+}) {
   const stageRef = useRef<HTMLElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const openRef = useRef<HTMLDivElement>(null);
@@ -354,7 +364,7 @@ export function Liftoff({ prompt, foot }: { prompt: string; foot?: ReactNode }) 
     // (globals.css) by the switch.
     const hour = () => {
       const night = getComputedStyle(document.documentElement).getPropertyValue("--night");
-      setNight(night.trim() === "1");
+      setNight(night.trim() === "1", stage);
       start();
     };
     const themed = new MutationObserver(hour);
@@ -459,7 +469,7 @@ export function Liftoff({ prompt, foot }: { prompt: string; foot?: ReactNode }) 
         <Itself next="lo-surf" />
         <Surf next="lo-bring" />
         <Bring next="lo-ways" />
-        <Ways prompt={prompt} next={SHOWN.length ? "lo-built" : "foot"} />
+        <Ways prompt={prompt} next={SHOWN.length ? "lo-built" : "foot"} lexicons={lexicons} />
         <Built />
       </main>
       {foot}

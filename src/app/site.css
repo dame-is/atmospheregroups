@@ -10,7 +10,9 @@
   same values (liftoff.module.css) over its frame's (breakout.module.css).
 
   By night the paper turns to the night sky and the ink to paper. The sky and
-  the field stay their colors, a little deeper, and the signal stays as it is.
+  the field stay their colors, darker, as they'd be at night, and the signal
+  stays as it is. Until 2026-11-29 they were only a little deeper (#2550d8,
+  #127a43); Dame picked these from mockups of four depths.
 */
 
 .site {
@@ -23,9 +25,14 @@
   /* A rule you read past, and the grid's own lines. */
   --line: light-dark(rgb(18 18 17 / 0.16), rgb(238 235 227 / 0.16));
   --rule: light-dark(rgb(18 18 17 / 0.07), rgb(238 235 227 / 0.06));
+  /* A line that divides things, under the head, between rows, over a
+     section: the ink at 40%, so it reads as a line without the hard edge,
+     and by night doesn't glow on the navy. Controls and drawings keep the
+     ink itself (Dame's ask, 2026-11-30). */
+  --edge: color-mix(in srgb, var(--ink) 40%, transparent);
 
-  --sky: light-dark(#2a5cf0, #2550d8);
-  --field: light-dark(#14864a, #127a43);
+  --sky: light-dark(#2a5cf0, #162d7c);
+  --field: light-dark(#14864a, #0b4c2b);
   /* The same mustard by night: it's bright enough on the night sky as it is. */
   --signal: #eeb111;
   /* The signal as type, or as a small mark straight on the day paper, where
@@ -71,6 +78,8 @@
   --ink-faint: light-dark(rgb(241 238 230 / 0.45), rgb(12 16 32 / 0.45));
   --line: light-dark(rgb(241 238 230 / 0.18), rgb(12 16 32 / 0.16));
   --rule: light-dark(rgb(241 238 230 / 0.07), rgb(12 16 32 / 0.06));
+  /* Made again from this band's ink, which a token from .site can't follow. */
+  --edge: color-mix(in srgb, var(--ink) 40%, transparent);
   --signal-deep: light-dark(#eeb111, #9c6f00);
   --link: light-dark(#93adff, #1f4fe0);
   background: var(--paper);

@@ -11,26 +11,74 @@ import { arcsOf, type Lobe, lobesFor, sheetsFor } from "@/components/directions/
 // group's own mustard, which is too light for paper white, and paper on the
 // sky and the field. `on` says which. A cloud can also be drawn in a group's
 // own color, as Liftoff's are once they're out under the sky: `tint` is its
-// front sheet, the back two go off toward paper white (or, for a paper white
-// one, into what's behind), and the account is a hole in it, the color of
-// what's behind.
+// front sheet, and the account is a hole in it, the color of what's behind.
+// On a strong color or a dark ground its back two sheets go off toward paper
+// white; on a light one, where paper white would lose them, they go deeper
+// instead, so the cloud keeps its shape.
+//
+// What's behind it is the page's own color for that ground, which turns
+// with the hour (site.css), so by night the holes and the faded sheets match
+// the night's sky and field, and ink on paper turns to paper on the night
+// sky. Where what's behind it is a color of its own that doesn't turn, as a
+// group's tile inside a made-up app, the tile says so with --cloud-ground.
 
 type Ground = "paper" | "sky" | "field" | "signal";
 
 const TAU = Math.PI * 2;
 // How far the back two sheets are faded. Liftoff's numbers.
 const FADE = [0.58, 0.3] as const;
+// On a light ground, how much deeper a color's back two sheets are, as a
+// share of its lightness, and how much more saturated.
+const DEEPEN = [
+  { l: 0.22, s: 0.08 },
+  { l: 0.11, s: 0.04 },
+] as const;
 
 const PAPER = "#f1eee6";
 const INK = "#121211";
-const SKY = "#2a5cf0";
-const FIELD = "#14864a";
 const SIGNAL = "#eeb111";
+// The page's color for each ground, with its day color where a page doesn't
+// set it.
+const GROUND: Record<Ground, string> = {
+  paper: "var(--paper, #f1eee6)",
+  sky: "var(--sky, #2a5cf0)",
+  field: "var(--field, #14864a)",
+  signal: "var(--signal, #eeb111)",
+};
+
+const rgbOf = (hex: string) =>
+  [1, 3, 5].map((i) => Number.parseInt(hex.slice(i, i + 2), 16)) as [number, number, number];
+const css = (c: number[]) => `rgb(${c.map(Math.round).join(" ")})`;
 
 function mix(from: string, to: string, t: number) {
-  const part = (hex: string, i: number) => Number.parseInt(hex.slice(i, i + 2), 16);
-  const parts = [1, 3, 5].map((i) => Math.round(part(from, i) + (part(to, i) - part(from, i)) * t));
-  return `rgb(${parts.join(" ")})`;
+  const a = rgbOf(from);
+  const b = rgbOf(to);
+  return css(a.map((v, i) => v + (b[i] - v) * t));
+}
+
+// A color made deeper by `dl` of its lightness and more saturated by `ds`,
+// for the back sheets of a cloud in its own color on a light ground.
+function deeper(hex: string, dl: number, ds: number) {
+  const [r, g, b] = rgbOf(hex).map((v) => v / 255);
+  const hi = Math.max(r, g, b);
+  const lo = Math.min(r, g, b);
+  const l = (hi + lo) / 2;
+  let h = 0;
+  let s = 0;
+  if (hi !== lo) {
+    const d = hi - lo;
+    s = l > 0.5 ? d / (2 - hi - lo) : d / (hi + lo);
+    h = hi === r ? (g - b) / d + (g < b ? 6 : 0) : hi === g ? (b - r) / d + 2 : (r - g) / d + 4;
+    h /= 6;
+  }
+  const S = Math.min(1, s + ds);
+  const L = Math.max(0, l - dl);
+  const f = (k0: number) => {
+    const k = (k0 + h * 12) % 12;
+    const a = S * Math.min(L, 1 - L);
+    return 255 * (L - a * Math.max(-1, Math.min(k - 3, 9 - k, 1)));
+  };
+  return css([f(0), f(8), f(4)]);
 }
 
 // The cloud's outline in units where it's about two wide, measured from its
@@ -121,10 +169,20 @@ export function Cloud({
   label?: string;
 }) {
   const { o, sheets, width, ring, box, account } = layout(members, seed);
-  const behind = { paper: PAPER, sky: SKY, field: FIELD, signal: SIGNAL }[on];
-  const body = tint ?? (on === "paper" || on === "signal" ? INK : PAPER);
-  // A color goes off into paper white; white and ink go off into what's behind.
-  const far = tint && tint !== PAPER ? PAPER : behind;
+  const behind = `var(--cloud-ground, ${GROUND[on]})`;
+  const colored = tint !== undefined && tint !== PAPER;
+  // Ink on paper turns with the hour, as the paper does; ink on the mustard
+  // and paper white on a color don't.
+  const body = tint ?? (on === "paper" ? "var(--ink, #121211)" : on === "signal" ? INK : PAPER);
+  // How far each of the back two sheets has gone off: white and ink into
+  // what's behind; a color into paper white, or on paper, deeper by day and
+  // into paper white by night, when the paper is the night sky.
+  const faded = (k: 0 | 1) => {
+    if (!colored)
+      return `color-mix(in srgb, ${body} ${Math.round((1 - FADE[k]) * 100)}%, ${behind})`;
+    const pale = mix(tint, PAPER, FADE[k]);
+    return on === "paper" ? `light-dark(${deeper(tint, DEEPEN[k].l, DEEPEN[k].s)}, ${pale})` : pale;
+  };
   const id = name ?? `cloud-${members}-${seed}-${on}${tint ? `-${tint.slice(1)}` : ""}`;
 
   return (
@@ -140,13 +198,13 @@ export function Cloud({
           <path d={path(o)} />
         </clipPath>
       </defs>
-      <path d={path(o)} fill={mix(body, far, FADE[0])} />
+      <path d={path(o)} style={{ fill: faded(0) }} />
       <g clipPath={`url(#${id})`}>
         {sheets.map((sheet, i) => (
           <path
             key={sheet.k}
             d={path(o, sheet.k, sheet.dx * width)}
-            fill={i ? body : mix(body, far, FADE[1])}
+            style={{ fill: i ? body : faded(1) }}
           />
         ))}
       </g>
@@ -155,14 +213,14 @@ export function Cloud({
         cy={n(account.y)}
         r={n(ring)}
         fill="none"
-        stroke={behind}
+        style={{ stroke: behind }}
         strokeWidth={0.008}
       />
       <circle
         cx={n(account.x)}
         cy={n(account.y)}
         r={n(ring * 0.51)}
-        fill={tint ? behind : SIGNAL}
+        style={{ fill: tint ? behind : SIGNAL }}
       />
     </svg>
   );
