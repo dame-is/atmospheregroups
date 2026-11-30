@@ -458,10 +458,15 @@
    set to its own width, so a tight head can't squeeze it back to its small
    size. It's taller than the two lines and the gap between them, and would
    push them apart to fit, so its margins keep that height out of the
-   rows. */
+   rows. As the page arrives its sheets rise into place from below
+   (mark.module.css), and --mark-rise is how far, in the drawing's own
+   units: 2.8 of them is 6px at this size, which starts the cloud with its
+   base on the head's rule. At the mark's own 5 it started 4px below the
+   rule, over the page. */
 @media (max-width: 560px) {
   .brand {
     --mark-h: 30px;
+    --mark-rise: 2.8px;
     display: inline-grid;
     grid-template-columns: calc(var(--mark-h) * 22 / 14) auto;
     align-content: center;
@@ -503,7 +508,8 @@
 
 /* On the narrowest phones the name, the tagline and the mark all come down
    a size, and the gap before the menu closes up, so the name still fits
-   beside the menu at full width. */
+   beside the menu at full width. The smaller mark has more room under it,
+   so its sheets rise further, from the head's rule as before. */
 @media (max-width: 359px) {
   .head {
     gap: 12px;
@@ -511,6 +517,7 @@
 
   .brand {
     --mark-h: 27px;
+    --mark-rise: 3.9px;
   }
 
   .name {
