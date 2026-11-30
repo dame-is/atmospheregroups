@@ -782,10 +782,13 @@ div.root.lent {
   /* Room under "together." for the note. */
   padding: calc(var(--head) + 52px) 0 calc(var(--deck) + 64px);
   background: var(--sky);
-  background-image: var(--lines, none);
-  background-size: var(--lines-size, auto);
-  background-position: var(--m) 0;
-  background-repeat: repeat-x;
+  /* The stars by night (--night-stars, globals.css) under the grid's lines. */
+  background-image: var(--night-stars, none), var(--lines, none);
+  background-size: auto, var(--lines-size, auto);
+  background-position:
+    0 0,
+    var(--m) 0;
+  background-repeat: repeat, repeat-x;
   color: var(--on-color);
 }
 

@@ -23,6 +23,13 @@
   --tone: var(--sky);
 }
 
+/* Stars by night (--night-stars, globals.css), on the sky's hero and door
+   only: the field and the mustard have none. */
+.hero.sky,
+.door.sky {
+  background-image: var(--night-stars, none);
+}
+
 .field {
   --tone: var(--field);
 }
