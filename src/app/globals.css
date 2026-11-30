@@ -13,6 +13,7 @@
 :root {
   color-scheme: light;
   --night: 0;
+  --night-stars: none;
 
   --paper: light-dark(#f6f9ff, #050a17);
   --paper-2: light-dark(#ebf2fd, #0a1224);
@@ -26,6 +27,12 @@
 :root[data-theme="dark"] {
   color-scheme: dark;
   --night: 1;
+  /* By night the sky has stars: one tile of them, made by
+     scripts/stars.mjs, laid under the sky wherever it's drawn (the
+     landing page's opening and "Surf the web, together.", and the foot).
+     Only the sky's blue, not the night paper. Still, so nothing moves for
+     them. By day it's none. */
+  --night-stars: url("/night-stars.svg");
 }
 
 *,

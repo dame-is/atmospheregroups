@@ -207,6 +207,8 @@
   position: relative;
   display: grid;
   background: var(--sky);
+  /* Stars by night (--night-stars, globals.css). */
+  background-image: var(--night-stars, none);
 }
 
 /* The room the groups fly in, over the name. --unit is how wide a cloud of
