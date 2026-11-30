@@ -55,8 +55,7 @@ import { hasSeen, markSeen } from "./seen";
 //
 // The first time someone comes to the page it opens on the box. Once they've
 // seen it burst, every visit after that opens on the sky, with the box
-// already gone and the clouds rising (seen.ts). That's off for now, while the
-// site is being worked on, so every visit opens on the box.
+// already gone and the clouds rising (seen.ts).
 //
 // The bottom row holds two ways in and a way down the page. The ways in are
 // Read the spec and a small button that copies the agent quick start (START
