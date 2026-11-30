@@ -38,7 +38,11 @@ The first time a browser comes to the page it opens on the box. Once it has seen
 it's remembered in localStorage (`landing/seen.ts`), and every visit after that opens on the
 sky and the field, with the box already gone and the clouds rising out of where it was. The
 root layout's inline script reads it before the first paint, so the shut box never shows
-for a moment first. It was switched off while the site was being worked on, so every visit
+for a moment first. The words under the word are there from the first paint too, and come up
+as the page opens (`say-up` in `landing/liftoff.module.css`), so they don't wait for the
+script, which on a phone can take a second or two; only the clouds do, as they're drawn by it.
+Until 2026-11-30 the words waited for the script and then faded in, which left a phone on an
+empty sky and field for a while. It was switched off while the site was being worked on, so every visit
 opened on the box, and switched back on on 2026-11-30: `REMEMBER` in `landing/seen.ts`. To see
 the box again in a browser that has seen it burst, remove `liftoff-seen` from the site's
 localStorage. A reader who has asked for less motion (see Motion in [site.md](site.md)) always gets the opening that way, with nothing moving: the group already out on
@@ -72,7 +76,7 @@ it, so a rule runs along the opening's bottom, like the head's along its top, fo
 scrolls on before the box bursts. It's drawn under the field, which covers it as it opens out. Then the clouds rise out of where the box was, one after another, in their
 groups' own colors, and float in the sky, each with its name under it (seven of them on a wide
 screen, five on a phone). All of it is worked out from one clock, so a return visit starts
-the clock just after the burst.
+the clock after the burst.
 
 In the parts after that Overdue Book Club carries on alone, coming down into its place as each
 one comes into view: held still
