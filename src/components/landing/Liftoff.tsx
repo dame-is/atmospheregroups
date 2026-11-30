@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { type ReactNode, useCallback, useEffect, useRef, useState } from "react";
+import { memo, type ReactNode, Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { Icon } from "@/components/Icon";
 import { useReducedMotion } from "@/components/motion/useReducedMotion";
 import { CopyPrompt } from "@/components/prompt/CopyPrompt";
@@ -294,8 +294,11 @@ export function Liftoff({
     };
     kick.current = start;
 
+    // It tells of the size the stage starts at too, just after it has been
+    // measured at that size, so it's measured again only at a new one.
     const ro = new ResizeObserver(() => {
-      measure();
+      const st = stage.getBoundingClientRect();
+      if (st.width !== W || st.height !== H) measure();
       start();
     });
     ro.observe(stage);
@@ -319,10 +322,14 @@ export function Liftoff({
 
     // Wait for the typeface, but not for long, so the letters don't jump
     // mid-push and the clouds know where the word ends up.
+    // Most often the typeface is in already, as on a visit after the first,
+    // and was when the picture was measured, so there's nothing to measure
+    // again.
+    const typeIn = document.fonts?.status === "loaded";
     const begin = () => {
       if (ready || gone) return;
       ready = true;
-      measure();
+      if (!typeIn) measure();
       start();
     };
     const timer = window.setTimeout(begin, 1200);
@@ -456,17 +463,60 @@ export function Liftoff({
           </p>
         </section>
 
-        <EveryApp id="lo-every" {...EVERY}>
-          <Onward to="lo-last" className={s.corner} />
-        </EveryApp>
-        <Lasting next="lo-itself" />
-        <Itself next="lo-surf" />
-        <Surf next="lo-bring" />
-        <Bring next="lo-ways" />
-        <Ways prompt={prompt} next={SHOWN.length ? "lo-built" : "foot"} lexicons={lexicons} />
-        <Built />
+        <Below prompt={prompt} lexicons={lexicons} />
       </main>
-      {foot}
+      <Later>{foot}</Later>
     </div>
   );
 }
+
+// The parts after the opening, each a Suspense boundary, so that coming to
+// the page React gets the opening going first and the parts after it, which
+// are further down, once it has: it leaves a boundary the server has already
+// drawn for later. On a phone that's most of a second sooner for the clouds.
+// The parts are drawn from the start all the same, and a tap or a click on
+// one gets it going straight away.
+//
+// Both are memo so the opening's own changes, as its script takes over and
+// as the box bursts, don't reach the boundaries: React would get a boundary
+// going there and then to take a change.
+const Below = memo(function Below({
+  prompt,
+  lexicons,
+}: {
+  prompt: string;
+  lexicons?: DraftNames[];
+}) {
+  return (
+    <>
+      <Suspense>
+        <EveryApp id="lo-every" {...EVERY}>
+          <Onward to="lo-last" className={s.corner} />
+        </EveryApp>
+      </Suspense>
+      <Suspense>
+        <Lasting next="lo-itself" />
+      </Suspense>
+      <Suspense>
+        <Itself next="lo-surf" />
+      </Suspense>
+      <Suspense>
+        <Surf next="lo-bring" />
+      </Suspense>
+      <Suspense>
+        <Bring next="lo-ways" />
+      </Suspense>
+      <Suspense>
+        <Ways prompt={prompt} next={SHOWN.length ? "lo-built" : "foot"} lexicons={lexicons} />
+      </Suspense>
+      <Suspense>
+        <Built />
+      </Suspense>
+    </>
+  );
+});
+
+// The foot, which page.tsx hands in, the same way.
+const Later = memo(function Later({ children }: { children: ReactNode }) {
+  return <Suspense>{children}</Suspense>;
+});
