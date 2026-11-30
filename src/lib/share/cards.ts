@@ -65,14 +65,14 @@ export function cards(): Card[] {
     {
       path: PAGES.spec.href,
       kind: "page",
-      title: PAGES.spec.title,
+      title: PAGES.spec.picture,
       // What the landing page's Get started says the spec holds.
       line: WAYS.spec.line,
     },
     {
       path: PAGES.specLexicons.href,
       kind: "page",
-      title: PAGES.specLexicons.title,
+      title: PAGES.specLexicons.picture,
       line: PAGES.specLexicons.line,
     },
     {

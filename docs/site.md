@@ -114,7 +114,8 @@ parts speak to the two ways in, community organizers and app makers. Behind it:
     and descriptions in `src/content/pages.ts`, which their own top lines read too. The
     spec's description is its own lede, the spec's first sentence as written (`specLede` in
     `src/lib/proposal.ts`). A shared link to the directory goes by its top line, "Already
-    using" and the site's name, while its tab says Projects.
+    using" and the site's name, while its tab says Projects, and its description is its
+    lede, which is Dame's.
   - A lexicon's title is its name. Its description says what it is and whose ("A record in
     the spec for", then the site's name), then opens the schema's own description (`describe` in
     `src/lib/lexicons.ts`). The first part tells the spec's copy of a schema from the
@@ -140,28 +141,29 @@ parts speak to the two ways in, community organizers and app makers. Behind it:
   its name and what it is. Its alt text is made from those. They're drawn at build time, so
   they change when the words do.
 
-  How they're drawn is in `src/components/share/`, and **isn't picked yet**. There are six
-  designs, each carried across every kind of page, for Dame to choose from (2026-11-30):
-  - Open sky: the landing page once the group is set free. The title in giant paper-white
-    letters standing on the horizon, their tails in the field, and the groups' clouds in
-    their own colors in the sky.
-  - Paper: a sheet of the reading pages. Paper and ink, the column rules, the running head,
-    and the foot's color bar and registration mark.
-  - Night: the night sky with its stars, the title in paper white, two groups up among the
-    stars and the night's field along the bottom.
-  - Split: the page's words on paper beside a window of sky over the field with one group
-    in it. Each page has a different group.
-  - Signal: the mustard as the whole ground, ink on it, and the mark's cloud in ink coming in
-    from the corner.
-  - As it is now: the picture every page shared until now, with each page's own words.
+  The spec's picture says "Specification" in its big letters, and the list of its lexicons'
+  "Specification lexicons", where the pages themselves say "The spec" and "The spec's
+  lexicons": Dame asked for the whole word there on 2026-11-30 (`picture` in
+  `src/content/pages.ts`).
 
-  `/share-options/` shows eight pages in all six, side by side. It's left out of the launch
-  build, like the docs (`scripts/postbuild.mjs`), and nothing links to it. `PICKS` in
-  `src/components/share/picture.tsx` says which design each kind of page uses in the
-  meantime (Open sky for all of them, as a stand-in), and can give any one page its own.
-  On 2026-11-30 every page was drawn in all six designs, 750 pictures, without a line
-  failing to fit, so any of them can be picked. Once one is, the other designs and
-  `src/app/share-options/` can go.
+  How they're drawn is in `src/components/share/`. There are three designs, and Dame picked
+  which page gets which on 2026-11-30, from six drawn side by side (`picture.tsx`):
+  - Open sky, for the landing page and the projects directory: the landing page once the
+    group is set free. The title in giant paper-white letters standing on the horizon, their
+    tails in the field, and the groups' clouds in their own colors in the sky. On the
+    landing page's the giant word is the last of the site's name, as it is on the page, and
+    the headline is in the field.
+  - Paper, for the spec's page and every lexicon's: a sheet of the reading pages. Paper and
+    ink, the column rules, the running head with the tagline and the stage, and the foot's
+    color bar and registration mark. A lexicon's name is set the way its page sets it, the
+    last part big under the rest.
+  - Signal, for the two lists of lexicons: the mustard as the whole ground, ink on it, and
+    the mark's cloud in ink coming in from the corner.
+
+  Each of the three can draw any kind of page, so a pick is changed in one line there. A
+  page that's named nowhere is drawn like the landing page. The three that weren't picked
+  were the night sky, the page's words beside a window of sky, and the one picture as it
+  was.
 
   The words are fitted to their space from the fonts' own character widths
   (`src/lib/share/fit.ts`), since the renderer can't be asked how wide a line came out, and
@@ -200,7 +202,6 @@ src/app/                    routes
     proposal/                 the spec's old addresses, sending people on
   llms.txt/, llms-full.txt/ the proposal and the docs as plain Markdown, for agents
   share.png/, share/        the share pictures: the landing page's, and every other page's
-  share-options/            the share pictures' designs side by side, out of the launch
   not-found.tsx, robots.ts, sitemap.ts
 src/components/
   site/                     running head, foot, mark, theme toggle, the frame pages sit in

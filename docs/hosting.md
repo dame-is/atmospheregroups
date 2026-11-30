@@ -21,9 +21,7 @@ The post-build step does two things to the finished pages. On the launch build
 (`SITE_INDEXABLE=true`) it first removes the docs, `/docs/`, which aren't part of the
 launch. They stay in the repo and in previews but aren't on atmospheregroups.org. Nothing
 on the site links to them, and they're marked noindex and left out of the sitemap, so the
-launch build loses no link by taking them out. It removes `/share-options/` the same way:
-the page that shows the share pictures' designs side by side while one is being picked
-(`docs/site.md`). Then it runs
+launch build loses no link by taking them out. Then it runs
 [Pagefind](https://pagefind.app) over what's left, the spec, its lexicons and the lexicon
 reference (and the docs in a preview), to write the search index, which the search box in
 their frame reads in the browser.

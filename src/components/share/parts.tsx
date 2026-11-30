@@ -17,19 +17,12 @@ export const H = SIZE.height;
 /** The margin down each side, in px. */
 export const SIDE = 62;
 
-// The site's colors (src/app/site.css), by day and by night.
+// The site's colors (src/app/site.css), by day.
 export const DAY = {
   paper: "#f1eee6",
   ink: "#121211",
   sky: "#2a5cf0",
   field: "#14864a",
-  signal: "#eeb111",
-};
-export const NIGHT = {
-  paper: "#0c1020",
-  ink: "#eeebe3",
-  sky: "#162d7c",
-  field: "#0b4c2b",
   signal: "#eeb111",
 };
 
