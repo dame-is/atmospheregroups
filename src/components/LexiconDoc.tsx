@@ -13,6 +13,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { Pre } from "@/components/docs/Pre";
 import { Picture } from "@/components/projects/Screen";
+import { newTab } from "@/components/site/NewTab";
 import { projectsUsing, type Use } from "@/content/projects";
 import {
   isExtension,
@@ -132,7 +133,7 @@ function DraftFacts({ lexicon, mentions }: { lexicon: Lexicon; mentions: Proposa
         <div>
           <dt>File</dt>
           <dd>
-            <a href={lexicon.source}>
+            <a href={lexicon.source} {...newTab(lexicon.source)}>
               <code>{breakable(`lexicons/${lexicon.id.replaceAll(".", "/")}.json`)}</code>
             </a>{" "}
             on tangled
@@ -248,7 +249,7 @@ function UsedBy({ lexicon }: { lexicon: Lexicon }) {
       <ul className={s.uses}>
         {uses.map((u) => (
           <li key={u.project.name}>
-            <a href={u.project.url} className={s.use}>
+            <a href={u.project.url} className={s.use} {...newTab(u.project.url)}>
               <span className={s.useText}>
                 <span className={s.useName}>{u.project.name}</span>
                 <span className={s.useNote}>{u.note}</span>

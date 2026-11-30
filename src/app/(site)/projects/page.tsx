@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Breath } from "@/components/motion/Breath";
+import { newTab } from "@/components/site/NewTab";
 import { OPENINGS, PROJECTS } from "@/content/projects";
 import { EXTERNAL } from "@/lib/nav";
 import { site } from "@/lib/site";
@@ -36,7 +37,7 @@ export default function ProjectsPage() {
       <ul className={s.list}>
         {PROJECTS.map((p) => (
           <li key={p.name}>
-            <a href={p.url} className={s.row}>
+            <a href={p.url} className={s.row} {...newTab(p.url)}>
               <span className={s.name}>{p.name}</span>
               <span className={s.kind}>{p.kind}</span>
               <span className={s.summary}>{p.summary}</span>
@@ -65,7 +66,7 @@ export default function ProjectsPage() {
                   {inner}
                 </Link>
               ) : (
-                <a href={o.href} className={s.row}>
+                <a href={o.href} className={s.row} {...newTab(o.href)}>
                   {inner}
                 </a>
               )}
@@ -81,7 +82,10 @@ export default function ProjectsPage() {
       )}
       <p className={s.note}>
         Building something with {site.name}? Say so on the{" "}
-        <a href={EXTERNAL.forumThread}>community forum</a>.
+        <a href={EXTERNAL.forumThread} {...newTab(EXTERNAL.forumThread)}>
+          community forum
+        </a>
+        .
       </p>
     </div>
   );

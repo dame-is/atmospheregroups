@@ -7,6 +7,7 @@ import { Pre } from "@/components/docs/Pre";
 import s from "@/components/docs/prose.module.css";
 import { Breath } from "@/components/motion/Breath";
 import { AgentPrompt } from "@/components/prompt/AgentPrompt";
+import { newTab } from "@/components/site/NewTab";
 
 // Components every MDX page gets. The elements are styled by the docs'
 // prose styles (src/components/docs/prose.module.css). Tables get a scroller
@@ -14,7 +15,7 @@ import { AgentPrompt } from "@/components/prompt/AgentPrompt";
 // copies them, and <Note> is the aside. <AgentPrompt> shows one of the agent
 // quick start's prompts with a button that copies it (/docs/quick-start/).
 // <Badges /> and <BadgeHtml /> show the works-with badge and the HTML for it
-// (/docs/build/badge/).
+// (/docs/build/badge/). Links off the site open in a new tab (NewTab.tsx).
 const components: MDXComponents = {
   table: (props: ComponentProps<"table">) => (
     <div className={s.table}>
@@ -27,6 +28,9 @@ const components: MDXComponents = {
     <DocTitle {...props}>
       {typeof children === "string" ? <Breath>{children}</Breath> : children}
     </DocTitle>
+  ),
+  a: ({ href = "", ...props }: ComponentProps<"a">) => (
+    <a href={href} {...newTab(href)} {...props} />
   ),
   pre: Pre,
   Note,

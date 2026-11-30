@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Empty, Picture } from "@/components/projects/Screen";
+import { newTab } from "@/components/site/NewTab";
 import { hostOf, landingPlaces } from "@/content/projects";
 import { site } from "@/lib/site";
 import s from "./built.module.css";
@@ -31,7 +32,7 @@ export function Built() {
       <ul className={s.tiles}>
         {SHOWN.map((p, i) => (
           <li key={p.name}>
-            <a href={p.url} className={s.tile}>
+            <a href={p.url} className={s.tile} {...newTab(p.url)}>
               <Picture project={p} ground={i % 2 ? "high" : "low"} className={s.picture} />
               <span className={s.caption}>
                 <span className={s.text}>
@@ -70,7 +71,7 @@ export function Built() {
                   {inner}
                 </Link>
               ) : (
-                <a href={o.href} className={s.tile}>
+                <a href={o.href} className={s.tile} {...newTab(o.href)}>
                   {inner}
                 </a>
               )}

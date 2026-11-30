@@ -3,6 +3,7 @@ import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import { seenScript } from "@/components/landing/seen";
 import { Horizon } from "@/components/motion/Horizon";
+import { NewTabNote } from "@/components/site/NewTab";
 import { themeScript } from "@/components/site/ThemeToggle";
 import { code, flex } from "@/lib/fonts";
 import { motionScript } from "@/lib/motion";
@@ -69,6 +70,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       <body>
         {children}
         <Horizon />
+        <NewTabNote />
         {/* Vercel Web Analytics, on Vercel's builds only, since only Vercel
             serves its script (docs/hosting.md). It counts a view on each
             change of page, links inside the site included. */}
