@@ -19,7 +19,9 @@ import s from "./everyapp.module.css";
 // Beside the phone, on a wide screen, one label points at the group's row,
 // which stays, and one at the app, and says which app it is. Given a line for
 // the app (`apps.app`, as the landing page is), that label says the line
-// instead and holds still. On a phone both go under it.
+// instead and holds still. On a phone both are at its left, and only the
+// top of the phone shows, so the part is about a screen tall. Under 350px
+// across they go under it.
 //
 // It plays on its own while most of it is on screen, an app every few
 // seconds, round and round, with a bar under each app's name that fills as it

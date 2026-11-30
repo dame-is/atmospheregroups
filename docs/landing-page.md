@@ -119,6 +119,10 @@ and the apps, as a list,
 at the left, and the phone at the right between its labels, as tall as the screen has room
 for. On a narrower screen the words go over the phone and the part grows to hold them, and the
 phone is as tall as the screen has room for on its own, so it's whole once it's scrolled to.
+On a phone (720px across or less) only the top of the phone shows, cut off on a line under
+each app's first few things, with the labels at its left and their lines to the screen, so the
+part is about a screen tall. Under 350px across the labels go under the phone. Until
+2026-11-30 a phone had the whole phone with the labels under it, a screen and a half.
 Its title, group and lines are in `EVERY` (`landing/copy.ts`), and under the title it says
 just "No more starting over." in place of the organizers' page's lede. That line
 headed the part after it until 2026-11-25, when Dame gave that part "Sociable, durable, and
