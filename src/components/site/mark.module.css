@@ -28,7 +28,11 @@
 
 /* The sheets rise into place one after another as the page arrives, the way
    the clouds rise out of the box on the landing page, and lift apart a
-   little when you point at the name. */
+   little when you point at the name. How far they rise is counted in the
+   drawing's own units, of which it is 14 tall, so the distance grows with
+   the mark. It's 5 of them unless the place the mark is in sets --mark-rise,
+   as the heads do on a phone, where the mark is drawn big and 5 would start
+   it below the head's rule. */
 .back,
 .middle,
 .front {
@@ -50,7 +54,7 @@
 
 @keyframes rise {
   from {
-    translate: 0 5px;
+    translate: 0 var(--mark-rise, 5px);
   }
 }
 
