@@ -4,6 +4,7 @@ import { site } from "@/lib/site";
 import {
   Brand,
   Cloud,
+  cloudHeight,
   cloudsIn,
   DAY,
   FONT,
@@ -27,7 +28,75 @@ const WIDE = W - 2 * SIDE;
 // Where the name and the mark end, and the sky is free for the groups.
 const HEAD = 104;
 
-export function OpenSky({ card }: { card: Card }) {
+// One cloud in a sky laid out by hand: which of the groups it is, how wide
+// it's drawn, where its left edge is and where its flat base stands, in px.
+// `far` is how far off it is, 0 to 1: a far one is drawn pale, in the sky's
+// own color, as the landing page draws the groups behind the ones it's about.
+interface Placed {
+  g: number;
+  w: number;
+  x: number;
+  base: number;
+  far?: number;
+}
+
+// The landing page's sky, several ways, for Dame to pick from (2026-11-30):
+// the row it has felt slightly off. The giant word's capital reaches higher
+// than its small letters, so the sky is deeper to the right of it, and the
+// others use that room. Each is drawn back to front. `row` is the sky as it
+// is, the groups side by side over the word, placed by cloudsIn like any
+// other page's. Once one is picked, HOME_SKY names it and the rest can go.
+export const SKIES: Record<string, Placed[] | null> = {
+  row: null,
+  scattered: [
+    { g: 2, w: 70, x: 138, base: 176, far: 0.62 },
+    { g: 3, w: 58, x: 786, base: 146, far: 0.7 },
+    { g: 1, w: 62, x: 1082, base: 168, far: 0.66 },
+    { g: 4, w: 118, x: 470, base: 164 },
+    { g: 2, w: 164, x: 292, base: 240 },
+    { g: 1, w: 150, x: 896, base: 226 },
+    { g: 3, w: 112, x: 1014, base: 304 },
+    { g: 0, w: 232, x: 596, base: 300 },
+  ],
+  lead: [
+    { g: 2, w: 62, x: 176, base: 176, far: 0.66 },
+    { g: 3, w: 54, x: 930, base: 136, far: 0.7 },
+    { g: 4, w: 100, x: 420, base: 160 },
+    { g: 1, w: 128, x: 330, base: 250 },
+    { g: 3, w: 110, x: 986, base: 232 },
+    { g: 0, w: 316, x: 566, base: 302 },
+  ],
+  rising: [
+    { g: 2, w: 54, x: 1092, base: 126, far: 0.68 },
+    { g: 0, w: 262, x: 304, base: 300 },
+    { g: 1, w: 178, x: 602, base: 252 },
+    { g: 4, w: 132, x: 808, base: 204 },
+    { g: 3, w: 98, x: 962, base: 162 },
+  ],
+  drifting: [
+    { g: 2, w: 70, x: 150, base: 178, far: 0.64 },
+    { g: 3, w: 56, x: 668, base: 142, far: 0.7 },
+    { g: 4, w: 122, x: 300, base: 246 },
+    { g: 3, w: 106, x: 868, base: 196 },
+    { g: 0, w: 276, x: 474, base: 302 },
+    { g: 1, w: 216, x: 1064, base: 290 },
+  ],
+  one: [
+    { g: 2, w: 78, x: 322, base: 214, far: 0.66 },
+    { g: 1, w: 58, x: 1060, base: 190, far: 0.72 },
+    { g: 0, w: 348, x: 590, base: 304 },
+  ],
+  pair: [
+    { g: 3, w: 60, x: 800, base: 132, far: 0.7 },
+    { g: 1, w: 190, x: 300, base: 250 },
+    { g: 0, w: 300, x: 720, base: 302 },
+  ],
+};
+
+// Which of them the landing page's picture has.
+const HOME_SKY = "row";
+
+export function OpenSky({ card, sky: named = HOME_SKY }: { card: Card; sky?: string }) {
   const lexicon = card.kind === "lexicon";
   const home = card.kind === "home";
   const horizon = lexicon ? 412 : 440;
@@ -96,7 +165,16 @@ export function OpenSky({ card }: { card: Card }) {
     h: capHeight(face, word.size) - 14,
   };
   const overClouds = cloudsIn(over, GROUPS);
-  const clouds = [...overClouds, ...cloudsIn(beside, GROUPS.slice(overClouds.length), 170)];
+  const placed = home ? SKIES[named] : null;
+  const clouds = placed
+    ? placed.map(({ g, w, x, base, far }) => {
+        const group = GROUPS[g];
+        const look = far
+          ? { members: group.members, seed: group.seed, ink: mix(paper, sky, far), dot: sky }
+          : group;
+        return { look, width: w, left: x, top: base - cloudHeight(look, w) };
+      })
+    : [...overClouds, ...cloudsIn(beside, GROUPS.slice(overClouds.length), 170)];
 
   return (
     <div style={{ display: "flex", width: W, height: H, background: sky, position: "relative" }}>
@@ -111,7 +189,7 @@ export function OpenSky({ card }: { card: Card }) {
         }}
       />
       {clouds.map((c) => (
-        <Cloud key={c.look.seed} behind={sky} {...c} />
+        <Cloud key={`${c.look.seed}-${c.left}`} behind={sky} {...c} />
       ))}
       <div style={{ display: "flex", position: "absolute", left: SIDE + 2, top: 44 }}>
         <Brand color={paper} ground={sky} dot={sky} />

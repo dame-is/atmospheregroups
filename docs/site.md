@@ -152,7 +152,9 @@ parts speak to the two ways in, community organizers and app makers. Behind it:
     group is set free. The title in giant paper-white letters standing on the horizon, their
     tails in the field, and the groups' clouds in their own colors in the sky. On the
     landing page's the giant word is the last of the site's name, as it is on the page, and
-    the headline is in the field.
+    the headline is in the field. How its clouds are laid out is being picked again
+    (2026-11-30): `SKIES` in `OpenSky.tsx` holds six other skies beside the row it has, each
+    laid out by hand, and `HOME_SKY` says which is drawn.
   - Paper, for the spec's page and every lexicon's: a sheet of the reading pages. Paper and
     ink, the column rules, the running head with the tagline and the stage, and the foot's
     color bar and registration mark. A lexicon's name is set the way its page sets it, the

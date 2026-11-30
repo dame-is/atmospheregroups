@@ -48,8 +48,13 @@ const fonts = FACES.map((face) => ({
   style: "normal" as const,
 }));
 
+/** A drawing as a PNG, with the pictures' fonts. */
+export function render(drawing: ReactElement): ImageResponse {
+  return new ImageResponse(drawing, { ...SIZE, fonts });
+}
+
 /** A card's picture, in the design picked for its page. */
 export function picture(card: Card): ImageResponse {
   const Design = BY_PAGE[card.path] ?? BY_KIND[card.kind];
-  return new ImageResponse(<Design card={card} />, { ...SIZE, fonts });
+  return render(<Design card={card} />);
 }
