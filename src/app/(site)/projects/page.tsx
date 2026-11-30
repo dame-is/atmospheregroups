@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Breath } from "@/components/motion/Breath";
-import { PROJECTS } from "@/content/projects";
+import { OPENINGS, PROJECTS } from "@/content/projects";
 import { EXTERNAL } from "@/lib/nav";
 import { site } from "@/lib/site";
 import s from "./projects.module.css";
@@ -12,7 +13,12 @@ export const metadata: Metadata = {
 
 // The curated directory, from src/content/projects.ts. One ruled row a
 // project, its name widening as you point at it, like the ways in on the
-// landing page.
+// landing page. After the projects come the openings, the same two the
+// landing page has: rows still to be filled, each asking the next project in.
+// There they're windows outlined in dashes; here the rule under each is
+// dashed and its name is in the softer ink.
+//
+// The lede is Dame's (2026-11-30).
 export default function ProjectsPage() {
   const hasDrafts = PROJECTS.some((p) => p.draft);
   return (
@@ -22,8 +28,8 @@ export default function ProjectsPage() {
           <Breath>{`Already using ${site.name}`}</Breath>
         </h1>
         <p className={s.lede}>
-          Apps, group hosts and experiments that use the standard, as examples for anyone who wants
-          to get involved. The team picks what's shown here.
+          A selection of high quality apps, experiences, and projects that support the
+          specification. Build something for {site.name} for a chance to appear here.
         </p>
       </header>
 
@@ -41,6 +47,31 @@ export default function ProjectsPage() {
             </a>
           </li>
         ))}
+        {OPENINGS.map((o) => {
+          const inner = (
+            <>
+              <span className={s.name}>{o.name}</span>
+              <span className={s.summary}>{o.meta}</span>
+              <span className={s.host}>{o.to}</span>
+              <span className="arrow" aria-hidden="true">
+                →
+              </span>
+            </>
+          );
+          return (
+            <li key={o.name} className={s.open}>
+              {o.href.startsWith("/") ? (
+                <Link href={o.href} className={s.row}>
+                  {inner}
+                </Link>
+              ) : (
+                <a href={o.href} className={s.row}>
+                  {inner}
+                </a>
+              )}
+            </li>
+          );
+        })}
       </ul>
 
       {hasDrafts && (

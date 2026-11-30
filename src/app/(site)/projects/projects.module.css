@@ -104,6 +104,24 @@
   height: 44px;
 }
 
+/* A place no project has taken yet. The landing page draws one as a window
+   outlined in dashes; here the rule under it is dashed and its name is in
+   the softer ink, so it reads as a row still to be filled. It has no kind,
+   so its name runs on into that column, with room to widen on one line, and
+   its line starts where a project's summary does. */
+.list .open {
+  border-bottom-style: dashed;
+}
+
+.open .name {
+  grid-column: 1 / span 6;
+  color: var(--ink-soft);
+}
+
+.open .summary {
+  grid-column: 7 / span 3;
+}
+
 @media (hover: hover) {
   .row:hover {
     background: var(--ink);
@@ -120,6 +138,10 @@
     font-variation-settings:
       "wdth" 151,
       "wght" 900;
+  }
+
+  .open .row:hover .name {
+    color: inherit;
   }
 
   .row:hover :global(.arrow) {
@@ -167,6 +189,16 @@
   .row :global(.arrow) {
     grid-column: 2;
     grid-row: 1 / span 4;
+  }
+
+  /* One line fewer than a project's row, without its kind. */
+  .open .name,
+  .open .summary {
+    grid-column: 1;
+  }
+
+  .open .row :global(.arrow) {
+    grid-row: 1 / span 3;
   }
 }
 
