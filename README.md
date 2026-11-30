@@ -19,47 +19,33 @@ developers.
 It has three parts:
 
 - **The standard:** the spec, the lexicons and the technical details of building on it
-- **The pitch:** a landing page, and pages for specific audiences that show what groups
-  can be and why they'd want one. For the launch it's the landing page alone, and the
-  audience pages are kept back (see Status)
+- **The pitch:** a landing page that shows what groups can be and why people would want
+  one
 - **Projects:** a curated directory of apps and projects that use the standard, as
   examples for anyone who wants to get involved
 
 ## Status
 
-A first pass at the whole site in Liftoff's look. Liftoff, the landing page direction that was
+A first pass at the whole site in Liftoff's look. Liftoff, the landing page design that was
 picked (see below), is the home page at `/`. Its last part, Get started, leads with Read the
 spec, with the agent quick start under it, drawn as it is in the phone menu. Just before it, two
-parts bring in pieces of the pages for the two ways in, since those pages are kept back: the
-organizers' "Same group, every app." and the app makers' opening. Behind it:
+parts speak to the two ways in, community organizers and app makers. Behind it:
 
-- **Two ways in, kept back from the launch.** The launch leans on the landing page, so the
-  pages for each way in aren't linked from anywhere, are marked noindex and are left out of
-  the launch build (`docs/hosting.md`). They're still in the repo and in every preview build,
-  for when they come back. There's one page each, at short addresses at the top of the site:
-  app makers (`/makers/`) and community organizers (`/organizers/`), with friends and family
-  (`/friends/`) alongside. They used to sit under `/for/`, and those
-  addresses send people on to the new ones (`src/app/for/`). Each opens
-  in its door's color, with the door's name across the top, and follows one made-up group,
-  drawn as a cloud the way Liftoff draws them. App makers' is the exception at the top: no
-  name across it, and a picture of its own (`src/components/audience/Squad.tsx`), an app
-  that opens empty until Nia signs in and her groups come into it. The landing page shows
-  that opening too, title, lede and picture, before its doors. What you get comes
-  straight after it there, before the story. Community organizers' follows its story with
-  "Same group, every app." (`src/components/audience/EveryApp.tsx`), which the landing page
-  shows too: a phone on the field, with five made-up apps wiping across its screen one
-  after another behind a line of the signal mustard. Each has its own name, mark, colors and
-  layout (an events app, a photos app, a book tracker, a chat app and a fitness tracker,
-  drawn in `apps.tsx` and listed in `src/content/demo-apps.ts`), and Matchbox Coffee Shop's
-  row (its picture, name and regulars) is drawn in the same place in every one, so it's the
-  one thing on the screen that doesn't move. Labels beside the phone point at the group and
-  name the app. It plays while it's in view, with a bar under each app's name, like
-  Liftoff's sections. The apps' names are placeholders that haven't been checked against
-  real apps yet, and since the landing page shows them, they need checking before launch.
-  Between the hero and the doors at the bottom, the parts take turns on
-  paper and on ink, so no two in a row share a color; "Same group, every app." is always on
-  paper, and the turns are counted from it. A part on ink swaps the paper and ink tokens
-  (`.on-ink` in `src/app/site.css`), so by night it's the light one.
+- **"Same group, every app."** (`src/components/landing/EveryApp.tsx`), on the landing
+  page: a phone with five made-up apps wiping across its screen one after another behind a
+  line of the signal mustard. Each has its own name, mark, colors and layout (an events app,
+  a photos app, a book tracker, a chat app and a fitness tracker, drawn in `apps.tsx` and
+  listed in `src/content/demo-apps.ts`), and Matchbox Coffee Shop's row (its picture, name
+  and regulars) is drawn in the same place in every one, so it's the one thing on the screen
+  that doesn't move. Labels beside the phone point at the group and the app. It plays while
+  it's in view, with a bar under each app's name, like Liftoff's sections. The apps' names
+  are placeholders that haven't been checked against real apps yet, and since the landing
+  page shows them, they need checking before launch.
+- **Pages kept until 2026-11-30.** The pages for each way in (app makers, community
+  organizers, and friends and family), six more explorations for the landing page and a
+  first pass at it were kept in the repo, out of the launch build, until 2026-11-30. They're
+  in the history up to commit 26bd837. The landing page's parts for the two ways in, and
+  some of its words and drawings, began in them.
 - **The proposal** (`/proposal/`): the proposal for the standard in full, from a copy of its
   repository on tangled (`proposal/`, made by `pnpm proposal update`), as written: its
   README and `proposal.md` on one page, with its sections numbered the way a spec numbers
@@ -105,8 +91,7 @@ organizers' "Same group, every app." and the app makers' opening. Behind it:
   spec's page has it under the facts about its copy
   (`QuickStart.tsx` in `src/components/prompt/`), and the running head has it in the menu on
   a phone, on every page. The quick start page (`/docs/quick-start/`) shows it in full and says what the agent
-  reads. The organizers' page has a prompt of its own beside its Getting started. The
-  prompts are in `src/content/prompts.ts`; what's still open is in
+  reads. The prompts are in `src/content/prompts.ts`; what's still open is in
   `docs/building-with-agents.md`.
 - **The running head** has Spec, Projects and Discuss, which goes to the community
   standards working group's category on the atmosphere community forum. The foot links
@@ -137,8 +122,8 @@ organizers' "Same group, every app." and the app makers' opening. Behind it:
 - **What a shared link looks like**: the icon (`src/app/icon.svg`, the mark), the
   home-screen icon (`src/app/apple-icon.png`) and the share picture, at `/share.png`. The
   picture is drawn at build time from the copy it repeats, so it can't fall out of step with
-  the site: the name, the landing page's headline once the group is set free (Orbit's second
-  chapter, in `orbit/data.ts`) and the line under the name in the foot (`site.about`), on a
+  the site: the name, the landing page's headline once the group is set free (`OPENING` in
+  `src/components/landing/copy.ts`) and the line under the name in the foot (`site.about`), on a
   band of sky over a strip of field. Its alt text is made from the same words
   (`src/lib/share.ts`). Each line is fitted to its space using the fonts' own character
   widths, and the build stops, saying which line, if one can't fit or uses a character the
@@ -149,79 +134,15 @@ organizers' "Same group, every app." and the app makers' opening. Behind it:
   `opengraph-image` convention, because that writes a file with no extension, which static
   hosts can't serve as a picture.
 
-All the copy is a draft for Dame to rewrite. The first pass at a landing page is at
-`/first-pass/`, with the header and footer it had, and the other directions are at
-`/directions/`; both are kept for reference, and left out of the launch build (`docs/hosting.md`).
+All the copy is a draft for Dame to rewrite.
 
-## Design directions
+## The landing page
 
-Seven explorations for the landing page live at `/directions/`, each in its own folder under
-`src/app/directions/` and `src/components/directions/`. Liftoff was picked, so it's the landing
-page at `/` too; the rest are kept for reference. Each used to have a switcher pinned to its
-bottom (`src/components/directions/DirectionsBar.tsx`). It's hidden now: the directions' layout
-(`src/app/directions/layout.tsx`) doesn't render it, and the list at `/directions/` is the way
-between them. What follows says how it works, for when it comes back. The top picks come first: Breakout, Orbit, Liftoff and Flight. Liftoff is Breakout
-and Orbit as one page, so it sits after the two it's made from, and its label is 1+2 where
-the others have a number. Thread, Commons and Daylight
-follow, set back a step: on the switcher a rule comes before them and they're dimmer, with
-outlined numbers, until you're on one; on the list they're a smaller list under the picks.
-Both read `src/components/directions/list.ts`, where `pick` says which is which. Flight's folder
-and address are still `live`, from its first name, until its name is settled. Orbit plays on
-its own like a set of stories; the first Orbit, where scrolling moves the story along, is
-kept at `/directions/orbit-scroll/`, off the switcher and the list. On a phone, where the
-text sits under the picture, each chapter's picture fits in the room above its own text, and
-opening Start here sets the text aside so the two ways in have the screen. Thread is a
-group chat that plays on its own; you scroll back through it like any chat. Its story is a
-club that can't take its member list or photos out of FriendCorp, so it starts over, for the
-last time, as a group with an account of its own. The reader only
-watches: the ways further into the site are links the members share with each other, the
-standard pinned to the chat and, last, a page for each audience (`src/content/audiences.ts`).
-Where a chat app has a box to write in, Thread has a guide, the page's own line to the
-reader: Pause, how far along the chat is and Skip while it plays, then what to do next and
-Replay once it's over. At the end the conversation dims behind the three pages, so they're
-what's left to look at; scrolling back up brings it back. On a phone the chat is set a size
-smaller than on a desktop.
-They're sketches with placeholder copy, kept out of the sitemap and marked noindex. The list
-at `/directions/` (`src/components/directions/DirectionsIndex.tsx`) has the directions' labels
-and names, and Breakout's two versions, and nothing else. It was the home page until Liftoff
-was picked. Nothing links to it now, and it's marked noindex too; it and the first pass are
-reached by their addresses.
+Liftoff is the landing page, picked from seven explorations for it. It joined two of them,
+Breakout and Orbit. The explorations were kept in the repo until 2026-11-30 (see Status), and
+the notes on them here went with them.
 
-Breakout comes in two versions, Scroll and Autoplay, and both are on the switcher and the
-list. On the switcher Breakout is one pill with a button for each version, and the one you're
-on is the bright one; on a phone the two buttons stand in for its name while you're on it.
-In Scroll (`/directions/breakout/`), scrolling does the work: each statement is held in place
-while you scroll through it, and one of them travels sideways as you go down. Autoplay
-(`/directions/breakout-plays/`) is the same poster without that. The page scrolls like any
-other page and is six screens long, where Scroll is fourteen. The box opens by itself a few
-seconds after the page loads, and a button beside it puts the group back in and lets it out
-again. Each statement after that plays once, on a clock, and then holds still. It waits until
-four fifths of its type is on screen, so a short swipe on a phone doesn't play it before it
-has arrived. On a short screen, such as a phone on its side, the statements keep a size worth
-reading and the page gets longer, and the opening's caption and buttons follow the box
-instead of sitting in the corners. With reduced motion, or without scripts, nothing plays and
-every statement is shown finished; with reduced motion the button still switches the box,
-without moving anything.
-Both versions are built from the same parts in
-`src/components/directions/breakout/`; `useScene.ts` moves a scene either by the scroll
-position or by the clock. They share their wording too (`copy.ts`), so a line changed for one
-changes in the other. The second statement is the one each lays out its own way, and a change
-to its length means fitting both again (`Anywhere` and `AnywherePlays` in `Statements.tsx`).
-
-Breakout and Orbit offer two ways in, app makers first and then community organizers
-(`WAYS_IN` in `src/content/audiences.ts`). Liftoff used to as well, and now has two other
-doors in their place (below). In Breakout they are two doors, one over the other: app makers
-on the sky and community organizers on the field, so the pair makes the same horizon the
-group stands on once it's out of the box. Both words are set at one size. "App makers" opens
-out to fill its field when you point at it; "Community organizers" is nearly the width of
-its field already. In Orbit, Start here opens onto the
-two, Your app leads to app makers' page and every group to community organizers'; in the
-first Orbit, app makers' door is hung with the apps and community organizers' with the
-groups. The friends and family page is still in `AUDIENCES`, and the first pass, Flight,
-Thread, Commons and Daylight still offer all three.
-
-Liftoff (`/`, and `/directions/liftoff/` among the directions;
-`src/components/directions/liftoff/`) is Breakout and Orbit as one page. It's the landing page.
+Liftoff (`/`, `src/components/landing/`) is Breakout and Orbit as one page.
 From Breakout it takes the poster: FriendCorp's box with sky and field behind
 it, one big statement to a screen, the grid, the type that moves along its width and weight,
 and the two doors. From Orbit it takes its opening, which plays on its own, and who is in the
@@ -239,24 +160,24 @@ only runs while it's on screen, so it waits for anyone who scrolls away part way
 a part that's already on screen or above it when the page loads is shown played. The
 opening's bottom corner, as far up from the bottom as the margin is in from the sides, holds
 two ways in and a way down the page. The ways in are Read the spec and a small button
-that copies the agent quick start (`START` in `liftoff/copy.ts`), so someone who doesn't need
+that copies the agent quick start (`START` in `landing/copy.ts`), so someone who doesn't need
 the pitch can start without scrolling to Get started. On phones narrower than 360px the
 copy button says just Prompt beside its icon, so the row fits. Until 2026-11-25 the row also
 had Next, which burst the box straight away, after the burst Rewind, which shut the group back
 in and played the opening again, and Pause, which stopped the whole picture. Dame swapped Next
 and Rewind for the ways in, and then took Pause off. So that nothing keeps moving with no way
 to stop it, the clouds come to rest a few seconds after the burst: they rise, drift a little
-and slow to a stop, and the picture stops being drawn (`SETTLE` in `liftoff/Liftoff.tsx`). A
+and slow to a stop, and the picture stops being drawn (`SETTLE` in `landing/Liftoff.tsx`). A
 mouse over the picture still leans their sheets toward it. The box itself is on screen for
 4.8 seconds before it bursts (6.5 until Dame had it cut under 5 on 2026-11-25), with
 everything done to it brought closer together to fit.
 
 The first time a browser comes to the page it opens on the box. Once it has seen the box burst
-it's remembered in localStorage (`liftoff/seen.ts`), and every visit after that opens on the
+it's remembered in localStorage (`landing/seen.ts`), and every visit after that opens on the
 sky and the field, with the box already gone and the clouds rising out of where it was. The
 root layout's inline script reads it before the first paint, so the shut box never shows
 for a moment first. This is switched off for now, while
-the site is being worked on, so every visit opens on the box: `REMEMBER` in `liftoff/seen.ts`
+the site is being worked on, so every visit opens on the box: `REMEMBER` in `landing/seen.ts`
 turns it back on. A reader who has asked for less motion (see Motion, under How it's put
 together) always gets the opening that way, with nothing moving: the group already out on
 the sky, under "Owned by their people, not by their apps.".
@@ -280,7 +201,7 @@ rumbles, never the same way twice, and a side bulges here or there for a moment,
 and harder as the pressure builds. A small box, as on a phone or a tablet,
 hasn't the room for all of it: its floor shows only the newest lines, one or two on a phone,
 each new one pushing the oldest out under it, and the notices go round the edges of the box, so
-the word can still be read (`edge` in `liftoff/copy.ts`). When the first part is over, the frame
+the word can still be read (`edge` in `landing/copy.ts`). When the first part is over, the frame
 cracks, holds still for an instant and bursts into ten pieces, which are thrown off the screen
 with the small print and the notices. The sky and the field open out from the horizon in the
 same moment, which is where the page goes from black and white to color, and the word runs out
@@ -298,7 +219,7 @@ slowly in place while the names of the notes stay put, and the dashed line creep
 Each name is a button: pointing at a name or at the part of the cloud it names picks that part
 out (its sheet darkens and swells, the rest fade back), and picking it opens a card on it,
 with what it is, how it looks in the book club and a link to the docs page on it. The cards'
-wording is in `liftoff/copy.ts` (`HOLDS`). On a phone the card comes up along the bottom and
+wording is in `landing/copy.ts` (`HOLDS`). On a phone the card comes up along the bottom and
 the cloud moves up to make room. In the next part, "Change hosts. Keep everyone.", on paper
 between the field before it and the sky after it, it moves to another host, as in Orbit's
 fourth chapter. Two made-up hosts' plots of
@@ -322,28 +243,26 @@ out under them.
 The order of those parts goes from the group to the apps: what its account holds, that it can
 change hosts, and that it shows up in every app. Their colors take turns with paper and ink,
 so no two colors meet: the field, paper, the sky, paper, ink, and then Get started's paper and
-field. Then come two parts for the two ways in,
-each borrowed from its own page while those pages are kept back. They're a pair: one group in
-every app, and then one person's groups coming into one app. First, after "Surf the web,
-together.", which it shows, the organizers' "Same group, every app." (`EveryApp.tsx`, with
-`part`), on paper, without the field behind the phone: on a wide screen the title, the lede
+field. Then come two parts for the two ways in, each of which began on a page of its own.
+They're a pair: one group in every app, and then one person's groups coming into one app.
+First, after "Surf the web, together.", which it shows, "Same group, every app."
+(`EveryApp.tsx`), for community organizers, on paper, without the field behind the phone: on a wide screen the title, the lede
 and the apps, as a list,
 at the left, and the phone at the right between its labels, as tall as the screen has room
 for. On a narrower screen the words go over the phone and the part grows to hold them, and the
 phone is as tall as the screen has room for on its own, so it's whole once it's scrolled to.
-Its title, group and apps are the organizers' page's (`EVERY` in `liftoff/copy.ts`), and
-under the title it says just "No more starting over." in place of that page's lede. That line
+Its title, group and lines are in `EVERY` (`landing/copy.ts`), and under the title it says
+just "No more starting over." in place of the organizers' page's lede. That line
 headed the part after it until 2026-11-25, when Dame gave that part "Sociable, durable, and
-portable." and its own note (`LASTING_WORDS` in `liftoff/copy.ts`). Then the
-part for app makers (`Bring.tsx`), the opening of their page: "Let your users bring
-their squad with them." and its lede at the left, and at the right the same picture of Nia
-signing in and her groups coming into an app (`Squad.tsx`). It's on ink, where its page has
+portable." and its own note (`LASTING_WORDS` in `landing/copy.ts`). Then the
+part for app makers (`Bring.tsx`), which opened their page: "Let your users bring
+their squad with them." and its lede at the left, and at the right a picture of Nia
+signing in and her groups coming into an app (`Squad.tsx`). It's on ink, where its page had
 it on the sky, and the doors' band of ink carries it on. It's at least a screen tall, growing where it needs to, as on a phone, where the words stand
 over the picture. Both wait until most of the part is in view: the title lets its breath out
-and the picture plays, once. The title and lede are borrowed from the makers' page in
-`src/content/audiences.ts` (`BRING` in `liftoff/copy.ts`), so a change there shows here too.
+and the picture plays, once. The title and lede are in `BRING` (`landing/copy.ts`).
 The last part is Get started, on paper (`Ways` in `Parts.tsx`, words in `WAYS` in
-`liftoff/copy.ts`). Read the spec leads, a card on the field in half the width, which goes to
+`landing/copy.ts`). Read the spec leads, a card on the field in half the width, which goes to
 the spec. Under it, as wide, is the agent quick start as it is in the phone menu: Build with
 your agent over "A prompt to paste into any AI app", on signal mustard, turning to ink once
 it has copied. Until 2026-11-25 the quick start was a card of its own on the sky, beside the
@@ -351,24 +270,20 @@ spec's; before 2026-11-24 the two were doors the height of the screen in giant t
 
 Under Get started come the projects, on the deeper paper so they stand apart from the paper
 above and the foot's ink below, and then the site's foot, the same as on every other page
-(Breakout's ending until 2026-11-25). The section that showed the same group in one app after another used
-to sit between them. It moved to the organizers' page, was drawn again there as a phone, and
-is back on the landing page before the part for app makers (see above).
+(Breakout's ending until 2026-11-25). The section that showed the same group in one app after
+another used to sit between them. It moved to the organizers' page, was drawn again there as a
+phone, and came back to the landing page before the part for app makers (see above).
 
 A cloud's sheets aren't stuck together. The two in front sway a little, trail behind when
 the cloud moves and lean toward a mouse over the picture, and each sheet gets a touch bigger
 and smaller in its own time, so a cloud has some depth to it.
 
-Most of Liftoff's wording is borrowed. Its first two parts say what Orbit's first two chapters
-say, and its statements are Breakout's, so a line changed in `breakout/copy.ts` or
-`orbit/data.ts` changes here too. The line under the second part names atproto, so the page
-says what the network is where the group is first set free and not only at the end. The
-names on the box are Breakout's as well (`BOX` in
-`breakout/copy.ts`). What Liftoff adds is what FriendCorp does to the box (the
-lines of small print and the notices), the fourth part's statement, hosts and note, and the
-doors' words, all in `liftoff/copy.ts` and all drafts. The two parts for the ways in are
-their pages'. It
-also uses Breakout's frame and typeface, and Orbit's groups. On a phone each door's name
+All of Liftoff's wording is in `landing/copy.ts`, and all of it is a draft. Some of it began
+elsewhere: its first two parts say what Orbit's first two chapters said, its statements and the
+names on the box are Breakout's, and the two parts for the ways in are their pages'. The line
+under the second part names atproto, so the page says what the network is where the group is
+first set free and not only at the end. It also uses Breakout's frame and typeface
+(`Frame.tsx`, `frame.module.css`), and Orbit's groups (`groups.ts`). On a phone each door's name
 wraps a piece to a line ("Agent" over "quick start", "Read the" over "docs"), and a sign in
 its corner stands in for what it does (an arrow for the docs, the copy icon for the quick
 start, a check once it has copied), with its line over its name. On a touch screen
@@ -379,59 +294,6 @@ itself and nothing moves: the opening is the box at its worst, with all its smal
 notices on it, until Next shows the group out, and each part after it is shown played and
 still. Without scripts the opening shows the group already out, and the parts after it their
 type, without the clouds.
-
-The directions follow one made-up group, Overdue Book Club (`src/content/groups.ts` says
-how to rename it). In Flight it has its own picture, a library book with a clock on it,
-and when you switch apps it flies from where one app shows it to where the next one does
-(`src/components/directions/live/flight.ts`). Flight's apps are each a plain stand-in
-for a kind of app people already use (books, chat, events, a film diary, photos), with that
-kind of app's usual top bar and layout, so the thing that stands out is the group carrying
-across.
-
-Once the group is set free, Flight plays on its own the way Orbit does: each app stays up for
-a few seconds while a line under it in the switcher fills, then the group flies on to the
-next, and it stops outside on the hill. Touching anything (the app, an arrow, the switcher, a
-key) stops it where it is, so an app is never pulled away from someone using it, and the
-button beside the guide line plays it again. With reduced motion it doesn't play by itself.
-An arrow on either side of the screen goes to the app before and the app after, named by the
-kind of app it is; on a phone the arrows sit either side of the switcher. While the tour plays
-the guide line says what's on screen; once you take over it says what to try. Because the
-apps look real, most of what's in them is only drawn, so a click on something that does
-nothing lights up the things that do.
-
-Flight's last world and Thread's sky open onto the hillside
-(`src/components/directions/hillside/`): a 3D green hill under a deep blue sky with
-fair-weather clouds, after the Windows XP wallpaper. The clouds drift, their shadows cross
-the hill, gusts run through the grass and the view leans a little with the pointer; with
-reduced motion it's a still picture. It sits out of focus behind the page so the words and
-controls stand clear of it: it arrives sharp, then softens by `--hill-blur`, which each page
-sets. Its clouds are drawn the way atmosphere.online draws its sky. It uses three.js, loaded only when a hillside is on the page, with a flat picture of the
-same scene underneath for the moment before it's ready or where WebGL isn't available. A page
-sets `--crest` to say where the hill meets the sky. In Thread the sky starts at dawn and
-climbs into day when the group moves out.
-
-Daylight is the landing page as a before and after. It is built on the four things the page
-is there to say (groups set free, groups that can express themselves, groups owned and managed
-by their people, groups that outlast their apps), and it shows each one next to the same group
-on FriendCorp, as something to work by hand. It takes two things from Commons and makes them
-the page: the line you drag between the same groups in a platform's template and out on their
-own, and the same group seen in several apps at once.
-
-The opening is one picture cut by a line you drag. Left of the line is indoors: a dim room,
-and the group as one grey entry in FriendCorp. Right of it is the hillside, and the same group
-in four apps. The title is set once in each light, in the same place, so the line passes
-through it; it rests in the gap before "free.", measured from the page. Under that are six
-groups in FriendCorp's one template against the same six outside. Each one outside has a home
-of its own in the slot FriendCorp gives its grey card, so the line can pass through a card and
-show both: its own typeface and colors, and the one thing that kind of group would put first
-(a shelf and meeting dates, a shop sign, Saturday's route, a map of the garden beds, a line of
-music, a list of what's in). They're in `src/components/directions/daylight/homes.tsx`. Then
-the list of who runs the group, where you change a role or how people join and two apps
-follow; and a row of bad days (the app is bought, fills with ads or shuts down, the host lets
-the group down) that play out in both places. Indoors is dim and outside is in daylight all
-the way down, and the page runs from the sky at the top to the field at the bottom. The line's
-logic is in `src/components/directions/daylight/useCompare.ts`. Only the line itself drags
-under a finger, so the page still scrolls.
 
 ## Run it
 
@@ -454,21 +316,15 @@ HTML, CSS and JS to `out/`, so any static host can serve it.
 ```
 src/app/                    routes
   layout.tsx                fonts, theme and motion scripts
-  site.css                  the site's tokens and type (globals.css is the older pages')
+  globals.css               base rules every page shares, and fallback tokens
+  site.css                  the site's tokens and type
   page.tsx                  the home page: the landing page, Liftoff
   (site)/                   the site's own pages, with the running head and the foot:
-    makers/, organizers/, friends/
-                            the audience pages, from src/content/audiences.ts, kept
-                            back from the launch
     projects/               the directory
     proposal/               the proposal and its draft lexicons, from proposal/
     docs/                   the docs, in MDX
     reference/lexicons/     the lexicon reference, generated from lexicons/
   llms.txt/, llms-full.txt/ the proposal and the docs as plain Markdown, for agents
-  for/[slug]/               the audience pages' old addresses, sending people on, also
-                            kept back from the launch
-  first-pass/               the first pass at a landing page, kept for reference
-  directions/               the landing page directions, kept for reference
   not-found.tsx, robots.ts, sitemap.ts
 src/components/
   site/                     running head, foot, mark, theme toggle, the frame pages sit in
@@ -476,13 +332,12 @@ src/components/
                             prompt shown in full for the quick start page
   docs/                     the docs' frame: contents, on this page, notes, prose styles
   proposal/                 the proposal's text, its contents and its frame
-  audience/                 the audience page template
+  landing/                  the landing page, Liftoff, and everything only it uses
   projects/                 a project's picture: its screenshot, or a drawing until there is one
   cloud/                    a group drawn as Liftoff's cloud, standing still, in SVG
   LexiconDoc.tsx            one schema as a reference page, published or drafted
-  landing/, sky/            the first pass's sections, header, footer and sky
-src/content/                audiences, the docs' order, projects, example groups and the
-                            agent quick start's prompts
+src/content/                the docs' order, projects, example groups, the made-up apps
+                            and the agent quick start's prompts
 src/lib/site.ts             site name, URL, and whether search engines may index it
 src/lib/fonts.ts            Roboto Flex and Roboto Mono
 src/lib/lexicons.ts         loads the schemas for the reference pages
@@ -523,11 +378,11 @@ time and serves them from the site. The giant words (each door's name, the name 
 foot) are sized to fill the width from their measured width in em, at optical size 144.
 
 The tokens are in `src/app/site.css`, on `.site`, the wrapper every one of the site's own
-pages sits in (`src/components/site/SiteFrame.tsx`), because the directions kept for
-reference read some of the same names from `src/app/globals.css`. Day is the default, whatever
+pages sits in (`src/components/site/SiteFrame.tsx`), because `src/app/globals.css` sets some of
+the same names on `:root` as fallbacks. Day is the default, whatever
 the system is set to. A switch in the running head (in the menu, on a phone) turns it to night:
 the paper turns to the night sky and the ink to paper. Liftoff has the same night: its tokens are in
-`src/components/directions/liftoff/liftoff.module.css`, and its clouds, which are drawn on a
+`src/components/landing/liftoff.module.css`, and its clouds, which are drawn on a
 canvas, are told the hour (`setNight` in `clouds.ts`).
 
 ### Motion
@@ -544,7 +399,7 @@ query, so one place decides and a switch could come back without touching them
 (`src/lib/motion.ts`). If the setting changes while a page is open, the landing page sets its
 pictures up again, still or moving, at the part they were on. Without scripts there's no
 mark, and `globals.css` falls back on the media query, holding every animation and transition
-still. The directions and the first pass, kept for reference, go by the media query alone.
+still.
 
 - **The mark** (`src/components/site/mark.module.css`): the cloud's three sheets rise into
   place one after another as a page arrives, and lift apart a little when you point at the
@@ -573,8 +428,8 @@ still. The directions and the first pass, kept for reference, go by the media qu
 - **The page for a missing address** (`src/app/not-found.tsx`): the box with its lid up,
   and the group out over it.
 
-Copy for the audience pages, the docs' order and the projects directory is in
-`src/content/`.
+Copy for the docs' order and the projects directory is in `src/content/`, and the landing
+page's is in `src/components/landing/copy.ts`.
 
 ## Hosting
 

@@ -4,7 +4,7 @@ import s from "./mark.module.css";
 // sheets of cut paper. The back sheet is the group's members, the middle one
 // its roles, and the front one its account, with the account's dot in sky
 // blue. src/app/icon.svg is the same drawing. Used in the site's running head
-// and foot, and in Liftoff's head (src/components/directions/breakout/Frame.tsx).
+// and foot, and in the landing page's head (src/components/landing/Frame.tsx).
 export function Mark() {
   return (
     <svg className={s.mark} viewBox="1 1 22 14" aria-hidden="true">

@@ -15,20 +15,19 @@ points the agent at the pages it needs and tells it what to ask first. The rest 
 the site, so the agent reads the current pages rather than a copy kept in the prompt. Since
 2026-11-24 that's the spec and its lexicons, since the docs aren't part of the launch.
 
-There are two, in `src/content/prompts.ts`:
+There's one, in `src/content/prompts.ts`:
 
 - **Building with Atmosphere Groups** (`start`), which points the agent at the spec, its
   lexicons, the published ones and `llms-full.txt`, and asks what someone is making and what
   a group should do in it. It's the one the site copies: the landing page's Get started has
   it as Build with your agent, beside Read the spec, the foot's Build with your agent
   scrolls there, and the running head's menu has it on a phone, on every page, under the same name. On a wide
-  screen the head leaves it out. The app makers' page copies it too. It's also a plain file
-  at `/prompt.txt`, which the landing page names when a browser won't let it copy.
-- **Running a group** (`organizers`), copied from the organizers' page.
+  screen the head leaves it out. It's also a plain file at `/prompt.txt`, which the landing
+  page names when a browser won't let it copy.
 
-The app makers' and organizers' pages aren't part of the launch (see
-[hosting.md](hosting.md)), so for now the first prompt is the only one anyone outside a
-preview sees. The landing page used to copy a third, Getting started, which asked whether
+There was a second, Running a group (`organizers`), which the community organizers' page
+copied, and the app makers' page copied the first. Both pages, and the second prompt, were
+taken out of the repo on 2026-11-30. The landing page used to copy a third, Getting started, which asked whether
 someone makes apps or runs a community and sent them to the page for that. Its place went to
 the app prompt when the landing page narrowed to adding groups to an app.
 

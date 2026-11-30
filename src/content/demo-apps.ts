@@ -1,10 +1,10 @@
-// The made-up apps in "Same group, every app." (src/components/audience/
-// EveryApp.tsx), on the organizers page and on the landing page: Matchbox
-// Coffee Shop in one app after another, on a phone. The apps, their names, their marks and
+// The made-up apps in "Same group, every app." (src/components/landing/
+// EveryApp.tsx), on the landing page: Matchbox Coffee Shop in one app after
+// another, on a phone. The apps, their names, their marks and
 // everything in them are made up; only the books in Dogear are real. The names
 // haven't been checked against real apps yet, so check them before the site
 // is public, and rename any that turn out to be taken. A draft for Dame to
-// rewrite, like the words in the apps themselves (src/components/audience/
+// rewrite, like the words in the apps themselves (src/components/landing/
 // apps.tsx).
 //
 // `kind` is said beside the phone and `short` under it, by the app's name.

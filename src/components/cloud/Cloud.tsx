@@ -1,4 +1,4 @@
-import { arcsOf, type Lobe, lobesFor, sheetsFor } from "@/components/directions/liftoff/clouds";
+import { arcsOf, type Lobe, lobesFor, sheetsFor } from "@/components/landing/clouds";
 
 // A group, as Liftoff draws it, standing still: a cloud of three sheets of cut
 // paper on one base. The back sheet is the group's members, the middle one its
@@ -137,7 +137,7 @@ function layout(members: number, seed: number) {
 /**
  * The shape of the box a cloud is drawn in, and where its account is in that
  * box, as shares of its width and height, for a picture that draws something
- * to it (the line down to an app on the makers' page).
+ * to it (Squad.tsx, in the landing page's part for app makers).
  */
 export function cloudBox(members = 58, seed = 40) {
   const { box, account } = layout(members, seed);
