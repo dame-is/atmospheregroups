@@ -60,7 +60,8 @@ https://discourse.atmosphere.community/t/website-for-opensocial-group/1308
   project's `uses` (which schemas it reads, writes, calls or serves) are claims about a real
   project, so take them only from something public, like the docs or the project itself. The
   agent quick start's prompts are in `src/content/prompts.ts`; they're public copy too, and
-  every link in them is a page on the site. The apps in the landing page's "Same group,
+  every link in them is a page on the site, apart from a few of atproto's own docs that
+  the spec builds on. The apps in the landing page's "Same group,
   every app." are made up, in `src/content/demo-apps.ts`; their names are
   placeholders until someone checks them against real apps.
 - **The spec comes from tangled.** The site shows the spec there, and its lexicons, under

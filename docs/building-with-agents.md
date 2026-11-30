@@ -18,8 +18,9 @@ the site, so the agent reads the current pages rather than a copy kept in the pr
 There's one, in `src/content/prompts.ts`:
 
 - **Building with Atmosphere Groups** (`start`), which points the agent at the spec, its
-  lexicons, the published ones and `llms-full.txt`, and asks what someone is making and what
-  a group should do in it. It's the one the site copies: the landing page's Get started has
+  lexicons and `llms-full.txt`, then at a few of atproto's own docs (its OAuth libraries, how
+  an app asks for permissions, the permissioned data proposal and the rest of its docs), and
+  asks what someone is making and what a group should do in it. It's the one the site copies: the landing page's Get started has
   it as Build with your agent, beside Read the spec, the foot's Build with your agent
   scrolls there, and the running head's menu has it on a phone, on every page, under the same name. On a wide
   screen the head leaves it out. It's also a plain file at `/prompt.txt`, which the landing
@@ -60,6 +61,18 @@ and the lexicons' pages by address. Until 2026-11-24 they started it from the do
 build guide names the package versions to pin; with the docs off the site, nothing the
 agent reads names them. A starter project or CLI would still help.
 
+Since 2026-11-30 the prompt also points at atproto's own docs for what the spec builds on:
+[About OAuth](https://atproto.com/guides/about-oauth), which lists the OAuth client
+libraries with example apps, [Permission Requests](https://atproto.com/guides/permission-requests),
+the [permissioned data proposal](https://github.com/bluesky-social/proposals/tree/main/0016-permissioned-data)
+that spaces come from, and atproto's docs as a whole. It says the spaces alpha builds of the
+atproto packages are on npm under the `alpha` tag, OAuth clients included. On 2026-11-30
+that tag was `0.0.0-spaces-alpha-20261124235736` for `@atproto/api`, `@atproto/lex`,
+`@atproto/oauth-client`, `@atproto/oauth-client-node` and `@atproto/oauth-client-browser`.
+Whether an app needs the alpha OAuth clients for spaces, or the latest ones work, hasn't been
+checked from this repo. These links are on someone else's site, so they can move without the
+site noticing.
+
 ### How does the agent get an account, and what happens to the credentials?
 
 Making a group means writing records with an atproto account. BUSY's page tells people to
@@ -77,10 +90,13 @@ Settled on 2026-11-30: the standard's are `org.atgrp.*`, as the spec names them 
 lex.atgrp.org publishes them ([lexicons.md](lexicons.md)). The reference host still serves its
 own `fyi.opensocial.*`, which differ in places.
 
-So the app prompt names both, and tells the agent to check which names a host serves before
-writing code against it. Whether the reference host also answers to `org.atgrp.*` hasn't been
-checked from this repo. The prompts read the prefixes from `src/lib/site.ts` and
-`src/lib/lexicons.ts`, so they follow any change there.
+Until 2026-11-30 the app prompt named both, and told the agent to check which names a host
+serves before writing code against it. Dame took the reference host out of the prompt that
+day, along with its link to the published lexicons, which list the reference host's too. The
+prompt names the spec's lexicons only. `llms-full.txt`, the first thing it sends the agent to,
+still opens with the note on both sets of names (`NAMES` in `src/lib/llms.ts`), which reads
+the prefixes from `src/lib/site.ts` and `src/lib/lexicons.ts`. Whether the reference host also
+answers to `org.atgrp.*` hasn't been checked from this repo.
 
 ### Where do the agent's instructions live, and who keeps them current?
 
@@ -90,8 +106,9 @@ rather than on a host's site. The site is a static export, so the link would be 
 page the site serves unless the host's config adds a redirect (see
 [hosting.md](hosting.md)).
 
-Answered for the prompts: they live in `src/content/prompts.ts`, and their links are built
-from the site's address at build time, so they change with the domain. The landing page's
+Answered for the prompts: they live in `src/content/prompts.ts`, and their links to the site
+are built from the site's address at build time, so they change with the domain. Their links
+to atproto's docs are written out. The landing page's
 prompt is at `/prompt.txt` for anyone who wants to read it, and the quick start page at
 `/docs/quick-start/` showed both until the docs came off the site. Who updates them when the standard
 changes is still open; for now it's whoever changes the pages they point to, since a page
