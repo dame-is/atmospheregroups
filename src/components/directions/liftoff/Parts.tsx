@@ -959,7 +959,7 @@ export function Ways({
               ))}
             </div>
             <Link href={SPEC_LEXICONS_HREF} className={s.lexAll}>
-              {WAYS.lexicons.all}
+              <span className={s.goWords}>{WAYS.lexicons.all}</span>
               <span aria-hidden="true">→</span>
             </Link>
           </div>
@@ -971,14 +971,15 @@ export function Ways({
 }
 
 // What's in a way: its name, its line, and what it does, with an arrow
-// beside that.
+// beside that. The words are in a span of their own so the underline on
+// hover stays under them and doesn't run into the arrow's box.
 function Door({ name, line, go }: { name: string; line: string; go: string }) {
   return (
     <>
       <span className={s.doorName}>{name}</span>
       <span className={s.doorLine}>{line}</span>
       <span className={s.go} aria-hidden="true">
-        {go} <span className={s.arrow}>→</span>
+        <span className={s.goWords}>{go}</span> <span className={s.arrow}>→</span>
       </span>
     </>
   );
