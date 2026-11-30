@@ -73,65 +73,88 @@
     "wght" 620;
 }
 
+/* The links, Get started and the day and night switch, in a row at the far
+   end, all the same height and the same distance apart. Plain links until
+   2026-11-29, when Dame asked for them all to be buttons: Get started filled
+   with signal mustard, and the rest ruled in ink, like the menu button on a
+   phone. Their rules are muted, a third of the ink, since 2026-11-29: a
+   button's rule comes up to full ink under the pointer, and stays at full
+   ink on the section you're in. */
+.controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
 .nav {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 8px;
 }
 
-/* Each link is as tall as the head, so it's an easy tap, and the one for
-   the section you're in has its piece of the rule filled in. */
-.nav a {
-  position: relative;
+.nav a,
+.start,
+.controls :global(.theme-toggle) {
   display: inline-flex;
   align-items: center;
-  height: var(--head);
-  padding: 0 10px;
-  text-decoration: none;
+  justify-content: center;
+  height: 32px;
   white-space: nowrap;
+  text-decoration: none;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease;
 }
 
-.nav a::after {
-  content: "";
-  position: absolute;
-  left: 10px;
-  right: 10px;
-  bottom: -2px;
-  height: 3px;
-  background: var(--ink);
-  transform: scaleX(0);
-  transform-origin: left;
-  transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+.nav a,
+.controls :global(.theme-toggle) {
+  border: 1px solid color-mix(in oklab, currentColor 32%, transparent);
+  color: inherit;
+  background: none;
+}
+
+.nav a {
+  position: relative;
+  padding: 0 14px;
+  font-variation-settings:
+    "wdth" 100,
+    "wght" 540;
 }
 
 @media (hover: hover) {
-  .nav a:hover::after {
-    transform: scaleX(1);
+  .nav a:hover,
+  .controls :global(.theme-toggle):hover {
+    border-color: currentColor;
+    background: color-mix(in oklab, currentColor 12%, transparent);
   }
 }
 
+/* The section you're in has its button ruled in full ink, and its piece of
+   the head's rule filled in with signal mustard under it. */
+.nav a[aria-current="page"] {
+  border-color: currentColor;
+}
+
 .nav a[aria-current="page"]::after {
+  content: "";
+  position: absolute;
+  left: -1px;
+  right: -1px;
+  bottom: calc(-2px - (var(--head) - 32px) / 2);
+  height: 3px;
   background: var(--signal);
-  transform: scaleX(1);
 }
 
 /* Get started: the one thing in the head in signal mustard, a button that
    opens the landing page at its Get started. Ink on mustard by day and by
    night. */
 .start {
-  display: inline-flex;
-  align-items: center;
-  height: 32px;
   padding: 0 14px;
-  margin-left: -8px;
   background: var(--signal);
   color: #121211;
-  text-decoration: none;
-  white-space: nowrap;
   font-variation-settings:
     "wdth" 100,
     "wght" 620;
-  transition: background-color 0.2s ease;
 }
 
 @media (hover: hover) {
@@ -145,28 +168,12 @@
   outline-offset: 2px;
 }
 
-.end {
-  display: flex;
-  align-items: center;
-  margin-right: -10px;
-}
-
-.end :global(.theme-toggle) {
-  display: inline-grid;
-  place-items: center;
-  width: 44px;
-  height: var(--head);
-  border: 0;
+/* The switch is square, with its sun or moon drawn a little smaller to sit
+   in it (`size` on ThemeToggle). */
+.controls :global(.theme-toggle) {
+  width: 32px;
   padding: 0;
-  color: inherit;
-  background: none;
   cursor: pointer;
-}
-
-@media (hover: hover) {
-  .end :global(.theme-toggle):hover {
-    color: var(--signal-deep);
-  }
 }
 
 /* The rule fills as the page is read: its length is how far down the page
@@ -199,7 +206,7 @@
   display: inline-flex;
   align-items: center;
   height: 32px;
-  margin: 6px 10px 6px 4px;
+  margin-left: 4px;
   padding: 0 12px;
   border: 1px solid currentColor;
   cursor: pointer;
@@ -433,9 +440,7 @@
 
 /* On a phone the links and the switch go into the menu. */
 @media (max-width: 860px) {
-  .nav,
-  .start,
-  .end > :global(.theme-toggle) {
+  .controls {
     display: none;
   }
 
@@ -500,8 +505,8 @@
     position: static;
   }
 
-  .nav,
-  .end,
+  .controls,
+  .menu,
   .read {
     display: none;
   }

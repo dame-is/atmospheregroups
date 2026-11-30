@@ -108,12 +108,15 @@ organizers' "Same group, every app." and the app makers' opening. Behind it:
   reads. The organizers' page has a prompt of its own beside its Getting started. The
   prompts are in `src/content/prompts.ts`; what's still open is in
   `docs/building-with-agents.md`.
-- **The running head** has Proposal, Docs, Projects and Discuss, which goes to the community
+- **The running head** has Spec, Projects and Discuss, which goes to the community
   standards working group's category on the atmosphere community forum. The foot links
-  there too. After them, on a wide screen, is Get started, the one button in the head in
-  signal mustard. On the landing page it scrolls down to Get started; from any other page
-  it opens the landing page there (`GET_STARTED` in `src/lib/nav.ts`). On a phone the menu
-  has the agent quick start instead.
+  there too. After them, on a wide screen, come Get started and the day and night switch.
+  All of them are buttons of one height, the same distance apart: Get started filled with
+  signal mustard, the only thing in the head in it, and the rest ruled in a muted ink that
+  turns full under the pointer and on the section you're in. On the landing page Get
+  started scrolls down to its part; from any other page it opens the landing page there
+  (`GET_STARTED` in `src/lib/nav.ts`). On a phone the menu has the agent quick start
+  instead.
 - **The projects directory** (`/projects/`). The projects listed are placeholders until the
   team picks them. The same list shows in three other places: a few of them on the landing
   page under Get started, each a picture standing on the horizon; a line of their names in

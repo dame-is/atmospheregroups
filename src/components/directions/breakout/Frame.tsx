@@ -69,23 +69,21 @@ export function Head({
           {site.stage ? <span className={s.stage}>{site.stage}</span> : null}
         </span>
       </Link>
-      <nav className={s.nav} aria-label="Main">
-        {MAIN_LINKS.map((link) => (
-          <Link key={link.href} href={link.href}>
-            {link.label}
-          </Link>
-        ))}
-      </nav>
-      {start ? (
-        <a className={s.start} href={`#${GET_STARTED.id}`}>
-          {GET_STARTED.label}
-        </a>
-      ) : null}
-      {toggle ? (
-        <span className={s.theme}>
-          <ThemeToggle />
-        </span>
-      ) : null}
+      <div className={s.controls}>
+        <nav className={s.nav} aria-label="Main">
+          {MAIN_LINKS.map((link) => (
+            <Link key={link.href} href={link.href}>
+              {link.label}
+            </Link>
+          ))}
+        </nav>
+        {start ? (
+          <a className={s.start} href={`#${GET_STARTED.id}`}>
+            {GET_STARTED.label}
+          </a>
+        ) : null}
+        {toggle ? <ThemeToggle size={16} /> : null}
+      </div>
       <Menu className={s.menu}>
         <summary>
           <span className={s.open}>Menu</span>
