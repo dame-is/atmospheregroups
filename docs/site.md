@@ -124,7 +124,7 @@ HTML, CSS and JS to `out/`, so any static host can serve it.
 
 ```
 src/app/                    routes
-  layout.tsx                fonts, theme and motion scripts
+  layout.tsx                fonts, theme and motion scripts, analytics on Vercel
   globals.css               base rules every page shares, and fallback tokens
   site.css                  the site's tokens and type
   page.tsx                  the home page: the landing page, Liftoff

@@ -1,3 +1,4 @@
+import { Analytics } from "@vercel/analytics/next";
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import { seenScript } from "@/components/landing/seen";
@@ -68,6 +69,10 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       <body>
         {children}
         <Horizon />
+        {/* Vercel Web Analytics, on Vercel's builds only, since only Vercel
+            serves its script (docs/hosting.md). It counts a view on each
+            change of page, links inside the site included. */}
+        {site.analytics && <Analytics />}
       </body>
     </html>
   );
