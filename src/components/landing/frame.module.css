@@ -81,6 +81,10 @@
     "wght" 480;
 }
 
+/* The name and what follows it are drawn as the other pages draw theirs
+   (globals.css), not with the landing page's own text rendering. With that,
+   Chrome set the tagline a pixel higher here than on every other page, and
+   the stage's letters a pixel high in their chip. */
 .brand {
   margin-right: auto;
   display: inline-flex;
@@ -88,6 +92,7 @@
   gap: 9px;
   height: var(--head);
   white-space: nowrap;
+  text-rendering: optimizeLegibility;
 }
 
 .name {
@@ -118,7 +123,7 @@
 /* The stage after it, as a small chip: "Beta" in the signal's type color,
    ruled in the signal, square like the site's other blocks. A round pill
    until 2026-11-25, when Dame asked for squared corners. Sized in em so it
-   follows the tagline down on a phone. */
+   follows the tagline down on a phone, where it's filled instead (below). */
 .stage {
   display: inline-block;
   margin-left: 0.6em;
@@ -512,6 +517,24 @@
     padding-left: 0;
     border-left: 0;
     font-size: 11.5px;
+  }
+
+  /* Under the name the stage is a filled chip: ink on signal mustard, with
+     no rule. The ruled chip's box was taller than the tagline's line, so it
+     stretched the second row, which lifted the name off the top of the mark
+     and set the two lines further apart. This one is shorter, and its
+     margins take the rest of its height off the line, so the row is as tall
+     as the tagline alone. Its height is the typeface's own line with the
+     same sliver of padding over and under it, which leaves as much mustard
+     above its capital as below its letters. Dame picked it on 2026-11-30
+     from four ways to fix that, drawn side by side. */
+  .stage {
+    margin-block: -0.4em;
+    padding: 0.05em 0.42em;
+    border: 0;
+    background: var(--signal);
+    color: #121211;
+    line-height: normal;
   }
 }
 
