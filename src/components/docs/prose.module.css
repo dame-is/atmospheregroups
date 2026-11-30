@@ -67,8 +67,7 @@
 /* Section numbers, the way a spec numbers its sections: the page's number
    before its title, and the page's, then the section's, before each of its
    sections (src/content/docs.ts, set on the article by DocArticle.tsx). In
-   the deep mustard and a lighter weight than the heading, the way the
-   audience pages number their steps. Only the article's own h2s are counted,
+   the deep mustard and a lighter weight than the heading. Only the article's own h2s are counted,
    which is what OnThisPage.tsx numbers too. The title's number is its own
    element (DocTitle.tsx), so it can roll from one page's to the next. */
 .prose[data-number] {

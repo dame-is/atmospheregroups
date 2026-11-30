@@ -17,9 +17,6 @@
 // night, only this script and the switch need to change. Nothing reads the
 // choice that switch kept in localStorage any more.
 //
-// The directions and the first pass, kept for reference, still go by the
-// media query alone.
-//
 // No "use client", so the server layout can import the script.
 
 export const MOTION_ATTR = "data-motion";

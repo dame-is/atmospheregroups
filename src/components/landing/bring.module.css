@@ -1,0 +1,83 @@
+/* The part for app makers (Bring.tsx): its title and lede at the left and
+   its picture at the right. It's a screen at least, like the parts before
+   it, but grows where the words and the picture need more, as on a phone,
+   where they stand one over the other. The sizes followed the makers' own
+   page, which is no longer in the repo. */
+
+.bring {
+  /* The rule round each group's card in the picture, which the frame
+     doesn't set. */
+  --line: light-dark(rgb(18 18 17 / 0.16), rgb(238 235 227 / 0.16));
+  position: relative;
+  box-sizing: border-box;
+  min-height: max(100svh, 560px);
+  display: grid;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  align-content: center;
+  align-items: center;
+  row-gap: clamp(28px, 5vw, 56px);
+  /* Room at the bottom for the way on, in the corner. */
+  padding: calc(var(--head) + 52px) var(--m) calc(var(--deck) + 64px);
+  background: var(--field);
+  background-image: var(--lines, none);
+  background-size: var(--lines-size, auto);
+  background-position: var(--m) 0;
+  background-repeat: repeat-x;
+  /* Paper white on the field, by day and by night, as in part three. What
+     the picture writes over its clouds, its lines, is the same. */
+  color: var(--on-color);
+}
+
+.words {
+  grid-column: 1 / span 6;
+  display: grid;
+  gap: 22px;
+  padding-left: 6px;
+}
+
+.title {
+  margin: 0;
+  font-size: clamp(42px, 6vw, 100px);
+  font-weight: 400;
+  line-height: 0.95;
+  letter-spacing: -0.02em;
+  font-variation-settings:
+    "wdth" 108,
+    "wght" 760;
+  text-wrap: balance;
+}
+
+.lede {
+  margin: 0;
+  max-width: 44ch;
+  font-size: clamp(18px, 1.5vw, 22px);
+  line-height: 1.3;
+  font-variation-settings:
+    "wdth" 100,
+    "wght" 440;
+  text-wrap: pretty;
+}
+
+.picture {
+  grid-column: 8 / span 5;
+}
+
+/* The title holds its breath until the part plays, as the picture does
+   (Squad.tsx). Only with scripts, which let it go. */
+@media (scripting: enabled) {
+  .bring:not([data-play]) :global(.breath-live) {
+    animation-play-state: paused;
+  }
+}
+
+@media (max-width: 960px) {
+  .words {
+    grid-column: 1 / -1;
+  }
+
+  .picture {
+    grid-column: 1 / -1;
+    justify-self: center;
+    width: min(100%, 560px);
+  }
+}

@@ -6,9 +6,8 @@ import { site } from "@/lib/site";
 
 export const dynamic = "force-static";
 
-// The site's own pages. The directions and the first pass are kept for
-// reference and left out, as they're marked noindex, and so are the audience
-// pages and the docs, which aren't part of the launch (docs/hosting.md).
+// The site's own pages. The docs are left out, as they're marked noindex,
+// since they aren't part of the launch (docs/hosting.md).
 export default function sitemap(): MetadataRoute.Sitemap {
   const paths = [
     "/",

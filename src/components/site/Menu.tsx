@@ -3,8 +3,8 @@
 import { usePathname } from "next/navigation";
 import { type ReactNode, useCallback, useEffect, useRef } from "react";
 
-// The phone menu, for both running heads (Head.tsx here, and Breakout's and
-// Liftoff's in src/components/directions/breakout/Frame.tsx), and the docs'
+// The phone menu, for both running heads (Head.tsx here, and the landing
+// page's in src/components/landing/Frame.tsx), and the docs'
 // contents where they fold into a bar (DocsNav.tsx). It's a <details>, so it
 // opens and closes without any of this, and the stylesheet of whatever uses
 // it plays the sheet in when it opens. A <details> shuts at once,

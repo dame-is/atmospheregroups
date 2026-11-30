@@ -3,7 +3,10 @@ node_modules/
 out/
 next-env.d.ts
 *.tsbuildinfo
-.env*.local
+.env*
+!.env.example
 .vercel
 .wrangler
 .DS_Store
+__pycache__/
+*.log
