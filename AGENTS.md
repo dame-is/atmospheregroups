@@ -4,7 +4,7 @@ The site for Atmosphere Groups, a proposed standard for groups on atproto, at
 atmospheregroups.org. It was called Open Social, at opensocial.group, until 2026-11-17,
 and Atmospheric Groups, at atmosphericgroups.org, until 2026-11-24.
 Dame (dame-is) owns it and sets the design, layout and content. The README covers the
-stack and commands.
+stack and commands, and `docs/site.md` and `docs/landing-page.md` say how each part works.
 
 ## What the site is
 
@@ -19,8 +19,8 @@ https://discourse.atmosphere.community/t/website-for-opensocial-group/1308
 
 ## Rules
 
-- **This repo is public.** Don't commit anything taken from private repos, such as the
-  open-communities-prototype or Dame's lab repo: no file paths, code, commit hashes or
+- **This repo is public.** Don't commit anything taken from private material, such as
+  Dame's private notes or other private repositories: no file paths, code, commit hashes or
   quotes from them. Facts that are public (the live docs.opensocial.fyi, lexicons on the
   network, the proposal on tangled) are fine.
 - **Static only.** The site builds with `output: "export"` so it can move from Vercel to
@@ -84,24 +84,24 @@ https://discourse.atmosphere.community/t/website-for-opensocial-group/1308
 
 ## Where things are written down
 
+- `docs/site.md`: what's on the site, how each part works and how the code is laid out
+- `docs/landing-page.md`: how the landing page works
 - `docs/hosting.md`: how it deploys, environment variables, moving hosts
 - `docs/lexicons.md`: the lexicon pipeline and open questions about the schemas
 - `docs/proposal.md`: how the proposal is copied and shown, and open questions about it
-- `docs/inspiration/`: things other projects did that we may borrow from, with notes on
-  what fits and what doesn't
 - `docs/building-with-agents.md`: open questions for a path that helps people build with
   groups using an AI agent, to answer when we start on it
 
 A change that alters what one of those says updates it in the same change.
 
 The build brief, the site plan and the content inventory (what to keep, rewrite or drop
-from the old site) are in Dame's private lab repo, `dame-is/atmospheric-groups-lab`,
-under `project/`. They cite private material, which is why they aren't here.
+from the old site) are in Dame's private notes. They cite private material, which is why
+they aren't here.
 
-Notes on names and domains are kept in the lab repo too: what has been explored, what was
-taken, and what Dame thought of each round. Don't brainstorm names or check domains from
-this repo without them. Ask Dame to attach the lab repo to the session first, and write
-any new round there, not here.
+Notes on names and domains are kept in those private notes too: what has been explored,
+what was taken, and what Dame thought of each round. Don't brainstorm names or check
+domains from this repo without them. Ask Dame to share them first, and write any new round
+there, not here.
 
 <!-- BEGIN:nextjs-agent-rules -->
 

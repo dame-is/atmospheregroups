@@ -3,8 +3,8 @@
 Status: started. The first piece is the agent quick start.
 
 We want a clear path on atmospheregroups.org for someone to start making things with groups by
-asking an AI agent to build them, the way BUSY does for BUSY Bar apps (see
-[the BUSY note](inspiration/busy-bar-create-with-ai.md)). Add new questions as they come up,
+asking an AI agent to build them, the way BUSY does for BUSY Bar apps
+([Create with AI](https://docs.busy.app/bar/dev/js-apps/create-with-ai) in BUSY's docs). Add new questions as they come up,
 and write the answer under each one once it's decided.
 
 ## What's there now
