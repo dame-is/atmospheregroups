@@ -46,7 +46,7 @@ empty sky and field for a while. It was switched off while the site was being wo
 opened on the box, and switched back on on 2026-11-30: `REMEMBER` in `landing/seen.ts`. To see
 the box again in a browser that has seen it burst, remove `liftoff-seen` from the site's
 localStorage. A reader who has asked for less motion (see Motion in [site.md](site.md)) always gets the opening that way, with nothing moving: the group already out on
-the sky, under "Owned by their people, not by their apps.".
+the sky, under "Owned by people, not by apps.".
 
 For a while there was a switch in the head to try the opening scrolled through instead,
 Autoplay or Scroll. Autoplay was kept, and the switch is gone.
