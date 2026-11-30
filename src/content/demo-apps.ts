@@ -9,6 +9,10 @@
 //
 // `kind` is said beside the phone and `short` under it, by the app's name.
 // `says` is what the app shows, read out for anyone who can't see it.
+//
+// DEMO_APPS_NOTE is said under the row of apps, small, so nobody takes them
+// for real apps that support the standard. The real ones are in the directory
+// (src/content/projects.ts). A draft for Dame to rewrite.
 
 export type DemoAppKey = "showbill" | "pinhole" | "dogear" | "natter" | "legwork";
 
@@ -19,6 +23,8 @@ export interface DemoApp {
   short: string;
   says: string;
 }
+
+export const DEMO_APPS_NOTE = "These apps are made-up examples.";
 
 export const DEMO_APPS: DemoApp[] = [
   {
