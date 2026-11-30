@@ -1,0 +1,86 @@
+{
+  "id": "org.atgrp.authManageAdmin",
+  "defs": {
+    "main": {
+      "type": "permission-set",
+      "title": "Group administration",
+      "detail": "Manage everything in the group's info and member list, including its roles and what each role can do.",
+      "description": "For group account sessions. Limited to what the authorizing user's roles grant.",
+      "permissions": [
+        {
+          "skey": "self",
+          "type": "permission",
+          "action": [
+            "read",
+            "create",
+            "update",
+            "delete"
+          ],
+          "manage": [
+            "update"
+          ],
+          "resource": "space",
+          "authority": "self",
+          "spaceType": "org.atgrp.meta",
+          "collection": [
+            "org.atgrp.about",
+            "org.atgrp.config",
+            "com.atproto.label.record"
+          ]
+        },
+        {
+          "skey": "self",
+          "type": "permission",
+          "action": [
+            "read",
+            "create",
+            "update",
+            "delete"
+          ],
+          "manage": [
+            "update"
+          ],
+          "resource": "space",
+          "authority": "self",
+          "spaceType": "org.atgrp.members",
+          "collection": [
+            "org.atgrp.rule",
+            "org.atgrp.labeler",
+            "org.atgrp.role",
+            "org.atgrp.membership",
+            "com.atproto.label.record"
+          ]
+        },
+        {
+          "skey": "self",
+          "type": "permission",
+          "action": [
+            "read_self",
+            "create",
+            "update",
+            "delete"
+          ],
+          "resource": "space",
+          "authority": "*",
+          "spaceType": "org.atgrp.inbox",
+          "collection": [
+            "org.atgrp.invite"
+          ]
+        },
+        {
+          "aud": "*",
+          "lxm": [
+            "org.atgrp.listJoinRequests",
+            "org.atgrp.denyJoinRequest",
+            "org.atgrp.mod.querySubjects",
+            "org.atgrp.mod.querySubjectHistory",
+            "org.atgrp.mod.updateSubject"
+          ],
+          "type": "permission",
+          "resource": "rpc"
+        }
+      ]
+    }
+  },
+  "lexicon": 1
+}

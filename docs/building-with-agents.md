@@ -73,15 +73,14 @@ should act for someone, or get an account of its own to test with, is still open
 
 ### Which lexicons does the agent use?
 
-The published `fyi.opensocial.*` schemas and the proposal's `group.opensocial.*` drafts
-differ. That's the open question in [lexicons.md](lexicons.md), and the agent instructions
-depend on how it's settled.
+Settled on 2026-11-30: the standard's are `org.atgrp.*`, as the spec names them and
+lex.atgrp.org publishes them ([lexicons.md](lexicons.md)). The reference host still serves its
+own `fyi.opensocial.*`, which differ in places.
 
-For now the app prompt names all three: the spec's drafts say `group.opensocial.*`, the
-site shows `org.atmospheregroups.*`, and code that calls the reference host uses the
-published `fyi.opensocial.*` names. The
-prompts read the prefixes from `src/lib/site.ts` and `src/lib/lexicons.ts`, so they follow
-any change there.
+So the app prompt names both, and tells the agent to check which names a host serves before
+writing code against it. Whether the reference host also answers to `org.atgrp.*` hasn't been
+checked from this repo. The prompts read the prefixes from `src/lib/site.ts` and
+`src/lib/lexicons.ts`, so they follow any change there.
 
 ### Where do the agent's instructions live, and who keeps them current?
 

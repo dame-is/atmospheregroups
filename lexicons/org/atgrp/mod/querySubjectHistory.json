@@ -1,0 +1,75 @@
+{
+  "id": "org.atgrp.mod.querySubjectHistory",
+  "defs": {
+    "main": {
+      "type": "query",
+      "errors": [
+        {
+          "name": "InvalidSubject",
+          "description": "The subject isn't in this group."
+        },
+        {
+          "name": "InvalidCursor"
+        }
+      ],
+      "output": {
+        "schema": {
+          "type": "object",
+          "required": [
+            "events"
+          ],
+          "properties": {
+            "cursor": {
+              "type": "string"
+            },
+            "events": {
+              "type": "array",
+              "items": {
+                "ref": "org.atgrp.mod.defs#eventView",
+                "type": "ref"
+              }
+            }
+          }
+        },
+        "encoding": "application/json"
+      },
+      "parameters": {
+        "type": "params",
+        "required": [
+          "subject"
+        ],
+        "properties": {
+          "cid": {
+            "type": "string",
+            "format": "cid",
+            "description": "If set, only this version of the record."
+          },
+          "sort": {
+            "type": "string",
+            "default": "newest",
+            "knownValues": [
+              "newest",
+              "oldest"
+            ]
+          },
+          "limit": {
+            "type": "integer",
+            "default": 50,
+            "maximum": 100,
+            "minimum": 1
+          },
+          "cursor": {
+            "type": "string"
+          },
+          "subject": {
+            "type": "string",
+            "format": "uri",
+            "description": "An account DID or record URI."
+          }
+        }
+      },
+      "description": "Get a subject's moderation history. Requires auth as the group."
+    }
+  },
+  "lexicon": 1
+}

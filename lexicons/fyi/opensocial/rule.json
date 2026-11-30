@@ -1,39 +1,39 @@
 {
-  "id": "fyi.opensocial.rule",
   "defs": {
     "main": {
+      "description": "One group rule, with a stable URI a moderation action can cite.",
       "key": "tid",
-      "type": "record",
       "record": {
-        "type": "object",
+        "properties": {
+          "createdAt": {
+            "format": "datetime",
+            "type": "string"
+          },
+          "order": {
+            "description": "Where it comes in the list of rules, lowest first.",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "text": {
+            "maxGraphemes": 2000,
+            "maxLength": 20000,
+            "type": "string"
+          },
+          "title": {
+            "maxGraphemes": 64,
+            "maxLength": 640,
+            "type": "string"
+          }
+        },
         "required": [
           "title",
           "text"
         ],
-        "properties": {
-          "text": {
-            "type": "string",
-            "maxLength": 20000,
-            "maxGraphemes": 2000
-          },
-          "order": {
-            "type": "integer",
-            "minimum": 0,
-            "description": "Where it comes in the list of rules, lowest first."
-          },
-          "title": {
-            "type": "string",
-            "maxLength": 640,
-            "maxGraphemes": 64
-          },
-          "createdAt": {
-            "type": "string",
-            "format": "datetime"
-          }
-        }
+        "type": "object"
       },
-      "description": "One group rule, with a stable URI a moderation action can cite."
+      "type": "record"
     }
   },
+  "id": "fyi.opensocial.rule",
   "lexicon": 1
 }

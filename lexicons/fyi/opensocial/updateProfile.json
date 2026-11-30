@@ -1,121 +1,121 @@
 {
-  "id": "fyi.opensocial.updateProfile",
   "defs": {
     "main": {
-      "type": "procedure",
+      "description": "Replace the profile: name, description, join policy, where it meets, its topics and languages. Requires group.configure. Fields are inlined rather than referencing fyi.opensocial.profile, because a record def cannot be used as an input object — mirrors createGroup.",
       "input": {
+        "encoding": "application/json",
         "schema": {
-          "type": "object",
-          "required": [
-            "group",
-            "displayName"
-          ],
           "properties": {
-            "url": {
-              "type": "string",
-              "format": "uri",
-              "description": "The group's own site."
-            },
-            "group": {
-              "type": "string",
-              "format": "did",
-              "description": "The group DID. Every method is served by the group's host and authorized against that group's roles."
-            },
             "avatar": {
-              "type": "blob",
               "accept": [
                 "image/png",
                 "image/jpeg"
               ],
+              "description": "The group's avatar, as returned by uploadImage. Omit to keep the current one; null to clear it.",
               "maxSize": 1000000,
-              "description": "The group's avatar, as returned by uploadImage. Omit to keep the current one; null to clear it."
+              "type": "blob"
             },
             "banner": {
-              "type": "blob",
               "accept": [
                 "image/png",
                 "image/jpeg"
               ],
+              "description": "The group's banner, as returned by uploadImage. Omit to keep the current one; null to clear it.",
               "maxSize": 1000000,
-              "description": "The group's banner, as returned by uploadImage. Omit to keep the current one; null to clear it."
+              "type": "blob"
             },
-            "online": {
-              "type": "boolean",
-              "description": "It meets online, as well as or instead of somewhere."
+            "description": {
+              "maxGraphemes": 300,
+              "maxLength": 3000,
+              "type": "string"
             },
-            "topics": {
-              "type": "array",
+            "displayName": {
+              "maxGraphemes": 64,
+              "maxLength": 640,
+              "type": "string"
+            },
+            "group": {
+              "description": "The group DID. Every method is served by the group's host and authorized against that group's roles.",
+              "format": "did",
+              "type": "string"
+            },
+            "joinPolicy": {
+              "knownValues": [
+                "fyi.opensocial.profile#open",
+                "fyi.opensocial.profile#request",
+                "fyi.opensocial.profile#invite"
+              ],
+              "type": "string"
+            },
+            "languages": {
+              "description": "The languages it uses, as BCP 47 tags: en, pl, sl.",
               "items": {
-                "type": "string",
-                "maxLength": 640,
-                "maxGraphemes": 64
+                "format": "language",
+                "type": "string"
               },
-              "maxLength": 10,
-              "description": "What it's about, a few words each, as the group puts it: climbing, choir, renters' union."
+              "maxLength": 5,
+              "type": "array"
             },
             "location": {
+              "description": "Where it meets, if it meets somewhere: a town or city is enough.",
               "refs": [
                 "community.lexicon.location.address",
                 "community.lexicon.location.geo",
                 "community.lexicon.location.fsq",
                 "community.lexicon.location.hthree"
               ],
-              "type": "union",
-              "description": "Where it meets, if it meets somewhere: a town or city is enough."
+              "type": "union"
             },
-            "languages": {
-              "type": "array",
+            "online": {
+              "description": "It meets online, as well as or instead of somewhere.",
+              "type": "boolean"
+            },
+            "topics": {
+              "description": "What it's about, a few words each, as the group puts it: climbing, choir, renters' union.",
               "items": {
-                "type": "string",
-                "format": "language"
+                "maxGraphemes": 64,
+                "maxLength": 640,
+                "type": "string"
               },
-              "maxLength": 5,
-              "description": "The languages it uses, as BCP 47 tags: en, pl, sl."
+              "maxLength": 10,
+              "type": "array"
             },
-            "joinPolicy": {
-              "type": "string",
-              "knownValues": [
-                "fyi.opensocial.profile#open",
-                "fyi.opensocial.profile#request",
-                "fyi.opensocial.profile#invite"
-              ]
-            },
-            "description": {
-              "type": "string",
-              "maxLength": 3000,
-              "maxGraphemes": 300
-            },
-            "displayName": {
-              "type": "string",
-              "maxLength": 640,
-              "maxGraphemes": 64
+            "url": {
+              "description": "The group's own site.",
+              "format": "uri",
+              "type": "string"
             }
-          }
-        },
-        "encoding": "application/json"
+          },
+          "required": [
+            "group",
+            "displayName"
+          ],
+          "type": "object"
+        }
       },
       "output": {
+        "encoding": "application/json",
         "schema": {
-          "type": "object",
+          "properties": {
+            "cid": {
+              "format": "cid",
+              "type": "string"
+            },
+            "uri": {
+              "format": "at-uri",
+              "type": "string"
+            }
+          },
           "required": [
             "uri",
             "cid"
           ],
-          "properties": {
-            "cid": {
-              "type": "string",
-              "format": "cid"
-            },
-            "uri": {
-              "type": "string",
-              "format": "at-uri"
-            }
-          }
-        },
-        "encoding": "application/json"
+          "type": "object"
+        }
       },
-      "description": "Replace the profile: name, description, join policy, where it meets, its topics and languages. Requires group.configure. Fields are inlined rather than referencing fyi.opensocial.profile, because a record def cannot be used as an input object — mirrors createGroup."
+      "type": "procedure"
     }
   },
+  "id": "fyi.opensocial.updateProfile",
   "lexicon": 1
 }

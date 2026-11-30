@@ -1,37 +1,74 @@
 {
-  "id": "fyi.opensocial.getGroupAuth",
   "defs": {
     "main": {
-      "type": "procedure",
-      "input": {
-        "schema": {
-          "type": "object",
-          "required": [
-            "group",
-            "space"
-          ],
-          "properties": {
-            "group": {
-              "type": "string",
-              "format": "did"
-            },
-            "space": {
-              "type": "string",
-              "format": "space-ref",
-              "description": "The space the caller intends to write into: one of the group's, where the scopes its access record grants the caller's roles bound the grant, or someone's inbox, to invite them."
-            }
-          }
-        },
-        "encoding": "application/json"
-      },
+      "description": "Obtain a DPoP-bound OAuth access token to act as the group DID. The host is the group's PDS and authorization server: the caller authenticates with their personal account (service auth) and presents a DPoP proof; the host issues a short-lived token for the group DID whose space: scopes are exactly what the caller's roles are granted by the space's access record. No group password is involved. The same token may write those kinds of record in the group's public repo too (repoCollections): publishing them, as the group. For someone's inbox (fyi.opensocial.invites), a caller whose roles may invite gets a token to write the group's invite there, and nothing in the group's repo.",
       "errors": [
         {
           "name": "Forbidden"
         }
       ],
-      "output": {
+      "input": {
+        "encoding": "application/json",
         "schema": {
-          "type": "object",
+          "properties": {
+            "group": {
+              "format": "did",
+              "type": "string"
+            },
+            "space": {
+              "description": "The space the caller intends to write into: one of the group's, where the scopes its access record grants the caller's roles bound the grant, or someone's inbox, to invite them.",
+              "format": "space-ref",
+              "type": "string"
+            }
+          },
+          "required": [
+            "group",
+            "space"
+          ],
+          "type": "object"
+        }
+      },
+      "output": {
+        "encoding": "application/json",
+        "schema": {
+          "properties": {
+            "accessJwt": {
+              "type": "string"
+            },
+            "collections": {
+              "description": "Collections the caller's roles may write as the group in that space ('*' for any).",
+              "items": {
+                "ref": "fyi.opensocial.defs#collectionRef",
+                "type": "ref"
+              },
+              "type": "array"
+            },
+            "did": {
+              "format": "did",
+              "type": "string"
+            },
+            "expiresAt": {
+              "format": "datetime",
+              "type": "string"
+            },
+            "pds": {
+              "description": "Where to use it: the group's PDS (this host).",
+              "format": "uri",
+              "type": "string"
+            },
+            "repoCollections": {
+              "description": "Public-repo collections this token may also write.",
+              "items": {
+                "ref": "fyi.opensocial.defs#collectionRef",
+                "type": "ref"
+              },
+              "type": "array"
+            },
+            "scope": {
+              "description": "The token's OAuth scope string; the PDS enforces it.",
+              "type": "string"
+            }
+          },
           "required": [
             "did",
             "accessJwt",
@@ -39,49 +76,12 @@
             "collections",
             "expiresAt"
           ],
-          "properties": {
-            "did": {
-              "type": "string",
-              "format": "did"
-            },
-            "pds": {
-              "type": "string",
-              "format": "uri",
-              "description": "Where to use it: the group's PDS (this host)."
-            },
-            "scope": {
-              "type": "string",
-              "description": "The token's OAuth scope string; the PDS enforces it."
-            },
-            "accessJwt": {
-              "type": "string"
-            },
-            "expiresAt": {
-              "type": "string",
-              "format": "datetime"
-            },
-            "collections": {
-              "type": "array",
-              "items": {
-                "ref": "fyi.opensocial.defs#collectionRef",
-                "type": "ref"
-              },
-              "description": "Collections the caller's roles may write as the group in that space ('*' for any)."
-            },
-            "repoCollections": {
-              "type": "array",
-              "items": {
-                "ref": "fyi.opensocial.defs#collectionRef",
-                "type": "ref"
-              },
-              "description": "Public-repo collections this token may also write."
-            }
-          }
-        },
-        "encoding": "application/json"
+          "type": "object"
+        }
       },
-      "description": "Obtain a DPoP-bound OAuth access token to act as the group DID. The host is the group's PDS and authorization server: the caller authenticates with their personal account (service auth) and presents a DPoP proof; the host issues a short-lived token for the group DID whose space: scopes are exactly what the caller's roles are granted by the space's access record. No group password is involved. The same token may write those kinds of record in the group's public repo too (repoCollections): publishing them, as the group. For someone's inbox (fyi.opensocial.invites), a caller whose roles may invite gets a token to write the group's invite there, and nothing in the group's repo."
+      "type": "procedure"
     }
   },
+  "id": "fyi.opensocial.getGroupAuth",
   "lexicon": 1
 }

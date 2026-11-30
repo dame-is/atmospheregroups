@@ -1,0 +1,35 @@
+{
+  "id": "org.atgrp.rule",
+  "defs": {
+    "main": {
+      "key": "tid",
+      "type": "record",
+      "record": {
+        "type": "object",
+        "required": [
+          "title",
+          "text"
+        ],
+        "properties": {
+          "text": {
+            "type": "string",
+            "maxLength": 20000,
+            "maxGraphemes": 2000
+          },
+          "order": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Display order, ascending."
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 640,
+            "maxGraphemes": 64
+          }
+        }
+      },
+      "description": "A group rule, written by the group in the members space. Reports can cite it by URI."
+    }
+  },
+  "lexicon": 1
+}

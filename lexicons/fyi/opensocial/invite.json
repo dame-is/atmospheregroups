@@ -1,32 +1,32 @@
 {
-  "id": "fyi.opensocial.invite",
   "defs": {
     "main": {
+      "description": "An invitation, written by the group in its own repo in the invitee's inbox (fyi.opensocial.invites), through com.atproto.space.*. Deleting it revokes it.",
       "key": "tid",
-      "type": "record",
       "record": {
-        "type": "object",
+        "properties": {
+          "createdAt": {
+            "format": "datetime",
+            "type": "string"
+          },
+          "expiresAt": {
+            "format": "datetime",
+            "type": "string"
+          },
+          "message": {
+            "maxGraphemes": 2000,
+            "maxLength": 20000,
+            "type": "string"
+          }
+        },
         "required": [
           "createdAt"
         ],
-        "properties": {
-          "message": {
-            "type": "string",
-            "maxLength": 20000,
-            "maxGraphemes": 2000
-          },
-          "createdAt": {
-            "type": "string",
-            "format": "datetime"
-          },
-          "expiresAt": {
-            "type": "string",
-            "format": "datetime"
-          }
-        }
+        "type": "object"
       },
-      "description": "An invitation, written by the group in its own repo in the invitee's inbox (fyi.opensocial.invites), through com.atproto.space.*. Deleting it revokes it."
+      "type": "record"
     }
   },
+  "id": "fyi.opensocial.invite",
   "lexicon": 1
 }

@@ -1,66 +1,66 @@
 {
-  "id": "fyi.opensocial.putRule",
   "defs": {
     "main": {
-      "type": "procedure",
+      "description": "Create or update a rule. Requires group.configure. Fields are inlined rather than referencing fyi.opensocial.rule, because a record def cannot be used as an input object — same fix as updateProfile.",
       "input": {
+        "encoding": "application/json",
         "schema": {
-          "type": "object",
+          "properties": {
+            "group": {
+              "description": "The group DID. Every method is served by the group's host and authorized against that group's roles.",
+              "format": "did",
+              "type": "string"
+            },
+            "order": {
+              "description": "Where it comes in the list, lowest first. Omitted keeps an existing rule's place and puts a new one last.",
+              "minimum": 0,
+              "type": "integer"
+            },
+            "rkey": {
+              "format": "record-key",
+              "type": "string"
+            },
+            "text": {
+              "maxGraphemes": 2000,
+              "maxLength": 20000,
+              "type": "string"
+            },
+            "title": {
+              "maxGraphemes": 100,
+              "maxLength": 1000,
+              "type": "string"
+            }
+          },
           "required": [
             "group",
             "title"
           ],
-          "properties": {
-            "rkey": {
-              "type": "string",
-              "format": "record-key"
-            },
-            "text": {
-              "type": "string",
-              "maxLength": 20000,
-              "maxGraphemes": 2000
-            },
-            "group": {
-              "type": "string",
-              "format": "did",
-              "description": "The group DID. Every method is served by the group's host and authorized against that group's roles."
-            },
-            "order": {
-              "type": "integer",
-              "minimum": 0,
-              "description": "Where it comes in the list, lowest first. Omitted keeps an existing rule's place and puts a new one last."
-            },
-            "title": {
-              "type": "string",
-              "maxLength": 1000,
-              "maxGraphemes": 100
-            }
-          }
-        },
-        "encoding": "application/json"
+          "type": "object"
+        }
       },
       "output": {
+        "encoding": "application/json",
         "schema": {
-          "type": "object",
+          "properties": {
+            "cid": {
+              "format": "cid",
+              "type": "string"
+            },
+            "uri": {
+              "format": "at-uri",
+              "type": "string"
+            }
+          },
           "required": [
             "uri",
             "cid"
           ],
-          "properties": {
-            "cid": {
-              "type": "string",
-              "format": "cid"
-            },
-            "uri": {
-              "type": "string",
-              "format": "at-uri"
-            }
-          }
-        },
-        "encoding": "application/json"
+          "type": "object"
+        }
       },
-      "description": "Create or update a rule. Requires group.configure. Fields are inlined rather than referencing fyi.opensocial.rule, because a record def cannot be used as an input object — same fix as updateProfile."
+      "type": "procedure"
     }
   },
+  "id": "fyi.opensocial.putRule",
   "lexicon": 1
 }

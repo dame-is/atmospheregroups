@@ -11,39 +11,39 @@ A group's data is divided into spaces, and the standard fixes only two of them. 
 
 ## The `meta` space
 
-[`org.atmospheregroups.meta`](/reference/lexicons/org-atmospheregroups-meta/) is the group's public face: its profile, description, avatar and rules, and how to get in. It concerns the group's overall presence and discoverability.
+[`fyi.opensocial.meta`](/reference/lexicons/fyi-opensocial-meta/) is the group's public face: its profile, description, avatar and rules, and how to get in. It concerns the group's overall presence and discoverability.
 
 Many groups make `meta` public even when everything else is members-only. It's still a space, one whose `access` record sets `public`, so anyone can read it, member or not. Reading a space through the spaces protocol needs a signed-in reader, though, so a host may offer its own way to show public profiles to signed-out visitors. The reference host's is [`listGroups`](/reference/lexicons/fyi-opensocial-listGroups/), described in [Finding groups](/docs/build/finding-groups/#for-signed-out-visitors-listgroups). See [Presence and discovery](/docs/presence-and-discovery/).
 
 | Record | Purpose |
 | --- | --- |
-| [`profile`](/reference/lexicons/org-atmospheregroups-profile/) | Name, description, avatar, banner, join policy. Record key `self`. |
-| [`rule`](/reference/lexicons/org-atmospheregroups-rule/) | One rule each, with a stable URI a moderation action can cite. |
-| [`labeler`](/reference/lexicons/org-atmospheregroups-labeler/) | The label values the group applies and the reports it accepts. Record key `self`. |
-| [`access`](/reference/lexicons/org-atmospheregroups-access/) | Who can read this space, and what each role may do in it. |
+| [`profile`](/reference/lexicons/fyi-opensocial-profile/) | Name, description, avatar, banner, join policy. Record key `self`. |
+| [`rule`](/reference/lexicons/fyi-opensocial-rule/) | One rule each, with a stable URI a moderation action can cite. |
+| [`labeler`](/reference/lexicons/fyi-opensocial-labeler/) | The label values the group applies and the reports it accepts. Record key `self`. |
+| [`access`](/reference/lexicons/fyi-opensocial-access/) | Who can read this space, and what each role may do in it. |
 
 ## The `members` space
 
-[`org.atmospheregroups.members`](/reference/lexicons/org-atmospheregroups-members/) holds members-only information: the member list and each member's acceptance, the roles and what they allow, and an index of the group's other spaces. It concerns roles and access, and is usually readable by members only.
+[`fyi.opensocial.members`](/reference/lexicons/fyi-opensocial-members/) holds members-only information: the member list and each member's acceptance, the roles and what they allow, and an index of the group's other spaces. It concerns roles and access, and is usually readable by members only.
 
 | Record | Purpose |
 | --- | --- |
-| [`role`](/reference/lexicons/org-atmospheregroups-role/) | Declares a role. The record key is the role id. |
-| [`permissions`](/reference/lexicons/org-atmospheregroups-permissions/) | Grants each role scopes across the group, and the roles it may assign. Record key `self`. |
-| [`membership`](/reference/lexicons/org-atmospheregroups-membership/) | The group's side of membership. The record key is the member's DID. |
-| [`acceptance`](/reference/lexicons/org-atmospheregroups-acceptance/) | The member's side, written by the member. Record key `self`. |
-| [`space`](/reference/lexicons/org-atmospheregroups-space/) | One entry in the index of the group's spaces. |
-| [`access`](/reference/lexicons/org-atmospheregroups-access/) | Who can read this space, and what each role may do in it. |
+| [`role`](/reference/lexicons/fyi-opensocial-role/) | Declares a role. The record key is the role id. |
+| [`permissions`](/reference/lexicons/fyi-opensocial-permissions/) | Grants each role scopes across the group, and the roles it may assign. Record key `self`. |
+| [`membership`](/reference/lexicons/fyi-opensocial-membership/) | The group's side of membership. The record key is the member's DID. |
+| [`acceptance`](/reference/lexicons/fyi-opensocial-acceptance/) | The member's side, written by the member. Record key `self`. |
+| [`space`](/reference/lexicons/fyi-opensocial-space/) | One entry in the index of the group's spaces. |
+| [`access`](/reference/lexicons/fyi-opensocial-access/) | Who can read this space, and what each role may do in it. |
 
 ## Modality spaces
 
 Everything members do together lives in a separate space per app or modality. A group that wants an events calendar gets a calendar space holding `community.lexicon.calendar.event` records, and a forum gets a forum space holding threads. The standard doesn't specify these space types. They belong to their apps. On the reference host at opensocial.fyi, a group's site brings its own calendar, forum and chat. [Example: a group's events page](/docs/build/example-events/) shows another app that reads and writes the same kind of calendar space.
 
-A space is created with [`createSpace`](/reference/lexicons/org-atmospheregroups-createSpace/), which needs a `manage=create` grant for that space type (on the reference host, the `space.create` action). It gets its own `access` record and, unless the caller asks otherwise, an entry in the index in `members`. Apps discover what a group has by reading that index. The index is a discovery aid, not a full list: a group may leave a space out, for instance so that members can't learn an admin-only space exists.
+A space is created with [`createSpace`](/reference/lexicons/fyi-opensocial-createSpace/), which needs a `manage=create` grant for that space type (on the reference host, the `space.create` action). It gets its own `access` record and, unless the caller asks otherwise, an entry in the index in `members`. Apps discover what a group has by reading that index. The index is a discovery aid, not a full list: a group may leave a space out, for instance so that members can't learn an admin-only space exists.
 
 ## Every space has an `access` record
 
-Whether it's `meta`, `members` or a modality space, each space holds an [`access`](/reference/lexicons/org-atmospheregroups-access/) record (key `self`) that grants each role scopes in that space. A role granted `read` can read the space, and its members can write their own records there. A role granted collections can write those records as the group, which is how [writing as the group](/docs/writing-as-the-group/) is scoped. The record can also make the space public. The host enforces reads.
+Whether it's `meta`, `members` or a modality space, each space holds an [`access`](/reference/lexicons/fyi-opensocial-access/) record (key `self`) that grants each role scopes in that space. A role granted `read` can read the space, and its members can write their own records there. A role granted collections can write those records as the group, which is how [writing as the group](/docs/writing-as-the-group/) is scoped. The record can also make the space public. The host enforces reads.
 
 What members' records mean (who may pin a thread, post in an announcements channel or create an event) is a modality-specific feature and belongs to that modality's own lexicon. See [Roles and access](/docs/roles-and-access/).
 
@@ -57,9 +57,9 @@ A space's access rules decide who the host lets read it. They aren't encryption:
 
 | Space type | Key | Hosted by | Purpose |
 | --- | --- | --- | --- |
-| [`org.atmospheregroups.meta`](/reference/lexicons/org-atmospheregroups-meta/) | `self` | the group | Profile, rules, how to get in. |
-| [`org.atmospheregroups.members`](/reference/lexicons/org-atmospheregroups-members/) | `self` | the group | Roles, who holds them, authz config, space index. |
-| `org.atmospheregroups.invites` | `self` | each user | Where invites arrive. See [Joining and invites](/docs/joining-and-invites/). |
+| [`fyi.opensocial.meta`](/reference/lexicons/fyi-opensocial-meta/) | `self` | the group | Profile, rules, how to get in. |
+| [`fyi.opensocial.members`](/reference/lexicons/fyi-opensocial-members/) | `self` | the group | Roles, who holds them, authz config, space index. |
+| `fyi.opensocial.invites` | `self` | each user | Where invites arrive. See [Joining and invites](/docs/joining-and-invites/). |
 | _modality spaces_ | any | the group | Defined by apps, such as a calendar or forum. |
 
-The reference host publishes the invites space type as `fyi.opensocial.inbox` ([schema](/reference/lexicons/org-atmospheregroups-inbox/)), which also holds pointers to conversations and the person's read state.
+The reference host publishes the invites space type as `fyi.opensocial.inbox` ([schema](/reference/lexicons/fyi-opensocial-inbox/)), which also holds pointers to conversations and the person's read state.

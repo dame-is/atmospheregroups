@@ -1,0 +1,18 @@
+{
+  "id": "org.atgrp.meta",
+  "defs": {
+    "main": {
+      "key": "literal:self",
+      "type": "space",
+      "title": "Group info",
+      "collections": [
+        "org.atgrp.about",
+        "org.atgrp.config",
+        "com.atproto.label.record",
+        "com.atproto.space.policy"
+      ],
+      "description": "Basic information and settings for the group. Often public, even when the rest of the group is not."
+    }
+  },
+  "lexicon": 1
+}

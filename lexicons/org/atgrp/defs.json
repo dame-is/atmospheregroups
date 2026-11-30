@@ -1,0 +1,29 @@
+{
+  "id": "org.atgrp.defs",
+  "defs": {
+    "joinRequest": {
+      "type": "object",
+      "required": [
+        "member",
+        "createdAt"
+      ],
+      "properties": {
+        "member": {
+          "type": "string",
+          "format": "did"
+        },
+        "message": {
+          "type": "string",
+          "maxLength": 20000,
+          "maxGraphemes": 2000
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "datetime"
+        }
+      },
+      "description": "A pending join request."
+    }
+  },
+  "lexicon": 1
+}

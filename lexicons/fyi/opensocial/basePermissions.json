@@ -1,89 +1,87 @@
 {
-  "id": "fyi.opensocial.basePermissions",
   "defs": {
     "main": {
-      "type": "permission-set",
-      "title": "Groups",
       "detail": "See your groups and their sites, take part in them, act for groups where you hold a role, let apps sign in as them, share tabs from them with everyone as yourself, and like what others share",
       "permissions": [
         {
-          "skey": "self",
-          "type": "permission",
           "action": [
             "read"
           ],
-          "resource": "space",
           "authority": "*",
-          "spaceType": "fyi.opensocial.meta"
+          "resource": "space",
+          "skey": "self",
+          "spaceType": "fyi.opensocial.meta",
+          "type": "permission"
         },
         {
-          "skey": "self",
-          "type": "permission",
           "action": [
             "read",
             "create",
             "update",
             "delete"
           ],
-          "resource": "space",
           "authority": "*",
-          "spaceType": "fyi.opensocial.members",
           "collection": [
             "fyi.opensocial.acceptance"
-          ]
+          ],
+          "resource": "space",
+          "skey": "self",
+          "spaceType": "fyi.opensocial.members",
+          "type": "permission"
         },
         {
-          "skey": "self",
-          "type": "permission",
           "action": [
             "read",
             "create",
             "update",
             "delete"
+          ],
+          "authority": "*",
+          "collection": [
+            "fyi.opensocial.invite"
           ],
           "manage": [
             "create"
           ],
           "resource": "space",
-          "authority": "*",
+          "skey": "self",
           "spaceType": "fyi.opensocial.inbox",
-          "collection": [
-            "fyi.opensocial.invite"
-          ]
+          "type": "permission"
         },
         {
-          "type": "permission",
           "action": [
             "create",
             "update"
           ],
-          "resource": "repo",
           "collection": [
             "fyi.opensocial.template"
-          ]
+          ],
+          "resource": "repo",
+          "type": "permission"
         },
         {
-          "type": "permission",
           "action": [
             "create"
           ],
-          "resource": "repo",
           "collection": [
             "fyi.opensocial.templateVersion"
-          ]
+          ],
+          "resource": "repo",
+          "type": "permission"
         },
         {
-          "type": "permission",
           "action": [
             "create",
             "delete"
           ],
-          "resource": "repo",
           "collection": [
             "fyi.opensocial.templateLike"
-          ]
+          ],
+          "resource": "repo",
+          "type": "permission"
         },
         {
+          "inheritAud": true,
           "lxm": [
             "fyi.opensocial.createGroup",
             "fyi.opensocial.provisionGroup",
@@ -201,12 +199,14 @@
             "fyi.opensocial.getTemplateUse",
             "fyi.opensocial.updateTemplateListing"
           ],
-          "type": "permission",
           "resource": "rpc",
-          "inheritAud": true
+          "type": "permission"
         }
-      ]
+      ],
+      "title": "Groups",
+      "type": "permission-set"
     }
   },
+  "id": "fyi.opensocial.basePermissions",
   "lexicon": 1
 }

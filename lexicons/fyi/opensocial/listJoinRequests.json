@@ -1,52 +1,52 @@
 {
-  "id": "fyi.opensocial.listJoinRequests",
   "defs": {
     "main": {
-      "type": "query",
+      "description": "The pending-requests queue. Requires admit.",
       "output": {
+        "encoding": "application/json",
         "schema": {
-          "type": "object",
-          "required": [
-            "requests"
-          ],
           "properties": {
             "cursor": {
               "type": "string"
             },
             "requests": {
-              "type": "array",
               "items": {
                 "ref": "fyi.opensocial.defs#joinRequest",
                 "type": "ref"
-              }
+              },
+              "type": "array"
             }
-          }
-        },
-        "encoding": "application/json"
+          },
+          "required": [
+            "requests"
+          ],
+          "type": "object"
+        }
       },
       "parameters": {
-        "type": "params",
+        "properties": {
+          "cursor": {
+            "type": "string"
+          },
+          "group": {
+            "description": "The group DID. Every method is served by the group's host and authorized against that group's roles.",
+            "format": "did",
+            "type": "string"
+          },
+          "limit": {
+            "default": 50,
+            "maximum": 100,
+            "type": "integer"
+          }
+        },
         "required": [
           "group"
         ],
-        "properties": {
-          "group": {
-            "type": "string",
-            "format": "did",
-            "description": "The group DID. Every method is served by the group's host and authorized against that group's roles."
-          },
-          "limit": {
-            "type": "integer",
-            "default": 50,
-            "maximum": 100
-          },
-          "cursor": {
-            "type": "string"
-          }
-        }
+        "type": "params"
       },
-      "description": "The pending-requests queue. Requires admit."
+      "type": "query"
     }
   },
+  "id": "fyi.opensocial.listJoinRequests",
   "lexicon": 1
 }

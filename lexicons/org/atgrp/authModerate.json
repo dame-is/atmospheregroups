@@ -1,0 +1,70 @@
+{
+  "id": "org.atgrp.authModerate",
+  "defs": {
+    "main": {
+      "type": "permission-set",
+      "title": "Group moderation",
+      "detail": "Label content, remove members, and review reports.",
+      "description": "For group account sessions. Limited to what the authorizing user's roles grant.",
+      "permissions": [
+        {
+          "skey": "self",
+          "type": "permission",
+          "action": [
+            "read",
+            "create",
+            "update",
+            "delete"
+          ],
+          "resource": "space",
+          "authority": "self",
+          "spaceType": "org.atgrp.meta",
+          "collection": [
+            "com.atproto.label.record"
+          ]
+        },
+        {
+          "skey": "self",
+          "type": "permission",
+          "action": [
+            "read",
+            "create",
+            "update",
+            "delete"
+          ],
+          "resource": "space",
+          "authority": "self",
+          "spaceType": "org.atgrp.members",
+          "collection": [
+            "com.atproto.label.record"
+          ]
+        },
+        {
+          "skey": "self",
+          "type": "permission",
+          "action": [
+            "read",
+            "delete"
+          ],
+          "resource": "space",
+          "authority": "self",
+          "spaceType": "org.atgrp.members",
+          "collection": [
+            "org.atgrp.membership"
+          ]
+        },
+        {
+          "aud": "*",
+          "lxm": [
+            "org.atgrp.mod.querySubjects",
+            "org.atgrp.mod.querySubjectHistory",
+            "org.atgrp.mod.updateSubject"
+          ],
+          "type": "permission",
+          "resource": "rpc"
+        }
+      ]
+    }
+  },
+  "lexicon": 1
+}

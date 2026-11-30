@@ -1,0 +1,55 @@
+{
+  "id": "org.atgrp.authManageMembers",
+  "defs": {
+    "main": {
+      "type": "permission-set",
+      "title": "Group members",
+      "detail": "Manage the group's members, their roles, and invites.",
+      "description": "For group account sessions. Limited to what the authorizing user's roles grant.",
+      "permissions": [
+        {
+          "skey": "self",
+          "type": "permission",
+          "action": [
+            "read",
+            "create",
+            "update",
+            "delete"
+          ],
+          "resource": "space",
+          "authority": "self",
+          "spaceType": "org.atgrp.members",
+          "collection": [
+            "org.atgrp.membership"
+          ]
+        },
+        {
+          "skey": "self",
+          "type": "permission",
+          "action": [
+            "read_self",
+            "create",
+            "update",
+            "delete"
+          ],
+          "resource": "space",
+          "authority": "*",
+          "spaceType": "org.atgrp.inbox",
+          "collection": [
+            "org.atgrp.invite"
+          ]
+        },
+        {
+          "aud": "*",
+          "lxm": [
+            "org.atgrp.listJoinRequests",
+            "org.atgrp.denyJoinRequest"
+          ],
+          "type": "permission",
+          "resource": "rpc"
+        }
+      ]
+    }
+  },
+  "lexicon": 1
+}

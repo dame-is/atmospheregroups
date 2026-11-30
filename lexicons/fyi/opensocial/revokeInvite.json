@@ -1,31 +1,31 @@
 {
-  "id": "fyi.opensocial.revokeInvite",
   "defs": {
     "main": {
-      "type": "procedure",
+      "description": "Retract an outstanding invite. Requires invite.",
       "input": {
+        "encoding": "application/json",
         "schema": {
-          "type": "object",
+          "properties": {
+            "group": {
+              "description": "The group DID. Every method is served by the group's host and authorized against that group's roles.",
+              "format": "did",
+              "type": "string"
+            },
+            "uri": {
+              "format": "at-uri",
+              "type": "string"
+            }
+          },
           "required": [
             "group",
             "uri"
           ],
-          "properties": {
-            "uri": {
-              "type": "string",
-              "format": "at-uri"
-            },
-            "group": {
-              "type": "string",
-              "format": "did",
-              "description": "The group DID. Every method is served by the group's host and authorized against that group's roles."
-            }
-          }
-        },
-        "encoding": "application/json"
+          "type": "object"
+        }
       },
-      "description": "Retract an outstanding invite. Requires invite."
+      "type": "procedure"
     }
   },
+  "id": "fyi.opensocial.revokeInvite",
   "lexicon": 1
 }

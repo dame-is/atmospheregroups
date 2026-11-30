@@ -1,32 +1,32 @@
 {
-  "id": "fyi.opensocial.listGroups",
   "defs": {
     "main": {
-      "type": "query",
+      "description": "Host-level: the groups hosted here, with their profiles. v1 discovery; a real index would come from declarations on the public network.",
       "output": {
+        "encoding": "application/json",
         "schema": {
-          "type": "object",
-          "required": [
-            "groups"
-          ],
           "properties": {
             "groups": {
-              "type": "array",
               "items": {
                 "ref": "fyi.opensocial.defs#groupView",
                 "type": "ref"
-              }
+              },
+              "type": "array"
             }
-          }
-        },
-        "encoding": "application/json"
+          },
+          "required": [
+            "groups"
+          ],
+          "type": "object"
+        }
       },
       "parameters": {
-        "type": "params",
-        "properties": {}
+        "properties": {},
+        "type": "params"
       },
-      "description": "Host-level: the groups hosted here, with their profiles. v1 discovery; a real index would come from declarations on the public network."
+      "type": "query"
     }
   },
+  "id": "fyi.opensocial.listGroups",
   "lexicon": 1
 }

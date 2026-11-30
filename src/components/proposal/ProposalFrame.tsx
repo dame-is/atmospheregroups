@@ -8,6 +8,7 @@ import {
   AUTHORS,
   commitUrl,
   draftGroups,
+  onTangled,
   PROPOSAL_HREF,
   PROPOSAL_LEXICONS_HREF,
   proposalDate,
@@ -19,8 +20,9 @@ import { ProposalNav } from "./ProposalNav";
 
 /**
  * The spec's pages in reading order: its text, the list of its lexicons, then
- * each one by kind, and last the published schemas, which are read with it
- * while the docs aren't part of the site.
+ * each one by kind, and last the published schemas, the standard's and the
+ * reference host's, which are read with it while the docs aren't part of the
+ * site.
  */
 export async function proposalContents(): Promise<NavSection[]> {
   const groups = await draftGroups();
@@ -37,7 +39,7 @@ export async function proposalContents(): Promise<NavSection[]> {
       pages: g.lexicons.map((l) => ({ title: shortName(l), href: l.href })),
     })),
     {
-      title: "On the reference host",
+      title: "On the network",
       pages: [{ title: "Published lexicons", href: PUBLISHED_HREF }],
     },
   ];
@@ -88,8 +90,9 @@ function list(names: string[]): string {
     : `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`;
 }
 
-// Where the page came from, which commit of the spec, and who it's by.
-// On paper, the page's own address instead of the pages around it.
+// Where the page came from, which commit of the spec, who it's by and under
+// what license, as CC BY asks. On paper, the page's own address instead of
+// the pages around it. The words are a draft for Dame.
 function Foot({ href, prev, next }: { href: string; prev?: NavPage; next?: NavPage }) {
   const { repo, commit } = proposalSource();
   return (
@@ -98,9 +101,19 @@ function Foot({ href, prev, next }: { href: string; prev?: NavPage; next?: NavPa
         From <a href={repo}>the spec on tangled</a>, at commit{" "}
         <a href={commitUrl()}>{commit.slice(0, 7)}</a> of {proposalDate()}, with commits by{" "}
         {list(AUTHORS)}.{" "}
-        {href === PROPOSAL_HREF
-          ? "The words are the spec's own. This site joins its README and proposal.md into one page and links each lexicon's name to its page."
-          : "The schemas are the spec's drafts, shown as they are in its repository."}
+        {href === PROPOSAL_HREF ? (
+          <>
+            The words are the spec's own, under{" "}
+            <a href={onTangled("LICENSE-CC-BY-4.0.txt")}>CC BY 4.0</a>. This site joins its README
+            and spec.md into one page, leaves out the second copy of its status note and the
+            pointers between the two files, and links each lexicon's name to its page.
+          </>
+        ) : (
+          <>
+            The schemas are the spec's, under <a href={onTangled("LICENSE-MIT.txt")}>MIT</a>, shown
+            as they are in its repository.
+          </>
+        )}
       </p>
       <p className={s.address}>
         {site.url.replace(/^https?:\/\//, "")}

@@ -1,31 +1,31 @@
 {
-  "id": "fyi.opensocial.deleteRule",
   "defs": {
     "main": {
-      "type": "procedure",
+      "description": "Remove a rule. Requires group.configure.",
       "input": {
+        "encoding": "application/json",
         "schema": {
-          "type": "object",
+          "properties": {
+            "group": {
+              "description": "The group DID. Every method is served by the group's host and authorized against that group's roles.",
+              "format": "did",
+              "type": "string"
+            },
+            "rkey": {
+              "format": "record-key",
+              "type": "string"
+            }
+          },
           "required": [
             "group",
             "rkey"
           ],
-          "properties": {
-            "rkey": {
-              "type": "string",
-              "format": "record-key"
-            },
-            "group": {
-              "type": "string",
-              "format": "did",
-              "description": "The group DID. Every method is served by the group's host and authorized against that group's roles."
-            }
-          }
-        },
-        "encoding": "application/json"
+          "type": "object"
+        }
       },
-      "description": "Remove a rule. Requires group.configure."
+      "type": "procedure"
     }
   },
+  "id": "fyi.opensocial.deleteRule",
   "lexicon": 1
 }

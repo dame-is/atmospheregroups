@@ -23,8 +23,8 @@
 // Built from site.url, which is read at build time, so this file is for
 // server components only. They pass the finished text to the copy buttons.
 
-import { PUBLISHED_PREFIX } from "@/lib/lexicons";
-import { PROPOSAL_HREF, PROPOSAL_LEXICONS_HREF, PROPOSAL_PREFIX } from "@/lib/proposal";
+import { HOST_PREFIX } from "@/lib/lexicons";
+import { PROPOSAL_HREF, PROPOSAL_LEXICONS_HREF } from "@/lib/proposal";
 import { STANDARD_PREFIX, site } from "@/lib/site";
 
 // The guide to the prompts, in the docs, which aren't part of the launch.
@@ -33,10 +33,11 @@ export const QUICK_START = "/docs/quick-start/";
 // "start" as a plain text file.
 export const PROMPT_FILE = "/prompt.txt";
 
-// The published schemas, as the reference host serves them.
+// The schemas as published on the network: the standard's and the reference
+// host's.
 const PUBLISHED_LEXICONS = "/reference/lexicons/";
 
-// The reference host, which publishes the schemas and is the one to call.
+// The reference host, which publishes schemas of its own.
 const HOST = "https://opensocial.fyi";
 
 const at = (path: string) => `${site.url}${path}`;
@@ -55,12 +56,12 @@ Read these before you write any code:
 - ${at("/llms-full.txt")}: the spec and every lexicon schema, in one Markdown file
 - ${at(PROPOSAL_HREF)}: the spec, as a page
 - ${at(PROPOSAL_LEXICONS_HREF)}: the lexicons the spec defines
-- ${at(PUBLISHED_LEXICONS)}: the lexicons as the reference host publishes them
+- ${at(PUBLISHED_LEXICONS)}: the lexicons as published, the standard's and the reference host's
 
 Then ask me what I'm making, or want to make, and what a group should be able to do in it. If I already have an app, ask about that first.
 
 Keep in mind:
-- The spec's drafts name the lexicons \`${PROPOSAL_PREFIX}*\`, and this site shows them as \`${STANDARD_PREFIX}*\`. The reference host at ${HOST} publishes them as \`${PUBLISHED_PREFIX}*\`, and that's the name to use in code.
+- The standard's lexicons are \`${STANDARD_PREFIX}*\`, published on the network under those names. The reference host at ${HOST} publishes its own versions as \`${HOST_PREFIX}*\`, which differ in places. Check which names a host serves before you write code against it.
 - Spaces need the spaces alpha builds of the atproto packages.
 - Sign people in with OAuth. Don't ask me for a password or an app password, and keep keys out of this chat.
 - ${STATUS}

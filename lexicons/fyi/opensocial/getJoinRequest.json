@@ -1,36 +1,36 @@
 {
-  "id": "fyi.opensocial.getJoinRequest",
   "defs": {
     "main": {
-      "type": "query",
+      "description": "The caller's own pending request to join, if they have one. Requires no action: listJoinRequests is the moderator's queue and needs `admit`, which leaves a requester unable to see the request they themselves made. Returns nothing once a request has been decided, so a denial is not disclosed.",
       "output": {
+        "encoding": "application/json",
         "schema": {
-          "type": "object",
-          "required": [],
           "properties": {
             "request": {
               "ref": "fyi.opensocial.defs#joinRequest",
               "type": "ref"
             }
-          }
-        },
-        "encoding": "application/json"
+          },
+          "required": [],
+          "type": "object"
+        }
       },
       "parameters": {
-        "type": "params",
+        "properties": {
+          "group": {
+            "description": "The group DID. Every method is served by the group's host and authorized against that group's roles.",
+            "format": "did",
+            "type": "string"
+          }
+        },
         "required": [
           "group"
         ],
-        "properties": {
-          "group": {
-            "type": "string",
-            "format": "did",
-            "description": "The group DID. Every method is served by the group's host and authorized against that group's roles."
-          }
-        }
+        "type": "params"
       },
-      "description": "The caller's own pending request to join, if they have one. Requires no action: listJoinRequests is the moderator's queue and needs `admit`, which leaves a requester unable to see the request they themselves made. Returns nothing once a request has been decided, so a denial is not disclosed."
+      "type": "query"
     }
   },
+  "id": "fyi.opensocial.getJoinRequest",
   "lexicon": 1
 }

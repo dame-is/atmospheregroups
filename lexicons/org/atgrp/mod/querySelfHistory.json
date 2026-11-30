@@ -1,0 +1,77 @@
+{
+  "id": "org.atgrp.mod.querySelfHistory",
+  "defs": {
+    "main": {
+      "type": "query",
+      "errors": [
+        {
+          "name": "GroupNotFound"
+        },
+        {
+          "name": "InvalidSubject",
+          "description": "The subject isn't the caller's account or record."
+        },
+        {
+          "name": "InvalidCursor"
+        }
+      ],
+      "output": {
+        "schema": {
+          "type": "object",
+          "required": [
+            "events"
+          ],
+          "properties": {
+            "cursor": {
+              "type": "string"
+            },
+            "events": {
+              "type": "array",
+              "items": {
+                "ref": "org.atgrp.mod.defs#eventView",
+                "type": "ref"
+              }
+            }
+          }
+        },
+        "encoding": "application/json"
+      },
+      "parameters": {
+        "type": "params",
+        "required": [
+          "group"
+        ],
+        "properties": {
+          "sort": {
+            "type": "string",
+            "default": "newest",
+            "knownValues": [
+              "newest",
+              "oldest"
+            ]
+          },
+          "group": {
+            "type": "string",
+            "format": "did"
+          },
+          "limit": {
+            "type": "integer",
+            "default": 50,
+            "maximum": 100,
+            "minimum": 1
+          },
+          "cursor": {
+            "type": "string"
+          },
+          "subject": {
+            "type": "string",
+            "format": "uri",
+            "description": "The caller's DID or one of their record URIs. Omit for all."
+          }
+        }
+      },
+      "description": "Get moderation history for the caller's account and records. Omits reports, notes, tags, and who acted. Works for former members. Requires service auth."
+    }
+  },
+  "lexicon": 1
+}

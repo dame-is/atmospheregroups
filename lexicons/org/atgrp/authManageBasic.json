@@ -1,0 +1,46 @@
+{
+  "id": "org.atgrp.authManageBasic",
+  "defs": {
+    "main": {
+      "type": "permission-set",
+      "title": "Group profile",
+      "detail": "Edit the group's profile and rules.",
+      "description": "For group account sessions. Limited to what the authorizing user's roles grant.",
+      "permissions": [
+        {
+          "skey": "self",
+          "type": "permission",
+          "action": [
+            "read",
+            "create",
+            "update",
+            "delete"
+          ],
+          "resource": "space",
+          "authority": "self",
+          "spaceType": "org.atgrp.meta",
+          "collection": [
+            "org.atgrp.about"
+          ]
+        },
+        {
+          "skey": "self",
+          "type": "permission",
+          "action": [
+            "read",
+            "create",
+            "update",
+            "delete"
+          ],
+          "resource": "space",
+          "authority": "self",
+          "spaceType": "org.atgrp.members",
+          "collection": [
+            "org.atgrp.rule"
+          ]
+        }
+      ]
+    }
+  },
+  "lexicon": 1
+}

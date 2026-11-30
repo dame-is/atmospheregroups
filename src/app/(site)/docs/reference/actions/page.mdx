@@ -9,24 +9,24 @@ The twelve actions a role can be granted, and the methods each one guards.
 
 A member may do whatever any of their roles allows. There are no deny rules or precedence.
 
-An action is a name for what a role's scopes let its holders do, as the host's methods ask about it. Each is answered by a scope in the role's grant in the [`permissions`](/reference/lexicons/org-atmospheregroups-permissions/) record; [Roles and access](/docs/roles-and-access/) lists which scope grants which action. The names are defined in the published schemas, as [`defs#action`](/reference/lexicons/org-atmospheregroups-defs/#action). The proposal itself grants scopes and doesn't name actions.
+An action is a name for what a role's scopes let its holders do, as the host's methods ask about it. Each is answered by a scope in the role's grant in the [`permissions`](/reference/lexicons/fyi-opensocial-permissions/) record; [Roles and access](/docs/roles-and-access/) lists which scope grants which action. The names are defined in the published schemas, as [`defs#action`](/reference/lexicons/fyi-opensocial-defs/#action). The proposal itself grants scopes and doesn't name actions.
 
 | Action | Governs | Methods |
 | --- | --- | --- |
-| `group.configure` | Edit the profile, rules, labeler, roles and permissions. | [`updateProfile`](/reference/lexicons/org-atmospheregroups-updateProfile/), [`uploadImage`](/reference/lexicons/org-atmospheregroups-uploadImage/), [`putRule`](/reference/lexicons/org-atmospheregroups-putRule/), [`deleteRule`](/reference/lexicons/org-atmospheregroups-deleteRule/), [`putRole`](/reference/lexicons/org-atmospheregroups-putRole/), [`deleteRole`](/reference/lexicons/org-atmospheregroups-deleteRole/) |
-| `space.create` | Create a space under the group DID. | [`createSpace`](/reference/lexicons/org-atmospheregroups-createSpace/) |
-| `space.configure` | Change a space's config, including its `access` record. | [`updateSpace`](/reference/lexicons/org-atmospheregroups-updateSpace/) |
-| `space.delete` | Delete a space. | [`deleteSpace`](/reference/lexicons/org-atmospheregroups-deleteSpace/) |
-| `role.assign` | Grant and revoke roles, bounded by `assignable`. | [`assignRoles`](/reference/lexicons/org-atmospheregroups-assignRoles/) |
-| `eject` | Remove a member, bounded by `assignable`. | [`ejectMember`](/reference/lexicons/org-atmospheregroups-ejectMember/) |
-| `invite` | Issue invites. | [`createInvite`](/reference/lexicons/org-atmospheregroups-createInvite/), [`listInvites`](/reference/lexicons/org-atmospheregroups-listInvites/), [`revokeInvite`](/reference/lexicons/org-atmospheregroups-revokeInvite/) |
-| `admit` | Approve or deny join requests. | [`listJoinRequests`](/reference/lexicons/org-atmospheregroups-listJoinRequests/), [`admitMember`](/reference/lexicons/org-atmospheregroups-admitMember/), [`denyJoinRequest`](/reference/lexicons/org-atmospheregroups-denyJoinRequest/) |
-| `mod.read` | See the moderation queue and subject histories. | [`listSubjects`](/reference/lexicons/org-atmospheregroups-listSubjects/), [`getSubjectHistory`](/reference/lexicons/org-atmospheregroups-getSubjectHistory/) |
-| `mod.resolve` | Resolve or escalate a subject, add notes. | [`resolveSubject`](/reference/lexicons/org-atmospheregroups-resolveSubject/) |
-| `label` | Apply and negate labels, except `!hide` and `!takedown`. | [`applyLabel`](/reference/lexicons/org-atmospheregroups-applyLabel/), [`negateLabel`](/reference/lexicons/org-atmospheregroups-negateLabel/) |
-| `takedown` | Apply and negate `!hide` and `!takedown`. | [`applyLabel`](/reference/lexicons/org-atmospheregroups-applyLabel/), [`negateLabel`](/reference/lexicons/org-atmospheregroups-negateLabel/) |
+| `group.configure` | Edit the profile, rules, labeler, roles and permissions. | [`updateProfile`](/reference/lexicons/fyi-opensocial-updateProfile/), [`uploadImage`](/reference/lexicons/fyi-opensocial-uploadImage/), [`putRule`](/reference/lexicons/fyi-opensocial-putRule/), [`deleteRule`](/reference/lexicons/fyi-opensocial-deleteRule/), [`putRole`](/reference/lexicons/fyi-opensocial-putRole/), [`deleteRole`](/reference/lexicons/fyi-opensocial-deleteRole/) |
+| `space.create` | Create a space under the group DID. | [`createSpace`](/reference/lexicons/fyi-opensocial-createSpace/) |
+| `space.configure` | Change a space's config, including its `access` record. | [`updateSpace`](/reference/lexicons/fyi-opensocial-updateSpace/) |
+| `space.delete` | Delete a space. | [`deleteSpace`](/reference/lexicons/fyi-opensocial-deleteSpace/) |
+| `role.assign` | Grant and revoke roles, bounded by `assignable`. | [`assignRoles`](/reference/lexicons/fyi-opensocial-assignRoles/) |
+| `eject` | Remove a member, bounded by `assignable`. | [`ejectMember`](/reference/lexicons/fyi-opensocial-ejectMember/) |
+| `invite` | Issue invites. | [`createInvite`](/reference/lexicons/fyi-opensocial-createInvite/), [`listInvites`](/reference/lexicons/fyi-opensocial-listInvites/), [`revokeInvite`](/reference/lexicons/fyi-opensocial-revokeInvite/) |
+| `admit` | Approve or deny join requests. | [`listJoinRequests`](/reference/lexicons/fyi-opensocial-listJoinRequests/), [`admitMember`](/reference/lexicons/fyi-opensocial-admitMember/), [`denyJoinRequest`](/reference/lexicons/fyi-opensocial-denyJoinRequest/) |
+| `mod.read` | See the moderation queue and subject histories. | [`listSubjects`](/reference/lexicons/fyi-opensocial-listSubjects/), [`getSubjectHistory`](/reference/lexicons/fyi-opensocial-getSubjectHistory/) |
+| `mod.resolve` | Resolve or escalate a subject, add notes. | [`resolveSubject`](/reference/lexicons/fyi-opensocial-resolveSubject/) |
+| `label` | Apply and negate labels, except `!hide` and `!takedown`. | [`applyLabel`](/reference/lexicons/fyi-opensocial-applyLabel/), [`negateLabel`](/reference/lexicons/fyi-opensocial-negateLabel/) |
+| `takedown` | Apply and negate `!hide` and `!takedown`. | [`applyLabel`](/reference/lexicons/fyi-opensocial-applyLabel/), [`negateLabel`](/reference/lexicons/fyi-opensocial-negateLabel/) |
 
-Some methods need no action at all: [`requestJoin`](/reference/lexicons/org-atmospheregroups-requestJoin/), [`cancelJoinRequest`](/reference/lexicons/org-atmospheregroups-cancelJoinRequest/) and [`leaveGroup`](/reference/lexicons/org-atmospheregroups-leaveGroup/) are called by a person about themselves.
+Some methods need no action at all: [`requestJoin`](/reference/lexicons/fyi-opensocial-requestJoin/), [`cancelJoinRequest`](/reference/lexicons/fyi-opensocial-cancelJoinRequest/) and [`leaveGroup`](/reference/lexicons/fyi-opensocial-leaveGroup/) are called by a person about themselves.
 
 ## `assignable`
 

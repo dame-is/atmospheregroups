@@ -5,16 +5,17 @@ import prose from "@/components/docs/prose.module.css";
 import { Breath } from "@/components/motion/Breath";
 import { Nsid } from "@/components/Nsid";
 import { ProposalFrame } from "@/components/proposal/ProposalFrame";
+import { PUBLISHED_HREF } from "@/lib/nav";
 import { draftGroups, onTangled, PROPOSAL_HREF, PROPOSAL_LEXICONS_HREF } from "@/lib/proposal";
 import { site } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "The spec's lexicons",
-  description: `Every schema the spec for ${site.name} defines, one page each, from its draft files.`,
+  description: `Every schema the spec for ${site.name} defines, one page each, from its repository.`,
 };
 
-// The spec's draft lexicons by kind, in the order its tables give them
-// (draftGroups in src/lib/proposal.ts).
+// The spec's lexicons by kind, in the order its tables give them
+// (draftGroups in src/lib/proposal.ts). The words are a draft for Dame.
 export default async function ProposalLexicons() {
   const groups = await draftGroups();
   return (
@@ -24,12 +25,13 @@ export default async function ProposalLexicons() {
       </DocTitle>
       <p>
         Every schema <Link href={PROPOSAL_HREF}>the spec</Link> defines, one page each, from the
-        drafts in <a href={onTangled("lexicons/")}>its repository</a>.
+        files in <a href={onTangled("lexicons/")}>its repository</a>.
       </p>
       <p>
-        The reference host publishes its own versions of most of them, which differ in places.
-        They're under <Link href="/reference/lexicons/">Published lexicons</Link>, and each page
-        here links to the one with the same name.
+        They're published on the network under the same names, and the reference host publishes its
+        own versions of most of them. Both are under{" "}
+        <Link href={PUBLISHED_HREF}>Published lexicons</Link>, and each page here links to its
+        counterparts.
       </p>
 
       {groups.map((g) => (

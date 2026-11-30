@@ -1,0 +1,15 @@
+{
+  "id": "org.atgrp.inbox",
+  "defs": {
+    "main": {
+      "key": "literal:self",
+      "type": "space",
+      "title": "Group invites",
+      "collections": [
+        "org.atgrp.invite"
+      ],
+      "description": "A user's inbox for group invites, under their own DID. Created with a memberspace policy that sets publicWrite, so groups may write invites here and read only their own."
+    }
+  },
+  "lexicon": 1
+}

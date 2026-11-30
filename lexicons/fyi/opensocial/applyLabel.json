@@ -1,29 +1,19 @@
 {
-  "id": "fyi.opensocial.applyLabel",
   "defs": {
     "main": {
-      "type": "procedure",
+      "description": "Write a label record into the subject's space. Requires label, or takedown for !hide and !takedown.",
       "input": {
+        "encoding": "application/json",
         "schema": {
-          "type": "object",
-          "required": [
-            "group",
-            "subject",
-            "val"
-          ],
           "properties": {
-            "val": {
-              "type": "string",
-              "maxLength": 128
+            "group": {
+              "description": "The group DID. Every method is served by the group's host and authorized against that group's roles.",
+              "format": "did",
+              "type": "string"
             },
             "rule": {
-              "type": "string",
-              "format": "at-uri"
-            },
-            "group": {
-              "type": "string",
-              "format": "did",
-              "description": "The group DID. Every method is served by the group's host and authorized against that group's roles."
+              "format": "at-uri",
+              "type": "string"
             },
             "subject": {
               "refs": [
@@ -31,30 +21,40 @@
                 "com.atproto.repo.strongRef"
               ],
               "type": "union"
-            }
-          }
-        },
-        "encoding": "application/json"
-      },
-      "output": {
-        "schema": {
-          "type": "object",
-          "properties": {
-            "cid": {
-              "type": "string",
-              "format": "cid"
             },
-            "uri": {
-              "type": "string",
-              "format": "at-uri"
+            "val": {
+              "maxLength": 128,
+              "type": "string"
             }
           },
-          "description": "The label record written."
-        },
-        "encoding": "application/json"
+          "required": [
+            "group",
+            "subject",
+            "val"
+          ],
+          "type": "object"
+        }
       },
-      "description": "Write a label record into the subject's space. Requires label, or takedown for !hide and !takedown."
+      "output": {
+        "encoding": "application/json",
+        "schema": {
+          "description": "The label record written.",
+          "properties": {
+            "cid": {
+              "format": "cid",
+              "type": "string"
+            },
+            "uri": {
+              "format": "at-uri",
+              "type": "string"
+            }
+          },
+          "type": "object"
+        }
+      },
+      "type": "procedure"
     }
   },
+  "id": "fyi.opensocial.applyLabel",
   "lexicon": 1
 }

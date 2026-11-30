@@ -1,0 +1,22 @@
+{
+  "id": "org.atgrp.members",
+  "defs": {
+    "main": {
+      "key": "literal:self",
+      "type": "space",
+      "title": "Group members",
+      "collections": [
+        "org.atgrp.space",
+        "org.atgrp.role",
+        "org.atgrp.membership",
+        "org.atgrp.confirmation",
+        "org.atgrp.rule",
+        "org.atgrp.labeler",
+        "com.atproto.label.record",
+        "com.atproto.space.policy"
+      ],
+      "description": "Membership and administrative information for the group. Usually readable only by members."
+    }
+  },
+  "lexicon": 1
+}

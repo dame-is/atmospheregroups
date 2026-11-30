@@ -1,26 +1,30 @@
 {
-  "id": "fyi.opensocial.resolveSubject",
   "defs": {
     "main": {
-      "type": "procedure",
+      "description": "Resolve or escalate a subject, optionally with a note. Repeating the current status adds the note. Requires mod.resolve.",
+      "errors": [
+        {
+          "description": "The subject isn't an account or record in this group.",
+          "name": "InvalidSubject"
+        },
+        {
+          "description": "The subject has never been reported.",
+          "name": "SubjectNotFound"
+        }
+      ],
       "input": {
+        "encoding": "application/json",
         "schema": {
-          "type": "object",
-          "required": [
-            "group",
-            "subject",
-            "status"
-          ],
           "properties": {
-            "note": {
-              "type": "string",
-              "maxLength": 20000,
-              "maxGraphemes": 2000
-            },
             "group": {
-              "type": "string",
+              "description": "The group DID. Every method is served by the group's host and authorized against that group's roles.",
               "format": "did",
-              "description": "The group DID. Every method is served by the group's host and authorized against that group's roles."
+              "type": "string"
+            },
+            "note": {
+              "maxGraphemes": 2000,
+              "maxLength": 20000,
+              "type": "string"
             },
             "status": {
               "enum": [
@@ -36,29 +40,25 @@
               ],
               "type": "union"
             }
-          }
-        },
-        "encoding": "application/json"
-      },
-      "errors": [
-        {
-          "name": "InvalidSubject",
-          "description": "The subject isn't an account or record in this group."
-        },
-        {
-          "name": "SubjectNotFound",
-          "description": "The subject has never been reported."
+          },
+          "required": [
+            "group",
+            "subject",
+            "status"
+          ],
+          "type": "object"
         }
-      ],
+      },
       "output": {
+        "encoding": "application/json",
         "schema": {
           "ref": "fyi.opensocial.defs#subjectView",
           "type": "ref"
-        },
-        "encoding": "application/json"
+        }
       },
-      "description": "Resolve or escalate a subject, optionally with a note. Repeating the current status adds the note. Requires mod.resolve."
+      "type": "procedure"
     }
   },
+  "id": "fyi.opensocial.resolveSubject",
   "lexicon": 1
 }

@@ -10,7 +10,7 @@ There is one method for asking to join, three join policies, and invites that ar
 
 ## Join policy
 
-A group's [`profile`](/reference/lexicons/org-atmospheregroups-profile/) sets its `joinPolicy`:
+A group's [`profile`](/reference/lexicons/fyi-opensocial-profile/) sets its `joinPolicy`:
 
 | Policy | What `requestJoin` does |
 | --- | --- |
@@ -20,7 +20,7 @@ A group's [`profile`](/reference/lexicons/org-atmospheregroups-profile/) sets it
 
 ## Asking to join: `requestJoin`
 
-A person who wants to join calls [`requestJoin`](/reference/lexicons/org-atmospheregroups-requestJoin/), with service auth from their own account. No role is needed. It either admits them (`admitted`) or leaves a request pending (`pending`). The request can carry a `message`.
+A person who wants to join calls [`requestJoin`](/reference/lexicons/fyi-opensocial-requestJoin/), with service auth from their own account. No role is needed. It either admits them (`admitted`) or leaves a request pending (`pending`). The request can carry a `message`.
 
 An invite is pre-approval. If the person has an outstanding invite, `requestJoin` redeems it and admits them whatever the policy. They can name it in `invite`. One that has expired, been revoked or isn't addressed to them gets `InvalidInvite`. The reference host also redeems a waiting invite when none is named.
 
@@ -32,10 +32,10 @@ A requester can check on their own pending request with the host extension [`fyi
 
 The host keeps pending requests privately. Stewards handle them with a group-DID session whose scopes cover the calls, which the `manageMembers` permission set does:
 
-- [`listJoinRequests`](/reference/lexicons/org-atmospheregroups-listJoinRequests/): the queue.
-- Approve a request by writing the requester's `membership`, with roles bounded by the steward's `assignable` list. On the reference host, [`admitMember`](/reference/lexicons/org-atmospheregroups-admitMember/) does this, and gives the default roles when none are named.
-- [`denyJoinRequest`](/reference/lexicons/org-atmospheregroups-denyJoinRequest/): turn a request down. The requester sees no request afterwards and may ask again.
-- [`cancelJoinRequest`](/reference/lexicons/org-atmospheregroups-cancelJoinRequest/): the requester withdraws before a decision, with service auth from their own account.
+- [`listJoinRequests`](/reference/lexicons/fyi-opensocial-listJoinRequests/): the queue.
+- Approve a request by writing the requester's `membership`, with roles bounded by the steward's `assignable` list. On the reference host, [`admitMember`](/reference/lexicons/fyi-opensocial-admitMember/) does this, and gives the default roles when none are named.
+- [`denyJoinRequest`](/reference/lexicons/fyi-opensocial-denyJoinRequest/): turn a request down. The requester sees no request afterwards and may ask again.
+- [`cancelJoinRequest`](/reference/lexicons/fyi-opensocial-cancelJoinRequest/): the requester withdraws before a decision, with service auth from their own account.
 
 On the reference host, listing, approving and denying requests need the `admit` action.
 
@@ -43,19 +43,19 @@ On the reference host, listing, approving and denying requests need the `admit` 
 
 An invite is an interesting case: it has to reach someone who isn't yet a member, so they may have no access to any of the group's spaces. And invites usually shouldn't be broadcast publicly.
 
-So each person who wants to receive invites hosts an **invites space** under their own DID, of type `org.atmospheregroups.invites`. A group delivers an invite by writing an [`invite`](/reference/lexicons/org-atmospheregroups-invite/) record into that space, in its own repo. An invite can carry a `message` and an `expiresAt`.
+So each person who wants to receive invites hosts an **invites space** under their own DID, of type `fyi.opensocial.invites`. A group delivers an invite by writing an [`invite`](/reference/lexicons/fyi-opensocial-invite/) record into that space, in its own repo. An invite can carry a `message` and an `expiresAt`.
 
-1. A member whose roles allow it sends an invite: through an app holding a group-DID session (the `manageMembers` permission set covers it), or with the reference host's [`createInvite`](/reference/lexicons/org-atmospheregroups-createInvite/), which needs the `invite` action.
+1. A member whose roles allow it sends an invite: through an app holding a group-DID session (the `manageMembers` permission set covers it), or with the reference host's [`createInvite`](/reference/lexicons/fyi-opensocial-createInvite/), which needs the `invite` action.
 2. The group writes an `invite` record into the invitee's invites space.
 3. The group notifies the invitee's PDS of the write, and the PDS forwards the notification to any services that present it to the person.
 4. The invitee reads it and accepts by calling `requestJoin`, which redeems it.
 
 Only the owner, and apps they authorize, may read the space. The inviting group can write into it and read back its own invites, but can't read anyone else's.
 
-Deleting an invite record revokes it. The reference host also lists outstanding invites with [`listInvites`](/reference/lexicons/org-atmospheregroups-listInvites/) and revokes one with [`revokeInvite`](/reference/lexicons/org-atmospheregroups-revokeInvite/), both needing the `invite` action.
+Deleting an invite record revokes it. The reference host also lists outstanding invites with [`listInvites`](/reference/lexicons/fyi-opensocial-listInvites/) and revokes one with [`revokeInvite`](/reference/lexicons/fyi-opensocial-revokeInvite/), both needing the `invite` action.
 
 <Note title="In the published schemas">
 
-The reference host publishes the invites space type as [`fyi.opensocial.inbox`](/reference/lexicons/org-atmospheregroups-inbox/). Besides invites, it holds pointers to conversations and the person's read state. `createInvite` fails with `NoInvitesSpace` when the person has no such space.
+The reference host publishes the invites space type as [`fyi.opensocial.inbox`](/reference/lexicons/fyi-opensocial-inbox/). Besides invites, it holds pointers to conversations and the person's read state. `createInvite` fails with `NoInvitesSpace` when the person has no such space.
 
 </Note>

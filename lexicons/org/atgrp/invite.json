@@ -1,0 +1,32 @@
+{
+  "id": "org.atgrp.invite",
+  "defs": {
+    "main": {
+      "key": "tid",
+      "type": "record",
+      "record": {
+        "type": "object",
+        "required": [
+          "createdAt"
+        ],
+        "properties": {
+          "message": {
+            "type": "string",
+            "maxLength": 20000,
+            "maxGraphemes": 2000
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "datetime"
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "datetime"
+          }
+        }
+      },
+      "description": "An invitation to join the group, written by the group into the invitee's inbox space. Deleting it revokes the invite."
+    }
+  },
+  "lexicon": 1
+}

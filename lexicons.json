@@ -46,7 +46,39 @@
     "fyi.opensocial.space",
     "fyi.opensocial.updateProfile",
     "fyi.opensocial.updateSpace",
-    "fyi.opensocial.uploadImage"
+    "fyi.opensocial.uploadImage",
+    "org.atgrp.about",
+    "org.atgrp.authManageAdmin",
+    "org.atgrp.authManageBasic",
+    "org.atgrp.authManageMembers",
+    "org.atgrp.authModerate",
+    "org.atgrp.authParticipate",
+    "org.atgrp.cancelJoinRequest",
+    "org.atgrp.config",
+    "org.atgrp.confirmation",
+    "org.atgrp.declaration",
+    "org.atgrp.defs",
+    "org.atgrp.denyJoinRequest",
+    "org.atgrp.inbox",
+    "org.atgrp.invite",
+    "org.atgrp.labeler",
+    "org.atgrp.leaveGroup",
+    "org.atgrp.listJoinRequests",
+    "org.atgrp.members",
+    "org.atgrp.membership",
+    "org.atgrp.meta",
+    "org.atgrp.mod.defs",
+    "org.atgrp.mod.querySelfHistory",
+    "org.atgrp.mod.querySubjectHistory",
+    "org.atgrp.mod.querySubjects",
+    "org.atgrp.mod.submitAppeal",
+    "org.atgrp.mod.submitReport",
+    "org.atgrp.mod.updateSubject",
+    "org.atgrp.policy",
+    "org.atgrp.requestJoin",
+    "org.atgrp.role",
+    "org.atgrp.rule",
+    "org.atgrp.space"
   ],
   "resolutions": {
     "com.atproto.admin.defs": {
@@ -272,6 +304,134 @@
     "fyi.opensocial.uploadImage": {
       "uri": "at://did:plc:2gqnilpksz2e7faj3bwvo6qc/com.atproto.lexicon.schema/fyi.opensocial.uploadImage",
       "cid": "bafyreicuobyoyqanj46r3vxvihvwpya6paiwpjvwegwkc46xe7dlgaoal4"
+    },
+    "org.atgrp.about": {
+      "uri": "at://did:plc:4pt2cnpyvfgn5b7uxwn2shwv/com.atproto.lexicon.schema/org.atgrp.about",
+      "cid": "bafyreiadrbpkxlakvuavgz6h4eu5n2aptnai2n4h5nf3n6popqd5geqacm"
+    },
+    "org.atgrp.authManageAdmin": {
+      "uri": "at://did:plc:4pt2cnpyvfgn5b7uxwn2shwv/com.atproto.lexicon.schema/org.atgrp.authManageAdmin",
+      "cid": "bafyreig7wrt2cpwx5s4ex4a3xoqke2foiqwumqn2kp2h45qhkyphntf7dm"
+    },
+    "org.atgrp.authManageBasic": {
+      "uri": "at://did:plc:4pt2cnpyvfgn5b7uxwn2shwv/com.atproto.lexicon.schema/org.atgrp.authManageBasic",
+      "cid": "bafyreiao3zuprjcen5rosilkkpgsgv7kopf3gsv54yacb3mzfndj2tbonq"
+    },
+    "org.atgrp.authManageMembers": {
+      "uri": "at://did:plc:4pt2cnpyvfgn5b7uxwn2shwv/com.atproto.lexicon.schema/org.atgrp.authManageMembers",
+      "cid": "bafyreigatqwwa4tzh7yfsfjiotqysh3b242yhjmuiy6hwwremjvxjyadvu"
+    },
+    "org.atgrp.authModerate": {
+      "uri": "at://did:plc:4pt2cnpyvfgn5b7uxwn2shwv/com.atproto.lexicon.schema/org.atgrp.authModerate",
+      "cid": "bafyreibqbiae6ni33gjrgyi7ny22gfystnwccrx2jeybakysuw6o4afynq"
+    },
+    "org.atgrp.authParticipate": {
+      "uri": "at://did:plc:4pt2cnpyvfgn5b7uxwn2shwv/com.atproto.lexicon.schema/org.atgrp.authParticipate",
+      "cid": "bafyreib3vrkbu6k5dy4u4bmqq4e4xxmwdt24vy2fw47msti4cfp7gydcry"
+    },
+    "org.atgrp.cancelJoinRequest": {
+      "uri": "at://did:plc:4pt2cnpyvfgn5b7uxwn2shwv/com.atproto.lexicon.schema/org.atgrp.cancelJoinRequest",
+      "cid": "bafyreie6566yv2fj76m5iduntw4obagprgnlojxel6ppettmb3hwvyovze"
+    },
+    "org.atgrp.config": {
+      "uri": "at://did:plc:4pt2cnpyvfgn5b7uxwn2shwv/com.atproto.lexicon.schema/org.atgrp.config",
+      "cid": "bafyreidxa7mraixtmcklarx6jayv5h7a7stt2rc6ffuxjvysp275dc2ddu"
+    },
+    "org.atgrp.confirmation": {
+      "uri": "at://did:plc:4pt2cnpyvfgn5b7uxwn2shwv/com.atproto.lexicon.schema/org.atgrp.confirmation",
+      "cid": "bafyreidncslbma6al7gqfyv2npbuafdv6lspilrc2fpq5jrk7wzypk6pay"
+    },
+    "org.atgrp.declaration": {
+      "uri": "at://did:plc:4pt2cnpyvfgn5b7uxwn2shwv/com.atproto.lexicon.schema/org.atgrp.declaration",
+      "cid": "bafyreidlrcmlw6cm5nomhplosjw6ojxwgqnfd4lhyyncjklqpn65ev74cm"
+    },
+    "org.atgrp.defs": {
+      "uri": "at://did:plc:4pt2cnpyvfgn5b7uxwn2shwv/com.atproto.lexicon.schema/org.atgrp.defs",
+      "cid": "bafyreidjwn2bwsnbuntkqcx6s5xignxp5zevouqijp32axecyeucpyvjw4"
+    },
+    "org.atgrp.denyJoinRequest": {
+      "uri": "at://did:plc:4pt2cnpyvfgn5b7uxwn2shwv/com.atproto.lexicon.schema/org.atgrp.denyJoinRequest",
+      "cid": "bafyreicrepoxlk2umziy53pcpjckdlfihvoieul6c63vbu2itnlmr7uohy"
+    },
+    "org.atgrp.inbox": {
+      "uri": "at://did:plc:4pt2cnpyvfgn5b7uxwn2shwv/com.atproto.lexicon.schema/org.atgrp.inbox",
+      "cid": "bafyreig55tgutpnrlldvjwvma4vgnrgvv45enli2rbymcr7aeitxchfto4"
+    },
+    "org.atgrp.invite": {
+      "uri": "at://did:plc:4pt2cnpyvfgn5b7uxwn2shwv/com.atproto.lexicon.schema/org.atgrp.invite",
+      "cid": "bafyreicdq5zmij4jrlaxud2k2uks3nmyovy43owrsoztlp5hzeg3izwuyq"
+    },
+    "org.atgrp.labeler": {
+      "uri": "at://did:plc:4pt2cnpyvfgn5b7uxwn2shwv/com.atproto.lexicon.schema/org.atgrp.labeler",
+      "cid": "bafyreifdmwlca5ucefukt5n3r22xwltmtxsdcq36eyxlsf2kshgtcq74qq"
+    },
+    "org.atgrp.leaveGroup": {
+      "uri": "at://did:plc:4pt2cnpyvfgn5b7uxwn2shwv/com.atproto.lexicon.schema/org.atgrp.leaveGroup",
+      "cid": "bafyreibh4zldh4mhcjwq6srqdplvgvwuae57bpgdhuluhwvpvqe52ck2q4"
+    },
+    "org.atgrp.listJoinRequests": {
+      "uri": "at://did:plc:4pt2cnpyvfgn5b7uxwn2shwv/com.atproto.lexicon.schema/org.atgrp.listJoinRequests",
+      "cid": "bafyreiezou44622uc6nrareqia4zwxrvx2mmkk4mv6cnhefb4oa47z4imy"
+    },
+    "org.atgrp.members": {
+      "uri": "at://did:plc:4pt2cnpyvfgn5b7uxwn2shwv/com.atproto.lexicon.schema/org.atgrp.members",
+      "cid": "bafyreidnkl4yiqq2g7ncxyqkmb6hul5zierufff2mufahfntoojsq74ona"
+    },
+    "org.atgrp.membership": {
+      "uri": "at://did:plc:4pt2cnpyvfgn5b7uxwn2shwv/com.atproto.lexicon.schema/org.atgrp.membership",
+      "cid": "bafyreigeerg7bxchflalwof2y2gutus3iahsbytskbpunzqxvkme5wisz4"
+    },
+    "org.atgrp.meta": {
+      "uri": "at://did:plc:4pt2cnpyvfgn5b7uxwn2shwv/com.atproto.lexicon.schema/org.atgrp.meta",
+      "cid": "bafyreietyyiyad56ee3xvdpb3cdg6kou5vegtkinp5mniubqb5baxllaum"
+    },
+    "org.atgrp.mod.defs": {
+      "uri": "at://did:plc:4pt2cnpyvfgn5b7uxwn2shwv/com.atproto.lexicon.schema/org.atgrp.mod.defs",
+      "cid": "bafyreiehy72wf4q5kit3s7orm6nhqjzf7miq6hxcxyp47nfg5zyuhbqkf4"
+    },
+    "org.atgrp.mod.querySelfHistory": {
+      "uri": "at://did:plc:4pt2cnpyvfgn5b7uxwn2shwv/com.atproto.lexicon.schema/org.atgrp.mod.querySelfHistory",
+      "cid": "bafyreiabqhpeo54srrlf2r7apa6bazngzque7i6hveje2qkz2cvs5ofb4u"
+    },
+    "org.atgrp.mod.querySubjectHistory": {
+      "uri": "at://did:plc:4pt2cnpyvfgn5b7uxwn2shwv/com.atproto.lexicon.schema/org.atgrp.mod.querySubjectHistory",
+      "cid": "bafyreiapyh3dfiv7k6isgbocbixmqtih2dtn6qsf54pak5tguheud4i3re"
+    },
+    "org.atgrp.mod.querySubjects": {
+      "uri": "at://did:plc:4pt2cnpyvfgn5b7uxwn2shwv/com.atproto.lexicon.schema/org.atgrp.mod.querySubjects",
+      "cid": "bafyreibywit4smg6jw6rrwsed3alyfmgck654mgpj57j4eoilq3aulespq"
+    },
+    "org.atgrp.mod.submitAppeal": {
+      "uri": "at://did:plc:4pt2cnpyvfgn5b7uxwn2shwv/com.atproto.lexicon.schema/org.atgrp.mod.submitAppeal",
+      "cid": "bafyreibhwdjqffley7qq7hhzcwdq5as6i2y7snhr5lz6qgnnhy57v4oqsi"
+    },
+    "org.atgrp.mod.submitReport": {
+      "uri": "at://did:plc:4pt2cnpyvfgn5b7uxwn2shwv/com.atproto.lexicon.schema/org.atgrp.mod.submitReport",
+      "cid": "bafyreiehub7lwvwdpmirj3iutr7vxhu6q7bmzkrf6d74qzit2fnqveejl4"
+    },
+    "org.atgrp.mod.updateSubject": {
+      "uri": "at://did:plc:4pt2cnpyvfgn5b7uxwn2shwv/com.atproto.lexicon.schema/org.atgrp.mod.updateSubject",
+      "cid": "bafyreifzct62q4o6mitupbd2fgl32pchyolqqnxksegnx22t44utfkzphe"
+    },
+    "org.atgrp.policy": {
+      "uri": "at://did:plc:4pt2cnpyvfgn5b7uxwn2shwv/com.atproto.lexicon.schema/org.atgrp.policy",
+      "cid": "bafyreihcw2dmbtvjb6rbj7qfkudwsmhxtsxfxsjviizk5jxnxv2n54c3hm"
+    },
+    "org.atgrp.requestJoin": {
+      "uri": "at://did:plc:4pt2cnpyvfgn5b7uxwn2shwv/com.atproto.lexicon.schema/org.atgrp.requestJoin",
+      "cid": "bafyreicvwqxbcwgydnjkvav7ye6dkpp6pactgkz6rc2qs733kupmgi2gpa"
+    },
+    "org.atgrp.role": {
+      "uri": "at://did:plc:4pt2cnpyvfgn5b7uxwn2shwv/com.atproto.lexicon.schema/org.atgrp.role",
+      "cid": "bafyreiaxqi5glvjeqswoayzlxtdrgwnfn6qsdhuwy52lc23r7udo33melu"
+    },
+    "org.atgrp.rule": {
+      "uri": "at://did:plc:4pt2cnpyvfgn5b7uxwn2shwv/com.atproto.lexicon.schema/org.atgrp.rule",
+      "cid": "bafyreicmzyghvhbz2opzrwkzqgle5jajcyei62re7ddwpel5ccqa5kli2y"
+    },
+    "org.atgrp.space": {
+      "uri": "at://did:plc:4pt2cnpyvfgn5b7uxwn2shwv/com.atproto.lexicon.schema/org.atgrp.space",
+      "cid": "bafyreic4g43y6sm6xkanvudbbfuhgjzqrteyl5fwdmyezekxjuck2kpu4a"
     }
   }
 }

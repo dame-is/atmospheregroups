@@ -1,38 +1,38 @@
 {
-  "id": "fyi.opensocial.membership",
   "defs": {
     "main": {
+      "description": "Grants a member their roles, in the members space. Written by the group authority; the record key is the member's DID. Writes are bounded by the writer's assignable roles. Creating one admits one waiting to join and decides their request; deleting one ejects the member.",
       "key": "any",
-      "type": "record",
       "record": {
-        "type": "object",
-        "required": [
-          "member",
-          "roles",
-          "createdAt"
-        ],
         "properties": {
+          "createdAt": {
+            "format": "datetime",
+            "type": "string"
+          },
+          "member": {
+            "format": "did",
+            "type": "string"
+          },
           "roles": {
-            "type": "array",
+            "description": "Distinct roles declared by this group.",
             "items": {
               "ref": "fyi.opensocial.defs#roleId",
               "type": "ref"
             },
             "maxLength": 100,
-            "description": "Distinct roles declared by this group."
-          },
-          "member": {
-            "type": "string",
-            "format": "did"
-          },
-          "createdAt": {
-            "type": "string",
-            "format": "datetime"
+            "type": "array"
           }
-        }
+        },
+        "required": [
+          "member",
+          "roles",
+          "createdAt"
+        ],
+        "type": "object"
       },
-      "description": "Grants a member their roles, in the members space. Written by the group authority; the record key is the member's DID. Writes are bounded by the writer's assignable roles. Creating one admits one waiting to join and decides their request; deleting one ejects the member."
+      "type": "record"
     }
   },
+  "id": "fyi.opensocial.membership",
   "lexicon": 1
 }

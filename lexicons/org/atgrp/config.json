@@ -1,0 +1,28 @@
+{
+  "id": "org.atgrp.config",
+  "defs": {
+    "main": {
+      "key": "literal:self",
+      "type": "record",
+      "record": {
+        "type": "object",
+        "required": [
+          "joinPolicy"
+        ],
+        "properties": {
+          "joinPolicy": {
+            "type": "string",
+            "description": "open admits anyone; approval queues a join request; invite requires an invitation. An invitation admits its recipient under any policy.",
+            "knownValues": [
+              "open",
+              "approval",
+              "invite"
+            ]
+          }
+        }
+      },
+      "description": "The group's configuration, such as how to join. Written by the group in the meta space."
+    }
+  },
+  "lexicon": 1
+}

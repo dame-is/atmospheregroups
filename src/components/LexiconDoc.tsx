@@ -3,16 +3,25 @@
 // docs' prose styles; the bits only it has are in lexicon.module.css.
 //
 // It renders both sets: the schemas on the network, under
-// /reference/lexicons/, and the proposal's drafts, under /spec/lexicons/
+// /reference/lexicons/, and the spec's own copies, under /spec/lexicons/
 // (src/lib/proposal.ts). Each links its refs within its own set, says where
-// it comes from, and points to the other set's schema of the same name.
+// it comes from, and points to its counterparts: the spec's copy and the
+// published schema of the same NSID, which say whether they match, and the
+// reference host's schema of the same short name.
 
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { Pre } from "@/components/docs/Pre";
 import { Picture } from "@/components/projects/Screen";
 import { projectsUsing, type Use } from "@/content/projects";
-import { isExtension, type LexDef, type Lexicon, refHref, STANDARD_PREFIX } from "@/lib/lexicons";
+import {
+  isExtension,
+  isHost,
+  isStandard,
+  type LexDef,
+  type Lexicon,
+  refHref,
+} from "@/lib/lexicons";
 import { PUBLISHED_HREF } from "@/lib/nav";
 import {
   draftRefHref,
@@ -21,6 +30,8 @@ import {
   PROPOSAL_HREF,
   PROPOSAL_LEXICONS_HREF,
   type ProposalSection,
+  publishedAs,
+  sameAsPublished,
 } from "@/lib/proposal";
 import s from "./lexicon.module.css";
 import { breakable } from "./Nsid";
@@ -40,7 +51,7 @@ export function LexiconDoc({
   mentions = [],
 }: {
   lexicon: Lexicon;
-  /** For a draft, the sections of the proposal that name it. */
+  /** For one of the spec's, the sections of its text that name it. */
   mentions?: ProposalSection[];
 }) {
   const { doc } = lexicon;
@@ -65,9 +76,9 @@ export function LexiconDoc({
       ))}
 
       <details data-pagefind-ignore>
-        <summary>{draft ? "The schema as drafted" : "The schema as published"}</summary>
+        <summary>{draft ? "The schema in the spec" : "The schema as published"}</summary>
         <Pre>
-          <code>{JSON.stringify(lexicon.published, null, 2)}</code>
+          <code>{JSON.stringify(doc, null, 2)}</code>
         </Pre>
       </details>
 
@@ -75,16 +86,18 @@ export function LexiconDoc({
         {draft ? (
           <Link href={PROPOSAL_LEXICONS_HREF}>All of the spec's lexicons</Link>
         ) : (
-          <Link href="/reference/lexicons/">All lexicons</Link>
+          <Link href={PUBLISHED_HREF}>All lexicons</Link>
         )}
       </p>
     </>
   );
 }
 
-// What a draft is, where it's drafted, where the proposal names it, and the
-// reference host's schema of the same name, which may differ.
+// What one of the spec's lexicons is, where its file is, where the spec names
+// it, whether what's published under its NSID matches it, and the reference
+// host's schema of the same name, which may differ.
 function DraftFacts({ lexicon, mentions }: { lexicon: Lexicon; mentions: ProposalSection[] }) {
+  const published = publishedAs(lexicon);
   const host = onHost(lexicon);
   return (
     <dl className={s.facts} data-pagefind-ignore>
@@ -95,7 +108,7 @@ function DraftFacts({ lexicon, mentions }: { lexicon: Lexicon; mentions: Proposa
       <div>
         <dt>Part of</dt>
         <dd>
-          <Link href={PROPOSAL_HREF}>The spec</Link>, as a draft
+          <Link href={PROPOSAL_HREF}>The spec</Link>
         </dd>
       </div>
       {mentions.length > 0 && (
@@ -117,7 +130,7 @@ function DraftFacts({ lexicon, mentions }: { lexicon: Lexicon; mentions: Proposa
       )}
       {lexicon.source && (
         <div>
-          <dt>Drafted in</dt>
+          <dt>File</dt>
           <dd>
             <a href={lexicon.source}>
               <code>{breakable(`lexicons/${lexicon.id.replaceAll(".", "/")}.json`)}</code>
@@ -126,6 +139,21 @@ function DraftFacts({ lexicon, mentions }: { lexicon: Lexicon; mentions: Proposa
           </dd>
         </div>
       )}
+      <div>
+        <dt>Published</dt>
+        <dd>
+          {published ? (
+            <>
+              <Link href={published.href}>On the network</Link>
+              {sameAsPublished(lexicon, published)
+                ? ", the same as the spec has it."
+                : ", where it differs from what the spec has."}
+            </>
+          ) : (
+            "Not on the network yet."
+          )}
+        </dd>
+      </div>
       {host && (
         <div>
           <dt>On the reference host</dt>
@@ -133,8 +161,7 @@ function DraftFacts({ lexicon, mentions }: { lexicon: Lexicon; mentions: Proposa
             <Link href={host.href}>
               <code>{breakable(host.id)}</code>
             </Link>
-            , published as <code>{breakable(host.publishedId)}</code>. It may differ from this
-            draft.
+            , its schema of the same name. It may differ from this one.
           </dd>
         </div>
       )}
@@ -142,35 +169,28 @@ function DraftFacts({ lexicon, mentions }: { lexicon: Lexicon; mentions: Proposa
   );
 }
 
-// What it is, where it's from, and whether it's the standard.
+// What a published schema is, whose it is, its record, and the spec's own
+// copy of it, if the spec has one.
 function Facts({ lexicon }: { lexicon: Lexicon }) {
-  const renamed = lexicon.publishedId !== lexicon.id;
   const draft = inProposal(lexicon);
+  const part = isStandard(lexicon)
+    ? { href: `${PUBLISHED_HREF}#the-standard`, label: "The standard" }
+    : isExtension(lexicon)
+      ? { href: `${PUBLISHED_HREF}#host-extensions`, label: "The reference host's extensions" }
+      : isHost(lexicon)
+        ? { href: `${PUBLISHED_HREF}#the-reference-host`, label: "The reference host" }
+        : null;
   return (
     <dl className={s.facts} data-pagefind-ignore>
       <div>
         <dt>Kind</dt>
         <dd>{KIND[lexicon.kind] ?? lexicon.kind}</dd>
       </div>
-      {lexicon.id.startsWith(STANDARD_PREFIX) || isExtension(lexicon) ? (
+      {part && (
         <div>
           <dt>Part of</dt>
           <dd>
-            {isExtension(lexicon) ? (
-              <Link href={`${PUBLISHED_HREF}#host-extensions`}>
-                The reference host's extensions
-              </Link>
-            ) : (
-              "The standard"
-            )}
-          </dd>
-        </div>
-      ) : null}
-      {renamed && (
-        <div>
-          <dt>Published as</dt>
-          <dd>
-            <code>{breakable(lexicon.publishedId)}</code>
+            <Link href={part.href}>{part.label}</Link>
           </dd>
         </div>
       )}
@@ -189,7 +209,11 @@ function Facts({ lexicon }: { lexicon: Lexicon }) {
             <Link href={draft.href}>
               <code>{breakable(draft.id)}</code>
             </Link>
-            , its draft of the same name. It may differ from this schema.
+            {draft.id !== lexicon.id
+              ? ", the spec's lexicon of the same name. It may differ from this one."
+              : sameAsPublished(draft, lexicon)
+                ? ", the same as published here."
+                : ", which differs from what's published here."}
           </dd>
         </div>
       )}
@@ -216,7 +240,7 @@ const NOUN: Record<string, string> = {
 // with it, from src/content/projects.ts. Only on the pages of schemas some
 // project uses.
 function UsedBy({ lexicon }: { lexicon: Lexicon }) {
-  const uses = projectsUsing(lexicon.publishedId);
+  const uses = projectsUsing(lexicon.id);
   if (uses.length === 0) return null;
   return (
     <section className={s.usedBy} aria-labelledby="used-by">
@@ -247,7 +271,7 @@ function UsedBy({ lexicon }: { lexicon: Lexicon }) {
 // The same, as a card down the right under the page's sections: the first
 // project's picture and a way to the rest.
 export function UsedByCard({ lexicon }: { lexicon: Lexicon }) {
-  const uses = projectsUsing(lexicon.publishedId);
+  const uses = projectsUsing(lexicon.id);
   if (uses.length === 0) return null;
   const names = uses.map((u) => u.project.name);
   const list =
@@ -335,7 +359,7 @@ function Def({ name, def, ctx }: { name: string; def: LexDef; ctx: Ctx }) {
 }
 
 // The schema a def belongs to, and where a ref from it links: within the
-// same set, published or drafted.
+// same set, published or the spec's.
 type Ctx = { fromId: string; href: (ref: string) => string | null };
 
 function Body({ title, body, ctx }: { title: string; body: LexDef; ctx: Ctx }) {

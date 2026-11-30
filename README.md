@@ -12,16 +12,16 @@ and the apps that talk to them share. The idea for the site came from Bryan Newb
 [post on the atmosphere community forum](https://discourse.atmosphere.community/t/website-for-opensocial-group/1308)
 on 2026-10-02, with [standard.site](https://standard.site) as the model.
 
-The spec isn't written here. It's the proposal on tangled,
-[tangled.org/opensocial.group/proposal](https://tangled.org/opensocial.group/proposal), and the
+The spec isn't written here. It's on tangled,
+[tangled.org/atmospheregroups.org/spec](https://tangled.org/atmospheregroups.org/spec), and the
 site shows a copy of it. The standard is talked over in the
 [community standards working group](https://discourse.atmosphere.community/c/wg/community-standards-wg/46)
 on the same forum.
 
-The standard was called Open Social until 2026-11-17. The reference host, its published
-schemas (`fyi.opensocial.*`) and the proposal on tangled (under `opensocial.group`) still use
-that name. The site's own name, domain and lexicon prefix aren't final either, so each is set
-once, in `src/lib/site.ts`.
+The standard was called Open Social until 2026-11-17. The reference host and its published
+schemas (`fyi.opensocial.*`) still use that name. The standard's own lexicons are
+`org.atgrp.*`, as the spec names them and as they're published. The site's name, domain and
+that prefix are each set once, in `src/lib/site.ts`.
 
 ## Running it
 
@@ -39,8 +39,10 @@ pnpm typecheck
 The build is a plain static site, with no server, so any static host can serve `out/`. Search
 is built by `pnpm build` after Next.js finishes, so it isn't there under `pnpm dev`.
 
-To bring the copy of the spec up to date, run `pnpm proposal update`. To add a published
-schema to the lexicon reference, run `pnpm lexicons add <nsid>`.
+To see whether the copy of the spec is behind tangled, run `pnpm proposal check`, and to bring
+it up to date, `pnpm proposal update`. A GitHub Action runs the check daily and opens an issue
+when it's behind. To add a published schema to the lexicon reference, run
+`pnpm lexicons add <nsid>`.
 
 ## Where things are
 
@@ -56,7 +58,8 @@ schema to the lexicon reference, run `pnpm lexicons add <nsid>`.
   - [landing-page.md](docs/landing-page.md): how the landing page works
   - [hosting.md](docs/hosting.md): building, deploying and moving hosts
   - [lexicons.md](docs/lexicons.md): how the schemas are fetched and shown
-  - [proposal.md](docs/proposal.md): how the spec is copied and shown
+  - [proposal.md](docs/proposal.md): how the spec is copied and shown, and the daily check
+    that notices when the copy falls behind
   - [building-with-agents.md](docs/building-with-agents.md): open questions about the agent
     prompts
 
@@ -69,10 +72,11 @@ you're building something with groups, say so on the
 
 ## Other people's work in this repository
 
-- `proposal/` is a copy of the proposal on tangled, which belongs to its authors.
-- `lexicons/` holds schemas other people publish on the network: `fyi.opensocial.*` from the
-  reference host, `com.atproto.*` from atproto, and `community.lexicon.location.*` from
-  lexicon.community.
+- `proposal/` is a copy of the spec on tangled, which belongs to its authors: its text under
+  CC BY 4.0, its lexicons under MIT.
+- `lexicons/` holds schemas other people publish on the network: `org.atgrp.*` from the
+  standard's account at lex.atgrp.org, `fyi.opensocial.*` from the reference host,
+  `com.atproto.*` from atproto, and `community.lexicon.location.*` from lexicon.community.
 - The docs in `src/app/(site)/docs/` are adapted from
   [docs.opensocial.fyi](https://docs.opensocial.fyi), written by Chad Miller. Each adapted
   page names the page it came from and credits him.
