@@ -24,7 +24,7 @@ export interface DemoApp {
   says: string;
 }
 
-export const DEMO_APPS_NOTE = "Apps shown are for illustrative purposes.";
+export const DEMO_APPS_NOTE = "Apps shown are fictional and for illustration only.";
 
 export const DEMO_APPS: DemoApp[] = [
   {
