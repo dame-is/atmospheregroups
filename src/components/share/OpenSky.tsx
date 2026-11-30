@@ -40,25 +40,20 @@ interface Placed {
   far?: number;
 }
 
-// The landing page's sky, several ways, for Dame to pick from (2026-11-30):
-// the row it has felt slightly off. The giant word's capital reaches higher
-// than its small letters, so the sky is deeper to the right of it, and the
-// others use that room. Each is drawn back to front. `row` is the sky as it
-// is, the groups side by side over the word, placed by cloudsIn like any
-// other page's. Once one is picked, HOME_SKY names it and the rest can go.
-export const SKIES: Record<string, Placed[] | null> = {
-  row: null,
-  scattered: [
-    { g: 2, w: 70, x: 138, base: 176, far: 0.62 },
-    { g: 3, w: 58, x: 786, base: 146, far: 0.7 },
-    { g: 1, w: 62, x: 1082, base: 168, far: 0.66 },
-    { g: 4, w: 118, x: 470, base: 164 },
-    { g: 2, w: 164, x: 292, base: 240 },
-    { g: 1, w: 150, x: 896, base: 226 },
-    { g: 3, w: 112, x: 1014, base: 304 },
-    { g: 0, w: 232, x: 596, base: 300 },
-  ],
-  lead: [
+// The landing page's sky, laid out by hand: the book club big over the middle
+// of the word, three more groups small around it, and two far off. Dame
+// picked it on 2026-11-30 from seven; until then its groups stood side by
+// side over the word, placed by cloudsIn as any other page's are. The giant
+// word's capital reaches higher than its small letters, so the sky is deeper
+// to the right of it, and this uses that room, which the row left empty.
+//
+// It's drawn back to front, and it's made for the word it names, the last of
+// the site's name as the picture stands it. If the name changes, the groups
+// go back to standing side by side, which suits any word, until someone lays
+// a sky out for the new one.
+const HOME_SKY: { word: string; clouds: Placed[] } = {
+  word: "Groups",
+  clouds: [
     { g: 2, w: 62, x: 176, base: 176, far: 0.66 },
     { g: 3, w: 54, x: 930, base: 136, far: 0.7 },
     { g: 4, w: 100, x: 420, base: 160 },
@@ -66,37 +61,9 @@ export const SKIES: Record<string, Placed[] | null> = {
     { g: 3, w: 110, x: 986, base: 232 },
     { g: 0, w: 316, x: 566, base: 302 },
   ],
-  rising: [
-    { g: 2, w: 54, x: 1092, base: 126, far: 0.68 },
-    { g: 0, w: 262, x: 304, base: 300 },
-    { g: 1, w: 178, x: 602, base: 252 },
-    { g: 4, w: 132, x: 808, base: 204 },
-    { g: 3, w: 98, x: 962, base: 162 },
-  ],
-  drifting: [
-    { g: 2, w: 70, x: 150, base: 178, far: 0.64 },
-    { g: 3, w: 56, x: 668, base: 142, far: 0.7 },
-    { g: 4, w: 122, x: 300, base: 246 },
-    { g: 3, w: 106, x: 868, base: 196 },
-    { g: 0, w: 276, x: 474, base: 302 },
-    { g: 1, w: 216, x: 1064, base: 290 },
-  ],
-  one: [
-    { g: 2, w: 78, x: 322, base: 214, far: 0.66 },
-    { g: 1, w: 58, x: 1060, base: 190, far: 0.72 },
-    { g: 0, w: 348, x: 590, base: 304 },
-  ],
-  pair: [
-    { g: 3, w: 60, x: 800, base: 132, far: 0.7 },
-    { g: 1, w: 190, x: 300, base: 250 },
-    { g: 0, w: 300, x: 720, base: 302 },
-  ],
 };
 
-// Which of them the landing page's picture has.
-const HOME_SKY = "row";
-
-export function OpenSky({ card, sky: named = HOME_SKY }: { card: Card; sky?: string }) {
+export function OpenSky({ card }: { card: Card }) {
   const lexicon = card.kind === "lexicon";
   const home = card.kind === "home";
   const horizon = lexicon ? 412 : 440;
@@ -165,7 +132,7 @@ export function OpenSky({ card, sky: named = HOME_SKY }: { card: Card; sky?: str
     h: capHeight(face, word.size) - 14,
   };
   const overClouds = cloudsIn(over, GROUPS);
-  const placed = home ? SKIES[named] : null;
+  const placed = home && word.lines.join(" ") === HOME_SKY.word ? HOME_SKY.clouds : null;
   const clouds = placed
     ? placed.map(({ g, w, x, base, far }) => {
         const group = GROUPS[g];
