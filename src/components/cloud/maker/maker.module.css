@@ -110,11 +110,12 @@
   --ground: var(--own);
 }
 
+/* The strip's top goes by how the picture is framed (--strip-top, a share of
+   the stage's height, set by CloudMaker.tsx), and it runs on down from there. */
 .stage::before {
   content: "";
   position: absolute;
-  inset: auto 0 0;
-  height: 13%;
+  inset: calc(var(--strip-top, 0.87) * 100%) 0 0;
   background: var(--field);
   transform: translateY(101%);
   transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
@@ -141,6 +142,18 @@
 
 .stage[data-grid]::after {
   opacity: 1;
+}
+
+/* The picture can be dragged about in its frame with a mouse or a pen. */
+@media (hover: hover) and (pointer: fine) {
+  .stage {
+    cursor: grab;
+    user-select: none;
+  }
+
+  .stage[data-dragging] {
+    cursor: grabbing;
+  }
 }
 
 .stage canvas {
@@ -555,6 +568,13 @@ legend.label {
   margin: 0;
   font-size: 15px;
   color: var(--ink-soft);
+}
+
+/* A note only for someone with a mouse or a pen. */
+@media not ((hover: hover) and (pointer: fine)) {
+  .fine {
+    display: none;
+  }
 }
 
 @media (max-width: 960px) {

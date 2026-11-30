@@ -46,6 +46,13 @@ export const CLOUD_MAKER = {
   farClear: "Keep clear of the cloud",
   farRoom: "How much room",
 
+  frame: "Frame",
+  zoom: "Zoom in",
+  across: "Side to side",
+  upDown: "Up and down",
+  dragHint: "Or drag the picture to move it.",
+  center: "Back to the whole picture",
+
   save: "Save",
   svg: "Save as SVG",
   png: "Save as PNG",

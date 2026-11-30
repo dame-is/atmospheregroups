@@ -68,6 +68,8 @@ const BEHIND: Record<Exclude<Ground, "custom">, readonly [string, string]> = {
 const INK = "#121211";
 
 export const PAPER = "#f1eee6";
+/** How much of the picture's height the strip of field takes, along its bottom. */
+export const STRIP = 0.13;
 /** How far the site's own clouds fade at the back (FADE in liftoff/clouds.ts). */
 export const SITE_FADE = 0.58;
 // The site's middle sheet fades 0.3 where its back one fades 0.58, a little

@@ -12,8 +12,9 @@
 // a drawing app.
 
 import { arcsOf, type Lobe, type Sheet } from "@/components/directions/liftoff/clouds";
-import { boxOf, type Look, placeOf, ringOf, shapeOf } from "./engine";
+import { boxOf, frameOf, type Look, placeOf, ringOf, shapeOf, type View } from "./engine";
 import type { FarStill } from "./far";
+import { STRIP } from "./palette";
 
 /** What's behind the cloud in a picture of the whole stage. */
 export interface Scene {
@@ -27,6 +28,8 @@ export interface Scene {
   /** The clouds in the distance as they stand, the furthest first, and the
    *  width of the stage they're measured on. */
   far: { width: number; clouds: FarStill[] };
+  /** How the picture is framed: zoomed in, and moved in the frame. */
+  view: View;
 }
 
 const TAU = Math.PI * 2;
@@ -34,10 +37,9 @@ const TAU = Math.PI * 2;
 // is two to three units wide.
 const UNIT = 240;
 const PAD = 12;
-// A picture of the whole stage: its size, square as the stage is, how much
-// of its height the strip takes, as on the stage (maker.module.css), and how
+// A picture of the whole stage: its size, square as the stage is, and how
 // thick a rule is.
-const PICTURE = { w: 1600, h: 1600, strip: 0.13, rule: 2 };
+const PICTURE = { w: 1600, h: 1600, rule: 2 };
 
 const n = (v: number) => Number(v.toFixed(2));
 
@@ -134,22 +136,30 @@ export function svgOf(look: Look): Saved {
 /** The whole picture, the cloud where it stands on what's behind it. */
 export function pictureOf(look: Look, scene: Scene): Saved {
   const { w: W, h: H } = PICTURE;
-  const whole = { x: 0, y: 0, w: W, h: H };
+  // The ground and the rules fill the frame. Everything else is the picture,
+  // put where the frame has it. What can show of the picture is never more
+  // than a frame's width past its sides, so the strip and the holes' masks
+  // are made to reach that far.
+  const { z, dx, dy } = frameOf(scene.view, W, H);
+  const reach = { x: -W, y: -H, w: 3 * W, h: 3 * H };
   let defs = "";
-  let behind = `<rect width="${W}" height="${H}" fill="${scene.ground}"/>`;
-  if (scene.strip) {
-    const top = n(H * (1 - PICTURE.strip));
-    behind += `<rect y="${top}" width="${W}" height="${n(H - top)}" fill="${scene.strip}"/>`;
-  }
+  const behind = `<rect width="${W}" height="${H}" fill="${scene.ground}"/>`;
+  let rules = "";
   if (scene.rules) {
     let d = "";
     const columns = Math.max(1, Math.round(scene.columns));
     for (let i = 1; i < columns; i++) d += `M${n((i * W) / columns)} 0V${H}`;
-    behind += `<path d="${d}" fill="none" stroke="${scene.rules.color}" stroke-opacity="${scene.rules.strength}" stroke-width="${PICTURE.rule}"/>`;
+    rules = `<path d="${d}" fill="none" stroke="${scene.rules.color}" stroke-opacity="${scene.rules.strength}" stroke-width="${PICTURE.rule}"/>`;
+  }
+  let picture = "";
+  if (scene.strip) {
+    const top = n(H * (1 - STRIP));
+    picture += `<rect x="${reach.x}" y="${top}" width="${reach.w}" height="${n(reach.y + reach.h - top)}" fill="${scene.strip}"/>`;
   }
 
   // The clouds in the distance, the furthest first, scaled from the stage to
   // the picture. Their accounts are holes through all of them, as on the stage.
+  let far = "";
   if (scene.far.clouds.length && scene.far.width > 0) {
     const f = W / scene.far.width;
     let clouds = "";
@@ -163,8 +173,8 @@ export function pictureOf(look: Look, scene: Scene): Saved {
       clouds += `<g transform="translate(${n(x)} ${n(y)})">${one.body}</g>`;
       if (one.account) holes += holeOf(x + one.account.x, y + one.account.y, one.account.ring);
     });
-    if (holes) defs += maskOf("far-accounts", whole, holes);
-    behind += `<g${holes ? ' mask="url(#far-accounts)"' : ""}>${clouds}</g>`;
+    if (holes) defs += maskOf("far-accounts", reach, holes);
+    far = `<g${holes ? ' mask="url(#far-accounts)"' : ""}>${clouds}</g>`;
   }
 
   const cloud = made(look);
@@ -178,15 +188,17 @@ export function pictureOf(look: Look, scene: Scene): Saved {
   if (one.account) {
     defs += maskOf(
       "cloud-account",
-      whole,
+      reach,
       holeOf(x + one.account.x, y + one.account.y, one.account.ring),
     );
     hole = ' mask="url(#cloud-account)"';
   }
+  // The strip is under the rules, as on the stage, and the clouds over them.
+  const put = `transform="translate(${n(dx)} ${n(dy)}) scale(${n(z)})"`;
   const text =
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">` +
-    `<defs>${defs}</defs>${behind}` +
-    `<g${hole}><g transform="translate(${n(x)} ${n(y)})">${one.body}</g></g></svg>`;
+    `<defs>${defs}</defs>${behind}<g ${put}>${picture}</g>${rules}` +
+    `<g ${put}>${far}<g${hole}><g transform="translate(${n(x)} ${n(y)})">${one.body}</g></g></g></svg>`;
   return { text, width: W, height: H };
 }
 

@@ -29,7 +29,7 @@ import {
   sheetsFor,
 } from "@/components/directions/liftoff/clouds";
 import { hexOf, type Rgb, rgbOf } from "./color";
-import { boxOf, HOVER, placeOf, ringOf, Val } from "./engine";
+import { boxOf, frameOf, HOVER, placeOf, ringOf, Val, type View, WHOLE } from "./engine";
 import { PAPER } from "./palette";
 
 /** The most clouds there can be in the distance. */
@@ -202,6 +202,7 @@ export class Distance {
     ground: string;
     kept: Kept;
   } | null = null;
+  private view: View = WHOLE;
   private dot = true;
   private dotOn = new Val(1);
   private t = 0;
@@ -392,16 +393,26 @@ export class Distance {
     this.draw(still ? 0 : 1);
   }
 
-  // Where one stands now, in px: the middle of its base, and how many px one
-  // unit of its shape is. Drifting, it goes off one side and, as soon as it's
-  // out of sight, comes on at the other, so a cloud is hardly ever missing.
+  /** How the picture is framed (Engine.setView). */
+  setView(view: View) {
+    this.view = view;
+  }
+
+  // Where one stands now, in px of the picture: the middle of its base, and
+  // how many px one unit of its shape is. The sky goes on for ever either way:
+  // each cloud comes round again every stage's width and a little more, far
+  // enough that one is hardly out of sight at one side before it comes on at
+  // the other. Of all its places, this is the one nearest the middle of the
+  // frame, so there's sky with clouds in it wherever the frame is moved.
   private at(i: number) {
     const s = this.slots[i];
     const shape = shapesOf()[i];
     const wide = Math.max(0.01, s.wide.x);
-    const past = wide / 2 + PAST;
-    const span = 1 + 2 * past;
-    const across = ((((s.x.x + s.drift + past) % span) + span) % span) - past;
+    const round = 1 + wide + 2 * PAST;
+    const { z } = frameOf(this.view, 1, 1);
+    const middle = 0.5 - this.view.x / z;
+    const first = s.x.x + s.drift;
+    const across = first + round * Math.round((middle - first) / round);
     const unit = (wide * this.W) / shape.width;
     return { x: across * this.W, y: s.y.x * this.H + shape.hh * unit, unit };
   }
@@ -418,6 +429,9 @@ export class Distance {
     const c = this.ctx;
     c.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
     c.clearRect(0, 0, this.W, this.H);
+    // Everything after this is drawn where the frame has the picture.
+    const { z, dx, dy } = frameOf(this.view, this.W, this.H);
+    c.setTransform(this.dpr * z, 0, 0, this.dpr * z, this.dpr * dx, this.dpr * dy);
     for (const { s, i } of this.order()) {
       const shape = shapesOf()[i];
       const on = clamp(s.on.x);

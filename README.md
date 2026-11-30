@@ -178,8 +178,12 @@ organizers' "Same group, every app." and the app makers' opening. Behind it:
   nearer ones faster, and Move them around gives them new places. They can be kept clear of
   the cloud, and are to start with: then they stand only in the sky over it and under it,
   no nearer than the room asked for, so they still drift the whole way across and never
-  pass behind it. One too tall for the sky that's left is made smaller, so the room holds. A cloud saves as an SVG
-  or a PNG (`save.ts`): the whole picture as the stage has it, a square 1600 by 1600 with
+  pass behind it. One too tall for the sky that's left is made smaller, so the room holds. The picture can be framed: zoomed in up to four times, and moved in its
+  square, by sliders or by dragging it with a mouse or a pen (a finger on the stage scrolls
+  the page). The cloud, the clouds in the distance and the strip of field move with it; the
+  ground is flat and the sky goes on for ever either way, so there's no edge to run off;
+  the grid's rules stay where they are, since they're the page's. A cloud saves as an SVG
+  or a PNG (`save.ts`): the whole picture as the stage has it, framed the same way, a square 1600 by 1600 with
   as many columns ruled as the stage has and the clouds in the distance where they are, or
   the cloud on its own with nothing behind it. Its account is a hole through it either way. Its own movement goes on for as long as it's on
   screen, so the stage has a Pause, which stops it where it is; a paused cloud still changes

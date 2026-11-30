@@ -45,6 +45,34 @@ export interface Look {
   dot: boolean;
 }
 
+/**
+ * How the picture is framed: how far it's zoomed in, 1 for all of it, and how
+ * far it's moved across the frame and down it, as shares of the frame. The
+ * picture grows from its own middle, wherever that has been moved to, so
+ * zooming in on a cloud keeps it where it was put.
+ */
+export interface View {
+  zoom: number;
+  x: number;
+  y: number;
+}
+
+/** All of the picture, in the middle of the frame. */
+export const WHOLE: View = { zoom: 1, x: 0, y: 0 };
+/** How far in the picture can be zoomed, and how far moved, either way. */
+export const ZOOM_MOST = 4;
+export const MOVED_MOST = 0.6;
+
+/**
+ * Where a view puts the picture in a frame `w` by `h`: how many times bigger
+ * it's drawn, and where its top left corner goes. A point of the picture at
+ * (x, y) is drawn at (dx + x * z, dy + y * z).
+ */
+export function frameOf(view: View, w: number, h: number) {
+  const z = Math.min(ZOOM_MOST, Math.max(1, view.zoom));
+  return { z, dx: w * (0.5 + view.x) - (z * w) / 2, dy: h * (0.5 + view.y) - (z * h) / 2 };
+}
+
 const TAU = Math.PI * 2;
 const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
@@ -228,6 +256,7 @@ export class Engine {
   private shape: Shape | null = null;
   private key = "";
   private placed = false;
+  private view: View = WHOLE;
   private t = 0;
   // How much of its own life it has: 1 moving, 0 paused.
   private life = 1;
@@ -254,6 +283,11 @@ export class Engine {
 
   point(x: number) {
     this.pointer = clamp(x, -0.5, 0.5);
+  }
+
+  /** How the picture is framed. It's drawn that way from the next step on. */
+  setView(view: View) {
+    this.view = view;
   }
 
   /** What the cloud should be. It goes there as step() is called, or at once
@@ -428,6 +462,9 @@ export class Engine {
     const c = this.ctx;
     c.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
     c.clearRect(0, 0, this.W, this.H);
+    // Everything after this is drawn where the frame has the picture.
+    const { z, dx, dy } = frameOf(this.view, this.W, this.H);
+    c.setTransform(this.dpr * z, 0, 0, this.dpr * z, this.dpr * dx, this.dpr * dy);
     f.sheets.forEach((sheet, i) => {
       // The sheets in front only show where the back one is: they're cut off
       // at its edge, as the site's are.

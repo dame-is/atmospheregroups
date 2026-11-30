@@ -3,6 +3,7 @@
 import {
   type CSSProperties,
   type ReactNode,
+  type PointerEvent as ReactPointerEvent,
   useEffect,
   useId,
   useMemo,
@@ -27,7 +28,16 @@ import {
   SCHEME_NAMES,
 } from "@/content/cloud-maker";
 import { isHex, rgbOf } from "./color";
-import { boxOf, Engine, LAYERS, type Look, PLUMES } from "./engine";
+import {
+  boxOf,
+  Engine,
+  LAYERS,
+  type Look,
+  MOVED_MOST,
+  PLUMES,
+  type View,
+  ZOOM_MOST,
+} from "./engine";
 import { Distance, FAR_MOST, type Far, type Kept } from "./far";
 import s from "./maker.module.css";
 import {
@@ -39,6 +49,7 @@ import {
   SCHEMES,
   type Scheme,
   SITE_FADE,
+  STRIP,
   sheetColors,
   stripOf,
 } from "./palette";
@@ -85,6 +96,11 @@ interface Made {
    *  as a share of the stage's height. */
   farClear: boolean;
   farRoom: number;
+  /** How the picture is framed: how far it's zoomed in, 1 for all of it, and
+   *  how far it's moved across the frame and down it, as shares of the frame. */
+  zoom: number;
+  movedX: number;
+  movedY: number;
 }
 
 // The book club's cloud, as Liftoff draws it out under the sky, over the
@@ -109,7 +125,12 @@ const START: Made = {
   farColor: "same",
   farClear: true,
   farRoom: 0.05,
+  zoom: 1,
+  movedX: 0,
+  movedY: 0,
 };
+
+const moved = (v: number) => Math.min(MOVED_MOST, Math.max(-MOVED_MOST, v));
 
 const FAR_COLORS: readonly FarColor[] = ["same", "paper", "own"];
 
@@ -146,6 +167,14 @@ export function CloudMaker() {
 
   const ground = behind(made.ground, night, made.own);
   const rules = rulesOn(ground);
+  const view: View = useMemo(
+    () => ({ zoom: made.zoom, x: made.movedX, y: made.movedY }),
+    [made.zoom, made.movedX, made.movedY],
+  );
+  // Where the top of the strip of field is in the frame, as a share of its
+  // height, since the strip is the page's to draw (maker.module.css) and the
+  // rest of the picture the canvases'.
+  const stripTop = Math.min(1.01, Math.max(0, 0.5 + view.y + (0.5 - STRIP) * view.zoom));
   // Whether a saved picture has what's behind the cloud in it, or the cloud alone.
   const [whole, setWhole] = useState(true);
   // Read as it's saved, since how many columns the stage takes goes by the screen.
@@ -157,6 +186,7 @@ export function CloudMaker() {
           rules: made.grid ? rules : null,
           columns: stageRef.current ? columnsOf(stageRef.current) : 8,
           far: live.current?.distance.stills() ?? { width: 0, clouds: [] },
+          view,
         }
       : null;
   const colors = useMemo(
@@ -214,11 +244,15 @@ export function CloudMaker() {
   const farRef = useRef<HTMLCanvasElement>(null);
   // The engine, the clouds in the distance, and a way to have them drawn
   // again, once they're set up.
-  const live = useRef<{ engine: Engine; distance: Distance; redraw: () => void } | null>(null);
+  const live = useRef<{
+    engine: Engine;
+    distance: Distance;
+    redraw: (now?: boolean) => void;
+  } | null>(null);
   const lookRef = useRef(look);
   lookRef.current = look;
-  const behindRef = useRef({ far, tints, ground, kept });
-  behindRef.current = { far, tints, ground, kept };
+  const behindRef = useRef({ far, tints, ground, kept, view });
+  behindRef.current = { far, tints, ground, kept, view };
 
   useEffect(() => {
     const stage = stageRef.current;
@@ -254,10 +288,13 @@ export function CloudMaker() {
       else last = 0;
     };
     // Moving, it's drawn every frame; still, once whenever something changes.
-    const redraw = () => {
+    // Paused and at rest it isn't being drawn at all, so a change that moves
+    // nothing in it, the frame's, says to draw it `now`.
+    const redraw = (now = false) => {
       if (gone) return;
       if (still) step(0, true);
       else if (running() && !raf) raf = requestAnimationFrame(frame);
+      else if (now && !raf) step(0, false);
     };
 
     const measure = () => {
@@ -283,6 +320,8 @@ export function CloudMaker() {
     distance.resize(stage.clientWidth, stage.clientHeight);
     engine.set(lookRef.current, still);
     const at = behindRef.current;
+    engine.setView(at.view);
+    distance.setView(at.view);
     distance.set(at.far, at.tints, at.ground, at.kept, still);
     live.current = { engine, distance, redraw };
     redraw();
@@ -313,6 +352,15 @@ export function CloudMaker() {
     now.redraw();
   }, [far, tints, ground, kept, still]);
 
+  // And both are told how the picture is framed.
+  useEffect(() => {
+    const now = live.current;
+    if (!now) return;
+    now.engine.setView(view);
+    now.distance.setView(view);
+    now.redraw(true);
+  }, [view]);
+
   // Paused or playing again, the picture is drawn until it's caught up.
   // biome-ignore lint/correctness/useExhaustiveDependencies: `alive` is read from its ref; this only has to run when it changes
   useEffect(() => {
@@ -327,6 +375,34 @@ export function CloudMaker() {
     live.current.engine.point(x === null ? 0 : (x - box.left) / box.width - 0.5);
     live.current.redraw();
   };
+
+  // The picture is moved in its frame by dragging it, with a mouse or a pen.
+  // A finger on the stage scrolls the page, so on a touch screen it's moved
+  // with the sliders.
+  const drag = useRef<{ id: number; x: number; y: number } | null>(null);
+  const grab = (e: ReactPointerEvent<HTMLDivElement>) => {
+    if (e.pointerType === "touch" || e.button !== 0) return;
+    if ((e.target as HTMLElement).closest("button")) return;
+    e.currentTarget.setPointerCapture(e.pointerId);
+    e.currentTarget.dataset.dragging = "";
+    drag.current = { id: e.pointerId, x: e.clientX, y: e.clientY };
+  };
+  const pull = (e: ReactPointerEvent<HTMLDivElement>) => {
+    lean(e.clientX);
+    const from = drag.current;
+    if (!from || from.id !== e.pointerId) return;
+    const box = e.currentTarget.getBoundingClientRect();
+    const dx = (e.clientX - from.x) / box.width;
+    const dy = (e.clientY - from.y) / box.height;
+    drag.current = { id: from.id, x: e.clientX, y: e.clientY };
+    setMade((m) => ({ ...m, movedX: moved(m.movedX + dx), movedY: moved(m.movedY + dy) }));
+  };
+  const drop = (e: ReactPointerEvent<HTMLDivElement>) => {
+    if (drag.current?.id !== e.pointerId) return;
+    drag.current = null;
+    delete e.currentTarget.dataset.dragging;
+  };
+  const framed = made.zoom !== 1 || made.movedX !== 0 || made.movedY !== 0;
 
   const pinned = made.pins.slice(0, made.layers).some(Boolean);
   const pin = (fromFront: number, color: string) => {
@@ -361,9 +437,13 @@ export function CloudMaker() {
             {
               "--own": made.own,
               "--rule-on": `rgb(${rgbOf(rules.color).join(" ")} / ${rules.strength})`,
+              "--strip-top": stripTop,
             } as CSSProperties
           }
-          onPointerMove={(e) => lean(e.clientX)}
+          onPointerDown={grab}
+          onPointerMove={pull}
+          onPointerUp={drop}
+          onPointerCancel={drop}
           onPointerLeave={() => lean(null)}
         >
           {/* The clouds in the distance, under the cloud. They're told of in
@@ -622,6 +702,43 @@ export function CloudMaker() {
                 </button>
               </div>
             </>
+          )}
+        </Group>
+
+        <Group title={COPY.frame}>
+          <Slider
+            label={COPY.zoom}
+            value={Math.round(made.zoom * 100)}
+            min={100}
+            max={ZOOM_MOST * 100}
+            show={false}
+            onChange={(v) => change({ zoom: v / 100 })}
+          />
+          <Slider
+            label={COPY.across}
+            value={Math.round(made.movedX * 100)}
+            min={-MOVED_MOST * 100}
+            max={MOVED_MOST * 100}
+            show={false}
+            onChange={(v) => change({ movedX: v / 100 })}
+          />
+          <Slider
+            label={COPY.upDown}
+            value={Math.round(-made.movedY * 100)}
+            min={-MOVED_MOST * 100}
+            max={MOVED_MOST * 100}
+            show={false}
+            onChange={(v) => change({ movedY: -v / 100 })}
+          />
+          <p className={`${s.note} ${s.fine}`}>{COPY.dragHint}</p>
+          {framed && (
+            <button
+              type="button"
+              className={s.text}
+              onClick={() => change({ zoom: 1, movedX: 0, movedY: 0 })}
+            >
+              {COPY.center}
+            </button>
           )}
         </Group>
 
