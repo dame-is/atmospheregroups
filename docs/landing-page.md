@@ -67,7 +67,9 @@ the word can still be read (`edge` in `landing/copy.ts`). When the first part is
 cracks, holds still for an instant and bursts into ten pieces, which are thrown off the screen
 with the small print and the notices. The sky and the field open out from the horizon in the
 same moment, which is where the page goes from black and white to color, and the word runs out
-to its full width. Then the clouds rise out of where the box was, one after another, in their
+to its full width. Until then the opening is paper, and so is "Same group, every app." under
+it, so a rule runs along the opening's bottom, like the head's along its top, for anyone who
+scrolls on before the box bursts. It's drawn under the field, which covers it as it opens out. Then the clouds rise out of where the box was, one after another, in their
 groups' own colors, and float in the sky, each with its name under it (seven of them on a wide
 screen, five on a phone). All of it is worked out from one clock, so a return visit starts
 the clock just after the burst.
