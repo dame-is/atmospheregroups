@@ -989,7 +989,8 @@ export class Clouds {
 
   // The clouds' places at one scale: across the sky in one row, every other
   // one set as much lower as there's the height for, the book club in the
-  // middle.
+  // middle and among the lower ones, as it is on a tall sky (SPREAD), so on
+  // the way from one to the other no two clouds cross over.
   // Then they're pushed apart until none overlap, each with room for its
   // name. `fits` is whether the sky had the room.
   private arrange(sky: Rect, scale: number) {
@@ -1012,8 +1013,9 @@ export class Clouds {
     const tall = spread ? clamp((sky.h / sky.w - 0.35) / 0.35) : 0;
     const at = boxes.map((box, i) => {
       // The book club takes the middle slot, the rest go out from it in turn.
-      const slot = Math.round((n - 1) / 2 + (i % 2 ? 1 : -1) * Math.ceil(i / 2));
-      const low = slot % 2 === 1;
+      const mid = Math.round((n - 1) / 2);
+      const slot = Math.round(mid + (i % 2 ? 1 : -1) * Math.ceil(i / 2));
+      const low = slot % 2 === mid % 2;
       const top = sky.y + box.hh;
       const bottom = sky.y + sky.h - box.hh;
       const row = low ? 0.88 : 0.1;
