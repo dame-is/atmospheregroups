@@ -6,6 +6,7 @@ import prose from "@/components/docs/prose.module.css";
 import { Breath } from "@/components/motion/Breath";
 import { Nsid } from "@/components/Nsid";
 import { ProposalFrame } from "@/components/proposal/ProposalFrame";
+import { PAGES } from "@/content/pages";
 import {
   allLexicons,
   isExtension,
@@ -14,6 +15,7 @@ import {
   type Lexicon,
   STANDARD_PREFIX,
 } from "@/lib/lexicons";
+import { pageMeta } from "@/lib/meta";
 import { PUBLISHED_HREF } from "@/lib/nav";
 import {
   inProposal,
@@ -22,11 +24,11 @@ import {
   sameAsPublished,
 } from "@/lib/proposal";
 
-export const metadata: Metadata = {
-  title: "Published lexicons",
-  description:
-    "Every schema behind Atmosphere Groups and its reference host, one page each, generated from the published lexicons.",
-};
+export const metadata: Metadata = pageMeta({
+  title: PAGES.published.title,
+  description: PAGES.published.description,
+  path: PAGES.published.href,
+});
 
 // The reference sits in the spec's frame, as the last part of its contents
 // (ProposalFrame.tsx). It sat in the docs' frame until the docs were taken out
@@ -66,7 +68,7 @@ export default function LexiconsIndex() {
   return (
     <ProposalFrame href={PUBLISHED_HREF} published>
       <DocTitle>
-        <Breath>Published lexicons</Breath>
+        <Breath>{PAGES.published.title}</Breath>
       </DocTitle>
       <p>
         Every schema behind the standard and its reference host, one page each, generated from the

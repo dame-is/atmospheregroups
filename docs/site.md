@@ -103,20 +103,83 @@ parts speak to the two ways in, community organizers and app makers. Behind it:
   [Pagefind](https://pagefind.app) builds the index from the finished pages after
   `next build` (`scripts/postbuild.mjs`), and the browser reads it, so it needs no server.
   It isn't there under `pnpm dev`; use `pnpm build && pnpm preview` to try it.
-- **What a shared link looks like**: the icon (`src/app/icon.svg`, the mark), the
-  home-screen icon (`src/app/apple-icon.png`) and the share picture, at `/share.png`. The
-  picture is drawn at build time from the copy it repeats, so it can't fall out of step with
-  the site: the name, the landing page's headline once the group is set free (`OPENING` in
-  `src/components/landing/copy.ts`) and the line under the name in the foot (`site.about`), on a
-  band of sky over a strip of field. Its alt text is made from the same words
-  (`src/lib/share.ts`). Each line is fitted to its space using the fonts' own character
-  widths, and the build stops, saying which line, if one can't fit or uses a character the
-  fonts don't have. Its type is Roboto Flex fixed at three settings, since the renderer can't
-  move a variable font's axes; the files are in `assets/share/`, made by
-  `scripts/share-fonts.py`, which only needs running again if the picture's type changes.
-  The layout is in `src/app/share.png/route.tsx`. It's a route there, not Next's
+- **What a page says about itself**: its tab's title, its sentence in search results, and
+  the title, sentence and picture a link to it shows when it's shared. Every page of the
+  launch sets its own through `pageMeta` (`src/lib/meta.ts`), from the words the page goes
+  by, so they can't fall out of step with it:
+  - The landing page's title is the site's name and the line under it in the foot
+    (`site.about`), and a shared link calls it by the name alone. Its description is what
+    the page says once the group is set free (`OPENING` in `src/components/landing/copy.ts`).
+  - The spec's page, the two lists of lexicons and the projects directory have their names
+    and descriptions in `src/content/pages.ts`, which their own top lines read too. The
+    spec's description is its own lede, the spec's first sentence as written (`specLede` in
+    `src/lib/proposal.ts`). A shared link to the directory goes by its top line, "Already
+    using" and the site's name, while its tab says Projects, and its description is its
+    lede, which is Dame's.
+  - A lexicon's title is its name. Its description says what it is and whose ("A record in
+    the spec for", then the site's name), then opens the schema's own description (`describe` in
+    `src/lib/lexicons.ts`). The first part tells the spec's copy of a schema from the
+    published one, which share a name and a description, and stands alone for a schema
+    that has no description.
+  - The page for a missing address has a title and a sentence, and names no address, since
+    the one file stands in for every address with nothing at it.
+  - The spec's old addresses under `/proposal/` say what the page they send to says and
+    show its picture, because a link preview reads a page before it's sent anywhere.
+  - The docs' pages each carry a title and a description of their own, and share the landing
+    page's picture while they're off the site.
+
+  The root layout holds what's left for a page that names nothing (`src/app/layout.tsx`).
+  Next merges metadata a whole field at a time, so a page that named only its picture would
+  lose the rest of what the layout says about sharing, which is why pages take all of it
+  from `pageMeta`. All of these words are a draft for Dame.
+- **The share pictures**: the picture a link shows when it's shared. Each page of the launch
+  has one of its own: the landing page's at `/share.png`, which a page without one shows
+  too, and the rest under `/share/`, one PNG each, named after the page's path
+  (`/spec/lexicons/` is `/share/spec-lexicons.png`). Until 2026-11-30 every page showed the
+  landing page's. What each says is in `src/lib/share/cards.ts`, read from the same words
+  as the page's title and description: a title, a sentence, and for a lexicon the rest of
+  its name and what it is. Its alt text is made from those. They're drawn at build time, so
+  they change when the words do.
+
+  The spec's picture says "Specification" in its big letters, and the list of its lexicons'
+  "Specification lexicons", where the pages themselves say "The spec" and "The spec's
+  lexicons": Dame asked for the whole word there on 2026-11-30 (`picture` in
+  `src/content/pages.ts`).
+
+  How they're drawn is in `src/components/share/`. There are three designs, and Dame picked
+  which page gets which on 2026-11-30, from six drawn side by side (`picture.tsx`):
+  - Open sky, for the landing page and the projects directory: the landing page once the
+    group is set free. The title in giant paper-white letters standing on the horizon, their
+    tails in the field, and the groups' clouds in their own colors in the sky. On the
+    landing page's the giant word is the last of the site's name, as it is on the page, and
+    the headline is in the field.
+  - Paper, for the spec's page and every lexicon's: a sheet of the reading pages. Paper and
+    ink, the column rules, the running head with the tagline and the stage, and the foot's
+    color bar and registration mark. A lexicon's name is set the way its page sets it, the
+    last part big under the rest.
+  - Signal, for the two lists of lexicons: the mustard as the whole ground, ink on it, and
+    the mark's cloud in ink coming in from the corner.
+
+  Each of the three can draw any kind of page, so a pick is changed in one line there. A
+  page that's named nowhere is drawn like the landing page. The three that weren't picked
+  were the night sky, the page's words beside a window of sky, and the one picture as it
+  was.
+
+  The words are fitted to their space from the fonts' own character widths
+  (`src/lib/share/fit.ts`), since the renderer can't be asked how wide a line came out, and
+  the build stops, saying which line, if one can't fit or uses a character the fonts don't
+  have. A long line, like some schemas' descriptions, keeps as many whole sentences as fit.
+  The type is Roboto Flex fixed at five settings, the ones the site uses for the same
+  things, since the renderer can't move a variable font's axes; the files are in
+  `assets/share/`, with each font's widths and how far its letters rise and fall, made by
+  `scripts/share-fonts.py`, which only needs running again if the pictures' type changes.
+  The clouds are the site's own, from `cloudArt` in `src/components/cloud/Cloud.tsx`, which
+  gives the same drawing with its colors worked out, since the renderer can't read the
+  page's tokens. The pictures are routes with a file extension, not Next's
   `opengraph-image` convention, because that writes a file with no extension, which static
   hosts can't serve as a picture.
+- **The icons**: the icon (`src/app/icon.svg`, the mark) and the home-screen icon
+  (`src/app/apple-icon.png`).
 
 All the copy is a draft for Dame to rewrite.
 
@@ -138,6 +201,7 @@ src/app/                    routes
     reference/lexicons/     the lexicon reference, generated from lexicons/
     proposal/                 the spec's old addresses, sending people on
   llms.txt/, llms-full.txt/ the proposal and the docs as plain Markdown, for agents
+  share.png/, share/        the share pictures: the landing page's, and every other page's
   not-found.tsx, robots.ts, sitemap.ts
 src/components/
   site/                     running head, foot, mark, theme toggle, the frame pages sit in
@@ -148,15 +212,18 @@ src/components/
   landing/                  the landing page, Liftoff, and everything only it uses
   projects/                 a project's picture: its screenshot, or a drawing until there is one
   cloud/                    a group drawn as Liftoff's cloud, standing still, in SVG
+  share/                    the share pictures' designs, and what they're drawn with
   LexiconDoc.tsx            one schema as a reference page, published or the spec's
-src/content/                the docs' order, projects, example groups, the made-up apps
-                            and the agent quick start's prompts
+src/content/                the docs' order, projects, example groups, the made-up apps,
+                            the agent quick start's prompts, and what the spec's page,
+                            the lists and the directory are called (pages.ts)
 src/lib/site.ts             site name, URL, and whether search engines may index it
 src/lib/fonts.ts            Roboto Flex and Roboto Mono
 src/lib/lexicons.ts         loads the schemas for the reference pages
 src/lib/proposal.ts         reads the spec's copy: its text, as one page, and its lexicons
 src/lib/llms.ts             makes llms.txt and llms-full.txt from the proposal and the docs
-src/lib/share.ts            the share picture's words, from the copy, and how they fit
+src/lib/meta.ts             a page's title, description and share picture, as metadata
+src/lib/share/              what each page's share picture says, and how its words fit
 src/lib/badge.ts            the works-with badge's files and the HTML to show one
 src/mdx-components.tsx      components every MDX page gets
 lexicons.json, lexicons/    pinned lexicon schemas (see docs/lexicons.md)
@@ -164,7 +231,7 @@ scripts/lexicons.mjs        fetches them from the network
 proposal/                   a copy of the spec's repository at one commit (see docs/proposal.md)
 scripts/proposal.mjs        copies it from tangled, and checks whether the copy is behind
 .github/workflows/          the daily check, which opens an issue when the copy is behind
-assets/share/               the share picture's fonts (scripts/share-fonts.py makes them)
+assets/share/               the share pictures' fonts (scripts/share-fonts.py makes them)
 public/badge/               the works-with badge (scripts/badge.py draws it)
 docs/                       notes for people working on the site
 ```

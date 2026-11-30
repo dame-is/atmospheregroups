@@ -10,7 +10,7 @@ import { site } from "@/lib/site";
 
 // The opening, which plays on its own (Liftoff.tsx): the group shut in the
 // box, and then set free. Each view has a line and a sentence under it. The
-// second line is also the share picture's headline (src/lib/share.ts). The
+// second line is also the share picture's headline (src/lib/share/cards.ts). The
 // lines are Orbit's first two chapters. The second sentence is the landing
 // page's own (Dame's words, 2026-11-25); it names atproto, so the page says
 // what the network is where the group is first set free.

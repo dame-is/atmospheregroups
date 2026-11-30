@@ -2,15 +2,22 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Breath } from "@/components/motion/Breath";
 import { newTab } from "@/components/site/NewTab";
+import { PAGES } from "@/content/pages";
 import { OPENINGS, PROJECTS } from "@/content/projects";
+import { pageMeta } from "@/lib/meta";
 import { EXTERNAL } from "@/lib/nav";
 import { site } from "@/lib/site";
 import s from "./projects.module.css";
 
-export const metadata: Metadata = {
-  title: "Projects",
-  description: "Apps, group hosts and experiments that use Atmosphere Groups.",
-};
+// Its tab says Projects, as the running head does. A shared link goes by
+// the page's top line, which says what the projects have in common, and its
+// description is the page's own lede.
+export const metadata: Metadata = pageMeta({
+  title: PAGES.projects.title,
+  shareTitle: PAGES.projects.heading,
+  description: PAGES.projects.description,
+  path: PAGES.projects.href,
+});
 
 // The curated directory, from src/content/projects.ts. One ruled row a
 // project, its name widening as you point at it, like the ways in on the
@@ -19,19 +26,17 @@ export const metadata: Metadata = {
 // There they're windows outlined in dashes; here the rule under each is
 // dashed and its name is in the softer ink.
 //
-// The lede is Dame's (2026-11-30).
+// The lede is Dame's (2026-11-30), kept in src/content/pages.ts with the
+// page's other words.
 export default function ProjectsPage() {
   const hasDrafts = PROJECTS.some((p) => p.draft);
   return (
     <div className={s.page}>
       <header className={s.head}>
         <h1 className={s.title}>
-          <Breath>{`Already using ${site.name}`}</Breath>
+          <Breath>{PAGES.projects.heading}</Breath>
         </h1>
-        <p className={s.lede}>
-          A selection of high quality apps, experiences, and projects that support the
-          specification. Build something for {site.name} for a chance to appear here.
-        </p>
+        <p className={s.lede}>{PAGES.projects.description}</p>
       </header>
 
       <ul className={s.list}>

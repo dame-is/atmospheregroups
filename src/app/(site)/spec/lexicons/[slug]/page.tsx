@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { LexiconDoc } from "@/components/LexiconDoc";
 import { ProposalFrame } from "@/components/proposal/ProposalFrame";
+import { describe } from "@/lib/lexicons";
+import { pageMeta } from "@/lib/meta";
 import { draftLexicons, draftSlug, getDraftBySlug, mentionsOf } from "@/lib/proposal";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -17,7 +19,7 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const lexicon = getDraftBySlug((await params).slug);
   if (!lexicon) return {};
-  return { title: lexicon.id, description: lexicon.description };
+  return pageMeta({ title: lexicon.id, description: describe(lexicon), path: lexicon.href });
 }
 
 export default async function DraftPage({ params }: Props) {

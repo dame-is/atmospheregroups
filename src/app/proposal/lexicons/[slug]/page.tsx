@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { Redirect } from "@/components/Redirect";
+import { describe } from "@/lib/lexicons";
+import { pageMeta } from "@/lib/meta";
 import { draftLexicons, draftSlug, getDraftBySlug, PROPOSAL_LEXICONS_HREF } from "@/lib/proposal";
 
 // Each of the spec's lexicons was at /proposal/lexicons/<name>/ until
@@ -13,9 +15,17 @@ export function generateStaticParams() {
   return draftLexicons().map((l) => ({ slug: draftSlug(l) }));
 }
 
-export const metadata: Metadata = {
-  robots: { index: false, follow: false },
-};
+// A link preview of an old address shows the lexicon's page as it is now.
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const lexicon = getDraftBySlug((await params).slug);
+  if (!lexicon) return { robots: { index: false, follow: false } };
+  return pageMeta({
+    title: lexicon.id,
+    description: describe(lexicon),
+    path: lexicon.href,
+    moved: true,
+  });
+}
 
 export default async function Moved({ params }: Props) {
   const to = getDraftBySlug((await params).slug)?.href ?? PROPOSAL_LEXICONS_HREF;

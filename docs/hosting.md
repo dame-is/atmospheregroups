@@ -13,7 +13,7 @@ writes everything to `out/`:
   directory's `index.html`
 - `404.html` for missing pages
 - `robots.txt` and `sitemap.xml`
-- `share.png`, the picture a shared link shows
+- `share.png` and `share/`, the pictures a shared link shows, one for each page
 - the JS and CSS under `_next/`
 - the search index under `pagefind/`
 
@@ -159,11 +159,13 @@ it writes an empty page that only moves once its JS has loaded.
 
 `/llms.txt`, `/llms-full.txt` and `/prompt.txt` (the landing page's agent prompt) are
 route handlers marked `force-static` (`src/app/llms.txt/route.ts`), so the build writes
-them as plain files like any page. So is
-`/share.png` (`src/app/share.png/route.tsx`), the share picture, drawn from the copy at
-build time. It's a route with a file extension rather than Next's `opengraph-image`
-convention, which writes a file with no extension: a static host can't serve that as a
-PNG, and with `trailingSlash` on, Vercel sends it on to an address with a slash after it.
+them as plain files like any page. So are the share pictures, drawn from the copy at
+build time: `/share.png` (`src/app/share.png/route.tsx`), the landing page's, and one for
+every other page under `/share/` (`src/app/share/[name]/route.tsx`, which lists them with
+`generateStaticParams`). They're routes with a file extension rather than Next's
+`opengraph-image` convention, which writes a file with no extension: a static host can't
+serve that as a PNG, and with `trailingSlash` on, Vercel sends it on to an address with a
+slash after it.
 
 If real HTTP redirects or headers are needed, they go in the host's own config (`vercel.json`
 on Vercel, `_redirects` and `_headers` on Cloudflare). Keep that list short, since it has

@@ -450,6 +450,22 @@ function walk(): Promise<Walked> {
   return walked;
 }
 
+/**
+ * The spec's first sentence, as plain words: its page's lede is the paragraph
+ * that sentence opens (ProposalText.tsx), so it's what the page says about
+ * itself in search results and link previews (src/app/(site)/spec/page.tsx).
+ * Undefined if the spec opens with a heading, or with anything but a sentence.
+ */
+export async function specLede(): Promise<string | undefined> {
+  const root = await proposalTree();
+  const first = root.children.find(
+    (n) => n.type === "element" && (n.tagName === "p" || /^h[1-6]$/.test(n.tagName)),
+  );
+  if (first?.type !== "element" || first.tagName !== "p") return undefined;
+  const text = textOf(first).replace(/\s+/g, " ").trim();
+  return text.match(/^.+?[.!?](?=\s|$)/)?.[0];
+}
+
 export async function proposalSections(): Promise<ProposalSection[]> {
   return (await walk()).sections;
 }

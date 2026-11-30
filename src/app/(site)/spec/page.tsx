@@ -7,7 +7,9 @@ import { QuickStart } from "@/components/prompt/QuickStart";
 import { ProposalFrame } from "@/components/proposal/ProposalFrame";
 import { ProposalText } from "@/components/proposal/ProposalText";
 import { newTab, out } from "@/components/site/NewTab";
+import { PAGES } from "@/content/pages";
 import { agentPrompt } from "@/content/prompts";
+import { pageMeta } from "@/lib/meta";
 import {
   AUTHORS,
   commitUrl,
@@ -18,14 +20,18 @@ import {
   PROPOSAL_PREFIX,
   proposalDate,
   proposalSource,
+  specLede,
 } from "@/lib/proposal";
-import { site } from "@/lib/site";
 import s from "./spec.module.css";
 
-export const metadata: Metadata = {
-  title: "The spec",
-  description: `The spec for ${site.name} in full: what a group is, how apps and group hosts work with one, and the lexicons they share.`,
-};
+// Its description is its own lede: the spec's first sentence, as written.
+export async function generateMetadata(): Promise<Metadata> {
+  return pageMeta({
+    title: PAGES.spec.title,
+    description: (await specLede()) ?? PAGES.spec.description,
+    path: PAGES.spec.href,
+  });
+}
 
 // The spec, read from the copy in proposal/ (src/lib/proposal.ts). The
 // title, the spec's own first paragraph as the lede, what this copy is, a
@@ -38,7 +44,7 @@ export default async function ProposalPage() {
   return (
     <ProposalFrame href={PROPOSAL_HREF} numbered>
       <DocTitle>
-        <Breath>The spec</Breath>
+        <Breath>{PAGES.spec.title}</Breath>
       </DocTitle>
       <ProposalText part="lede" />
       <dl className={facts.facts} data-pagefind-ignore>

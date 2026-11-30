@@ -3,9 +3,15 @@ import { Breath } from "@/components/motion/Breath";
 import { Foot } from "@/components/site/Foot";
 import { Head } from "@/components/site/Head";
 import { SiteFrame } from "@/components/site/SiteFrame";
+import { PAGES } from "@/content/pages";
 import { agentPrompt } from "@/content/prompts";
+import { addresslessMeta } from "@/lib/meta";
 import { SPEC_HREF } from "@/lib/nav";
 import s from "./not-found.module.css";
+
+// The one file stands in for every address with nothing at it, so it names
+// no address of its own.
+export const metadata = addresslessMeta(PAGES.missing);
 
 export default function NotFound() {
   return (
@@ -38,7 +44,7 @@ export default function NotFound() {
           </div>
         </div>
         <h1 className={s.title}>
-          <Breath>Nothing here.</Breath>
+          <Breath>{`${PAGES.missing.title}.`}</Breath>
         </h1>
         <p className={s.text}>
           There's no page at this address. The docs are off the site for now, so an old link to them
