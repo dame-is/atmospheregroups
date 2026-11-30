@@ -11,7 +11,6 @@ import { PAGES } from "@/content/pages";
 import { agentPrompt } from "@/content/prompts";
 import { pageMeta } from "@/lib/meta";
 import {
-  AUTHORS,
   commitUrl,
   draftLexicons,
   onTangled,
@@ -65,10 +64,6 @@ export default async function ProposalPage() {
             </a>
             , {proposalDate()}
           </dd>
-        </div>
-        <div>
-          <dt>Commits by</dt>
-          <dd>{AUTHORS.join(", ")}</dd>
         </div>
         <div>
           <dt>Lexicons</dt>
