@@ -1463,7 +1463,8 @@
    as a list with the note under it, are at the left, and the phone is at the right between its
    labels, as tall as the screen has room for. On a narrower one the words
    go over the phone and the part grows to hold them, and the phone is as
-   tall as the screen has room for on its own. The way on to the next part
+   tall as the screen has room for on its own. On a phone only the phone's
+   top shows, with the labels at its left. The way on to the next part
    is in the bottom corner, as in the other parts (Onward.tsx).
 
    --k is worked out from the screen's size. tan(atan2(a, b)) is a over b as
@@ -1610,11 +1611,49 @@
   }
 }
 
-/* A phone: the labels go under the phone, so it has the width to itself. */
+/* A phone: only the top of the phone, standing on a line across the part,
+   so the part is about a screen tall. The group's row is near the top, so
+   it's all there; each app is cut off under its first few things, and its
+   tabs and buttons at the bottom are out of sight. Natter's chat sits at the
+   bottom of its screen, so here it starts at the top. Until 2026-11-30 the
+   whole phone stood here with the labels under it, and the part was a screen
+   and a half tall. Under 350px across there isn't room for the labels beside
+   the phone, so they go under it, side by side and without their lines, and
+   the phone has the width to itself. */
 @media (max-width: 720px) {
   .part .picture {
     --wide: tan(atan2(100vw - 2 * var(--m) - 24px, 316px));
     --k: clamp(0.6, min(var(--tall), var(--wide)), 0.95);
+  }
+
+  .part .phone {
+    height: 450px;
+    padding-bottom: 0;
+    overflow: hidden;
+    border-radius: 46px 46px 0 0;
+  }
+
+  /* The screen as tall as in the whole phone, so every app is laid out as it
+     always is, and the phone cuts it off. */
+  .part .screen {
+    height: 594px;
+    border-radius: 37px 37px 0 0;
+  }
+
+  /* The line the phone stands on. */
+  .part .picture::before {
+    content: "";
+    position: relative;
+    z-index: 1;
+    grid-column: 1 / -1;
+    grid-row: 1;
+    align-self: end;
+    border-top: 1.5px solid var(--ink);
+  }
+
+  .part .layer[data-app="natter"] .ntBody {
+    justify-content: flex-start;
+    padding-top: 6px;
   }
 
   .part .switch {
@@ -1623,5 +1662,72 @@
 
   .part .pick {
     font-size: 13.5px;
+  }
+}
+
+/* A phone 350px across or more: the labels stand at the left of the phone,
+   each with its line to what it's about, as they do either side of it on a
+   wide screen. The phone is at 0.68 of its size, smaller where that would
+   leave the labels less than 112px across, down to 0.6, and bigger where it
+   would leave them more than 200px; and no taller than the screen has room
+   for, as on a phone on its side. The app's label points a little higher
+   than on a wide screen, so its words end over the line. */
+@media (min-width: 350px) and (max-width: 720px) {
+  .part .picture {
+    --gap: 16px;
+    --w: calc(100vw - 2 * var(--m));
+    --short: tan(atan2(100svh - 120px, 450px));
+    --fit: max(min(0.68, tan(atan2(var(--w) - 128px, 316px))), tan(atan2(var(--w) - 216px, 316px)));
+    --k: clamp(0.6, min(var(--short), var(--fit)), 0.95);
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: var(--gap);
+    row-gap: 0;
+  }
+
+  .part .phone {
+    grid-column: 2;
+    justify-self: end;
+  }
+
+  /* As wide as the room beside the phone, up to their width on a wide
+     screen, and against the phone, so on a phone on its side their lines
+     start by their words. */
+  .part .label {
+    grid-column: 1;
+    grid-row: 1;
+    justify-self: end;
+    justify-items: start;
+    width: min(100%, 24ch);
+    max-width: none;
+    text-align: left;
+  }
+
+  .part .forGroup {
+    margin-top: calc(var(--k) * 123px - 10px);
+  }
+
+  .part .forApp {
+    margin-top: calc(var(--k) * 310px - 10px);
+  }
+
+  .part .forGroup .lead,
+  .part .forApp .lead {
+    display: block;
+    left: 100%;
+    right: auto;
+  }
+
+  .part .forGroup .lead {
+    width: calc(var(--gap) + var(--k) * 52px);
+  }
+
+  .part .forApp .lead {
+    width: calc(var(--gap) + var(--k) * 30px);
+  }
+
+  .part .forGroup .lead::after,
+  .part .forApp .lead::after {
+    left: auto;
+    right: -3px;
   }
 }
