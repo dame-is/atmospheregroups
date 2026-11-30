@@ -572,31 +572,34 @@ export function sheetsFor(lobes: Lobe[]): Sheet[] {
   const mid = (x0 + x1) / 2;
   const width = x1 - x0;
   const back = edge(arcsOf(lobes.map((l) => ({ x: l.x, y: -l.r * l.lift, r: l.r }))), 32);
-  // How much room is left round a sheet standing `dx` across: the least, over
-  // its edge, of how far in from the back sheet's edge it is, less the rim.
-  // Below 0, it sticks out.
-  const room = (k: number, dx: number) => {
+  // Whether a sheet standing `dx` across keeps the rim of the back sheet round
+  // it all the way along its edge: every point of its edge inside the back
+  // sheet's and at least the rim in from it. It stops at the first point that
+  // isn't. Until 2026-11-30 it worked out how far in the nearest point was
+  // and asked whether that was the rim or more, which came to the same
+  // answers seven times more slowly, and the opening waited for it.
+  const keeps = (k: number, dx: number) => {
     const circles = lobes.map((l) => ({
       x: mid + (l.x - mid) * k + dx * width,
       y: -l.r * l.lift * k,
       r: l.r * k,
     }));
-    let least = Number.POSITIVE_INFINITY;
     for (const p of edge(arcsOf(circles), 16)) {
       const rim = RIM * clamp(-p.y / RIM_RISE);
-      const far = apart(back, p);
-      least = Math.min(least, (inside(back, p) ? far : -far) - rim);
+      if (inside(back, p)) {
+        if (rim > 0 && near(back, p, rim)) return false;
+      } else if (rim > 0 || apart(back, p) > 0) return false;
     }
-    return least;
+    return true;
   };
   const fit = (k: number, dx: number) => {
-    if (room(k, dx) >= 0) return dx;
+    if (keeps(k, dx)) return dx;
     // Halve the way between where it sticks out and where it fits.
     let out = 0;
     let fits = 1;
     for (let i = 0; i < 10; i++) {
       const t = (out + fits) / 2;
-      if (room(k, dx * (1 - t)) >= 0) fits = t;
+      if (keeps(k, dx * (1 - t))) fits = t;
       else out = t;
     }
     return dx * (1 - fits);
@@ -645,6 +648,23 @@ function apart(points: { x: number; y: number }[], p: { x: number; y: number }) 
     least = Math.min(least, Math.hypot(p.x - a.x - t * dx, p.y - a.y - t * dy));
   }
   return least;
+}
+
+// Whether a point is nearer than `r` to an outline's arcs, leaving out the
+// base. A piece of the outline further off than that across or down, however
+// it runs, isn't measured.
+function near(points: { x: number; y: number }[], p: { x: number; y: number }, r: number) {
+  for (let i = 0; i < points.length - 1; i++) {
+    const a = points[i];
+    const b = points[i + 1];
+    const dx = b.x - a.x;
+    const dy = b.y - a.y;
+    if (Math.abs(p.x - a.x) - Math.abs(dx) > r + 1e-9) continue;
+    if (Math.abs(p.y - a.y) - Math.abs(dy) > r + 1e-9) continue;
+    const t = clamp(((p.x - a.x) * dx + (p.y - a.y) * dy) / (dx * dx + dy * dy || 1));
+    if (Math.hypot(p.x - a.x - t * dx, p.y - a.y - t * dy) < r) return true;
+  }
+  return false;
 }
 
 // Whether a point is in a cloud: in one of its lobes, or under them and over

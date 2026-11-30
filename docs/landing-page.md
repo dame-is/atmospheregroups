@@ -48,6 +48,17 @@ the box again in a browser that has seen it burst, remove `liftoff-seen` from th
 localStorage. A reader who has asked for less motion (see Motion in [site.md](site.md)) always gets the opening that way, with nothing moving: the group already out on
 the sky, under "Owned by people, not by apps.".
 
+The clouds can't come before the script, so three things get it going sooner, on any visit.
+The parts after the opening are each a Suspense boundary, in a component of their own
+(`Below` in `landing/Liftoff.tsx`, and `Later` for the foot), so React gets the opening going
+first and the parts once it has. They're memo so the opening's own changes don't reach the
+boundaries, since React would get a boundary going there and then to take a change. Fitting
+each cloud's sheets (`sheetsFor` in `landing/clouds.ts`) stops at the first point that doesn't
+fit, with the same answers as before. And the picture is measured once as it starts, not
+again when the typeface is ready if it was already in, or when the stage tells of the size it
+was just measured at. On an emulated phone with its processor slowed four times, a return
+visit's first cloud came after about 1.5 seconds, down from 2.6, on 2026-11-30.
+
 For a while there was a switch in the head to try the opening scrolled through instead,
 Autoplay or Scroll. Autoplay was kept, and the switch is gone.
 
