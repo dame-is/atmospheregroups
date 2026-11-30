@@ -1,62 +1,62 @@
 {
-  "id": "fyi.opensocial.listSubjects",
   "defs": {
     "main": {
-      "type": "query",
+      "description": "List subjects in the moderation queue. Requires mod.read.",
       "output": {
+        "encoding": "application/json",
         "schema": {
-          "type": "object",
-          "required": [
-            "subjects"
-          ],
           "properties": {
             "cursor": {
               "type": "string"
             },
             "subjects": {
-              "type": "array",
               "items": {
                 "ref": "fyi.opensocial.defs#subjectView",
                 "type": "ref"
-              }
+              },
+              "type": "array"
             }
-          }
-        },
-        "encoding": "application/json"
+          },
+          "required": [
+            "subjects"
+          ],
+          "type": "object"
+        }
       },
       "parameters": {
-        "type": "params",
-        "required": [
-          "group"
-        ],
         "properties": {
-          "group": {
-            "type": "string",
-            "format": "did",
-            "description": "The group DID. Every method is served by the group's host and authorized against that group's roles."
-          },
-          "limit": {
-            "type": "integer",
-            "default": 50,
-            "maximum": 100,
-            "minimum": 1
-          },
           "cursor": {
             "type": "string"
           },
+          "group": {
+            "description": "The group DID. Every method is served by the group's host and authorized against that group's roles.",
+            "format": "did",
+            "type": "string"
+          },
+          "limit": {
+            "default": 50,
+            "maximum": 100,
+            "minimum": 1,
+            "type": "integer"
+          },
           "status": {
+            "default": "open",
             "enum": [
               "open",
               "escalated",
               "resolved"
             ],
-            "type": "string",
-            "default": "open"
+            "type": "string"
           }
-        }
+        },
+        "required": [
+          "group"
+        ],
+        "type": "params"
       },
-      "description": "List subjects in the moderation queue. Requires mod.read."
+      "type": "query"
     }
   },
+  "id": "fyi.opensocial.listSubjects",
   "lexicon": 1
 }

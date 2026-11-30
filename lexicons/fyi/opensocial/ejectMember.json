@@ -1,39 +1,39 @@
 {
-  "id": "fyi.opensocial.ejectMember",
   "defs": {
     "main": {
-      "type": "procedure",
-      "input": {
-        "schema": {
-          "type": "object",
-          "required": [
-            "group",
-            "member"
-          ],
-          "properties": {
-            "group": {
-              "type": "string",
-              "format": "did",
-              "description": "The group DID. Every method is served by the group's host and authorized against that group's roles."
-            },
-            "member": {
-              "type": "string",
-              "format": "did"
-            },
-            "reason": {
-              "type": "string"
-            }
-          }
-        },
-        "encoding": "application/json"
-      },
+      "description": "Remove a member and their access. Requires eject; every role the member holds must be in the caller's assignable set.",
       "errors": [
         {
           "name": "NotAssignable"
         }
       ],
-      "description": "Remove a member and their access. Requires eject; every role the member holds must be in the caller's assignable set."
+      "input": {
+        "encoding": "application/json",
+        "schema": {
+          "properties": {
+            "group": {
+              "description": "The group DID. Every method is served by the group's host and authorized against that group's roles.",
+              "format": "did",
+              "type": "string"
+            },
+            "member": {
+              "format": "did",
+              "type": "string"
+            },
+            "reason": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "group",
+            "member"
+          ],
+          "type": "object"
+        }
+      },
+      "type": "procedure"
     }
   },
+  "id": "fyi.opensocial.ejectMember",
   "lexicon": 1
 }

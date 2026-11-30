@@ -1,49 +1,49 @@
 {
-  "id": "fyi.opensocial.configure",
   "defs": {
     "main": {
-      "type": "permission-set",
-      "title": "Group settings",
-      "detail": "Edit the group's profile, rules, and roles, and decide what each role can do.",
       "description": "For group-DID sessions.",
+      "detail": "Edit the group's profile, rules, and roles, and decide what each role can do.",
       "permissions": [
         {
-          "skey": "self",
-          "type": "permission",
           "action": [
             "read",
             "create",
             "update",
             "delete"
           ],
-          "resource": "space",
           "authority": "self",
-          "spaceType": "fyi.opensocial.meta",
           "collection": [
             "fyi.opensocial.profile",
             "fyi.opensocial.rule",
             "fyi.opensocial.labeler"
-          ]
+          ],
+          "resource": "space",
+          "skey": "self",
+          "spaceType": "fyi.opensocial.meta",
+          "type": "permission"
         },
         {
-          "skey": "self",
-          "type": "permission",
           "action": [
             "read",
             "create",
             "update",
             "delete"
           ],
-          "resource": "space",
           "authority": "self",
-          "spaceType": "fyi.opensocial.members",
           "collection": [
             "fyi.opensocial.role",
             "fyi.opensocial.permissions"
-          ]
+          ],
+          "resource": "space",
+          "skey": "self",
+          "spaceType": "fyi.opensocial.members",
+          "type": "permission"
         }
-      ]
+      ],
+      "title": "Group settings",
+      "type": "permission-set"
     }
   },
+  "id": "fyi.opensocial.configure",
   "lexicon": 1
 }

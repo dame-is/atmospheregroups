@@ -4,70 +4,60 @@ The reference pages under `/reference/lexicons/` are generated from lexicon sche
 fetched from the network and committed to this repo. Builds read the committed files and
 never touch the network.
 
-The reference sits in the docs' frame, as their last section
+The reference sits in the spec's frame, as its last section
 (`src/app/(site)/reference/`). The docs' own reference pages (`/docs/reference/records/`,
 `/methods/`, `/extensions/`) are written by hand and link into it. Every schema in
 `lexicons/` gets a page, and `/llms-full.txt` carries each one as published.
 
-The proposal's own drafts are a second set, copied from its repository on tangled into
-`proposal/lexicons/` and shown under `/proposal/lexicons/` (`docs/proposal.md`). Each
-schema's page links to the other set's schema of the same name, where there is one.
+The spec's own lexicons are a second set, copied from its repository on tangled into
+`proposal/lexicons/` and shown under `/spec/lexicons/` (`docs/proposal.md`). Each schema's
+page links to its counterparts in the other set: the one with the same NSID, saying whether
+the two are the same, and for the reference host's, the one with the same short name.
 
 ## Names
 
-The site shows the standard's lexicons as `org.atmospheregroups.*`, after its own domain,
-since 2026-11-17, when the standard was renamed from Open Social. Nothing is published under
-that name yet. The proposal's drafts still say `group.opensocial.*`, after the old
-opensocial.group domain, which had no lexicons published. The schemas on the network today
-are the reference host's, published as `fyi.opensocial.*` by the account
-`lexicons.opensocial.fyi` (`did:plc:2gqnilpksz2e7faj3bwvo6qc`, on the PDS at
-`https://opensocial.fyi`).
+Every schema is shown under the name it's published as. Three sets are published:
 
-Files and `lexicons.json` keep the published names. The site shows its own names by
-replacing `fyi.opensocial.` with `org.atmospheregroups.` everywhere in a schema
-(`STANDARD_PREFIX`, set in `src/lib/site.ts` with the site's name and domain), as the old
-site did with the proposal's names, and each page says where the schema is actually
-published. The "Schema as published" block on each page is the file as fetched. The docs
-link to the lexicon pages by the same names, so changing the prefix means changing those
-links too.
+- **The standard's**, `org.atgrp.*`, as the spec names them. They're published by the
+  account `lex.atgrp.org` (`did:plc:4pt2cnpyvfgn5b7uxwn2shwv`, on the PDS at
+  `https://eurosky.social`), which both `_lexicon.atgrp.org` and `_lexicon.mod.atgrp.org`
+  point to. On 2026-11-30 all 32 were the same as the spec's at commit `0885261`.
+- **The reference host's**, `fyi.opensocial.*`, published by `lexicons.opensocial.fyi`
+  (`did:plc:2gqnilpksz2e7faj3bwvo6qc`, on the PDS at `https://opensocial.fyi`). They come
+  from an earlier draft of the spec and differ from `org.atgrp.*` in places, starting with
+  names (the spec renamed `profile` to `about`, for one). Some are extensions beyond the spec
+  (`HOST_EXTENSIONS` in `src/lib/lexicons.ts`).
+- **Other namespaces** that those refer to: a few `com.atproto.*` schemas and four
+  `community.lexicon.location.*` ones.
 
-Page URLs use hyphens: `/reference/lexicons/org-atmospheregroups-declaration/`. A dot in the
-last part of a URL looks like a file extension to Next's dev server and to some static
-servers.
+The standard's prefix is `STANDARD_PREFIX`, set in `src/lib/site.ts` with the site's name and
+domain, and the host's is `HOST_PREFIX` in `src/lib/lexicons.ts`. The spec's README says the
+Atmosphere Co-op holds both atmospheregroups.org and atgrp.org.
 
-## Which schemas are the standard (open)
+From 2026-11-17 to 2026-11-30, before anything was published under the standard's name, the
+site showed the host's schemas renamed as `org.atmospheregroups.*`, after its own domain, and
+the spec's drafts were `group.opensocial.*`. Both are gone. The docs, which describe the
+host's schemas, now name them `fyi.opensocial.*` and link to their pages under
+`/reference/lexicons/fyi-opensocial-*/`.
 
-The published `fyi.opensocial` schemas and the proposal's own drafts are not the same. The
-drafts live in `lexicons/group/opensocial/` of
-[the proposal repo on tangled](https://tangled.org/atmospheregroups.org/spec), already under
-`group.opensocial` names, and differ in places. For example, the proposal has an `invites`
-space where the published set has `inbox`. As of 2026-11-13 the published `access` record
-had `people` and `writableBy` beside the proposal's `public` and `grants` (on 2026-11-04 it
-had `readableBy` and `credentialScopes` instead). Then on 2026-11-19 the proposal dropped its
-`access` record altogether, for a space policy (`group.opensocial.policy`), along with
-`permissions`, `configure`, `createSpace` and `deleteSpace`, and it renamed its moderation
-methods. The published set, re-fetched on 2026-11-13, still has the earlier model, and so do
-the docs, which say where the two differed as of then, page by page.
+Page URLs use hyphens: `/reference/lexicons/org-atgrp-declaration/`. A dot in the last part
+of a URL looks like a file extension to Next's dev server and to some static servers.
 
-So showing the published set under the standard's names, as this site does, may present
-the host's API as the standard. That needs settling with Chad before the reference is built
-out. Since 2026-11-24 the site also shows the proposal's drafts, read from a copy of its
-repository (`pnpm proposal update`, `docs/proposal.md`) rather than from the network, under
-their own `group.opensocial.*` names. That puts both sets in front of readers without
-deciding between them.
+## Which schemas are the standard
 
-The site's own purpose points one way, though it isn't settled. The site documents the
-standard and lives at the base domain of its NSIDs, as standard.site does, and
-standard.site's lexicons are published by its own account. Once atmospheregroups.org
-publishes the `org.atmospheregroups.*` schemas under a `_lexicon.atmospheregroups.org`
-record, `pnpm lexicons add 'org.atmospheregroups.*'` would fetch them directly and the
-rename in `src/lib/lexicons.ts` could go.
+Settled on 2026-11-30, when the spec named its lexicons `org.atgrp.*` and lex.atgrp.org was
+found publishing them: those are the standard. Until then this section was an open question,
+because the only schemas on the network were the reference host's, and the site showed them
+under the standard's name, which risked presenting one host's API as the standard.
+
+The reference host's schemas still matter, since apps that work with it today call them, and
+the docs describe them. They're shown under their own names, as one implementation's.
 
 ## Adding and updating
 
 ```sh
-pnpm lexicons add fyi.opensocial.invite      # one schema, plus anything it refers to
-pnpm lexicons add 'fyi.opensocial.*'         # everything published under a prefix
+pnpm lexicons add org.atgrp.invite           # one schema, plus anything it refers to
+pnpm lexicons add 'org.atgrp.*'              # everything published under a prefix
 pnpm lexicons update                         # re-fetch everything already pinned
 ```
 
@@ -95,34 +85,35 @@ Once a stable `@atproto/lex` accepts `space-ref`, `lex install` can replace the 
 
 ## What's here now
 
-The set the old site showed, re-fetched on 2026-11-13: the standard's records, spaces,
-methods and permission set (`declaration`, `profile`, `rule`, `labeler`, `permissions`,
-`configure`, `space`, `role`, `membership`, `acceptance`, `access`, `label`, `invite`,
-the `meta`, `members` and `inbox` spaces, and the 25 methods on `/docs/reference/methods/`),
-and the host extensions apps need today (`listGroups`, `getGroupAuth`, `getJoinRequest`,
-`provisionGroup`, `basePermissions`). The rest (`defs`, a few `com.atproto.*` schemas and
-four `community.lexicon.location.*` ones) came in because those refer to them.
+Re-fetched on 2026-11-30, 88 schemas:
 
-157 schemas are published under `fyi.opensocial`. The old site showed them in three groups:
-records and methods for the standard, host extensions, and the rest (Chad's host product)
-left out. This site does the same. Whether that split still holds depends on the question
-above.
+- All 32 of the standard's, `org.atgrp.*`, including the seven under `org.atgrp.mod.*`.
+- 47 of the reference host's: the set the old site showed, which was its version of the
+  standard's records, spaces, methods and permission set (`declaration`, `profile`, `rule`,
+  `labeler`, `permissions`, `configure`, `space`, `role`, `membership`, `acceptance`,
+  `access`, `label`, `invite`, the `meta`, `members` and `inbox` spaces, and the 25 methods on
+  `/docs/reference/methods/`), the host extensions apps need today (`listGroups`,
+  `getGroupAuth`, `getJoinRequest`, `provisionGroup`, `basePermissions`), and `defs`. 26 of
+  them had changed on the network since they were fetched on 2026-11-13, and the docs, last
+  checked that day, haven't been checked against the changes.
+- Five `com.atproto.*` and four `community.lexicon.location.*`, because those refer to them.
 
-The host extensions keep their published `fyi.opensocial.*` names, on their pages and
-wherever another schema refers to them, because they aren't part of the standard.
-`HOST_EXTENSIONS` in `src/lib/lexicons.ts` lists them; a schema added to that group goes in
-there too.
+157 schemas are published under `fyi.opensocial`. The old site showed the same subset; the
+rest (Chad's host product) is left out. The index at `/reference/lexicons/` groups them as the
+standard, by kind; the reference host; its extensions; and other namespaces.
+
+The standard's permission sets name `com.atproto.space.policy` and `com.atproto.label.record`
+as collections rather than refs, so the script doesn't fetch them, and they have no page.
 
 A schema's page also lists the projects in the directory that use it, with what each does
 with it, and a card down the right that points to the projects. Both come from `uses` in
-`src/content/projects.ts`, which names schemas by their published `fyi.opensocial.*` names,
-the ones a real app calls, and matches them to each page's published name. A page no
-project lists shows neither.
+`src/content/projects.ts`, which names schemas by their published names, the ones a real app
+calls. Today those are all `fyi.opensocial.*`. A page no project lists shows neither.
 
-Found on 2026-11-13, and worth raising with Chad: `invite` and `getGroupAuth` describe the
-inbox as `fyi.opensocial.invites`, though the space is published as `inbox`; and
-`updateProfile` and `provisionGroup` list join policies as `profile#open`, `#request` and
-`#invite`, where `defs#joinPolicy` has `open`, `approval` and `invite`.
+Found on 2026-11-13, still so on 2026-11-30, and worth raising with Chad: `invite` and
+`getGroupAuth` describe the inbox as `fyi.opensocial.invites`, though the space is published
+as `inbox`; and `updateProfile` and `provisionGroup` list join policies as `profile#open`,
+`#request` and `#invite`, where `defs#joinPolicy` has `open`, `approval` and `invite`.
 
 ## Found along the way
 

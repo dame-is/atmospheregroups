@@ -9,35 +9,35 @@ The calls an app makes to a group's host, and the action each one requires.
 
 Every method is served by the group's host and authorized against that group's roles. Each takes the group's DID as `group`. On the reference host, the caller authenticates as themselves, with service auth from their own PDS, so the host knows who is asking without holding any of their credentials.
 
-All names are under `org.atmospheregroups`. They're published as `fyi.opensocial.*`, and an app calling a real host uses those.
+All names are the reference host's, as it publishes them under `fyi.opensocial.*`. The standard's own methods, under `org.atgrp.*`, are on [Published lexicons](/reference/lexicons/#the-standard) and differ in places.
 
 | Name | Requires | Purpose |
 | --- | --- | --- |
-| [`org.atmospheregroups.updateProfile`](/reference/lexicons/org-atmospheregroups-updateProfile/) | `group.configure` | Replace the profile. |
-| [`org.atmospheregroups.uploadImage`](/reference/lexicons/org-atmospheregroups-uploadImage/) | `group.configure` | Upload an avatar or banner image. |
-| [`org.atmospheregroups.putRule`](/reference/lexicons/org-atmospheregroups-putRule/) | `group.configure` | Create or update a rule. |
-| [`org.atmospheregroups.deleteRule`](/reference/lexicons/org-atmospheregroups-deleteRule/) | `group.configure` | Remove a rule. |
-| [`org.atmospheregroups.putRole`](/reference/lexicons/org-atmospheregroups-putRole/) | `group.configure` | Create or update a role and its grant. |
-| [`org.atmospheregroups.deleteRole`](/reference/lexicons/org-atmospheregroups-deleteRole/) | `group.configure` | Remove a role. Fails while any member holds it. |
-| [`org.atmospheregroups.createSpace`](/reference/lexicons/org-atmospheregroups-createSpace/) | `space.create` | Add a space, with its `access` record and an index entry. |
-| [`org.atmospheregroups.updateSpace`](/reference/lexicons/org-atmospheregroups-updateSpace/) | `space.configure` | Change a space's name in the index, or replace its `access` record. |
-| [`org.atmospheregroups.deleteSpace`](/reference/lexicons/org-atmospheregroups-deleteSpace/) | `space.delete` | Remove a space and its index entry. Refuses the two well-known spaces. |
-| [`org.atmospheregroups.assignRoles`](/reference/lexicons/org-atmospheregroups-assignRoles/) | `role.assign` | Set a member's full role set. |
-| [`org.atmospheregroups.ejectMember`](/reference/lexicons/org-atmospheregroups-ejectMember/) | `eject` | Remove a member and their access. |
-| [`org.atmospheregroups.createInvite`](/reference/lexicons/org-atmospheregroups-createInvite/) | `invite` | Write an invite into someone's own invites space. |
-| [`org.atmospheregroups.listInvites`](/reference/lexicons/org-atmospheregroups-listInvites/) | `invite` | Outstanding invites. |
-| [`org.atmospheregroups.revokeInvite`](/reference/lexicons/org-atmospheregroups-revokeInvite/) | `invite` | Retract an outstanding invite. |
-| [`org.atmospheregroups.requestJoin`](/reference/lexicons/org-atmospheregroups-requestJoin/) | none | Ask to join, or redeem an invite. |
-| [`org.atmospheregroups.cancelJoinRequest`](/reference/lexicons/org-atmospheregroups-cancelJoinRequest/) | none | Withdraw a pending join request. |
-| [`org.atmospheregroups.leaveGroup`](/reference/lexicons/org-atmospheregroups-leaveGroup/) | none | Leave the group. |
-| [`org.atmospheregroups.listJoinRequests`](/reference/lexicons/org-atmospheregroups-listJoinRequests/) | `admit` | The pending-requests queue. |
-| [`org.atmospheregroups.admitMember`](/reference/lexicons/org-atmospheregroups-admitMember/) | `admit` | Approve a join request. |
-| [`org.atmospheregroups.denyJoinRequest`](/reference/lexicons/org-atmospheregroups-denyJoinRequest/) | `admit` | Deny a join request. |
-| [`org.atmospheregroups.listSubjects`](/reference/lexicons/org-atmospheregroups-listSubjects/) | `mod.read` | The moderation queue. |
-| [`org.atmospheregroups.getSubjectHistory`](/reference/lexicons/org-atmospheregroups-getSubjectHistory/) | `mod.read` | Every event on one subject. |
-| [`org.atmospheregroups.resolveSubject`](/reference/lexicons/org-atmospheregroups-resolveSubject/) | `mod.resolve` | Resolve or escalate a subject, optionally with a note. |
-| [`org.atmospheregroups.applyLabel`](/reference/lexicons/org-atmospheregroups-applyLabel/) | `label` or `takedown` | Write a label into the subject's space. |
-| [`org.atmospheregroups.negateLabel`](/reference/lexicons/org-atmospheregroups-negateLabel/) | `label` or `takedown` | Negate a previously applied label. |
+| [`fyi.opensocial.updateProfile`](/reference/lexicons/fyi-opensocial-updateProfile/) | `group.configure` | Replace the profile. |
+| [`fyi.opensocial.uploadImage`](/reference/lexicons/fyi-opensocial-uploadImage/) | `group.configure` | Upload an avatar or banner image. |
+| [`fyi.opensocial.putRule`](/reference/lexicons/fyi-opensocial-putRule/) | `group.configure` | Create or update a rule. |
+| [`fyi.opensocial.deleteRule`](/reference/lexicons/fyi-opensocial-deleteRule/) | `group.configure` | Remove a rule. |
+| [`fyi.opensocial.putRole`](/reference/lexicons/fyi-opensocial-putRole/) | `group.configure` | Create or update a role and its grant. |
+| [`fyi.opensocial.deleteRole`](/reference/lexicons/fyi-opensocial-deleteRole/) | `group.configure` | Remove a role. Fails while any member holds it. |
+| [`fyi.opensocial.createSpace`](/reference/lexicons/fyi-opensocial-createSpace/) | `space.create` | Add a space, with its `access` record and an index entry. |
+| [`fyi.opensocial.updateSpace`](/reference/lexicons/fyi-opensocial-updateSpace/) | `space.configure` | Change a space's name in the index, or replace its `access` record. |
+| [`fyi.opensocial.deleteSpace`](/reference/lexicons/fyi-opensocial-deleteSpace/) | `space.delete` | Remove a space and its index entry. Refuses the two well-known spaces. |
+| [`fyi.opensocial.assignRoles`](/reference/lexicons/fyi-opensocial-assignRoles/) | `role.assign` | Set a member's full role set. |
+| [`fyi.opensocial.ejectMember`](/reference/lexicons/fyi-opensocial-ejectMember/) | `eject` | Remove a member and their access. |
+| [`fyi.opensocial.createInvite`](/reference/lexicons/fyi-opensocial-createInvite/) | `invite` | Write an invite into someone's own invites space. |
+| [`fyi.opensocial.listInvites`](/reference/lexicons/fyi-opensocial-listInvites/) | `invite` | Outstanding invites. |
+| [`fyi.opensocial.revokeInvite`](/reference/lexicons/fyi-opensocial-revokeInvite/) | `invite` | Retract an outstanding invite. |
+| [`fyi.opensocial.requestJoin`](/reference/lexicons/fyi-opensocial-requestJoin/) | none | Ask to join, or redeem an invite. |
+| [`fyi.opensocial.cancelJoinRequest`](/reference/lexicons/fyi-opensocial-cancelJoinRequest/) | none | Withdraw a pending join request. |
+| [`fyi.opensocial.leaveGroup`](/reference/lexicons/fyi-opensocial-leaveGroup/) | none | Leave the group. |
+| [`fyi.opensocial.listJoinRequests`](/reference/lexicons/fyi-opensocial-listJoinRequests/) | `admit` | The pending-requests queue. |
+| [`fyi.opensocial.admitMember`](/reference/lexicons/fyi-opensocial-admitMember/) | `admit` | Approve a join request. |
+| [`fyi.opensocial.denyJoinRequest`](/reference/lexicons/fyi-opensocial-denyJoinRequest/) | `admit` | Deny a join request. |
+| [`fyi.opensocial.listSubjects`](/reference/lexicons/fyi-opensocial-listSubjects/) | `mod.read` | The moderation queue. |
+| [`fyi.opensocial.getSubjectHistory`](/reference/lexicons/fyi-opensocial-getSubjectHistory/) | `mod.read` | Every event on one subject. |
+| [`fyi.opensocial.resolveSubject`](/reference/lexicons/fyi-opensocial-resolveSubject/) | `mod.resolve` | Resolve or escalate a subject, optionally with a note. |
+| [`fyi.opensocial.applyLabel`](/reference/lexicons/fyi-opensocial-applyLabel/) | `label` or `takedown` | Write a label into the subject's space. |
+| [`fyi.opensocial.negateLabel`](/reference/lexicons/fyi-opensocial-negateLabel/) | `label` or `takedown` | Negate a previously applied label. |
 
 `takedown` is needed for the labels `!hide` and `!takedown`; `label` covers the rest. Actions are explained in [Actions](/docs/reference/actions/).
 

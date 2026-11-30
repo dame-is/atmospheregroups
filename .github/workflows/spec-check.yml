@@ -1,0 +1,84 @@
+# Checks once a day whether the site's copy of the spec (proposal/, made by
+# `pnpm proposal update`) is behind the spec's repository on tangled, and keeps
+# one issue about it: opened when the copy falls behind, updated while it stays
+# behind, and closed once the copy catches up. `pnpm proposal check` does the
+# comparing (scripts/proposal.mjs, docs/proposal.md). Builds never touch the
+# network, which is why this runs here and not in `pnpm build`.
+
+name: Spec check
+
+on:
+  schedule:
+    - cron: "23 13 * * *"
+  workflow_dispatch:
+  # An update to the copy landing on main closes the issue without waiting a day.
+  push:
+    branches: [main]
+    paths: [proposal/source.json]
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: spec-check
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      # The script only needs Node and git, so nothing is installed. It exits 0
+      # when the copy is current, 1 when it's behind, and 2 when it can't tell.
+      - name: Compare the copy with tangled
+        id: check
+        run: |
+          set +e
+          node scripts/proposal.mjs check > report.md
+          echo "status=$?" >> "$GITHUB_OUTPUT"
+          cat report.md
+
+      - name: Open, update or close the issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          STATUS: ${{ steps.check.outputs.status }}
+          TITLE: The site's copy of the spec is behind tangled
+          RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          number=$(gh api "repos/$REPO/issues?state=open&per_page=100" \
+            --jq 'map(select(.title == env.TITLE and .pull_request == null))[0].number // empty')
+
+          case "$STATUS" in
+            0)
+              if [ -n "$number" ]; then
+                gh api "repos/$REPO/issues/$number/comments" -F body=@report.md > /dev/null
+                gh api -X PATCH "repos/$REPO/issues/$number" \
+                  -f state=closed -f state_reason=completed > /dev/null
+                echo "Closed #$number"
+              fi
+              ;;
+            1)
+              {
+                cat report.md
+                printf '\n---\n\nKept by the daily spec check (`.github/workflows/spec-check.yml`), last run %s. It closes itself once the copy is up to date.\n' "$RUN"
+              } > body.md
+              if [ -n "$number" ]; then
+                gh api -X PATCH "repos/$REPO/issues/$number" -F body=@body.md > /dev/null
+                echo "Updated #$number"
+              else
+                gh api "repos/$REPO/issues" -f title="$TITLE" -F body=@body.md --jq '"Opened #\(.number)"'
+              fi
+              ;;
+            *)
+              echo "::error::The spec check couldn't reach tangled or read the copy. See the step above."
+              exit 1
+              ;;
+          esac

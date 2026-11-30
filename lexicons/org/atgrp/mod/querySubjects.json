@@ -1,0 +1,78 @@
+{
+  "id": "org.atgrp.mod.querySubjects",
+  "defs": {
+    "main": {
+      "type": "query",
+      "errors": [
+        {
+          "name": "InvalidCursor"
+        }
+      ],
+      "output": {
+        "schema": {
+          "type": "object",
+          "required": [
+            "subjects"
+          ],
+          "properties": {
+            "cursor": {
+              "type": "string"
+            },
+            "subjects": {
+              "type": "array",
+              "items": {
+                "ref": "org.atgrp.mod.defs#subjectView",
+                "type": "ref"
+              }
+            }
+          }
+        },
+        "encoding": "application/json"
+      },
+      "parameters": {
+        "type": "params",
+        "properties": {
+          "sort": {
+            "type": "string",
+            "default": "oldest",
+            "description": "oldest and newest go by createdAt. updated puts the latest updatedAt first.",
+            "knownValues": [
+              "oldest",
+              "newest",
+              "updated"
+            ]
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 128,
+              "minLength": 1
+            },
+            "maxLength": 25,
+            "description": "Only subjects with any of these tags."
+          },
+          "limit": {
+            "type": "integer",
+            "default": 50,
+            "maximum": 100,
+            "minimum": 1
+          },
+          "cursor": {
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "open",
+              "resolved"
+            ],
+            "type": "string",
+            "description": "Omit for all."
+          }
+        }
+      },
+      "description": "List subjects in the moderation queue. Requires auth as the group."
+    }
+  },
+  "lexicon": 1
+}

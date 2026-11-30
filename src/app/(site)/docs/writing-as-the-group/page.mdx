@@ -31,25 +31,25 @@ Sessions for the group DID are kept by the group's host. If the group moves to a
 
 Which OAuth scopes a role may use as the group is written in two places.
 
-Each space's [`access`](/reference/lexicons/org-atmospheregroups-access/) record grants each role scopes for that space, and nothing beyond it. A role granted `read` can read the space, and its holders can write their own records there unless the record's `writableBy` narrows who may. A scope that names collections lets the role write those records there as the group. Here, in the `meta` space, anyone signed in can read, and admins can edit the profile and rules:
+Each space's [`access`](/reference/lexicons/fyi-opensocial-access/) record grants each role scopes for that space, and nothing beyond it. A role granted `read` can read the space, and its holders can write their own records there unless the record's `writableBy` narrows who may. A scope that names collections lets the role write those records there as the group. Here, in the `meta` space, anyone signed in can read, and admins can edit the profile and rules:
 
 ```json
 {
-  "$type": "org.atmospheregroups.access",
+  "$type": "fyi.opensocial.access",
   "public": true,
   "grants": [
-    { "role": "member", "scopes": ["space:org.atmospheregroups.meta?action=read"] },
+    { "role": "member", "scopes": ["space:fyi.opensocial.meta?action=read"] },
     {
       "role": "admin",
       "scopes": [
-        "space:org.atmospheregroups.meta?collection=org.atmospheregroups.profile&collection=org.atmospheregroups.rule"
+        "space:fyi.opensocial.meta?collection=fyi.opensocial.profile&collection=fyi.opensocial.rule"
       ]
     }
   ]
 }
 ```
 
-The [`permissions`](/reference/lexicons/org-atmospheregroups-permissions/) record in the `members` space grants the scopes that aren't tied to one space: creating spaces, `rpc:` scopes for the group methods, and grants across every space, such as writing labels. It can also name a permission set, such as [`org.atmospheregroups.configure`](/reference/lexicons/org-atmospheregroups-configure/), in place of a list of scopes.
+The [`permissions`](/reference/lexicons/fyi-opensocial-permissions/) record in the `members` space grants the scopes that aren't tied to one space: creating spaces, `rpc:` scopes for the group methods, and grants across every space, such as writing labels. It can also name a permission set, such as [`fyi.opensocial.configure`](/reference/lexicons/fyi-opensocial-configure/), in place of a list of scopes.
 
 A person can authorize only the scopes their roles grant. On every request, a session is limited to what the current roles of the person who authorized it grant, so if they lose a role or leave the group, the session narrows with them. On the reference host, an app that asks for more than the person's roles allow gets less, not an error.
 

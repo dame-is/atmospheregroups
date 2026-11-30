@@ -1,0 +1,43 @@
+{
+  "id": "org.atgrp.about",
+  "defs": {
+    "main": {
+      "key": "literal:self",
+      "type": "record",
+      "record": {
+        "type": "object",
+        "required": [
+          "displayName"
+        ],
+        "properties": {
+          "avatar": {
+            "type": "blob",
+            "accept": [
+              "image/png",
+              "image/jpeg",
+              "image/webp"
+            ],
+            "maxSize": 2000000
+          },
+          "website": {
+            "type": "string",
+            "format": "uri",
+            "description": "Group website. Must be http or https."
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 20000,
+            "maxGraphemes": 2000
+          },
+          "displayName": {
+            "type": "string",
+            "maxLength": 640,
+            "maxGraphemes": 64
+          }
+        }
+      },
+      "description": "Basic information for presenting the group. Written by the group in the meta space."
+    }
+  },
+  "lexicon": 1
+}

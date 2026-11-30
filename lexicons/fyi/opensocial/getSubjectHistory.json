@@ -1,70 +1,70 @@
 {
-  "id": "fyi.opensocial.getSubjectHistory",
   "defs": {
     "main": {
-      "type": "query",
+      "description": "Get a subject's moderation history, oldest first. Requires mod.read.",
       "errors": [
         {
-          "name": "InvalidSubject",
-          "description": "The subject isn't an account or record in this group."
+          "description": "The subject isn't an account or record in this group.",
+          "name": "InvalidSubject"
         }
       ],
       "output": {
+        "encoding": "application/json",
         "schema": {
-          "type": "object",
-          "required": [
-            "events"
-          ],
           "properties": {
             "cursor": {
               "type": "string"
             },
             "events": {
-              "type": "array",
               "items": {
                 "ref": "fyi.opensocial.defs#moderationEvent",
                 "type": "ref"
-              }
+              },
+              "type": "array"
             }
-          }
-        },
-        "encoding": "application/json"
+          },
+          "required": [
+            "events"
+          ],
+          "type": "object"
+        }
       },
       "parameters": {
-        "type": "params",
-        "required": [
-          "group",
-          "subject"
-        ],
         "properties": {
           "cid": {
-            "type": "string",
+            "description": "Narrow a record subject to one version.",
             "format": "cid",
-            "description": "Narrow a record subject to one version."
-          },
-          "group": {
-            "type": "string",
-            "format": "did",
-            "description": "The group DID. Every method is served by the group's host and authorized against that group's roles."
-          },
-          "limit": {
-            "type": "integer",
-            "default": 50,
-            "maximum": 100,
-            "minimum": 1
+            "type": "string"
           },
           "cursor": {
             "type": "string"
           },
+          "group": {
+            "description": "The group DID. Every method is served by the group's host and authorized against that group's roles.",
+            "format": "did",
+            "type": "string"
+          },
+          "limit": {
+            "default": 50,
+            "maximum": 100,
+            "minimum": 1,
+            "type": "integer"
+          },
           "subject": {
-            "type": "string",
+            "description": "An account DID or record URI.",
             "format": "uri",
-            "description": "An account DID or record URI."
+            "type": "string"
           }
-        }
+        },
+        "required": [
+          "group",
+          "subject"
+        ],
+        "type": "params"
       },
-      "description": "Get a subject's moderation history, oldest first. Requires mod.read."
+      "type": "query"
     }
   },
+  "id": "fyi.opensocial.getSubjectHistory",
   "lexicon": 1
 }

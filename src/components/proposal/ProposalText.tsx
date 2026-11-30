@@ -28,11 +28,16 @@ function draw(root: Root) {
 
 // `part` splits off the text's first paragraph, which the page sets as its
 // lede under the title, from the rest, which follows the page's own facts.
+// Anything before that paragraph, as the README's status note is, stays at
+// the head of the rest. A heading before any paragraph means there's no lede.
 export async function ProposalText({ part }: { part: "lede" | "rest" }) {
   const root = await proposalTree();
-  const first = root.children.findIndex((n) => n.type === "element");
+  const first = root.children.findIndex(
+    (n) => n.type === "element" && (n.tagName === "p" || /^h[1-6]$/.test(n.tagName)),
+  );
   const lede = root.children[first];
   const opens = lede?.type === "element" && lede.tagName === "p";
   if (part === "lede") return opens ? draw({ type: "root", children: [lede] }) : null;
-  return draw({ type: "root", children: opens ? root.children.slice(first + 1) : root.children });
+  const rest = opens ? root.children.filter((_, i) => i !== first) : root.children;
+  return draw({ type: "root", children: rest });
 }

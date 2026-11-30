@@ -1,23 +1,23 @@
 {
-  "id": "fyi.opensocial.acceptance",
   "defs": {
     "main": {
+      "description": "The member's side of membership, written by the member into the members space. Gates appearing in the roster, not access.",
       "key": "literal:self",
-      "type": "record",
       "record": {
-        "type": "object",
+        "properties": {
+          "createdAt": {
+            "format": "datetime",
+            "type": "string"
+          }
+        },
         "required": [
           "createdAt"
         ],
-        "properties": {
-          "createdAt": {
-            "type": "string",
-            "format": "datetime"
-          }
-        }
+        "type": "object"
       },
-      "description": "The member's side of membership, written by the member into the members space. Gates appearing in the roster, not access."
+      "type": "record"
     }
   },
+  "id": "fyi.opensocial.acceptance",
   "lexicon": 1
 }

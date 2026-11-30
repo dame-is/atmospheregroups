@@ -1,51 +1,51 @@
 {
-  "id": "fyi.opensocial.access",
   "defs": {
     "main": {
+      "description": "Who can access this space, in every space under the group. Grants apply only to this space. Members whose roles grant read may obtain space credentials and write their own records here. The group authority issues space credentials according to this record and nothing else.",
       "key": "literal:self",
-      "type": "record",
       "record": {
-        "type": "object",
-        "required": [
-          "grants"
-        ],
         "properties": {
           "grants": {
-            "type": "array",
+            "description": "At most one entry per role.",
             "items": {
               "ref": "fyi.opensocial.defs#spaceGrant",
               "type": "ref"
             },
             "maxLength": 100,
-            "description": "At most one entry per role."
+            "type": "array"
           },
           "people": {
-            "type": "array",
+            "description": "A space for chosen people: those who read it and write in it in their own name while they are members, beside the roles granted read, who read it.",
             "items": {
               "ref": "fyi.opensocial.defs#accountRef",
               "type": "ref"
             },
             "maxLength": 100,
-            "description": "A space for chosen people: those who read it and write in it in their own name while they are members, beside the roles granted read, who read it."
+            "type": "array"
           },
           "public": {
-            "type": "boolean",
             "default": false,
-            "description": "Anyone signed in can read, member or not."
+            "description": "Anyone signed in can read, member or not.",
+            "type": "boolean"
           },
           "writableBy": {
-            "type": "array",
+            "description": "Who may write into the space in their own name, when not every member whose roles grant read: role ids, or 'public' for anyone signed in.",
             "items": {
               "ref": "fyi.opensocial.defs#audience",
               "type": "ref"
             },
             "maxLength": 50,
-            "description": "Who may write into the space in their own name, when not every member whose roles grant read: role ids, or 'public' for anyone signed in."
+            "type": "array"
           }
-        }
+        },
+        "required": [
+          "grants"
+        ],
+        "type": "object"
       },
-      "description": "Who can access this space, in every space under the group. Grants apply only to this space. Members whose roles grant read may obtain space credentials and write their own records here. The group authority issues space credentials according to this record and nothing else."
+      "type": "record"
     }
   },
+  "id": "fyi.opensocial.access",
   "lexicon": 1
 }

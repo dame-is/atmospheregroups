@@ -25,11 +25,12 @@
 
 const domain = "atmospheregroups.org";
 
-// The name the site shows the standard's lexicons under: the domain, reversed
-// (docs/lexicons.md). Written out rather than worked out from the domain,
-// because the docs link to the lexicon pages by it, so a change here means
-// changing those links too.
-export const STANDARD_PREFIX = "org.atmospheregroups.";
+// The standard's lexicons are named under this, as the spec names them and
+// lex.atgrp.org publishes them (docs/lexicons.md). It was the site's own
+// org.atmospheregroups. until 2026-11-30, when the site took the published
+// names. Written out rather than worked out from the domain, because it
+// isn't the domain: atgrp.org is a second one the standard's stewards hold.
+export const STANDARD_PREFIX = "org.atgrp.";
 
 export const site = {
   name: "Atmosphere Groups",

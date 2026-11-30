@@ -1,41 +1,41 @@
 {
-  "id": "fyi.opensocial.role",
   "defs": {
     "main": {
+      "description": "Declares that a role exists, in the members space. The record key is the role id, of 64 characters at most. A role is deleted only once no member holds it and the permissions record grants it nothing.",
       "key": "any",
-      "type": "record",
       "record": {
-        "type": "object",
+        "properties": {
+          "bot": {
+            "description": "People with this role are bots: accounts that act on their own, not a person. A member is a bot if any of their roles says so.",
+            "type": "boolean"
+          },
+          "createdAt": {
+            "format": "datetime",
+            "type": "string"
+          },
+          "default": {
+            "description": "Granted to members who join through requestJoin. With no role marked so, a newcomer gets member.",
+            "type": "boolean"
+          },
+          "description": {
+            "maxGraphemes": 2000,
+            "maxLength": 20000,
+            "type": "string"
+          },
+          "displayName": {
+            "maxGraphemes": 64,
+            "maxLength": 640,
+            "type": "string"
+          }
+        },
         "required": [
           "displayName"
         ],
-        "properties": {
-          "bot": {
-            "type": "boolean",
-            "description": "People with this role are bots: accounts that act on their own, not a person. A member is a bot if any of their roles says so."
-          },
-          "default": {
-            "type": "boolean",
-            "description": "Granted to members who join through requestJoin. With no role marked so, a newcomer gets member."
-          },
-          "createdAt": {
-            "type": "string",
-            "format": "datetime"
-          },
-          "description": {
-            "type": "string",
-            "maxLength": 20000,
-            "maxGraphemes": 2000
-          },
-          "displayName": {
-            "type": "string",
-            "maxLength": 640,
-            "maxGraphemes": 64
-          }
-        }
+        "type": "object"
       },
-      "description": "Declares that a role exists, in the members space. The record key is the role id, of 64 characters at most. A role is deleted only once no member holds it and the permissions record grants it nothing."
+      "type": "record"
     }
   },
+  "id": "fyi.opensocial.role",
   "lexicon": 1
 }

@@ -1,36 +1,36 @@
 {
-  "id": "fyi.opensocial.deleteRole",
   "defs": {
     "main": {
-      "type": "procedure",
-      "input": {
-        "schema": {
-          "type": "object",
-          "required": [
-            "group",
-            "role"
-          ],
-          "properties": {
-            "role": {
-              "type": "string",
-              "maxLength": 64
-            },
-            "group": {
-              "type": "string",
-              "format": "did",
-              "description": "The group DID. Every method is served by the group's host and authorized against that group's roles."
-            }
-          }
-        },
-        "encoding": "application/json"
-      },
+      "description": "Remove a role. Requires group.configure. Fails if any membership still holds it.",
       "errors": [
         {
           "name": "RoleInUse"
         }
       ],
-      "description": "Remove a role. Requires group.configure. Fails if any membership still holds it."
+      "input": {
+        "encoding": "application/json",
+        "schema": {
+          "properties": {
+            "group": {
+              "description": "The group DID. Every method is served by the group's host and authorized against that group's roles.",
+              "format": "did",
+              "type": "string"
+            },
+            "role": {
+              "maxLength": 64,
+              "type": "string"
+            }
+          },
+          "required": [
+            "group",
+            "role"
+          ],
+          "type": "object"
+        }
+      },
+      "type": "procedure"
     }
   },
+  "id": "fyi.opensocial.deleteRole",
   "lexicon": 1
 }

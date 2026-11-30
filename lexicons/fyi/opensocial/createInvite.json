@@ -1,58 +1,58 @@
 {
-  "id": "fyi.opensocial.createInvite",
   "defs": {
     "main": {
-      "type": "procedure",
-      "input": {
-        "schema": {
-          "type": "object",
-          "required": [
-            "group",
-            "invitee"
-          ],
-          "properties": {
-            "group": {
-              "type": "string",
-              "format": "did",
-              "description": "The group DID. Every method is served by the group's host and authorized against that group's roles."
-            },
-            "invitee": {
-              "type": "string",
-              "format": "did"
-            },
-            "message": {
-              "type": "string"
-            },
-            "expiresAt": {
-              "type": "string",
-              "format": "datetime"
-            }
-          }
-        },
-        "encoding": "application/json"
-      },
+      "description": "Write an invite into someone's own invites space. Requires invite.",
       "errors": [
         {
           "name": "NoInvitesSpace"
         }
       ],
-      "output": {
+      "input": {
+        "encoding": "application/json",
         "schema": {
-          "type": "object",
+          "properties": {
+            "expiresAt": {
+              "format": "datetime",
+              "type": "string"
+            },
+            "group": {
+              "description": "The group DID. Every method is served by the group's host and authorized against that group's roles.",
+              "format": "did",
+              "type": "string"
+            },
+            "invitee": {
+              "format": "did",
+              "type": "string"
+            },
+            "message": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "group",
+            "invitee"
+          ],
+          "type": "object"
+        }
+      },
+      "output": {
+        "encoding": "application/json",
+        "schema": {
+          "properties": {
+            "uri": {
+              "format": "at-uri",
+              "type": "string"
+            }
+          },
           "required": [
             "uri"
           ],
-          "properties": {
-            "uri": {
-              "type": "string",
-              "format": "at-uri"
-            }
-          }
-        },
-        "encoding": "application/json"
+          "type": "object"
+        }
       },
-      "description": "Write an invite into someone's own invites space. Requires invite."
+      "type": "procedure"
     }
   },
+  "id": "fyi.opensocial.createInvite",
   "lexicon": 1
 }

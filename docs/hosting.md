@@ -159,9 +159,9 @@ atmospheregroups.org points at whichever host serves production. Moving hosts me
 deploying there first, then changing DNS. The domain isn't final; the one the site uses is
 set in `src/lib/site.ts`.
 
-Publishing the `org.atmospheregroups.*` lexicons will need a `_lexicon.atmospheregroups.org`
-TXT record (see `docs/lexicons.md`). Nothing else about the new domain's DNS has been
-checked from this repo.
+The standard's lexicons are published under atgrp.org, not this domain, so atmospheregroups.org
+needs no `_lexicon` record (see `docs/lexicons.md`). Nothing else about the new domain's DNS has
+been checked from this repo.
 
 `_atproto.atmospheregroups.org` has a TXT record (`did=did:plc:epbi6paber3mxm7237xkwvj5`)
 that makes atmospheregroups.org the standard's atproto handle, the one its Bluesky account

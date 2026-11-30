@@ -16,7 +16,7 @@ export function generateStaticParams() {
   const all = allLexicons();
   // A project's use of a schema shows on that schema's page, so it has to
   // name one that's here. Caught at build time rather than shown nowhere.
-  const published = new Set(all.map((l) => l.publishedId));
+  const published = new Set(all.map((l) => l.id));
   for (const p of PROJECTS) {
     for (const u of p.uses ?? []) {
       if (!published.has(u.nsid)) {

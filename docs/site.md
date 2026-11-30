@@ -26,17 +26,19 @@ parts speak to the two ways in, community organizers and app makers. Behind it:
   first pass at it were kept in the repo, out of the launch build, until 2026-11-30. The
   landing page's parts for the two ways in, and some of its words and drawings, began in
   them.
-- **The spec** (`/spec/`): the proposal for the standard in full, from a copy of its
+- **The spec** (`/spec/`): the spec for the standard in full, from a copy of its
   repository on tangled (`proposal/`, made by `pnpm proposal update`), as written: its
-  README and `proposal.md` on one page, with its sections numbered the way a spec numbers
+  README and `spec.md` on one page, with its sections numbered the way a spec numbers
   them and each lexicon's name linked to its page. While the docs are being written, it and
   its lexicons are the place to read what the standard is, so the running head lists it
-  first. Each of its draft lexicons has a page under `/spec/lexicons/`, made by the same
-  component as the published schemas', which says where the proposal names it and links to
-  the reference host's schema of the same name. Its pages sit in the docs' frame, with their
-  own contents down the left: the text, then the lexicons by kind, in the order of the
-  proposal's own tables. What the site does to the text, and what's still open, is in
-  [proposal.md](proposal.md). Its old addresses under `/proposal/` send people on.
+  first. Each of its lexicons has a page under `/spec/lexicons/`, made by the same
+  component as the published schemas', which says where the spec names it, whether the
+  schema published under its name is the same, and links to the reference host's schema of
+  the same short name. Its pages sit in the docs' frame, with their own contents down the
+  left: the text, then the lexicons by kind, in the order of the spec's own tables. What the
+  site does to the text, how a daily check notices when the copy falls behind, and what's
+  still open, is in [proposal.md](proposal.md). Its old addresses under `/proposal/` send
+  people on.
 - **The docs** (`/docs/`), adapted from [docs.opensocial.fyi](https://docs.opensocial.fyi),
   which Chad Miller wrote. Each page says where it came from and credits him. They were
   checked against the proposal and the schemas published on 2026-11-13, and the stale lines
@@ -59,10 +61,10 @@ parts speak to the two ways in, community organizers and app makers. Behind it:
   share picture's fonts, and committed. They spell out the site's name, so the build stops
   if the name in `src/lib/site.ts` changes until they're drawn again (`src/lib/badge.ts`).
   A draft: nobody checks yet whether an app that shows it works with groups.
-- **The lexicon reference** (`/reference/lexicons/`): a page per published schema, now the
-  standard's records, spaces and methods and the host's extensions (see [lexicons.md](lexicons.md)).
-  It's part of the docs: the head and the landing page link to Docs, and the lexicons are in
-  the docs' contents. Each page links to the proposal's draft of the same name, where there
+- **The lexicon reference** (`/reference/lexicons/`): a page per published schema: the
+  standard's `org.atgrp.*`, the reference host's `fyi.opensocial.*` with its extensions, and
+  what they refer to (see [lexicons.md](lexicons.md)). It sits in the spec's frame, as
+  "Published lexicons". Each page links to the spec's lexicon of the same name, where there
   is one.
 - **The agent quick start**: a short Markdown prompt that one tap copies, for someone to
   paste into whatever AI app they use. It says what the standard is, points the agent at
@@ -90,8 +92,8 @@ parts speak to the two ways in, community organizers and app makers. Behind it:
   Until the team adds screenshots, each project's picture is drawn
   (`src/components/projects/Screen.tsx`). What Grain and the reference host do with each
   schema is taken from the docs.
-- **`/llms.txt` and `/llms-full.txt`**: the proposal and the docs as one Markdown file, and
-  with every schema, published and drafted, generated from the same sources as the pages
+- **`/llms.txt` and `/llms-full.txt`**: the spec and the docs as one Markdown file, and
+  with every schema, published and the spec's own, generated from the same sources as the pages
   (`src/lib/llms.ts`).
 - **Search** over the docs, the lexicon reference and the proposal's pages, at the head of
   the docs' contents.
@@ -128,7 +130,7 @@ src/app/                    routes
   page.tsx                  the home page: the landing page, Liftoff
   (site)/                   the site's own pages, with the running head and the foot:
     projects/               the directory
-        spec/                   the spec (the proposal) and its draft lexicons, from proposal/
+        spec/                   the spec and its lexicons, from proposal/
     docs/                   the docs, in MDX
     reference/lexicons/     the lexicon reference, generated from lexicons/
     proposal/                 the spec's old addresses, sending people on
@@ -143,21 +145,22 @@ src/components/
   landing/                  the landing page, Liftoff, and everything only it uses
   projects/                 a project's picture: its screenshot, or a drawing until there is one
   cloud/                    a group drawn as Liftoff's cloud, standing still, in SVG
-  LexiconDoc.tsx            one schema as a reference page, published or drafted
+  LexiconDoc.tsx            one schema as a reference page, published or the spec's
 src/content/                the docs' order, projects, example groups, the made-up apps
                             and the agent quick start's prompts
 src/lib/site.ts             site name, URL, and whether search engines may index it
 src/lib/fonts.ts            Roboto Flex and Roboto Mono
 src/lib/lexicons.ts         loads the schemas for the reference pages
-src/lib/proposal.ts         reads the proposal's copy: its text, as one page, and its drafts
+src/lib/proposal.ts         reads the spec's copy: its text, as one page, and its lexicons
 src/lib/llms.ts             makes llms.txt and llms-full.txt from the proposal and the docs
 src/lib/share.ts            the share picture's words, from the copy, and how they fit
 src/lib/badge.ts            the works-with badge's files and the HTML to show one
 src/mdx-components.tsx      components every MDX page gets
 lexicons.json, lexicons/    pinned lexicon schemas (see docs/lexicons.md)
 scripts/lexicons.mjs        fetches them from the network
-proposal/                   a copy of the proposal's repository at one commit (see docs/proposal.md)
-scripts/proposal.mjs        copies it from tangled
+proposal/                   a copy of the spec's repository at one commit (see docs/proposal.md)
+scripts/proposal.mjs        copies it from tangled, and checks whether the copy is behind
+.github/workflows/          the daily check, which opens an issue when the copy is behind
 assets/share/               the share picture's fonts (scripts/share-fonts.py makes them)
 public/badge/               the works-with badge (scripts/badge.py draws it)
 docs/                       notes for people working on the site

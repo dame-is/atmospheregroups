@@ -1,0 +1,33 @@
+{
+  "id": "org.atgrp.cancelJoinRequest",
+  "defs": {
+    "main": {
+      "type": "procedure",
+      "input": {
+        "schema": {
+          "type": "object",
+          "required": [
+            "group"
+          ],
+          "properties": {
+            "group": {
+              "type": "string",
+              "format": "did"
+            }
+          }
+        },
+        "encoding": "application/json"
+      },
+      "errors": [
+        {
+          "name": "GroupNotFound"
+        },
+        {
+          "name": "JoinRequestNotFound"
+        }
+      ],
+      "description": "Withdraw the caller's pending join request. Requires service auth."
+    }
+  },
+  "lexicon": 1
+}

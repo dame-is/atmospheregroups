@@ -1,0 +1,79 @@
+{
+  "id": "org.atgrp.mod.updateSubject",
+  "defs": {
+    "main": {
+      "type": "procedure",
+      "input": {
+        "schema": {
+          "type": "object",
+          "required": [
+            "subject"
+          ],
+          "properties": {
+            "cid": {
+              "type": "string",
+              "format": "cid",
+              "description": "If set, a specific version of the record."
+            },
+            "note": {
+              "type": "string",
+              "maxLength": 20000,
+              "maxGraphemes": 2000
+            },
+            "status": {
+              "enum": [
+                "open",
+                "resolved"
+              ],
+              "type": "string"
+            },
+            "addTags": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "maxLength": 128,
+                "minLength": 1
+              },
+              "maxLength": 25,
+              "description": "Tags follow label value syntax ([a-z-]+)."
+            },
+            "subject": {
+              "type": "string",
+              "format": "uri",
+              "description": "An account DID or record URI."
+            },
+            "removeTags": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "maxLength": 128,
+                "minLength": 1
+              },
+              "maxLength": 25
+            }
+          }
+        },
+        "encoding": "application/json"
+      },
+      "errors": [
+        {
+          "name": "InvalidSubject",
+          "description": "The subject isn't in this group."
+        },
+        {
+          "name": "SubjectNotFound",
+          "description": "The subject has never been reported."
+        }
+      ],
+      "output": {
+        "schema": {
+          "ref": "org.atgrp.mod.defs#subjectView",
+          "type": "ref"
+        },
+        "encoding": "application/json"
+      },
+      "description": "Change a subject's status or tags, or add a note. Omitted fields are left as they are. Requires auth as the group."
+    }
+  },
+  "lexicon": 1
+}

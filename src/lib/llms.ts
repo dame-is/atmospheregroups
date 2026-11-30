@@ -1,7 +1,7 @@
-// llms.txt and llms-full.txt: the spec (which calls itself a proposal)
-// and the docs as one plain Markdown file each, for people's agents,
-// generated at build time from the same sources as the pages. llms-full.txt
-// adds every schema, the published ones and the spec's drafts. While the docs
+// llms.txt and llms-full.txt: the spec and the docs as one plain Markdown
+// file each, for people's agents, generated at build time from the same
+// sources as the pages. llms-full.txt adds every schema, the published ones
+// and the spec's own. While the docs
 // aren't part of the site (DOCS_SHOWN in src/content/docs.ts), they're left
 // out, which leaves the spec and the schemas. Runs at build time only.
 
@@ -10,7 +10,7 @@ import { join } from "node:path";
 import { DOC_PAGES, DOCS_SHOWN } from "@/content/docs";
 import { agentPrompt, isPromptName } from "@/content/prompts";
 import { badgeHtml, badges } from "./badge";
-import { allLexicons } from "./lexicons";
+import { allLexicons, HOST_PREFIX, STANDARD_PREFIX } from "./lexicons";
 import { EXTERNAL } from "./nav";
 import {
   draftLexicons,
@@ -124,7 +124,7 @@ async function proposalForAgents(): Promise<string> {
     .trim();
 }
 
-const NAMES = `The spec's drafts name the standard's lexicons \`group.opensocial.*\`, from its earlier name. This site shows them as \`org.atmospheregroups.*\`, after its domain, which doesn't publish them yet. The reference host publishes the same schemas as \`fyi.opensocial.*\`. Use \`fyi.opensocial.*\` when you call a real host (https://opensocial.fyi): method NSIDs, space types, record \`$type\`s and OAuth scopes. The host's own extensions keep their \`fyi.opensocial.*\` names everywhere.`;
+const NAMES = `The standard's lexicons are \`${STANDARD_PREFIX}*\`, as the spec names them and as they're published on the network. The reference host (https://opensocial.fyi) publishes its own versions as \`${HOST_PREFIX}*\`, which differ in places, along with extensions of its own. Check which names a host serves before you call it: method NSIDs, space types, record \`$type\`s and OAuth scopes.`;
 
 const HEAD = DOCS_SHOWN
   ? `# ${site.name}
@@ -135,7 +135,7 @@ An open spec for groups on atproto. A group is an account (a DID) with a set of 
 
 ${NAMES}
 
-The spec comes first, as written, under its earlier name. The docs follow. They are adapted from docs.opensocial.fyi, which Chad Miller wrote. The spec itself is at ${EXTERNAL.proposal}.`
+The spec comes first, as written. The docs follow, and they describe the reference host's \`${HOST_PREFIX}*\` schemas, from an earlier draft. They are adapted from docs.opensocial.fyi, which Chad Miller wrote. The spec itself is at ${EXTERNAL.proposal}.`
   : `# ${site.name}
 
 > ${site.description}
@@ -144,13 +144,13 @@ An open spec for groups on atproto. A group is an account (a DID) with a set of 
 
 ${NAMES}
 
-The spec follows, as written, under its earlier name. It calls itself a proposal. It is kept at ${EXTERNAL.proposal}.`;
+The spec follows, as written. It is kept at ${EXTERNAL.proposal}.`;
 
 export async function llmsText({ full }: { full: boolean }): Promise<string> {
   const parts = [HEAD];
   if (!full) {
     parts.push(
-      `Everything below plus every lexicon schema, published and drafted: ${site.url}/llms-full.txt`,
+      `Everything below plus every lexicon schema, published and in the spec: ${site.url}/llms-full.txt`,
     );
   }
 
@@ -169,17 +169,17 @@ export async function llmsText({ full }: { full: boolean }): Promise<string> {
   if (full) {
     const schemas = allLexicons().map(
       (l) =>
-        `### ${l.publishedId}\n\n${site.url}${l.href}\n\n\`\`\`json\n${JSON.stringify(l.published, null, 2)}\n\`\`\``,
+        `### ${l.id}\n\n${site.url}${l.href}\n\n\`\`\`json\n${JSON.stringify(l.doc, null, 2)}\n\`\`\``,
     );
     parts.push(
-      `## Lexicon schemas\n\nEvery schema the reference pages are made from, exactly as published under \`fyi.opensocial.*\` and the other namespaces they refer to.\n\n${schemas.join("\n\n")}`,
+      `## Lexicon schemas\n\nEvery schema the reference pages are made from, exactly as published: the standard's under \`${STANDARD_PREFIX}*\`, the reference host's under \`${HOST_PREFIX}*\`, and the other namespaces they refer to.\n\n${schemas.join("\n\n")}`,
     );
     const drafts = draftLexicons().map(
       (l) =>
-        `### ${l.id}\n\n${site.url}${l.href}\n\n\`\`\`json\n${JSON.stringify(l.published, null, 2)}\n\`\`\``,
+        `### ${l.id}\n\n${site.url}${l.href}\n\n\`\`\`json\n${JSON.stringify(l.doc, null, 2)}\n\`\`\``,
     );
     parts.push(
-      `## The spec's draft schemas\n\nEvery schema the spec defines, exactly as drafted in its repository under \`group.opensocial.*\`. The published schemas above may differ from them.\n\n${drafts.join("\n\n")}`,
+      `## The spec's schemas\n\nEvery schema the spec defines, exactly as it is in the spec's repository. The ones published under the same names above may differ from them.\n\n${drafts.join("\n\n")}`,
     );
   }
 

@@ -1,30 +1,31 @@
 // Loads the lexicon schemas in lexicons/ (fetched by `pnpm lexicons`, pinned
 // in lexicons.json) for the reference pages. Runs at build time only.
 //
-// The site shows the standard's lexicons under its own domain, as
-// org.atmospheregroups.*. Nothing is published under that name yet: the
-// schemas on the network are the reference host's, published as
-// fyi.opensocial.*, and the proposal's drafts are named group.opensocial.*.
-// Pages show the site's name and say where the schema is published, as the
-// old site did. The host's own extensions aren't part of the standard, so
-// they keep their published names (HOST_EXTENSIONS). Whether these are the
-// right schemas to show is open (docs/lexicons.md). The raw JSON on each page
-// is left as published.
+// Every schema is shown under the name it's published as. Two sets matter
+// here: the standard's own, org.atgrp.*, which lex.atgrp.org publishes, and
+// the reference host's, fyi.opensocial.*, which opensocial.fyi publishes and
+// which follow an earlier draft of the spec. Among the host's, some are
+// extensions beyond the spec that apps use today (HOST_EXTENSIONS). The rest
+// come from other namespaces because these refer to them. Until 2026-11-30,
+// before anything was published under the standard's name, the site showed
+// the host's schemas renamed as org.atmospheregroups.* (docs/lexicons.md).
 //
-// The proposal's own drafts are a second set, with pages of their own under
-// /spec/lexicons/ (src/lib/proposal.ts). They're read with readSchemas
-// below and take the same shape, with `set` telling the two apart.
+// The spec's own copies of its lexicons are a second set, with pages of their
+// own under /spec/lexicons/ (src/lib/proposal.ts). They're read with
+// readSchemas below and take the same shape, with `set` telling the two
+// apart.
 
 import { readdirSync, readFileSync } from "node:fs";
 import { join, relative, sep } from "node:path";
 import { STANDARD_PREFIX } from "./site";
 
-export const PUBLISHED_PREFIX = "fyi.opensocial.";
-// The name the site shows them under is set with its name and domain.
+// The reference host's schemas.
+export const HOST_PREFIX = "fyi.opensocial.";
+// The standard's, set with the site's name and domain.
 export { STANDARD_PREFIX };
 
-// What the reference host serves beyond the proposal that apps need today
-// (/docs/reference/extensions/). Shown under their published names.
+// What the reference host serves beyond the spec that apps need today
+// (/docs/reference/extensions/), by their names after HOST_PREFIX.
 export const HOST_EXTENSIONS = new Set([
   "listGroups",
   "getGroupAuth",
@@ -44,18 +45,14 @@ export interface LexiconDoc {
 }
 
 export interface Lexicon {
-  /** The schemas on the network, or the proposal's drafts (src/lib/proposal.ts). */
+  /** The schemas on the network, or the spec's copies (src/lib/proposal.ts). */
   set: "published" | "proposal";
-  /** The NSID it's published under, e.g. fyi.opensocial.declaration. */
-  publishedId: string;
-  /** The NSID the site shows, e.g. org.atmospheregroups.declaration. */
+  /** Its NSID, e.g. org.atgrp.declaration. */
   id: string;
-  /** The page's URL, e.g. /reference/lexicons/org-atmospheregroups-declaration/. */
+  /** The page's URL, e.g. /reference/lexicons/org-atgrp-declaration/. */
   href: string;
-  /** The schema with every fyi.opensocial name shown as org.atmospheregroups. */
+  /** The schema, exactly as published or as it is in the spec's repository. */
   doc: LexiconDoc;
-  /** The schema exactly as published. */
-  published: LexiconDoc;
   /** The main def's type, or "defs" for a schema of shared definitions. */
   kind: string;
   description?: string;
@@ -77,32 +74,38 @@ export function lexiconHref(id: string): string {
   return `/reference/lexicons/${id.replaceAll(".", "-")}/`;
 }
 
-const PUBLISHED_NAME = /fyi\.opensocial\.([A-Za-z0-9]+)/g;
-
-// fyi.opensocial.role -> org.atmospheregroups.role, anywhere in a string, except
-// for the host's extensions.
-function renameIn(text: string): string {
-  return text.replace(PUBLISHED_NAME, (whole, name: string) =>
-    HOST_EXTENSIONS.has(name) ? whole : STANDARD_PREFIX + name,
-  );
+/** Whether a schema is the standard's own, as published. */
+export function isStandard(lexicon: Lexicon): boolean {
+  return lexicon.id.startsWith(STANDARD_PREFIX);
 }
 
-export function toDisplayId(nsid: string): string {
-  return renameIn(nsid);
+/** Whether a schema is the reference host's, extension or not. */
+export function isHost(lexicon: Lexicon): boolean {
+  return lexicon.id.startsWith(HOST_PREFIX);
 }
 
-/** Whether a schema is one of the host's extensions rather than the standard. */
+/** Whether a schema is one of the host's extensions beyond the spec. */
 export function isExtension(lexicon: Lexicon): boolean {
-  return lexicon.id.startsWith(PUBLISHED_PREFIX);
+  return isHost(lexicon) && HOST_EXTENSIONS.has(lexicon.id.slice(HOST_PREFIX.length));
 }
 
-function rename<T>(value: T): T {
-  if (typeof value === "string") return renameIn(value) as T;
-  if (Array.isArray(value)) return value.map(rename) as T;
+// A value with its objects' keys in order, so two schemas compare by what
+// they say rather than how their files are laid out.
+function sorted(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map(sorted);
   if (value && typeof value === "object") {
-    return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, rename(v)])) as T;
+    return Object.fromEntries(
+      Object.entries(value)
+        .sort(([a], [b]) => a.localeCompare(b))
+        .map(([k, v]) => [k, sorted(v)]),
+    );
   }
   return value;
+}
+
+/** Whether two schemas say the same thing, whatever the order of their keys. */
+export function sameSchema(a: LexiconDoc, b: LexiconDoc): boolean {
+  return JSON.stringify(sorted(a)) === JSON.stringify(sorted(b));
 }
 
 function jsonFiles(dir: string): string[] {
@@ -148,20 +151,16 @@ function load(): Map<string, Lexicon> {
   const listed = new Set(manifest.lexicons);
   const byId = new Map<string, Lexicon>();
 
-  for (const { doc: published } of readSchemas(DIR)) {
-    const main = published.defs.main;
-    const id = toDisplayId(published.id);
+  for (const { doc } of readSchemas(DIR)) {
     const lexicon: Lexicon = {
       set: "published",
-      publishedId: published.id,
-      id,
-      href: lexiconHref(id),
-      doc: rename(published),
-      published,
-      kind: kindOf(published),
-      description: rename(main?.description ?? published.description),
-      resolution: manifest.resolutions[published.id],
-      listed: listed.has(published.id),
+      id: doc.id,
+      href: lexiconHref(doc.id),
+      doc,
+      kind: kindOf(doc),
+      description: doc.defs.main?.description ?? doc.description,
+      resolution: manifest.resolutions[doc.id],
+      listed: listed.has(doc.id),
     };
     byId.set(lexicon.id, lexicon);
   }
@@ -186,12 +185,7 @@ export function slugOf(lexicon: Lexicon): string {
   return lexicon.id.replaceAll(".", "-");
 }
 
-/** The schema on the network published under this NSID, by its published name. */
-export function getPublished(publishedId: string): Lexicon | undefined {
-  return getLexicon(toDisplayId(publishedId));
-}
-
-/** Link target for a ref like "org.atmospheregroups.defs#roleRef", or null if that schema isn't installed. */
+/** Link target for a ref like "org.atgrp.defs#roleRef", or null if that schema isn't installed. */
 export function refHref(ref: string, fromId: string): string | null {
   return refIn(ref, fromId, (id) => getLexicon(id)?.href);
 }

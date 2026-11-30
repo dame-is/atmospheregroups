@@ -11,13 +11,14 @@ import {
   AUTHORS,
   commitUrl,
   draftLexicons,
+  onTangled,
   PROPOSAL_HREF,
   PROPOSAL_LEXICONS_HREF,
   PROPOSAL_PREFIX,
   proposalDate,
   proposalSource,
 } from "@/lib/proposal";
-import { STANDARD_PREFIX, site } from "@/lib/site";
+import { site } from "@/lib/site";
 import s from "./spec.module.css";
 
 export const metadata: Metadata = {
@@ -25,12 +26,11 @@ export const metadata: Metadata = {
   description: `The spec for ${site.name} in full: what a group is, how apps and group hosts work with one, and the lexicons they share.`,
 };
 
-// The spec, read from the copy of the proposal in proposal/
-// (src/lib/proposal.ts). The site calls it the spec, while its own text, on
-// tangled, still calls itself a proposal. The title, the proposal's own first
-// paragraph as the lede, what this copy is, a small button that copies the
-// agent quick start (src/content/prompts.ts) for someone who'd rather read it
-// with their AI app, then the rest of its text with its sections numbered.
+// The spec, read from the copy in proposal/ (src/lib/proposal.ts). The
+// title, the spec's own first paragraph as the lede, what this copy is, a
+// small button that copies the agent quick start (src/content/prompts.ts) for
+// someone who'd rather read it with their AI app, then the rest of its text
+// with its sections numbered. The facts' words are a draft for Dame.
 export default async function ProposalPage() {
   const { repo, commit } = proposalSource();
   const count = draftLexicons().length;
@@ -60,15 +60,16 @@ export default async function ProposalPage() {
         <div>
           <dt>Lexicons</dt>
           <dd>
-            <Link href={PROPOSAL_LEXICONS_HREF}>{count} drafts, a page for each</Link>
+            <Link href={PROPOSAL_LEXICONS_HREF}>
+              {count} under <code>{PROPOSAL_PREFIX}*</code>, a page for each
+            </Link>
           </dd>
         </div>
         <div>
-          <dt>Names</dt>
+          <dt>License</dt>
           <dd>
-            The spec's text still uses the standard's earlier name, so its lexicons are{" "}
-            <code>{PROPOSAL_PREFIX}*</code>. The rest of this site calls them{" "}
-            <code>{STANDARD_PREFIX}*</code>.
+            The text <a href={onTangled("LICENSE-CC-BY-4.0.txt")}>CC BY 4.0</a>, the lexicons{" "}
+            <a href={onTangled("LICENSE-MIT.txt")}>MIT</a>
           </dd>
         </div>
       </dl>

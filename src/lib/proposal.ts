@@ -3,26 +3,29 @@
 // sends old links on): its text and its draft lexicons, from the copy in proposal/ (made by
 // `pnpm proposal update`, scripts/proposal.mjs). Runs at build time only.
 //
-// The proposal is someone else's document, kept on tangled. The copy is from
-// before it moved there from opensocial.group/proposal and took the
-// standard's new name, and the site shows it as written: its words, its
-// names (group.opensocial.*) and its headings. What the site does to it:
+// The spec is someone else's document, kept on tangled, so the site shows it
+// as written: its words, its names (org.atgrp.*) and its headings. It's
+// licensed CC BY 4.0, its lexicons MIT. What the site does to it:
 //
-// - Its README and proposal.md become one page. Left out are the README's
-//   title and its last section, which only points to proposal.md and the
-//   lexicons, and proposal.md's title and the sentence that points back to
-//   the README. proposal.md's opening paragraphs go under a heading of the
-//   site's, "The model", taken from their first sentence.
+// - Its README and spec.md become one page, with spec.md in place of the
+//   README's section that points to it ("Read the spec"). Left out are both
+//   titles, the sentence in spec.md that points back to the README, and
+//   spec.md's status note, which repeats the README's word for word.
+//   spec.md's opening paragraphs go under a heading of the site's, "The
+//   model", taken from their first sentence.
 // - Links between its files go to the same place on this site, a link to an
 //   anchor that has moved goes to where it is now (MOVED), and a link to any
 //   other file in its repository goes to that file on tangled at the same
 //   commit. A link to an anchor that's nowhere stops the build, so a change
 //   upstream that breaks one is caught when the copy is updated.
 // - A lexicon's name, in code, links to its page: a full name anywhere, and
-//   a short one (`profile`) in the tables, which name most of them that way.
+//   a short one (`about`, `mod.submitReport`) in the tables, which name most
+//   of them that way.
 //
-// The drafts get a page each, built by the same component as the published
-// schemas' (src/components/LexiconDoc.tsx), with `set: "proposal"`.
+// Its lexicons get a page each, built by the same component as the published
+// schemas' (src/components/LexiconDoc.tsx), with `set: "proposal"`. The code
+// calls them drafts, as it did when the spec's were the only ones under its
+// names; since 2026-11-30 lex.atgrp.org publishes the same schemas.
 
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -34,19 +37,24 @@ import remarkParse from "remark-parse";
 import remarkRehype from "remark-rehype";
 import { unified } from "unified";
 import {
-  getPublished,
+  getLexicon,
+  HOST_PREFIX,
   kindOf,
   type Lexicon,
-  PUBLISHED_PREFIX,
   readSchemas,
   refIn,
+  STANDARD_PREFIX,
+  sameSchema,
 } from "./lexicons";
 import { SPEC_HREF, SPEC_LEXICONS_HREF } from "./nav";
 
 const DIR = join(process.cwd(), "proposal");
 
-/** What the proposal's drafts are named under, from its earlier name. */
-export const PROPOSAL_PREFIX = "group.opensocial.";
+/**
+ * What the spec names its lexicons under: the standard's namespace. It was
+ * group.opensocial., from the earlier name, until 2026-11-25.
+ */
+export const PROPOSAL_PREFIX = STANDARD_PREFIX;
 
 export const PROPOSAL_HREF = SPEC_HREF;
 export const PROPOSAL_LEXICONS_HREF = SPEC_LEXICONS_HREF;
@@ -56,12 +64,10 @@ export const PROPOSAL_LEXICONS_HREF = SPEC_LEXICONS_HREF;
 // under, to check against this.
 export const AUTHORS = ["Daniel Holmgren", "Bryan Newbold"];
 
-// Anchors the proposal links to that its headings no longer make, and the
-// heading each one is now. "Writing as the Group DID" became "Writing as the
-// Group Account" on 2026-11-22, and the link to it wasn't changed.
-const MOVED: Record<string, string> = {
-  "writing-as-the-group-did": "writing-as-the-group-account",
-};
+// Anchors the spec links to that its headings no longer make, and the
+// heading each one is now. Empty since 2026-11-25, when the spec fixed its
+// one stale link.
+const MOVED: Record<string, string> = {};
 
 // ------------------------------------------------------------- the copy
 
@@ -119,11 +125,9 @@ function loadDrafts(): Map<string, Lexicon> {
   const found = readSchemas(join(DIR, "lexicons")).map(({ path, doc }): Lexicon => {
     return {
       set: "proposal",
-      publishedId: doc.id,
       id: doc.id,
       href: draftHref(doc.id),
       doc,
-      published: doc,
       kind: kindOf(doc),
       description: doc.defs.main?.description ?? doc.description,
       listed: true,
@@ -150,7 +154,7 @@ export function draftSlug(lexicon: Lexicon): string {
   return lexicon.id.replaceAll(".", "-");
 }
 
-/** A draft's name without the prefix: profile, listJoinRequests. */
+/** A draft's name without the prefix: about, mod.submitReport. */
 export function shortName(lexicon: Lexicon): string {
   return lexicon.id.startsWith(PROPOSAL_PREFIX)
     ? lexicon.id.slice(PROPOSAL_PREFIX.length)
@@ -164,20 +168,34 @@ export function shortName(lexicon: Lexicon): string {
  */
 export function draftRefHref(ref: string, fromId: string): string | null {
   return refIn(ref, fromId, (id) =>
-    id.startsWith(PROPOSAL_PREFIX) ? getDraft(id)?.href : getPublished(id)?.href,
+    id.startsWith(PROPOSAL_PREFIX) ? getDraft(id)?.href : getLexicon(id)?.href,
   );
 }
 
-/** The reference host's schema of the same name, if it publishes one. */
-export function onHost(draft: Lexicon): Lexicon | undefined {
-  if (!draft.id.startsWith(PROPOSAL_PREFIX)) return undefined;
-  return getPublished(PUBLISHED_PREFIX + shortName(draft));
+/** The schema published on the network under the same NSID, if there is one. */
+export function publishedAs(draft: Lexicon): Lexicon | undefined {
+  return getLexicon(draft.id);
 }
 
-/** The proposal's draft of the same name as a published schema, if it has one. */
+/** Whether a draft and the schema published under its NSID say the same thing. */
+export function sameAsPublished(draft: Lexicon, published: Lexicon): boolean {
+  return sameSchema(draft.doc, published.doc);
+}
+
+/** The reference host's schema of the same short name, if it publishes one. */
+export function onHost(draft: Lexicon): Lexicon | undefined {
+  if (!draft.id.startsWith(PROPOSAL_PREFIX)) return undefined;
+  return getLexicon(HOST_PREFIX + shortName(draft));
+}
+
+/**
+ * The spec's own copy of a published schema: the one with its NSID, or for
+ * one of the reference host's, the one with its short name.
+ */
 export function inProposal(published: Lexicon): Lexicon | undefined {
-  if (!published.publishedId.startsWith(PUBLISHED_PREFIX)) return undefined;
-  return getDraft(PROPOSAL_PREFIX + published.publishedId.slice(PUBLISHED_PREFIX.length));
+  if (published.id.startsWith(PROPOSAL_PREFIX)) return getDraft(published.id);
+  if (!published.id.startsWith(HOST_PREFIX)) return undefined;
+  return getDraft(PROPOSAL_PREFIX + published.id.slice(HOST_PREFIX.length));
 }
 
 // -------------------------------------------------------------- the text
@@ -200,14 +218,29 @@ function without(md: string, title: string): string {
   return next < 0 ? md.slice(0, start) : md.slice(0, start) + rest.slice(next);
 }
 
-/** The README and proposal.md as one Markdown document, as the page shows it. */
+/** The first block quote in a Markdown file, as written, if it has one. */
+function firstQuote(md: string): string | undefined {
+  return md.match(/^(?:>.*\n)+/m)?.[0];
+}
+
+/** A Markdown file with the section under "## <title>" swapped for `instead`. */
+function replacing(md: string, title: string, instead: string): string {
+  const start = md.search(new RegExp(`^## ${title}\\s*$`, "m"));
+  if (start < 0) throw new Error(`The spec's README has no "${title}" section any more`);
+  const rest = without(md.slice(start), title);
+  return `${md.slice(0, start)}${instead.trim()}\n\n${rest}`;
+}
+
+/** The README and spec.md as one Markdown document, as the page shows it. */
 export function proposalMarkdown(): string {
-  const intro = without(untitled(read("README.md")), "Read the proposal");
-  const body = untitled(read("proposal.md")).replace(
+  const readme = untitled(read("README.md"));
+  let body = untitled(read("spec.md")).replace(
     / ?See the \[project README\]\(README\.md\)[^.\n]*\./,
     "",
   );
-  return `${intro.trim()}\n\n## The model\n\n${body.trim()}\n`;
+  const status = firstQuote(readme);
+  if (status && body.includes(status)) body = body.replace(status, "");
+  return `${replacing(readme, "Read the spec", `## The model\n\n${body.trim()}`).trim()}\n`;
 }
 
 /**
@@ -228,8 +261,8 @@ export function proposalHref(href: string, anchors: Set<string>): string {
   const [path, hash] = href.replace(/^\.\//, "").split("#");
   const anchor = hash ? `#${hash}` : "";
   if (path === "README.md") return hash ? proposalHref(anchor, anchors) : PROPOSAL_HREF;
-  if (path === "proposal.md") return proposalHref(anchor || "#the-model", anchors);
-  if (/^lexicons\/(group\/opensocial\/?)?$/.test(path)) return PROPOSAL_LEXICONS_HREF;
+  if (path === "spec.md") return proposalHref(anchor || "#the-model", anchors);
+  if (/^lexicons\/(org\/atgrp\/?)?$/.test(path)) return PROPOSAL_LEXICONS_HREF;
   const schema = path.match(/^lexicons\/(.+)\.json$/);
   const draft = schema && getDraft(schema[1].replaceAll("/", "."));
   if (draft) return draft.href;
@@ -248,15 +281,15 @@ function isElement(node: RootContent | ElementContent, tag?: string): node is El
 }
 
 // The draft a name in code stands for: a full name, with or without a
-// record key after it (group.opensocial.meta/self), or with `short`, one
-// without its prefix (`profile`). The text names most drafts the short way,
+// record key after it (org.atgrp.meta/self), or with `short`, one
+// without its prefix (`about`, `mod.submitReport`). The text names most drafts the short way,
 // so that counts toward where each is named. Only the tables' short names
 // are linked, as the docs' tables link theirs, so the prose isn't strung
 // with links.
 function draftNamed(code: string, short: boolean): Lexicon | undefined {
   const name = code.trim().replace(/\/self$/, "");
   if (name.startsWith(PROPOSAL_PREFIX)) return getDraft(name);
-  if (short && /^[A-Za-z]+$/.test(name)) return getDraft(PROPOSAL_PREFIX + name);
+  if (short && /^[A-Za-z]+(\.[A-Za-z]+)*$/.test(name)) return getDraft(PROPOSAL_PREFIX + name);
   return undefined;
 }
 

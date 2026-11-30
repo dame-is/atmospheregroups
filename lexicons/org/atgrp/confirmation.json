@@ -1,0 +1,23 @@
+{
+  "id": "org.atgrp.confirmation",
+  "defs": {
+    "main": {
+      "key": "literal:self",
+      "type": "record",
+      "record": {
+        "type": "object",
+        "required": [
+          "createdAt"
+        ],
+        "properties": {
+          "createdAt": {
+            "type": "string",
+            "format": "datetime"
+          }
+        }
+      },
+      "description": "A member's confirmation of their group membership. Written by the member in the group's members space."
+    }
+  },
+  "lexicon": 1
+}

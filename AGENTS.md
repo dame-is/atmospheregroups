@@ -60,21 +60,21 @@ https://discourse.atmosphere.community/t/website-for-opensocial-group/1308
   every link in them is a page on the site. The apps in the landing page's "Same group,
   every app." are made up, in `src/content/demo-apps.ts`; their names are
   placeholders until someone checks them against real apps.
-- **The spec comes from tangled.** The site shows the proposal there, which it calls the
-  spec, and its draft lexicons under `/spec/`, from a copy in `proposal/`. On the site it's
-  the spec, not the proposal, except in the proposal's own words. Don't edit the copy by hand; use
-  `pnpm proposal update`. It's someone else's document, so its words, names and headings
-  stay as written, and what the site does to it is listed in `src/lib/proposal.ts`. See
-  `docs/proposal.md`.
+- **The spec comes from tangled.** The site shows the spec there, and its lexicons, under
+  `/spec/`, from a copy in `proposal/`. The code and that folder still say proposal, its
+  name until 2026-11-25. Don't edit the copy by hand; use `pnpm proposal update`, and
+  `pnpm proposal check` to see whether it's behind (a daily GitHub Action opens an issue when
+  it is). It's someone else's document, so its words, names and headings stay as written,
+  and what the site does to it is listed in `src/lib/proposal.ts`. See `docs/proposal.md`.
 - **Lexicons come from the network.** Don't edit `lexicons/` or `lexicons.json` by hand.
-  Use `pnpm lexicons add <nsid>` or `pnpm lexicons update`. Show them as
-  `org.atmospheregroups.*`; they're published as `fyi.opensocial.*`, and the proposal's
-  drafts still say `group.opensocial.*`. See `docs/lexicons.md`.
+  Use `pnpm lexicons add <nsid>` or `pnpm lexicons update`. Show every schema under the name
+  it's published as: the standard's are `org.atgrp.*`, the reference host's
+  `fyi.opensocial.*`. See `docs/lexicons.md`.
 - **The name.** The site's name, domain and lexicon prefix are each set once, in
   `src/lib/site.ts`, because none of them is final. Read them from there rather than
   spelling them out in components. The old name stays where it belongs to someone else:
-  the reference host at opensocial.fyi, its `fyi.opensocial.*` schemas, Chad's docs at
-  docs.opensocial.fyi, and the site's copy of the proposal (its `group.opensocial.*` drafts).
+  the reference host at opensocial.fyi, its `fyi.opensocial.*` schemas, and Chad's docs at
+  docs.opensocial.fyi.
 - **Writing on the site.** Public copy must not read as AI-written: no em dashes, no stock
   phrases, no hype words, plain sentences that end on something concrete. Anything you
   write is a draft for Dame to rewrite, so mark it as one. Check claims against the
@@ -88,7 +88,8 @@ https://discourse.atmosphere.community/t/website-for-opensocial-group/1308
 - `docs/landing-page.md`: how the landing page works
 - `docs/hosting.md`: how it deploys, environment variables, moving hosts
 - `docs/lexicons.md`: the lexicon pipeline and open questions about the schemas
-- `docs/proposal.md`: how the proposal is copied and shown, and open questions about it
+- `docs/proposal.md`: how the spec is copied and shown, the check for when it's behind, and
+  open questions about it
 - `docs/building-with-agents.md`: open questions for a path that helps people build with
   groups using an AI agent, to answer when we start on it
 
