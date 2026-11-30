@@ -125,6 +125,8 @@ export interface CloudLook {
   /** The group's own color. Without one it's drawn in `ink`. */
   tint?: string;
   ink?: string;
+  /** A color for its account's dot, where the cloud's own wouldn't do. */
+  dot?: string;
 }
 
 /** How tall a cloud `width` px wide stands, in px. */
@@ -180,7 +182,7 @@ export function Cloud({
         stroke={art.ring.stroke}
         strokeWidth={0.008}
       />
-      <circle cx={art.account.x} cy={art.account.y} r={art.dot.r} fill={art.dot.fill} />
+      <circle cx={art.account.x} cy={art.account.y} r={art.dot.r} fill={look.dot ?? art.dot.fill} />
     </svg>
   );
 }

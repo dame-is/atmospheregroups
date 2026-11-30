@@ -4,6 +4,7 @@ import { site } from "@/lib/site";
 import {
   Brand,
   Cloud,
+  cloudHeight,
   cloudsIn,
   DAY,
   FONT,
@@ -26,6 +27,41 @@ const { paper, sky, field } = DAY;
 const WIDE = W - 2 * SIDE;
 // Where the name and the mark end, and the sky is free for the groups.
 const HEAD = 104;
+
+// One cloud in a sky laid out by hand: which of the groups it is, how wide
+// it's drawn, where its left edge is and where its flat base stands, in px.
+// `far` is how far off it is, 0 to 1: a far one is drawn pale, in the sky's
+// own color, as the landing page draws the groups behind the ones it's about.
+interface Placed {
+  g: number;
+  w: number;
+  x: number;
+  base: number;
+  far?: number;
+}
+
+// The landing page's sky, laid out by hand: the book club big over the middle
+// of the word, three more groups small around it, and two far off. Dame
+// picked it on 2026-11-30 from seven; until then its groups stood side by
+// side over the word, placed by cloudsIn as any other page's are. The giant
+// word's capital reaches higher than its small letters, so the sky is deeper
+// to the right of it, and this uses that room, which the row left empty.
+//
+// It's drawn back to front, and it's made for the word it names, the last of
+// the site's name as the picture stands it. If the name changes, the groups
+// go back to standing side by side, which suits any word, until someone lays
+// a sky out for the new one.
+const HOME_SKY: { word: string; clouds: Placed[] } = {
+  word: "Groups",
+  clouds: [
+    { g: 2, w: 62, x: 176, base: 176, far: 0.66 },
+    { g: 3, w: 54, x: 930, base: 136, far: 0.7 },
+    { g: 4, w: 100, x: 420, base: 160 },
+    { g: 1, w: 128, x: 330, base: 250 },
+    { g: 3, w: 110, x: 986, base: 232 },
+    { g: 0, w: 316, x: 566, base: 302 },
+  ],
+};
 
 export function OpenSky({ card }: { card: Card }) {
   const lexicon = card.kind === "lexicon";
@@ -96,7 +132,16 @@ export function OpenSky({ card }: { card: Card }) {
     h: capHeight(face, word.size) - 14,
   };
   const overClouds = cloudsIn(over, GROUPS);
-  const clouds = [...overClouds, ...cloudsIn(beside, GROUPS.slice(overClouds.length), 170)];
+  const placed = home && word.lines.join(" ") === HOME_SKY.word ? HOME_SKY.clouds : null;
+  const clouds = placed
+    ? placed.map(({ g, w, x, base, far }) => {
+        const group = GROUPS[g];
+        const look = far
+          ? { members: group.members, seed: group.seed, ink: mix(paper, sky, far), dot: sky }
+          : group;
+        return { look, width: w, left: x, top: base - cloudHeight(look, w) };
+      })
+    : [...overClouds, ...cloudsIn(beside, GROUPS.slice(overClouds.length), 170)];
 
   return (
     <div style={{ display: "flex", width: W, height: H, background: sky, position: "relative" }}>
@@ -111,7 +156,7 @@ export function OpenSky({ card }: { card: Card }) {
         }}
       />
       {clouds.map((c) => (
-        <Cloud key={c.look.seed} behind={sky} {...c} />
+        <Cloud key={`${c.look.seed}-${c.left}`} behind={sky} {...c} />
       ))}
       <div style={{ display: "flex", position: "absolute", left: SIDE + 2, top: 44 }}>
         <Brand color={paper} ground={sky} dot={sky} />
