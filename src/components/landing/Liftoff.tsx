@@ -366,7 +366,7 @@ export function Liftoff({
     hour();
 
     measure();
-    // Seen before, it opens just after the burst, with the clouds rising.
+    // Seen before, it opens after the burst, with the clouds rising.
     if (seen) {
       pressure.skip();
       open(LAST);

@@ -18,8 +18,8 @@
 // (clouds.ts).
 //
 // Everything here is worked out from one clock, so the page can run it
-// forward, hold it, wind it back, or start it just after the burst for a
-// reader who has seen it before (skip). Box.tsx is the box itself, and
+// forward, hold it, wind it back, or start it after the burst for a reader
+// who has seen it before (skip). Box.tsx is the box itself, and
 // box.module.css how it reads what this writes.
 //
 // What changes every frame is written straight onto what it changes: the
@@ -98,15 +98,12 @@ function plan(small: boolean) {
 const PLANS = { roomy: plan(false), small: plan(true) };
 
 // The burst, in ms after the story moves on: one last surge until STOP, held
-// still until BURST, and everything over by END. The clouds leave at RELEASE.
+// still until BURST, and everything over by END, the words under the word
+// on. The clouds leave at RELEASE. skip() starts at END.
 const STOP = 300;
 const BURST = 370;
 const RELEASE = 620;
 const END = 2500;
-// By then everything the burst threw is out of sight (`thrown`), the sky and
-// the field are open, and the words under the word haven't come on yet.
-// skip() starts here.
-const GONE = BURST + 720;
 // How fast the clock runs when it isn't keeping time: through what's left of
 // the squeeze when the story is moved on early, and back through the burst
 // and the squeeze when the story goes back to the start.
@@ -665,10 +662,13 @@ export class Pressure {
   // ------------------------------------------------------------ the clock
 
   // For a reader who has seen the box burst before (seen.ts): the clock set
-  // to just after the burst, with the box gone, the sky and the field open,
-  // and the clouds leaving. The page steps it on from there, opened.
+  // to after the burst, with the box gone, the sky and the field open, the
+  // words under the word on, and the clouds free to leave. It's where the
+  // styles have had the opening since the first paint (liftoff.module.css),
+  // so the script takes over without changing anything. Until 2026-11-30 it
+  // started before the words came on, so they waited for the script.
   skip() {
-    this.at = this.opts.shut + GONE;
+    this.at = this.opts.shut + END;
     this.over = 0;
     this.back = false;
     this.drawn = "";

@@ -288,8 +288,9 @@ div.root.lent {
 
 /* For a reader who has seen the box burst before (seen.ts), or who has
    asked for less motion (src/lib/motion.ts), the opening shows the sky and
-   the field with the box already gone until the script takes over, and the
-   words under the word come on once it has. */
+   the field with the box already gone, and the words under the word, from
+   the first paint. It doesn't wait for the script, which on a phone can take
+   a second or two to get going; only the clouds do. */
 :global(html[data-liftoff-seen]) .open,
 :global(html[data-motion="reduce"]) .open {
   --stretch: 1;
@@ -297,6 +298,7 @@ div.root.lent {
   --light: 1;
   --before: 0;
   --inside: 0;
+  --cap: 1;
 }
 
 :global(html[data-liftoff-seen]) .stage,
@@ -372,6 +374,26 @@ div.root.lent {
     "wdth" 100,
     "wght" 460;
   text-wrap: pretty;
+}
+
+/* Seen before, and moving, those words come up as the page opens. It's on
+   the words in .after and not on .after itself, which the script keeps clear
+   on the visit where the box bursts: seen.ts marks <html> as it bursts, so
+   this plays then too, unseen, and is over long before the script brings the
+   words on. */
+:where(:root[data-liftoff-seen]:not([data-motion="reduce"])) .after > * {
+  animation: say-up 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) 0.1s backwards;
+}
+
+:where(:root[data-liftoff-seen]:not([data-motion="reduce"])) .after > .sub {
+  animation-delay: 0.2s;
+}
+
+@keyframes say-up {
+  from {
+    opacity: 0;
+    translate: 0 20px;
+  }
 }
 
 /* ---------------------------------------- the notes under the statements */
