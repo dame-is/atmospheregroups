@@ -22,6 +22,10 @@
 // SITE_INDEXABLE  "true" lets search engines index the site. Anything else
 //               (including unset) keeps every page noindex and robots.txt
 //               closed, which is what preview and staging builds want.
+// VERCEL        set to "1" by Vercel on its own builds, and never by us. It
+//               turns on Vercel Web Analytics, whose script only Vercel
+//               serves, so a build anywhere else leaves it out
+//               (docs/hosting.md).
 
 const domain = "atmospheregroups.org";
 
@@ -48,4 +52,5 @@ export const site = {
       : `https://${domain}`)
   ).replace(/\/$/, ""),
   indexable: process.env.SITE_INDEXABLE === "true",
+  analytics: process.env.VERCEL === "1",
 };

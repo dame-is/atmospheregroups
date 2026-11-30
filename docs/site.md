@@ -85,7 +85,10 @@ parts speak to the two ways in, community organizers and app makers. Behind it:
   (`GET_STARTED` in `src/lib/nav.ts`). On a phone the menu has the agent quick start
   instead.
 - **The projects directory** (`/projects/`). The projects listed are placeholders until the
-  team picks them. The same list shows in three other places: a few of them on the landing
+  team picks them. After them come the two empty places the landing page has, "Your app
+  here" and "Your project here" (`OPENINGS` in `src/content/projects.ts`), each a row that
+  goes to the landing page's Get started, with a dashed rule under it and its name in the
+  softer ink. The same list shows in three other places: a few of them on the landing
   page under Get started, each a picture standing on the horizon; a line of their names in
   the foot, with a link to all of them; and on each lexicon's page, the
   projects that use that schema and what each does with it, with a card down the right.
@@ -124,7 +127,7 @@ HTML, CSS and JS to `out/`, so any static host can serve it.
 
 ```
 src/app/                    routes
-  layout.tsx                fonts, theme and motion scripts
+  layout.tsx                fonts, theme and motion scripts, analytics on Vercel
   globals.css               base rules every page shares, and fallback tokens
   site.css                  the site's tokens and type
   page.tsx                  the home page: the landing page, Liftoff
