@@ -348,10 +348,13 @@ export const BRING = {
 // so the page wouldn't read as an AI product. Until 2026-11-24 there were two
 // doors the height of the screen, with "Agent quick start" and "Read the
 // proposal" in giant type, and then until 2026-11-25 two cards side by side,
-// building with your agent as the sky's. The spec's line says what its page
-// is, and its share picture says it too (src/lib/share/cards.ts). The lines
-// were rewritten on 2026-12-01, when Dame found the old ones read as
-// machine-made: both were lists that opened on "What". A draft for Dame to
+// building with your agent as the sky's. Each line says what its page is,
+// and that page's share picture says it too (src/lib/share/cards.ts). The
+// lines were rewritten on 2026-12-01, when Dame found the old ones read as
+// machine-made: both were lists that opened on "What". Start building's was
+// rewritten again later that day, after the page's lede, which says it's for
+// anyone to read or copy for an agent: until then it said to paste one prompt
+// into an AI app, and the card said "Get the prompt". A draft for Dame to
 // rewrite. The headline is Dame's pick (2026-12-01) from a round of drafts;
 // it was "Get started." until then, which said the same as the card under
 // it. The part is still Get started to the running head's button
@@ -361,8 +364,8 @@ export const WAYS = {
   build: {
     href: BUILD_HREF,
     name: "Start building",
-    line: "Paste one prompt into your AI app to have it read the spec before it writes any code.",
-    go: "Get the prompt",
+    line: "Where to begin with groups on atproto. Read it yourself, or copy it for your AI agent.",
+    go: "Open the page",
   },
   spec: {
     href: SPEC_HREF,
