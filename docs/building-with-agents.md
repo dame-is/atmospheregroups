@@ -13,8 +13,10 @@ Start building (`/build/`), since 2026-12-01: what to read before building with 
 standard, what it builds on, what to know before writing code, and what an AI agent
 helping someone should do first. It points at the spec, its lexicons and `llms-full.txt`,
 then at a few of atproto's own docs (its OAuth libraries, how an app asks for permissions,
-the permissioned data proposal and the rest of its docs). The rest stays on the site, so
-the agent reads the current pages rather than a copy kept in the prompt.
+the permissioned data proposal and the rest of its docs), and since 2026-12-01 at
+[group-host](https://github.com/bluesky-social/group-host), an open source group host, with
+its example apps and its API reference. The rest stays on the site, so the agent reads the
+current pages rather than a copy kept in the prompt.
 
 The page is written for people and for agents at once, and its words are the prompt. It
 leads with them: under its title, a button copies them as Markdown, for someone to paste
@@ -68,6 +70,17 @@ and the lexicons' pages by address. Until 2026-11-24 they started it from the do
 build guide names the package versions to pin; with the docs off the site, nothing the
 agent reads names them. A starter project or CLI would still help.
 
+Since 2026-12-01 the prompt also points at
+[group-host](https://github.com/bluesky-social/group-host), an open source group host that
+implements the spec (MIT or Apache 2.0). It isn't a starter project, but it comes close to
+one in two ways. It has two small TypeScript example apps, one that signs in as a group and
+reads it, and one that joins a group for a person, both on the spaces alpha of atproto's
+packages. And its `just dev` runs a host, a PDS, a PLC directory and a console on the
+person's machine, with test accounts, so an app can be tried without a real one. Its
+command, `atgrp`, starts and runs groups from a terminal, and isn't a tool for scaffolding
+an app. Whether an agent does well starting from the examples hasn't been tried from this
+repo.
+
 Since 2026-11-30 the prompt also points at atproto's own docs for what the spec builds on:
 [About OAuth](https://atproto.com/guides/about-oauth), which lists the OAuth client
 libraries with example apps, [Permission Requests](https://atproto.com/guides/permission-requests),
@@ -89,7 +102,10 @@ beginner's agent anything.
 
 For now every prompt tells the agent not to ask for a password or an app password: apps
 sign people in with OAuth. How an agent
-should act for someone, or get an account of its own to test with, is still open.
+should act for someone, or get an account of its own to test with, is still open. Since
+2026-12-01 Start building says that group-host's `just dev` runs a group host on the
+person's machine with test accounts, which is one way to test without a real account. It
+doesn't tell the agent to use it.
 
 ### Which lexicons does the agent use?
 
@@ -103,7 +119,10 @@ day, along with its link to the published lexicons, which list the reference hos
 prompt names the spec's lexicons only. `llms-full.txt`, the first thing it sends the agent to,
 still opens with the note on both sets of names (`NAMES` in `src/lib/llms.ts`), which reads
 the prefixes from `src/lib/site.ts` and `src/lib/lexicons.ts`. Whether the reference host also
-answers to `org.atgrp.*` hasn't been checked from this repo.
+answers to `org.atgrp.*` hasn't been checked from this repo. group-host, which the prompt
+points at since 2026-12-01, renamed its lexicons from `fyi.opensocial.*` to `org.atgrp.*` in
+its 0.3.0 (2026-11-25), by its changelog. Which version opensocial.fyi runs hasn't been
+checked either.
 
 ### Where do the agent's instructions live, and who keeps them current?
 
