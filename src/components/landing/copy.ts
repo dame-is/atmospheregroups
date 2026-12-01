@@ -1,5 +1,5 @@
 import { COFFEE_SHOP } from "@/content/groups";
-import { SPEC_HREF } from "@/lib/nav";
+import { BUILD_HREF, SPEC_HREF } from "@/lib/nav";
 import { site } from "@/lib/site";
 
 // The landing page's words, all of them drafts for Dame to rewrite. Some
@@ -298,27 +298,33 @@ export const BRING = {
   lede: `By implementing the ${site.name} standard into your app, you'll widen your potential user base and become a digital third space for anyone who spends time online with their friends.`,
 };
 
-// The last part: get started (Ways in Parts.tsx). Reading the spec is the
-// way in, the card in the paper's warm grey. Under it, smaller, the way to
-// Start building (src/content/build.ts), the page that says what to read
-// first and copies the same words as a prompt for someone's AI app; its words
-// are in src/components/build/words.ts, as in the phone menu. Until
-// 2026-12-01 that was a button that copied the prompt itself. Until
-// 2026-11-24 there were two doors the height of the
-// screen, with "Agent quick start" and "Read the proposal" in giant type. Then
-// until 2026-11-25 there were two cards side by side, building with your agent
-// as the sky's, until Dame asked for the spec on its own with a smaller quick
-// start under it, so the page doesn't read as an AI product. The spec's line
-// follows what the spec's page says it holds. A draft for Dame to rewrite.
+// The last part: get started (Ways in Parts.tsx). Start building
+// (src/content/build.ts) is the way in, the card in signal mustard: the page
+// that says what to read first and copies the same words as a prompt for
+// someone's AI app. Under it, smaller, in the paper's warm grey, reading the
+// spec. Dame asked for Start building to lead on 2026-12-01, the day it
+// became a page. Before, the spec was the card and under it a smaller button
+// copied the prompt, since 2026-11-25, when Dame asked for the spec on its own
+// so the page wouldn't read as an AI product. Until 2026-11-24 there were two
+// doors the height of the screen, with "Agent quick start" and "Read the
+// proposal" in giant type, and then until 2026-11-25 two cards side by side,
+// building with your agent as the sky's. The spec's line follows what the
+// spec's page says it holds, and its share picture says it too
+// (src/lib/share/cards.ts). A draft for Dame to rewrite.
 export const WAYS = {
   title: "Get started",
+  build: {
+    href: BUILD_HREF,
+    name: "Start building",
+    line: "What to read before writing code, and the same words as a prompt to paste into your AI app.",
+    go: "Get the prompt",
+  },
   spec: {
     href: SPEC_HREF,
     name: "Read the spec",
     line: "What a group is on atproto, how apps and group hosts work with one, and the lexicons they share.",
-    go: "Start reading",
   },
-  // Beside the spec's card, the lexicons it defines, of the kinds named here
+  // Beside the two ways, the lexicons the spec defines, of the kinds named here
   // (their titles on the spec's lexicons page, draftGroups in
   // src/lib/proposal.ts), each a link to its page, and a link to all of them.
   // Dame picked it on 2026-11-29 from five mockups for the room beside the
@@ -332,10 +338,10 @@ export const WAYS = {
 
 // The two ways in that sit in the opening's bottom row, so someone who
 // doesn't need the pitch can start without scrolling down to Get started:
-// the spec, and Start building, whose words are in
-// src/components/build/words.ts. Dame asked for them in place of Rewind on
-// 2026-11-25. Until 2026-12-01 the second was a small button that copied the
-// agent prompt, Copy prompt. A draft for Dame to rewrite.
+// Start building, whose words are in src/components/build/words.ts, and the
+// spec. Dame asked for them in place of Rewind on 2026-11-25. Until
+// 2026-12-01 the spec came first, and the other was a small button that
+// copied the agent prompt, Copy prompt. A draft for Dame to rewrite.
 export const START = {
   spec: WAYS.spec.name,
 } as const;

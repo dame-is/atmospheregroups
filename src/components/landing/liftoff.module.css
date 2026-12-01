@@ -147,7 +147,8 @@ div.root.lent {
   white-space: nowrap;
 }
 
-/* The two ways in (START in copy.ts). Read the spec is the one filled in:
+/* The two ways in (START in copy.ts). Start building is the one filled in,
+   since 2026-12-01, when it took the lead from Read the spec:
    with what the controls are drawn in, and its words in what they're drawn
    on, the paper or a dark ink on the colors. Under .deck, so it wins over
    the links' own color (.root a in frame.module.css). */
@@ -159,11 +160,6 @@ div.root.lent {
   font-variation-settings:
     "wdth" 100,
     "wght" 640;
-}
-
-/* Start building, the second way in, outlined. */
-.build {
-  text-decoration: none;
 }
 
 /* The row doesn't squeeze its buttons: on phones narrower than 360px Start
@@ -1170,12 +1166,13 @@ div.root.lent {
   color: var(--on-color);
 }
 
-/* The way to the spec, in the warm grey of the paper's second tone, so it
-   stands on the paper without a color of its own. It was the field's until
-   2026-11-29, when the part before it took the field (Bring.tsx). */
-.read {
-  background: var(--paper-2);
-  color: var(--ink);
+/* Start building, the way in, in signal mustard with the dark ink on it, by
+   day and by night. Until 2026-12-01 the card was the spec's, in the paper's
+   warm grey, and the field's before 2026-11-29, when the part before it took
+   the field (Bring.tsx). */
+.signal {
+  background: var(--signal);
+  color: #121211;
 }
 
 .door {
@@ -1214,16 +1211,65 @@ div.root.lent {
   text-wrap: pretty;
 }
 
-/* Start building, under the way to the spec and as wide as it, drawn as it
-   is in the phone menu (StartBuilding.tsx). */
-.waysQuick {
-  grid-column: 1 / -1;
+/* The way to the spec, under Start building and as wide as it: its name over
+   its line, with an arrow, as the way to Start building is drawn in the phone
+   menu (.ai in frame.module.css), in the warm grey of the paper's second tone.
+   Its words are inset from its sides as far as the card's, so the two names
+   start on the same line. */
+.waysSpec {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 4px 16px;
+  min-height: 76px;
+  padding: 16px var(--door-pad) 17px;
+  background: var(--paper-2);
+  color: var(--ink);
+  transition: background-color 0.25s ease;
 }
 
-/* The card and Start building stand in the left half, and the lexicons the
-   spec defines in the columns past it (Ways in Parts.tsx). */
+.waysSpecName {
+  font-size: 22px;
+  line-height: 1.05;
+  font-variation-settings:
+    "wdth" 112,
+    "wght" 700;
+}
+
+.waysSpecLine {
+  grid-row: 2;
+  max-width: 52ch;
+  font-size: 15px;
+  line-height: 1.3;
+  font-variation-settings:
+    "wdth" 100,
+    "wght" 480;
+  text-wrap: pretty;
+}
+
+.waysSpec svg {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@media (hover: hover) {
+  .waysSpec:hover {
+    background: color-mix(in oklab, var(--paper-2) 88%, var(--ink));
+  }
+
+  .waysSpec:hover svg {
+    transform: translateX(4px);
+  }
+}
+
+.waysSpec:focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: -9px;
+}
+
+/* The card and the way to the spec stand in the left half, and the lexicons
+   the spec defines in the columns past it (Ways in Parts.tsx). */
 .waysLeft {
   grid-column: 1 / span 6;
   grid-row: 2;
@@ -1231,8 +1277,7 @@ div.root.lent {
   display: grid;
 }
 
-.waysLeft .doors,
-.waysLeft .waysQuick {
+.waysLeft .doors {
   grid-template-columns: minmax(0, 1fr);
 }
 
@@ -1337,16 +1382,6 @@ div.root.lent {
 .lexAll:focus-visible {
   outline: 2px solid currentColor;
   outline-offset: -2px;
-}
-
-/* As wide as the card over it, and inset from its sides as far as what's in
-   the card is, so the two names start on the same line. It keeps its own
-   height, and its dark ink on the mustard by night too, over the page's
-   links (.root a in frame.module.css). */
-.ways .waysQuick > a {
-  max-width: none;
-  padding-inline: var(--door-pad);
-  color: #121211;
 }
 
 .go {
@@ -1659,9 +1694,8 @@ div.root.lent {
     font-size: 16px;
   }
 
-  /* The way to the spec takes the width, and Start building under it. */
-  .doors,
-  .waysQuick {
+  /* Start building takes the width, and the way to the spec under it. */
+  .doors {
     grid-template-columns: 1fr;
   }
 
@@ -1759,6 +1793,8 @@ div.root.lent {
 /* Still (src/lib/motion.ts). */
 :where(:root[data-motion="reduce"]) .btn,
 :where(:root[data-motion="reduce"]) .door,
+:where(:root[data-motion="reduce"]) .waysSpec,
+:where(:root[data-motion="reduce"]) .waysSpec svg,
 :where(:root[data-motion="reduce"]) .arrow,
 :where(:root[data-motion="reduce"]) .cardClose,
 :where(:root[data-motion="reduce"]) .root .cardMore {

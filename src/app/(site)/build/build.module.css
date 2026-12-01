@@ -205,11 +205,21 @@
   outline-offset: -2px;
 }
 
-/* ------------------------------------------------------------ the foot */
+/* ------------------------------------------------- giving it to an agent */
+
+/* The first part, under the title: the button that copies the prompt, and
+   beside it, where there's room, the page's address. Each takes half the
+   body's width, or all of it where half would be too narrow. */
+.handoff {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  align-items: start;
+  gap: 24px 36px;
+}
 
 /* The prompt, as the way to this page looks in the phone menu
-   (start-building.module.css): its name over a line, on signal mustard.
-   Once it has copied it turns to ink and says so. */
+   (.ai in src/components/site/head.module.css): its name over a line, on
+   signal mustard. Once it has copied it turns to ink and says so. */
 .copy {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
@@ -219,7 +229,7 @@
   width: 100%;
   max-width: 440px;
   min-height: 76px;
-  margin: 8px 0 32px;
+  margin: 0 0 12px;
   padding: 16px 18px 17px;
   border: 0;
   border-radius: 0;
@@ -271,8 +281,8 @@
   outline-offset: 3px;
 }
 
-.or {
-  margin-bottom: 10px;
+.handoff .or {
+  margin: 0 0 10px;
 }
 
 .address {
@@ -281,7 +291,7 @@
   align-items: center;
   gap: 12px 18px;
   max-width: 40rem;
-  margin: 0 0 24px;
+  margin: 0;
   padding: 12px 0;
   border-top: 1px solid var(--line);
   border-bottom: 1px solid var(--line);
@@ -299,9 +309,17 @@
   flex: none;
 }
 
-.body > .note {
+.handoff .note {
+  max-width: 440px;
+  margin: 0;
   font-size: 15px;
+  line-height: 1.45;
   color: var(--ink-soft);
+}
+
+.handoff .note a {
+  color: var(--link);
+  text-underline-offset: 0.18em;
 }
 
 :where(:root[data-motion="reduce"]) .way,
@@ -349,7 +367,8 @@
 }
 
 /* On paper, one thing under another, as the directory is printed, and
-   without the copy buttons, which do nothing there. */
+   without the part that gives it to an agent, whose buttons do nothing
+   there. */
 @media print {
   .page,
   .head,
@@ -362,8 +381,7 @@
   }
 
   .where :global(.arrow),
-  .copy,
-  .copyAddress {
+  .give {
     display: none;
   }
 }

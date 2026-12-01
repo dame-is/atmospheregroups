@@ -57,10 +57,11 @@ import { hasSeen, markSeen } from "./seen";
 // already gone and the clouds rising (seen.ts).
 //
 // The bottom row holds two ways in and a way down the page. The ways in are
-// Read the spec and Start building (START in copy.ts), there so someone who
-// doesn't need the pitch can start straight away; Get started further down
-// has the same two. Until 2026-12-01 the second was a small button that
-// copied the agent prompt; now the prompt is copied on the page it goes to. Until 2026-11-25 the row
+// Start building, filled in, and Read the spec (START in copy.ts), there so
+// someone who doesn't need the pitch can start straight away; Get started
+// further down has the same two, in the same order. Until 2026-12-01 Read
+// the spec came first, and the other was a small button that copied the
+// agent prompt; now the prompt is copied on the page Start building goes to. Until 2026-11-25 the row
 // had Next, which burst the box straight away, and after the burst Rewind,
 // which shut the group back in and played the opening again, and Pause,
 // which stopped the whole picture. Dame swapped Next and Rewind for the ways
@@ -432,12 +433,12 @@ export function Liftoff({
           />
 
           <div ref={deckRef} className={s.deck}>
-            <Link href={WAYS.spec.href} className={`${s.btn} ${s.wide} ${s.lead}`}>
-              {START.spec}
-            </Link>
-            <Link href={BUILD_HREF} className={`${s.btn} ${s.wide} ${s.build}`}>
+            <Link href={BUILD_HREF} className={`${s.btn} ${s.wide} ${s.lead}`}>
               <span className={s.long}>{START_BUILDING.title}</span>
               <span className={s.short}>{START_BUILDING.short}</span>
+            </Link>
+            <Link href={WAYS.spec.href} className={`${s.btn} ${s.wide}`}>
+              {START.spec}
             </Link>
             <Onward to="lo-every" />
           </div>

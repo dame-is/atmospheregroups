@@ -7,8 +7,8 @@ other notes here go further into hosting, the lexicons, the proposal and buildin
 ## What's on it
 
 A first pass at the whole site in Liftoff's look. Liftoff, the landing page design that was
-picked ([landing-page.md](landing-page.md)), is the home page at `/`. Its last part, Get started, leads with Read the
-spec, with the way to Start building under it, drawn as it is in the phone menu. Just before it, two
+picked ([landing-page.md](landing-page.md)), is the home page at `/`. Its last part, Get started, leads with Start
+building, a card in signal mustard, with the way to the spec under it. Just before it, two
 parts speak to the two ways in, community organizers and app makers. Behind it:
 
 - **"Same group, every app."** (`src/components/landing/EveryApp.tsx`), on the landing
@@ -69,17 +69,19 @@ parts speak to the two ways in, community organizers and app makers. Behind it:
   is one.
 - **Start building** (`/build/`): what to read before building with the standard, what it
   builds on, what to know before writing code, and what an AI agent helping someone should
-  do first. It's written for people and for agents, so the same words are the prompt: a
-  button at its foot copies them as Markdown, for someone to paste into whatever AI app
-  they use, and `/prompt.txt` serves them as a plain file. An agent that can open links can
-  be given the page's address instead. The words are in `src/content/build.ts`, which makes
-  both the page and the Markdown, so they can't drift apart. The landing page has the way
-  to it under Read the spec in Get started and in its opening's row of buttons, the spec's
+  do first. It's written for people and for agents, so the same words are the prompt. The
+  page leads with them: under its title, a button copies them as Markdown, for someone to
+  paste into whatever AI app they use, with the page's address beside it for an agent that
+  can open links, and `/prompt.txt` serves them as a plain file. The words are in
+  `src/content/build.ts`, which makes both the page and the Markdown, so they can't drift
+  apart. The landing page leads with it, as Get started's card and first in its opening's
+  row of buttons, the spec's
   page has it as the last of the facts about its copy, the foot lists it under Get
   started, and the running head has it in the menu on a phone, on every page
   (`StartBuilding.tsx` in `src/components/build/`). Until 2026-12-01 these were buttons that
-  copied a prompt the page didn't show, written as the person speaking to their agent, and
-  the spec's page had it as a block in signal mustard over the spec's text. What's still
+  copied a prompt the page didn't show, written as the person speaking to their agent, the
+  landing page led with Read the spec, and the spec's page had it as a block in signal
+  mustard over the spec's text. What's still
   open is in [building-with-agents.md](building-with-agents.md).
 - **The running head** has Spec, Projects and Discuss, which goes to the community
   standards working group's category on the atmosphere community forum. The foot links

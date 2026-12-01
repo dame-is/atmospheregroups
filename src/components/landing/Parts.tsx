@@ -11,7 +11,7 @@ import {
   useRef,
   useState,
 } from "react";
-import { StartBuilding } from "@/components/build/StartBuilding";
+import { Icon } from "@/components/Icon";
 import { useReducedMotion } from "@/components/motion/useReducedMotion";
 import { BOOK_CLUB } from "@/content/groups";
 import { prefersReducedMotion } from "@/lib/motion";
@@ -899,18 +899,19 @@ function humps(name: string): ReactNode {
   ));
 }
 
-// The last part: get started (WAYS in copy.ts). Reading the spec comes
-// first, as the one card, in the paper's warm grey. Under it, the way to
-// Start building, drawn as it is in the phone menu (StartBuilding.tsx).
-// Until 2026-12-01 that was a button that copied the agent prompt. Until
-// 2026-11-25 building with your agent was a card of its own, the sky's,
-// beside the spec's; Dame made the spec the lead. Beside
+// The last part: get started (WAYS in copy.ts). Start building comes first,
+// as the one card, in signal mustard. Under it, as wide and smaller, the way
+// to the spec, in the paper's warm grey: its name over its line, with an
+// arrow, drawn as the way to Start building is in the phone menu. Dame put
+// Start building first on 2026-12-01; before, the spec was the card and a
+// button under it copied the agent prompt. Until 2026-11-25 building with
+// your agent was a card of its own, the sky's, beside the spec's. Beside
 // them, or under them on a narrower screen, the lexicons the spec defines,
 // `lexicons`, read from the spec's files where the page is built, each a
 // link to its page. The part grows to hold them where the screen is short.
 // The way down to `next` is in the corner.
 export function Ways({ next, lexicons = [] }: { next: string; lexicons?: DraftNames[] }) {
-  const { spec } = WAYS;
+  const { build, spec } = WAYS;
   const listed = lexicons.filter((k) => k.names.length);
   return (
     <section id="lo-ways" className={`${s.part} ${s.grows}`} aria-labelledby="lo-ways-h">
@@ -921,15 +922,21 @@ export function Ways({ next, lexicons = [] }: { next: string; lexicons?: DraftNa
         </h2>
         <div className={s.waysLeft}>
           <ul className={s.doors}>
-            <li className={s.read}>
-              <Link href={spec.href} className={s.door} aria-label={`${spec.name}. ${spec.line}`}>
-                <Door name={spec.name} line={spec.line} go={spec.go} />
+            <li className={s.signal}>
+              <Link
+                href={build.href}
+                className={s.door}
+                aria-label={`${build.name}. ${build.line}`}
+              >
+                <Door name={build.name} line={build.line} go={build.go} />
               </Link>
             </li>
           </ul>
-          <div className={s.waysQuick}>
-            <StartBuilding />
-          </div>
+          <Link href={spec.href} className={s.waysSpec}>
+            <span className={s.waysSpecName}>{spec.name}</span>
+            <span className={s.waysSpecLine}>{spec.line}</span>
+            <Icon name="arrow" size={26} />
+          </Link>
         </div>
         {listed.length ? (
           <div className={s.lexicons}>

@@ -18,12 +18,14 @@ export const metadata: Metadata = pageMeta({
 });
 
 // Start building: the brief in src/content/build.ts, for people to read and
-// for an AI agent to be given. Its title and lede, then each part of the
-// brief as a row of the grid, its heading in the first four columns and its
-// words past them, ruled off like the projects directory. The pages it points
-// at are rows too, each going where it names. At the foot, the button that
-// copies the same words as Markdown, and the page's own address, for an agent
-// that can open it. The lede and the foot's words are a draft for Dame.
+// for an AI agent to be given. Its title and lede, then first of all the
+// button that copies the same words as Markdown, and the page's own address,
+// for an agent that can open it. Then each part of the brief as a row of the
+// grid, its heading in the first four columns and its words past them, ruled
+// off like the projects directory. The pages it points at are rows too, each
+// going where it names. The copy button was at the foot until Dame moved it up
+// on 2026-12-01, so the page leads with it. The lede and the words around the
+// buttons are a draft for Dame.
 export default function BuildPage() {
   const { title, sections } = brief();
   const address = fullHref(PAGES.build.href);
@@ -34,11 +36,63 @@ export default function BuildPage() {
           <Breath>{title}</Breath>
         </h1>
         <p className={s.lede}>
-          What to read before building with {site.name}, and what to know before writing code. The
-          same words are a prompt for an AI agent: <a href="#prompt">copy it</a> at the foot of the
-          page, or give the agent this page's address.
+          What to read before building with {site.name}, and what to know before writing code. It's
+          written for people and for AI agents, and the prompt below is the same words.
         </p>
       </header>
+
+      <section className={`${s.part} ${s.give}`} aria-labelledby="prompt">
+        <h2 id="prompt" className={s.heading}>
+          Give it to an agent
+        </h2>
+        <div className={`${s.body} ${s.handoff}`}>
+          <div>
+            <CopyPrompt
+              text={buildPrompt()}
+              className={s.copy}
+              copied={
+                <>
+                  <span data-ai="title">Copied</span>
+                  <span data-ai="note">Now paste it into your AI app</span>
+                  <Icon name="check" size={26} />
+                </>
+              }
+            >
+              <span data-ai="title">Copy prompt</span>
+              <span data-ai="note">This page as Markdown, for any AI app</span>
+              <Icon name="copy" size={26} />
+            </CopyPrompt>
+            <p className={s.note}>
+              It opens with a line that tells the agent what it's reading and where this page is.
+              It's also a plain text file, <a href={PROMPT_FILE}>prompt.txt</a>.
+            </p>
+          </div>
+          <div>
+            <p className={s.or}>Or give an agent that can open links this page's address:</p>
+            <div className={s.address}>
+              <span className={s.url}>{address}</span>
+              <CopyPrompt
+                text={address}
+                className={`btn ${s.copyAddress}`}
+                keepSize
+                says={{
+                  copied: "Address copied.",
+                  failed: "Your browser didn't let the address be copied.",
+                }}
+                copied={
+                  <>
+                    <Icon name="check" size={18} />
+                    Copied
+                  </>
+                }
+              >
+                <Icon name="copy" size={18} />
+                Copy address
+              </CopyPrompt>
+            </div>
+          </div>
+        </div>
+      </section>
 
       {sections.map((section) => (
         <section key={section.id} className={s.part} aria-labelledby={section.id}>
@@ -68,58 +122,6 @@ export default function BuildPage() {
           </div>
         </section>
       ))}
-
-      <section className={`${s.part} ${s.foot}`} aria-labelledby="prompt">
-        <h2 id="prompt" className={s.heading}>
-          Copy the prompt
-        </h2>
-        <div className={s.body}>
-          <p>
-            The prompt is this page as Markdown, to paste into any AI app. It opens with a line that
-            tells the agent what it's reading and where this page is.
-          </p>
-          <CopyPrompt
-            text={buildPrompt()}
-            className={s.copy}
-            copied={
-              <>
-                <span data-ai="title">Copied</span>
-                <span data-ai="note">Now paste it into your AI app</span>
-                <Icon name="check" size={26} />
-              </>
-            }
-          >
-            <span data-ai="title">Copy prompt</span>
-            <span data-ai="note">This page as Markdown</span>
-            <Icon name="copy" size={26} />
-          </CopyPrompt>
-          <p className={s.or}>An agent that can open links can read this page from its address:</p>
-          <div className={s.address}>
-            <span className={s.url}>{address}</span>
-            <CopyPrompt
-              text={address}
-              className={`btn ${s.copyAddress}`}
-              keepSize
-              says={{
-                copied: "Address copied.",
-                failed: "Your browser didn't let the address be copied.",
-              }}
-              copied={
-                <>
-                  <Icon name="check" size={18} />
-                  Copied
-                </>
-              }
-            >
-              <Icon name="copy" size={18} />
-              Copy address
-            </CopyPrompt>
-          </div>
-          <p className={s.note}>
-            The prompt is also a plain text file, <a href={PROMPT_FILE}>prompt.txt</a>.
-          </p>
-        </div>
-      </section>
     </div>
   );
 }
