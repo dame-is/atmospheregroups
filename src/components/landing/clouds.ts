@@ -358,8 +358,8 @@ const NAMED = 1.7;
 // The groups further off in the opening's sky come on with the names, one
 // after another this far apart, each taking this long. SKY_IN is when the
 // last of them is in (a little sooner on a phone, where fewer come), the
-// last thing to come into the sky: the page offers Replay just after it
-// (SETTLE in Liftoff.tsx).
+// last thing to come into the sky: the page stops drawing the opening just
+// after it (SETTLE in Liftoff.tsx).
 const AROUND_STEP = 0.15;
 const AROUND_IN = 0.9;
 export const SKY_IN = NAMED + AROUND_STEP * (AROUND.sky.length - 1) + AROUND_IN;

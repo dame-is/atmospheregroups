@@ -181,6 +181,19 @@ div.root.lent {
   }
 }
 
+/* Until the script comes in, Replay for a reader who has seen the box burst,
+   whose opening starts burst, and Pause for anyone else: the mark on the
+   root is set before the first paint (seen.ts), so the sign is the one the
+   script will show. */
+.signSeen,
+:where(:root[data-liftoff-seen]) .signShut {
+  display: none;
+}
+
+:where(:root[data-liftoff-seen]) .signSeen {
+  display: block;
+}
+
 .btn:disabled {
   opacity: 0.3;
   cursor: default;
