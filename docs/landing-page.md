@@ -97,8 +97,9 @@ sheet that stands for it, and a dashed line round the cloud for its rules. There
 slowly in place while the names of the notes stay put, and the dashed line creeps round it.
 Each name is a button: pointing at a name or at the part of the cloud it names picks that part
 out (its sheet darkens and swells, the rest fade back), and picking it opens a card on it,
-with what it is, how it looks in the book club and a link to the docs page on it. The cards'
-wording is in `landing/copy.ts` (`HOLDS`). On a phone the card comes up along the bottom and
+with what it is in a sentence or two, how it looks in the book club and a link to where the
+spec says more. The cards' wording is in `landing/copy.ts` (`HOLDS`), rewritten on
+2026-12-01 to say less about how each works. On a phone the card comes up along the bottom and
 the cloud moves up to make room. In the next part, "Change hosts. Keep everyone.", on paper
 between the field before it and the sky after it, it moves to another host, as in Orbit's
 fourth chapter. Two made-up hosts' plots of

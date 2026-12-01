@@ -563,7 +563,7 @@ div.root.lent {
 }
 
 /* The card on one of the four: what it is, how it looks in the book club and
-   where the docs say more. On a wide screen it stands in the last three
+   where the spec says more. On a wide screen it stands in the last three
    columns, beside the names, on the line the note stands on. Where the room
    is short it goes up past the room, over the statement, rather than be cut
    off. */
@@ -664,14 +664,6 @@ div.root.lent {
   gap: 8px;
   padding-top: 14px;
   border-top: 1px solid color-mix(in oklab, var(--ink) 18%, transparent);
-}
-
-.exNote {
-  margin: 0;
-  font-size: 14px;
-  line-height: 1.35;
-  color: var(--ink-soft);
-  text-wrap: pretty;
 }
 
 .exWho {
@@ -1581,10 +1573,6 @@ div.root.lent {
 
     .ex {
       padding-top: 10px;
-    }
-
-    .exNote {
-      display: none;
     }
 
     .root .cardMore {

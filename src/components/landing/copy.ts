@@ -206,55 +206,53 @@ export const MADE = ["Account", "Members", "Roles", "Rules"] as const;
 
 // What each of them is, for the card that opens when one of them is picked on
 // the book club's cloud (Parts.tsx). Keyed by the names in MADE. Each says
-// what it is, shows it in the
-// book club, which is made up like everything in it, and links to where the
-// spec says more, by its sections' anchors on /spec/: The model, Roles &
-// Access, and Presence & Discoverability. The claims were written from the
-// docs, and checked against those sections on 2026-11-24, when the links
-// moved from the docs to the spec.
+// what it is in a sentence or two, shows it in the book club, which is made
+// up like everything in it, and links to where the spec says more, by its
+// sections' anchors on /spec/.
+//
+// Rewritten on 2026-12-01 after Daniel said the cards were in the weeds and
+// read as machine-made: they had said how each works in records, and a note
+// under each example said again that it's the same in every app. The notes
+// are gone, and the words are a draft for Dame. The claims were checked
+// against the spec that day. Rules had moved since the cards were first
+// written: they're kept in the members space now, not with the group's
+// profile, and a report can cite one, so the card links to Moderation. The
+// roles are the spec's conventions: hosts make `admin` and `member` for a new
+// group, and `moderator` is one a group may add.
 export type HoldExample =
-  | { kind: "handle"; handle: string; note: string }
-  | { kind: "people"; count: number; note: string }
-  | { kind: "roles"; rows: readonly (readonly [string, number])[]; note: string }
-  | { kind: "rules"; rows: readonly string[]; note: string };
+  | { kind: "handle"; handle: string }
+  | { kind: "people"; count: number }
+  | { kind: "roles"; rows: readonly (readonly [string, number])[] }
+  | { kind: "rules"; rows: readonly string[] };
 
 export const HOLDS: Record<
   string,
   { text: string; example: HoldExample; more: { href: string; label: string } }
 > = {
   Account: {
-    text: "The group has an account of its own on the network, with a handle and an ID that lasts, like a person's. It isn't kept inside any one app.",
-    example: {
-      kind: "handle",
-      handle: "@overduebooks.example",
-      note: "The same handle in every app that supports the standard.",
-    },
+    text: "The group has its own account on atproto, with a handle like a person's.",
+    example: { kind: "handle", handle: "@overduebooks.example" },
     more: { href: `${SPEC_HREF}#the-model`, label: "What a group is" },
   },
   Members: {
-    text: "Who's in the group. Joining takes two records: the group writes one to let someone in, and they write one of their own to say they belong.",
-    example: {
-      kind: "people",
-      count: 214,
-      note: "Each of them joined once, and is a member in every app the club is in.",
-    },
+    text: "Someone is a member once the group lets them in and they confirm it.",
+    example: { kind: "people", count: 214 },
     more: { href: `${SPEC_HREF}#roles--access`, label: "How membership works" },
   },
   Roles: {
-    text: "Names for what people can do, like owner or moderator. A member can hold more than one, and can do whatever any of their roles allows.",
+    text: "Who can do what. New groups start with admins and members, and can add roles of their own, like moderators.",
     example: {
       kind: "roles",
       rows: [
-        ["Owner", 2],
+        ["Admin", 2],
         ["Moderator", 5],
         ["Member", 214],
       ],
-      note: "Two owners, so the club never depends on one person's account.",
     },
     more: { href: `${SPEC_HREF}#roles--access`, label: "How roles work" },
   },
   Rules: {
-    text: "Kept with the group's profile, where every app can read them. Each rule is a record of its own, so a moderator's label can point to the exact rule.",
+    text: "The group writes its own rules. Someone reporting a post can say which rule it breaks.",
     example: {
       kind: "rules",
       rows: [
@@ -262,9 +260,8 @@ export const HOLDS: Record<
         "Be kind about other people's taste.",
         "You don't have to finish the book to come.",
       ],
-      note: "Every app the club is in reads the same three.",
     },
-    more: { href: `${SPEC_HREF}#presence--discoverability`, label: "Where rules are kept" },
+    more: { href: `${SPEC_HREF}#moderation`, label: "How moderation works" },
   },
 };
 
