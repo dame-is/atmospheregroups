@@ -8,7 +8,7 @@ other notes here go further into hosting, the lexicons, the proposal and buildin
 
 A first pass at the whole site in Liftoff's look. Liftoff, the landing page design that was
 picked ([landing-page.md](landing-page.md)), is the home page at `/`. Its last part, Get started, leads with Read the
-spec, with the agent quick start under it, drawn as it is in the phone menu. Just before it, two
+spec, with the way to Start building under it, drawn as it is in the phone menu. Just before it, two
 parts speak to the two ways in, community organizers and app makers. Behind it:
 
 - **"Same group, every app."** (`src/components/landing/EveryApp.tsx`), on the landing
@@ -45,7 +45,8 @@ parts speak to the two ways in, community organizers and app makers. Behind it:
   the old site had (the alpha pin, "runs in production" and others) are fixed. Two pages are
   new: What travels between apps (`/docs/what-travels/`), which every other page can point
   to so none of them has to overclaim, and Quick start with an AI agent
-  (`/docs/quick-start/`), below.
+  (`/docs/quick-start/`), which showed the agent prompt in full until Start building took
+  its place on 2026-12-01 and it was taken out.
 - **Section numbers** in the docs, the way a spec numbers its sections: the part, then the
   page (Spaces, the first page of the second part, is 2.1), then the page's own sections
   (2.1.1). They come from the order in `src/content/docs.ts` and show in the contents, each
@@ -66,15 +67,20 @@ parts speak to the two ways in, community organizers and app makers. Behind it:
   what they refer to (see [lexicons.md](lexicons.md)). It sits in the spec's frame, as
   "Published lexicons". Each page links to the spec's lexicon of the same name, where there
   is one.
-- **The agent quick start**: a short Markdown prompt that one tap copies, for someone to
-  paste into whatever AI app they use. It says what the standard is, points the agent at
-  the pages it needs and tells it what to ask first. The one the site copies is for adding
-  groups to an app. The landing page has it under Read the spec in Get started, and the
-  spec's page has it under the facts about its copy
-  (`QuickStart.tsx` in `src/components/prompt/`), and the running head has it in the menu on
-  a phone, on every page. The quick start page (`/docs/quick-start/`) shows it in full and says what the agent
-  reads. The prompts are in `src/content/prompts.ts`; what's still open is in
-  [building-with-agents.md](building-with-agents.md).
+- **Start building** (`/build/`): what to read before building with the standard, what it
+  builds on, what to know before writing code, and what an AI agent helping someone should
+  do first. It's written for people and for agents, so the same words are the prompt: a
+  button at its foot copies them as Markdown, for someone to paste into whatever AI app
+  they use, and `/prompt.txt` serves them as a plain file. An agent that can open links can
+  be given the page's address instead. The words are in `src/content/build.ts`, which makes
+  both the page and the Markdown, so they can't drift apart. The landing page has the way
+  to it under Read the spec in Get started and in its opening's row of buttons, the spec's
+  page has it as the last of the facts about its copy, the foot lists it under Get
+  started, and the running head has it in the menu on a phone, on every page
+  (`StartBuilding.tsx` in `src/components/build/`). Until 2026-12-01 these were buttons that
+  copied a prompt the page didn't show, written as the person speaking to their agent, and
+  the spec's page had it as a block in signal mustard over the spec's text. What's still
+  open is in [building-with-agents.md](building-with-agents.md).
 - **The running head** has Spec, Projects and Discuss, which goes to the community
   standards working group's category on the atmosphere community forum. The foot links
   there too. After them, on a wide screen, come Get started and the day and night switch.
@@ -82,7 +88,7 @@ parts speak to the two ways in, community organizers and app makers. Behind it:
   signal mustard, the only thing in the head in it, and the rest ruled in a muted ink that
   turns full under the pointer and on the section you're in. On the landing page Get
   started scrolls down to its part; from any other page it opens the landing page there
-  (`GET_STARTED` in `src/lib/nav.ts`). On a phone the menu has the agent quick start
+  (`GET_STARTED` in `src/lib/nav.ts`). On a phone the menu has the way to Start building
   instead.
 - **The projects directory** (`/projects/`). The projects listed are placeholders until the
   team picks them. After them come the two empty places the landing page has, "Your app
@@ -201,17 +207,18 @@ src/app/                    routes
   page.tsx                  the home page: the landing page, Liftoff
   (site)/                   the site's own pages, with the running head and the foot:
     projects/               the directory
+    build/                  Start building: what to read first, and the prompt
         spec/                   the spec and its lexicons, from proposal/
     docs/                   the docs, in MDX
     reference/lexicons/     the lexicon reference, generated from lexicons/
     proposal/                 the spec's old addresses, sending people on
   llms.txt/, llms-full.txt/ the proposal and the docs as plain Markdown, for agents
+  prompt.txt/               Start building's prompt as a plain file
   share.png/, share/        the share pictures: the landing page's, and every other page's
   not-found.tsx, robots.ts, sitemap.ts
 src/components/
   site/                     running head, foot, mark, theme toggle, the frame pages sit in
-  prompt/                   the agent quick start: the button that copies a prompt, and a
-                            prompt shown in full for the quick start page
+  build/                    the way to Start building, and the button that copies its prompt
   docs/                     the docs' frame: contents, on this page, notes, prose styles
   proposal/                 the proposal's text, its contents and its frame
   landing/                  the landing page, Liftoff, and everything only it uses
@@ -220,7 +227,7 @@ src/components/
   share/                    the share pictures' designs, and what they're drawn with
   LexiconDoc.tsx            one schema as a reference page, published or the spec's
 src/content/                the docs' order, projects, example groups, the made-up apps,
-                            the agent quick start's prompts, and what the spec's page,
+                            Start building's words (build.ts), and what the spec's page,
                             the lists and the directory are called (pages.ts)
 src/lib/site.ts             site name, URL, and whether search engines may index it
 src/lib/fonts.ts            Roboto Flex and Roboto Mono
@@ -245,9 +252,7 @@ Any `page.mdx` under `src/app/` is a page. Export `metadata` from it to set the 
 docs page also goes in `src/content/docs.ts`, which orders the sidebar, the links under
 each page and llms.txt, numbers the pages, and says which old page it was adapted from.
 A page's sections are numbered from its `##` headings, so they don't carry numbers of
-their own. MDX pages get these components: `<Note title="...">` for asides;
-`<AgentPrompt name="...">`, which shows one of the agent quick start's prompts with a
-button that copies it (llms.txt writes it out as a code block); and `<Badges />` and
+their own. MDX pages get these components: `<Note title="...">` for asides, and `<Badges />` and
 `<BadgeHtml />`, the works-with badges and the HTML for one. Code is highlighted at build time by Shiki, in a day and a night theme.
 
 Every link off the site opens in a new tab, so the page someone was reading stays open

@@ -11,8 +11,8 @@ import {
   useRef,
   useState,
 } from "react";
+import { StartBuilding } from "@/components/build/StartBuilding";
 import { useReducedMotion } from "@/components/motion/useReducedMotion";
-import { QuickStart } from "@/components/prompt/QuickStart";
 import { BOOK_CLUB } from "@/content/groups";
 import { prefersReducedMotion } from "@/lib/motion";
 import { SPEC_LEXICONS_HREF } from "@/lib/nav";
@@ -51,8 +51,8 @@ import { STEPS, startShare } from "./start";
 //   surf the web, together, the book club riding a band of the kinds of
 //     groups there are
 //   then the app makers' part (Bring.tsx)
-//   get started, with two ways to do it: build with your agent, which copies
-//     the agent quick start, and read the spec
+//   get started, with two ways to do it: read the spec, and start building,
+//     which goes to the page that says what to read and copies the prompt
 //
 // Moving day, change hosts, keep everyone, the book club moving to another
 // host, was the fourth until 2026-11-24. The launch took it off the landing
@@ -900,24 +900,16 @@ function humps(name: string): ReactNode {
 }
 
 // The last part: get started (WAYS in copy.ts). Reading the spec comes
-// first, as the one card, in the paper's warm grey. Under it, the button that
-// copies the agent quick start, `prompt` (src/content/prompts.ts), for
-// someone to paste into their AI app, drawn as it is in the phone menu
-// (QuickStart.tsx). Until 2026-11-25 building with your agent was a card of
-// its own, the sky's, beside the spec's; Dame made the spec the lead. Beside
+// first, as the one card, in the paper's warm grey. Under it, the way to
+// Start building, drawn as it is in the phone menu (StartBuilding.tsx).
+// Until 2026-12-01 that was a button that copied the agent prompt. Until
+// 2026-11-25 building with your agent was a card of its own, the sky's,
+// beside the spec's; Dame made the spec the lead. Beside
 // them, or under them on a narrower screen, the lexicons the spec defines,
 // `lexicons`, read from the spec's files where the page is built, each a
 // link to its page. The part grows to hold them where the screen is short.
 // The way down to `next` is in the corner.
-export function Ways({
-  prompt,
-  next,
-  lexicons = [],
-}: {
-  prompt: string;
-  next: string;
-  lexicons?: DraftNames[];
-}) {
+export function Ways({ next, lexicons = [] }: { next: string; lexicons?: DraftNames[] }) {
   const { spec } = WAYS;
   const listed = lexicons.filter((k) => k.names.length);
   return (
@@ -936,7 +928,7 @@ export function Ways({
             </li>
           </ul>
           <div className={s.waysQuick}>
-            <QuickStart prompt={prompt} />
+            <StartBuilding />
           </div>
         </div>
         {listed.length ? (

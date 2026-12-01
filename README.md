@@ -50,7 +50,7 @@ when it's behind. To add a published schema to the lexicon reference, run
   `(site)/`.
 - `src/components/landing/`: the landing page, and its words in `copy.ts`.
 - `src/content/`: the projects directory, the docs' order, the made-up example groups and
-  apps, and the prompts the site copies for AI agents.
+  apps, and the words of Start building, the page that is also the prompt for AI agents.
 - `proposal/`: the copy of the spec, and `lexicons/`: the published schemas the reference
   pages are made from. Neither is edited by hand.
 - `docs/`: notes for people working on the site.
@@ -60,8 +60,8 @@ when it's behind. To add a published schema to the lexicon reference, run
   - [lexicons.md](docs/lexicons.md): how the schemas are fetched and shown
   - [proposal.md](docs/proposal.md): how the spec is copied and shown, and the daily check
     that notices when the copy falls behind
-  - [building-with-agents.md](docs/building-with-agents.md): open questions about the agent
-    prompts
+  - [building-with-agents.md](docs/building-with-agents.md): open questions about building
+    with an AI agent, and Start building, the page and prompt for it
 
 ## Adding a project to the directory
 

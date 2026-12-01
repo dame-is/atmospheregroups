@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { MenuQuickStart } from "@/components/prompt/MenuQuickStart";
+import { StartBuilding } from "@/components/build/StartBuilding";
 import { Mark } from "@/components/site/Mark";
 import { Menu } from "@/components/site/Menu";
 import { newTab } from "@/components/site/NewTab";
@@ -19,21 +19,21 @@ import s from "./frame.module.css";
 // tagline beside it, or under it on a phone. On a narrow screen the links
 // fold into a menu. `toggle` adds the day and night switch. On a narrow
 // screen the switch goes into the menu too, and the menu unrolls from the
-// head's rule as on the other pages. `prompt` adds the agent quick start,
-// Build with your agent, to the menu, as on the other pages
-// (src/content/prompts.ts). `start` adds Get started after the links on a
+// head's rule as on the other pages. `build` adds the way to Start building
+// to the menu, as on the other pages (StartBuilding.tsx). `start` adds Get
+// started after the links on a
 // wide screen, which scrolls down to the landing page's Get started
 // (GET_STARTED in src/lib/nav.ts).
 export function Head({
   href,
   toggle,
-  prompt,
+  build,
   start,
   children,
 }: {
   href: string;
   toggle?: boolean;
-  prompt?: string;
+  build?: boolean;
   start?: boolean;
   children?: ReactNode;
 }) {
@@ -83,7 +83,7 @@ export function Head({
               </Link>
             ))}
           </nav>
-          {prompt ? <MenuQuickStart prompt={prompt} className={s.ai} /> : null}
+          {build ? <StartBuilding className={s.ai} /> : null}
           {toggle ? <ThemeSwitch className={s.switch} /> : null}
         </div>
       </Menu>

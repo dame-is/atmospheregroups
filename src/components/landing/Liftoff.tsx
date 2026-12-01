@@ -2,11 +2,10 @@
 
 import Link from "next/link";
 import { memo, type ReactNode, Suspense, useCallback, useEffect, useRef, useState } from "react";
-import { Icon } from "@/components/Icon";
+import { START_BUILDING } from "@/components/build/words";
 import { useReducedMotion } from "@/components/motion/useReducedMotion";
-import { CopyPrompt } from "@/components/prompt/CopyPrompt";
-import { COPY } from "@/components/prompt/words";
 import { flex } from "@/lib/fonts";
+import { BUILD_HREF } from "@/lib/nav";
 import type { DraftNames } from "@/lib/proposal";
 import { site } from "@/lib/site";
 import { Box } from "./Box";
@@ -58,9 +57,10 @@ import { hasSeen, markSeen } from "./seen";
 // already gone and the clouds rising (seen.ts).
 //
 // The bottom row holds two ways in and a way down the page. The ways in are
-// Read the spec and a small button that copies the agent quick start (START
-// in copy.ts), there so someone who doesn't need the pitch can start straight
-// away; Get started further down has the same two. Until 2026-11-25 the row
+// Read the spec and Start building (START in copy.ts), there so someone who
+// doesn't need the pitch can start straight away; Get started further down
+// has the same two. Until 2026-12-01 the second was a small button that
+// copied the agent prompt; now the prompt is copied on the page it goes to. Until 2026-11-25 the row
 // had Next, which burst the box straight away, and after the burst Rewind,
 // which shut the group back in and played the opening again, and Pause,
 // which stopped the whole picture. Dame swapped Next and Rewind for the ways
@@ -110,11 +110,9 @@ const FIGURES = [
 const SETTLE = { from: 2, to: 4.5, done: 5.5, stir: 1.5 } as const;
 
 export function Liftoff({
-  prompt,
   foot,
   lexicons,
 }: {
-  prompt: string;
   foot?: ReactNode;
   /** The spec's lexicons for Get started, read where the page is built. */
   lexicons?: DraftNames[];
@@ -397,7 +395,7 @@ export function Liftoff({
 
   return (
     <div className={`${flex.variable} ${bo.root} ${s.root} ${s.home}`}>
-      <Head href="/" toggle start prompt={prompt} />
+      <Head href="/" toggle start build />
       <main>
         <section
           ref={stageRef}
@@ -437,23 +435,10 @@ export function Liftoff({
             <Link href={WAYS.spec.href} className={`${s.btn} ${s.wide} ${s.lead}`}>
               {START.spec}
             </Link>
-            <CopyPrompt
-              text={prompt}
-              className={`${s.btn} ${s.wide} ${s.copy}`}
-              label={COPY}
-              keepSize
-              copied={
-                <>
-                  <Icon name="check" size={16} />
-                  Copied
-                </>
-              }
-              failed="Couldn't copy"
-            >
-              <Icon name="copy" size={16} />
-              <span className={s.long}>{START.prompt}</span>
-              <span className={s.short}>{START.promptShort}</span>
-            </CopyPrompt>
+            <Link href={BUILD_HREF} className={`${s.btn} ${s.wide} ${s.build}`}>
+              <span className={s.long}>{START_BUILDING.title}</span>
+              <span className={s.short}>{START_BUILDING.short}</span>
+            </Link>
             <Onward to="lo-every" />
           </div>
 
@@ -463,7 +448,7 @@ export function Liftoff({
           </p>
         </section>
 
-        <Below prompt={prompt} lexicons={lexicons} />
+        <Below lexicons={lexicons} />
       </main>
       <Later>{foot}</Later>
     </div>
@@ -480,13 +465,7 @@ export function Liftoff({
 // Both are memo so the opening's own changes, as its script takes over and
 // as the box bursts, don't reach the boundaries: React would get a boundary
 // going there and then to take a change.
-const Below = memo(function Below({
-  prompt,
-  lexicons,
-}: {
-  prompt: string;
-  lexicons?: DraftNames[];
-}) {
+const Below = memo(function Below({ lexicons }: { lexicons?: DraftNames[] }) {
   return (
     <>
       <Suspense>
@@ -507,7 +486,7 @@ const Below = memo(function Below({
         <Bring next="lo-ways" />
       </Suspense>
       <Suspense>
-        <Ways prompt={prompt} next={SHOWN.length ? "lo-built" : "foot"} lexicons={lexicons} />
+        <Ways next={SHOWN.length ? "lo-built" : "foot"} lexicons={lexicons} />
       </Suspense>
       <Suspense>
         <Built />

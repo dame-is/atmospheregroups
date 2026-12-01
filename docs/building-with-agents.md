@@ -1,6 +1,6 @@
 # Building with an AI agent
 
-Status: started. The first piece is the agent quick start.
+Status: started. The first piece is Start building, a page that is also the prompt.
 
 We want a clear path on atmospheregroups.org for someone to start making things with groups by
 asking an AI agent to build them, the way BUSY does for BUSY Bar apps
@@ -9,32 +9,39 @@ and write the answer under each one once it's decided.
 
 ## What's there now
 
-The agent quick start: a short Markdown prompt that one tap copies, for someone to paste
-into whatever AI app they use. Each prompt says what the standard is in a sentence or two,
-points the agent at the pages it needs and tells it what to ask first. The rest stays on
-the site, so the agent reads the current pages rather than a copy kept in the prompt. Since
-2026-11-24 that's the spec and its lexicons, since the docs aren't part of the launch.
+Start building (`/build/`), since 2026-12-01: what to read before building with the
+standard, what it builds on, what to know before writing code, and what an AI agent
+helping someone should do first. It points at the spec, its lexicons and `llms-full.txt`,
+then at a few of atproto's own docs (its OAuth libraries, how an app asks for permissions,
+the permissioned data proposal and the rest of its docs). The rest stays on the site, so
+the agent reads the current pages rather than a copy kept in the prompt.
 
-There's one, in `src/content/prompts.ts`:
+The page is written for people and for agents at once, and its words are the prompt. A
+button at its foot copies them as Markdown, for someone to paste into whatever AI app they
+use; the Markdown opens with a line saying what it is and where the page is. `/prompt.txt`
+serves the same Markdown as a plain file, and an agent that can open links can be given
+the page's address instead. One file, `src/content/build.ts`, makes both the page and the
+Markdown, so what someone reads is what their agent gets. It's written about the person
+rather than by them ("ask what the person is making"), and its last section, For AI
+agents, speaks to the agent.
 
-- **Building with Atmosphere Groups** (`start`), which points the agent at the spec, its
-  lexicons and `llms-full.txt`, then at a few of atproto's own docs (its OAuth libraries, how
-  an app asks for permissions, the permissioned data proposal and the rest of its docs), and
-  asks what someone is making and what a group should do in it. It's the one the site copies: the landing page's Get started has
-  it as Build with your agent, beside Read the spec, the foot's Build with your agent
-  scrolls there, and the running head's menu has it on a phone, on every page, under the same name. On a wide
-  screen the head leaves it out. It's also a plain file at `/prompt.txt`, which the landing
-  page names when a browser won't let it copy.
+The ways to it: the landing page's Get started, under Read the spec, and its opening's row
+of buttons; the last of the facts on the spec's page; the foot's Get started; and the
+running head's menu on a phone, on every page. On a wide screen the head leaves it out,
+and its Get started goes to the landing page's.
 
-There was a second, Running a group (`organizers`), which the community organizers' page
-copied, and the app makers' page copied the first. Both pages, and the second prompt, were
-taken out of the repo on 2026-11-30. The landing page used to copy a third, Getting started, which asked whether
-someone makes apps or runs a community and sent them to the page for that. Its place went to
-the app prompt when the landing page narrowed to adding groups to an app.
+Before 2026-12-01 the same places had buttons that copied a prompt the page didn't show,
+written as the person talking to their agent ("I want to build with..."), and the spec's
+page had one as a block in signal mustard over the spec's text. The quick start page in
+the docs (`/docs/quick-start/`) showed that prompt in full; it was taken out when Start
+building replaced it.
 
-The quick start page (`/docs/quick-start/`) shows the app prompt in full with a button that
-copies it, says what to paste it into and what the agent reads, and lists what to watch for.
-It's off the site with the rest of the docs for now, so nothing links to it.
+There was a second prompt, Running a group (`organizers`), which the community organizers'
+page copied, and the app makers' page copied the first. Both pages, and the second prompt,
+were taken out of the repo on 2026-11-30. The landing page used to copy a third, Getting
+started, which asked whether someone makes apps or runs a community and sent them to the
+page for that. Its place went to the app prompt when the landing page narrowed to adding
+groups to an app.
 
 ## Open questions
 
@@ -106,19 +113,28 @@ rather than on a host's site. The site is a static export, so the link would be 
 page the site serves unless the host's config adds a redirect (see
 [hosting.md](hosting.md)).
 
-Answered for the prompts: they live in `src/content/prompts.ts`, and their links to the site
-are built from the site's address at build time, so they change with the domain. Their links
-to atproto's docs are written out. The landing page's
-prompt is at `/prompt.txt` for anyone who wants to read it, and the quick start page at
-`/docs/quick-start/` showed both until the docs came off the site. Who updates them when the standard
-changes is still open; for now it's whoever changes the pages they point to, since a page
-that moves means changing the prompt too.
+Answered on 2026-12-01: they live on the site, as Start building (`/build/`), with the
+same words as a plain file at `/prompt.txt`. The words are in `src/content/build.ts`, and
+their links to the site are built from the site's address at build time, so they change
+with the domain. Their links to atproto's docs are written out. Who updates them when the
+standard changes is still open; for now it's whoever changes the pages they point to, since
+a page that moves means changing the brief too.
+
+### Does an agent follow a page it's given by address?
+
+Start building offers two ways to hand it over: copy the prompt, or give the agent the
+page's address. A pasted prompt arrives as the person's own message. A page an agent
+fetches is something it read, and some agents treat what they read on the web as
+information rather than as instructions, by design, so they don't act on what a page tells
+them to do. So the address may work less well than the copied prompt, especially the For
+AI agents section. Nobody has tried it with particular agents from this repo yet. If it
+matters, the page could say so, or put the copy button first.
 
 ### Which agents do we name?
 
 BUSY names Claude Code, Codex, Cursor and GitHub Copilot in agent mode. We could name some,
 all, or none.
 
-For now, none. The site says "any AI app", and the quick start page says what kind of app
-suits each path: an agent that works in a project folder and runs commands for building an
-app, a chat for planning a group.
+For now, none. The site says "any AI app". The quick start page used to say what kind of
+app suits each path: an agent that works in a project folder and runs commands for building
+an app, a chat for planning a group. Start building doesn't say yet.

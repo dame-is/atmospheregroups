@@ -161,15 +161,13 @@ div.root.lent {
     "wght" 640;
 }
 
-/* The copy button keeps the size its first words give it (keepSize in
-   CopyPrompt.tsx), so the row doesn't move when it says Copied. */
-.copy {
-  gap: 8px;
-  padding: 0 14px 0 12px;
+/* Start building, the second way in, outlined. */
+.build {
+  text-decoration: none;
 }
 
-/* The row doesn't squeeze its buttons: on phones narrower than 360px the
-   copy button says just Prompt beside its icon instead. */
+/* The row doesn't squeeze its buttons: on phones narrower than 360px Start
+   building says just Build instead. */
 .deck > * {
   flex-shrink: 0;
 }
@@ -1107,15 +1105,16 @@ div.root.lent {
 /* ------------------------------------------------ part five: get started */
 
 /* Get started, and under it the way to the spec, a card in half the width,
-   and under that, as wide, the button that copies the agent
-   quick start (src/components/prompt/QuickStart.tsx), as in the phone menu. A statement like the
+   and under that, as wide, the way to Start building
+   (src/components/build/StartBuilding.tsx), as in the phone menu. Until
+   2026-12-01 that copied the agent prompt. A statement like the
    other parts', on paper, with the way the size of a card, not of the
    screen. Until 2026-11-24 there were two doors the height of the screen,
    the sky over the field, with their names in giant type, and until
    2026-11-25 two cards side by side, the sky's copying the quick start. */
 .ways {
-  /* The inset of what's in the way to the spec, and the quick start's from
-     its sides, so their words start on the same line. */
+  /* The inset of what's in the way to the spec, and Start building's from
+     their sides, so their words start on the same line. */
   --door-pad: clamp(18px, 2.4cqw, 32px);
   display: grid;
   grid-template-columns: repeat(var(--cols), 1fr);
@@ -1215,15 +1214,15 @@ div.root.lent {
   text-wrap: pretty;
 }
 
-/* The quick start, under the way to the spec and as wide as it, drawn as it
-   is in the phone menu (QuickStart.tsx). */
+/* Start building, under the way to the spec and as wide as it, drawn as it
+   is in the phone menu (StartBuilding.tsx). */
 .waysQuick {
   grid-column: 1 / -1;
   display: grid;
   grid-template-columns: 1fr 1fr;
 }
 
-/* The card and the quick start stand in the left half, and the lexicons the
+/* The card and Start building stand in the left half, and the lexicons the
    spec defines in the columns past it (Ways in Parts.tsx). */
 .waysLeft {
   grid-column: 1 / span 6;
@@ -1342,10 +1341,12 @@ div.root.lent {
 
 /* As wide as the card over it, and inset from its sides as far as what's in
    the card is, so the two names start on the same line. It keeps its own
-   height. */
-.waysQuick > button {
+   height, and its dark ink on the mustard by night too, over the page's
+   links (.root a in frame.module.css). */
+.ways .waysQuick > a {
   max-width: none;
   padding-inline: var(--door-pad);
+  color: #121211;
 }
 
 .go {
@@ -1426,7 +1427,7 @@ div.root.lent {
     margin-top: 0;
   }
 
-  /* Get started: the card and the quick start in four of the six columns,
+  /* Get started: the card and Start building in four of the six columns,
      and the lexicons under them. */
   .waysLeft {
     grid-column: 1 / span 4;
@@ -1658,7 +1659,7 @@ div.root.lent {
     font-size: 16px;
   }
 
-  /* The way to the spec takes the width, and the quick start under it. */
+  /* The way to the spec takes the width, and Start building under it. */
   .doors,
   .waysQuick {
     grid-template-columns: 1fr;
@@ -1744,13 +1745,11 @@ div.root.lent {
     --cap: 1;
   }
 
-  /* The row of controls is on the field. Copying needs the script, so only
-     Read the spec and the way down are there. */
+  /* The row of controls is on the field. */
   .stage {
     --on: 1;
   }
 
-  .copy,
   .clouds,
   .keys {
     display: none;

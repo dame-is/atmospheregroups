@@ -8,10 +8,9 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { DOC_PAGES, DOCS_SHOWN } from "@/content/docs";
-import { agentPrompt, isPromptName } from "@/content/prompts";
 import { badgeHtml, badges } from "./badge";
 import { allLexicons, HOST_PREFIX, STANDARD_PREFIX } from "./lexicons";
-import { EXTERNAL } from "./nav";
+import { BUILD_HREF, EXTERNAL } from "./nav";
 import {
   draftLexicons,
   PROPOSAL_HREF,
@@ -29,16 +28,6 @@ function sourceOf(href: string): string | null {
   if (!href.startsWith("/docs/")) return null;
   const rest = href.slice("/docs/".length).replace(/\/$/, "");
   return join(DOCS_DIR, rest, "page.mdx");
-}
-
-// One of the agent quick start's prompts (<AgentPrompt name="..." />, on
-// /docs/quick-start/): what it does, then the prompt as a code block.
-function promptMarkdown(name: string): string {
-  if (!isPromptName(name)) {
-    throw new Error(`No agent prompt named "${name}" (src/content/prompts.ts)`);
-  }
-  const p = agentPrompt(name);
-  return `${p.blurb}\n\n\`\`\`markdown\n${p.text.trim()}\n\`\`\``;
 }
 
 // Number a page's sections the way the pages do (src/content/docs.ts): each
@@ -74,8 +63,7 @@ function badgeHtmlMarkdown(): string {
 // MDX to plain Markdown: drop the metadata export and the page's own title,
 // number the page's sections, turn each <Note> into a paragraph led by its
 // title, push headings down a level so each page sits under its own, make the
-// site's links absolute, and write each agent prompt and the badges out in
-// full.
+// site's links absolute, and write the badges out in full.
 function toMarkdown(mdx: string, number: string): string {
   return numberSections(mdx, number)
     .replace(/^export const metadata = \{[\s\S]*?\n\}\n/m, "")
@@ -85,7 +73,6 @@ function toMarkdown(mdx: string, number: string): string {
     .replace(/\s*<\/Note>/g, "")
     .replace(/^(#{2,5}) /gm, "#$1 ")
     .replace(/\]\((\/[^)]*)\)/g, (_, path: string) => `](${site.url}${path})`)
-    .replace(/<AgentPrompt name="(\w+)" \/>/g, (_, name: string) => promptMarkdown(name))
     .replace(/<Badges \/>/g, () => badgesMarkdown())
     .replace(/<BadgeHtml \/>/g, () => badgeHtmlMarkdown())
     .replace(/\n{3,}/g, "\n\n")
@@ -126,6 +113,9 @@ async function proposalForAgents(): Promise<string> {
 
 const NAMES = `The standard's lexicons are \`${STANDARD_PREFIX}*\`, as the spec names them and as they're published on the network. The reference host (https://opensocial.fyi) publishes its own versions as \`${HOST_PREFIX}*\`, which differ in places, along with extensions of its own. Check which names a host serves before you call it: method NSIDs, space types, record \`$type\`s and OAuth scopes.`;
 
+// Start building (src/content/build.ts), for an agent that came here first.
+const BUILD = `What to read before building with ${site.name}, and what an AI agent helping someone should do first: ${site.url}${BUILD_HREF}`;
+
 const HEAD = DOCS_SHOWN
   ? `# ${site.name}
 
@@ -135,6 +125,8 @@ An open spec for groups on atproto. A group is an account (a DID) with a set of 
 
 ${NAMES}
 
+${BUILD}
+
 The spec comes first, as written. The docs follow, and they describe the reference host's \`${HOST_PREFIX}*\` schemas, from an earlier draft. They are adapted from docs.opensocial.fyi, which Chad Miller wrote. The spec itself is at ${EXTERNAL.proposal}.`
   : `# ${site.name}
 
@@ -143,6 +135,8 @@ The spec comes first, as written. The docs follow, and they describe the referen
 An open spec for groups on atproto. A group is an account (a DID) with a set of permissioned spaces under it: its own identity, members, roles and rules, the same in every app that supports the standard.
 
 ${NAMES}
+
+${BUILD}
 
 The spec follows, as written. It is kept at ${EXTERNAL.proposal}.`;
 

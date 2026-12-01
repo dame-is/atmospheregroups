@@ -27,7 +27,7 @@ reference (and the docs in a preview), to write the search index, which the sear
 their frame reads in the browser.
 
 The docs came off the site for the launch on 2026-11-24, when the site started pointing
-people at the spec and its lexicons instead, and the landing page's agent prompt with them.
+people at the spec and its lexicons instead, and the agent prompt with them.
 `DOCS_SHOWN` in `src/content/docs.ts` is the switch: while it's false, the docs are noindex
 and out of the sitemap and `llms.txt`. To bring them back, set it to true, take `out/docs`
 off the list in `scripts/postbuild.mjs`, and link them again (`MAIN_LINKS` in
@@ -157,7 +157,7 @@ did the audience pages' old addresses under `/for/`, until those pages were take
 to docs.opensocial.fyi. Next's own `redirect()` doesn't do this in a static export:
 it writes an empty page that only moves once its JS has loaded.
 
-`/llms.txt`, `/llms-full.txt` and `/prompt.txt` (the landing page's agent prompt) are
+`/llms.txt`, `/llms-full.txt` and `/prompt.txt` (Start building's prompt) are
 route handlers marked `force-static` (`src/app/llms.txt/route.ts`), so the build writes
 them as plain files like any page. So are the share pictures, drawn from the copy at
 build time: `/share.png` (`src/app/share.png/route.tsx`), the landing page's, and one for

@@ -1,12 +1,13 @@
-import { agentPrompt } from "@/content/prompts";
+import { buildPrompt } from "@/content/build";
 
-// The agent quick start that the landing page copies, as a plain file, for a
-// browser that won't let the page copy it (src/content/prompts.ts). Built
+// Start building's prompt as a plain text file (src/content/build.ts): the
+// page's words as Markdown, which its button copies. The page links to it,
+// for a browser that won't copy and for anyone who'd rather fetch it. Built
 // once, with the rest of the static site.
 export const dynamic = "force-static";
 
 export function GET() {
-  return new Response(agentPrompt("start").text, {
+  return new Response(buildPrompt(), {
     headers: { "content-type": "text/plain; charset=utf-8" },
   });
 }

@@ -299,10 +299,12 @@ export const BRING = {
 };
 
 // The last part: get started (Ways in Parts.tsx). Reading the spec is the
-// way in, the field's card. Under it a small button copies the agent quick
-// start (src/content/prompts.ts), which has someone's AI app read the spec and
-// its lexicons with them; its words are in src/components/prompt/words.ts, as
-// on the spec's page. Until 2026-11-24 there were two doors the height of the
+// way in, the card in the paper's warm grey. Under it, smaller, the way to
+// Start building (src/content/build.ts), the page that says what to read
+// first and copies the same words as a prompt for someone's AI app; its words
+// are in src/components/build/words.ts, as in the phone menu. Until
+// 2026-12-01 that was a button that copied the prompt itself. Until
+// 2026-11-24 there were two doors the height of the
 // screen, with "Agent quick start" and "Read the proposal" in giant type. Then
 // until 2026-11-25 there were two cards side by side, building with your agent
 // as the sky's, until Dame asked for the spec on its own with a smaller quick
@@ -330,12 +332,10 @@ export const WAYS = {
 
 // The two ways in that sit in the opening's bottom row, so someone who
 // doesn't need the pitch can start without scrolling down to Get started:
-// the spec, and a small button that copies the agent quick start (the same
-// prompt as Get started's). Dame asked for them in place of Rewind on
-// 2026-11-25. A draft for Dame to rewrite.
+// the spec, and Start building, whose words are in
+// src/components/build/words.ts. Dame asked for them in place of Rewind on
+// 2026-11-25. Until 2026-12-01 the second was a small button that copied the
+// agent prompt, Copy prompt. A draft for Dame to rewrite.
 export const START = {
   spec: WAYS.spec.name,
-  prompt: "Copy prompt",
-  // On the narrowest phones, beside the copy icon.
-  promptShort: "Prompt",
 } as const;

@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import { DOC_PAGES, DOCS_SHOWN } from "@/content/docs";
 import { allLexicons } from "@/lib/lexicons";
+import { BUILD_HREF } from "@/lib/nav";
 import { draftLexicons, PROPOSAL_HREF, PROPOSAL_LEXICONS_HREF } from "@/lib/proposal";
 import { site } from "@/lib/site";
 
@@ -12,6 +13,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const paths = [
     "/",
     "/projects/",
+    BUILD_HREF,
     PROPOSAL_HREF,
     PROPOSAL_LEXICONS_HREF,
     ...draftLexicons().map((l) => l.href),

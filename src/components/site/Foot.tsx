@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { CSSProperties } from "react";
 import { Cloud, cloudBox } from "@/components/cloud/Cloud";
 import { PROJECTS } from "@/content/projects";
-import { EXTERNAL, GET_STARTED, PUBLISHED_HREF, SPEC_HREF, SPEC_LEXICONS_HREF } from "@/lib/nav";
+import { BUILD_HREF, EXTERNAL, PUBLISHED_HREF, SPEC_HREF, SPEC_LEXICONS_HREF } from "@/lib/nav";
 import { site } from "@/lib/site";
 import s from "./foot.module.css";
 import { Mark } from "./Mark";
@@ -18,15 +18,16 @@ const SWATCHES = [
 ];
 
 // The first column is the landing page's Get started, with its two ways on:
-// building with your agent, which opens the landing page there, and reading
-// the spec. Until 2026-11-24 the foot also went to the docs, which aren't
-// part of the launch (docs/hosting.md). The links off the site open in a new
-// tab (NewTab.tsx).
+// Start building (src/content/build.ts) and reading the spec. Until
+// 2026-12-01 the first was Build with your agent, which opened the landing
+// page at its Get started, where a button copied the agent prompt. Until
+// 2026-11-24 the foot also went to the docs, which aren't part of the launch
+// (docs/hosting.md). The links off the site open in a new tab (NewTab.tsx).
 const COLUMNS = [
   {
     title: "Get started",
     links: [
-      { href: `/#${GET_STARTED.id}`, label: "Build with your agent" },
+      { href: BUILD_HREF, label: "Start building" },
       { href: SPEC_HREF, label: "Read the spec" },
     ],
   },

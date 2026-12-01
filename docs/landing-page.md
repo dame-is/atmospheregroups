@@ -21,10 +21,12 @@ web, together.", where the cloud keeps bobbing and the dots keep running along i
 only runs while it's on screen, so it waits for anyone who scrolls away part way through, and
 a part that's already on screen or above it when the page loads is shown played. The
 opening's bottom corner, as far up from the bottom as the margin is in from the sides, holds
-two ways in and a way down the page. The ways in are Read the spec and a small button
-that copies the agent quick start (`START` in `landing/copy.ts`), so someone who doesn't need
-the pitch can start without scrolling to Get started. On phones narrower than 360px the
-copy button says just Prompt beside its icon, so the row fits. Until 2026-11-25 the row also
+two ways in and a way down the page. The ways in are Read the spec and Start building
+(`START` in `landing/copy.ts`, and `START_BUILDING` in `components/build/words.ts`), so
+someone who doesn't need the pitch can start without scrolling to Get started. On phones
+narrower than 360px Start building says just Build, so the row fits. Until 2026-12-01 the
+second was a small button that copied the agent prompt, which the page Start building goes
+to now shows and copies. Until 2026-11-25 the row also
 had Next, which burst the box straight away, after the burst Rewind, which shut the group back
 in and played the opening again, and Pause, which stopped the whole picture. Dame swapped Next
 and Rewind for the ways in, and then took Pause off. So that nothing keeps moving with no way
@@ -146,10 +148,11 @@ over the picture. Both wait until most of the part is in view: the title lets it
 and the picture plays, once. The title and lede are in `BRING` (`landing/copy.ts`).
 The last part is Get started, on paper (`Ways` in `Parts.tsx`, words in `WAYS` in
 `landing/copy.ts`). Read the spec leads, a card on the field in half the width, which goes to
-the spec. Under it, as wide, is the agent quick start as it is in the phone menu: Build with
-your agent over "A prompt to paste into any AI app", on signal mustard, turning to ink once
-it has copied. Until 2026-11-25 the quick start was a card of its own on the sky, beside the
-spec's; before 2026-11-24 the two were doors the height of the screen in giant type.
+the spec. Under it, as wide, is the way to Start building as it is in the phone menu: Start
+building over "What to read first, and a prompt for your agent", on signal mustard, with an
+arrow. Until 2026-12-01 it was Build with your agent, a button that copied the agent prompt
+and turned to ink once it had. Until 2026-11-25 it was a card of its own on the sky, beside
+the spec's; before 2026-11-24 the two were doors the height of the screen in giant type.
 
 Under Get started come the projects, on the deeper paper so they stand apart from the paper
 above and the foot's ink below, and then the site's foot, the same as on every other page
