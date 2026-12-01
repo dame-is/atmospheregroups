@@ -1,7 +1,7 @@
 "use client";
 
-import Link from "next/link";
 import { type ReactNode, useEffect, useRef, useState } from "react";
+import { HoverPrefetchLink } from "@/components/HoverPrefetchLink";
 import { RollingNumber } from "@/components/motion/RollingNumber";
 import { Menu } from "@/components/site/Menu";
 import { prefersReducedMotion } from "@/lib/motion";
@@ -89,14 +89,14 @@ export function ContentsNav({
           <ul>
             {section.pages.map((page) => (
               <li key={page.href}>
-                <Link
+                <HoverPrefetchLink
                   href={page.href}
                   aria-current={page.href === here?.href ? "page" : undefined}
                   className={page.number ? undefined : s.unnumbered}
                 >
                   {page.number ? <span className={s.navNo}>{page.number}</span> : null}
                   <span>{page.title}</span>
-                </Link>
+                </HoverPrefetchLink>
               </li>
             ))}
           </ul>

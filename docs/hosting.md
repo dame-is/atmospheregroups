@@ -17,16 +17,17 @@ writes everything to `out/`:
   (`src/lib/markdown.ts`), for agents
 - `share.png` and `share/`, the pictures a shared link shows, one for each page
 - the JS and CSS under `_next/`
-- the search index under `pagefind/`
+- the search index under `pagefind/`, in a build that keeps the docs
 
 The post-build step does two things to the finished pages. On the launch build
 (`SITE_INDEXABLE=true`) it first removes the docs, `/docs/`, which aren't part of the
 launch. They stay in the repo and in previews but aren't on atmospheregroups.org. Nothing
 on the site links to them, and they're marked noindex and left out of the sitemap, so the
-launch build loses no link by taking them out. Then it runs
-[Pagefind](https://pagefind.app) over what's left, the spec, its lexicons and the lexicon
-reference (and the docs in a preview), to write the search index, which the search box in
-their frame reads in the browser.
+launch build loses no link by taking them out. Then, if the docs are still there, as in a
+preview, it runs [Pagefind](https://pagefind.app) over the docs, the spec, its lexicons and the
+lexicon reference to write the search index, which the search box at the head of the docs'
+contents reads in the browser. That box is the only one on the site, so the launch build has
+no search index.
 
 The docs came off the site for the launch on 2026-11-24, when the site started pointing
 people at the spec and its lexicons instead, and the agent prompt with them.
@@ -35,7 +36,8 @@ and out of the sitemap and `llms.txt`. To bring them back, set it to true, take 
 off the list in `scripts/postbuild.mjs`, and link them again (`MAIN_LINKS` in
 `src/lib/nav.ts`, the foot's columns in `src/components/site/Foot.tsx`, which the landing
 page ends on too, and the 404 page).
-A host has to run `pnpm build`, not `next build` on its own, or the site has no search.
+A host has to run `pnpm build`, not `next build` on its own, or the launch build keeps the
+docs and a preview has no search.
 
 Nothing runs on a server at request time. `pnpm preview` serves `out/` locally the way a
 static host would.
@@ -72,13 +74,24 @@ never have it. A new host needs it set the same way, on its production build alo
 Import the repo as a new project. `vercel.json` tells Vercel to treat it as a plain static
 site, not a Next.js app: run `pnpm build`, then serve what's in `out/`. Vercel's Next.js
 preset deploys its own copy of the build and ignores anything written to `out/`
-afterwards, which would lose the search index and keep the docs, which the launch build takes
-out. Served this way, Vercel does what any other static host will. Node comes from
+afterwards, which would keep the docs, which the launch build takes out, and lose a preview's
+search index. Served this way, Vercel does what any other static host will. Node comes from
 `engines`. `SITE_INDEXABLE` is set for production only (see Environment variables, above).
 Previews and demos run on the project's `vercel.app` addresses.
 
-`vercel.json` holds only that: no redirects or headers. It's the one file to drop when the
-site moves.
+`vercel.json` holds that and a few headers, and no redirects:
+
+- Everything under `/_next/static/` is sent with
+  `Cache-Control: public, max-age=31536000, immutable`. Those files are named after their
+  contents, or sit in a folder named after the build, so a new build never changes a file at
+  an old address. Without the header, Vercel sends `max-age=0, must-revalidate` for every
+  static file, and each visit checks all of them again before the page can paint.
+- Every page's copy in Markdown (`/:path*/index.md`) and `/prompt.txt` are sent with
+  `X-Robots-Tag: noindex`, so search results lead to the pages rather than their copies.
+  `llms.txt` and `llms-full.txt` are left as they are.
+
+It's the one file to drop when the site moves, and its headers go to the next host's own
+config (see Cloudflare, below).
 
 Vercel sets `NEXT_DEPLOYMENT_ID` for its builds, and `next.config.ts` deletes it before
 Next reads it. With a deployment ID, Next expects an `x-nextjs-deployment-id` header on each
@@ -133,6 +146,24 @@ then `pnpm build && npx wrangler deploy`. Cloudflare's default `html_handling`
 **Pages.** Connect the repo with build command `pnpm build` and output directory `out`.
 Set the Node version with the `NODE_VERSION` variable or `.nvmrc` (already in the repo).
 
+For either, the headers in `vercel.json` go in a `_headers` file in `public/`, which the
+build copies into `out/`. Cloudflare also sends `max-age=0, must-revalidate` for static files
+unless told otherwise:
+
+```txt
+/_next/static/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/index.md
+  X-Robots-Tag: noindex
+
+/*/index.md
+  X-Robots-Tag: noindex
+
+/prompt.txt
+  X-Robots-Tag: noindex
+```
+
 Either way the analytics stay behind, since they're Vercel's (see Analytics above). Counting
 visits on Cloudflare would need its own analytics, which hasn't been looked into.
 
@@ -159,7 +190,8 @@ keep it fresh.
 
 A redirect can also be a page. `src/components/Redirect.tsx` puts a meta refresh in the
 page's HTML, which sends the browser on as soon as it loads, with or without JS, and
-replaces the location when a link inside the site leads there. That moves with the site and
+replaces the location when a link inside the site leads there. With JS, a small script in
+the page goes first and keeps the address's `#section`, which the meta refresh drops. That moves with the site and
 needs no host config, but it's a page that sends the browser on rather than an HTTP
 redirect, so crawlers and link previews see a page first. The spec's old addresses under
 `/proposal/` use it (`src/app/proposal/`), which it moved from to `/spec/` on 2026-11-24. So
@@ -201,8 +233,8 @@ The site's canonical address is `www.atmospheregroups.org`, as Dame decided on 2
 On Vercel the bare domain sends people on to it (a 308, checked 2026-11-30), and every
 page's canonical link, the sitemap, llms.txt and the prompt name it. A new host has to send
 the bare domain on to `www` the same way. atgrp.org and www.atgrp.org are attached to the
-same Vercel project too (checked 2026-12-01), so they serve the site as well; their pages'
-canonical links name the `www.atmospheregroups.org` address.
+same Vercel project too, and send people on to `www.atmospheregroups.org`; a new host has to
+send them on the same way.
 
 The standard's lexicons are published under atgrp.org, not this domain, so atmospheregroups.org
 needs no `_lexicon` record (see `docs/lexicons.md`). Nothing else about the new domain's DNS has

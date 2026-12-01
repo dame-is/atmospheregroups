@@ -13,7 +13,18 @@ import { useEffect } from "react";
 // has loaded.
 export function Redirect({ to }: { to: string }) {
   useEffect(() => {
-    window.location.replace(to);
+    window.location.replace(to + window.location.hash);
   }, [to]);
-  return <meta httpEquiv="refresh" content={`0;url=${to}`} />;
+  return (
+    <>
+      <meta httpEquiv="refresh" content={`0;url=${to}`} />
+      {/* Runs during parsing, so the #section survives if the meta refresh beats the effect. */}
+      <script
+        // biome-ignore lint/security/noDangerouslySetInnerHtml: a fixed script with no user input
+        dangerouslySetInnerHTML={{
+          __html: `location.replace(${JSON.stringify(to)}+location.hash)`,
+        }}
+      />
+    </>
+  );
 }

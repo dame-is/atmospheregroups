@@ -24,7 +24,8 @@
   margin: 0;
   padding-left: 6px;
   font-size: clamp(44px, 7vw, 112px);
-  font-weight: 400;
+  /* Bold, so the fallback face wraps as the real one does and nothing jumps when it loads. */
+  font-weight: 860;
   line-height: 0.92;
   letter-spacing: -0.02em;
   font-variation-settings:

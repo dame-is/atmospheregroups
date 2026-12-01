@@ -18,6 +18,13 @@
     "wght" 1000;
 }
 
+/* One word a line in either face, so the title doesn't reflow when the font loads. */
+@media (max-width: 2278px) {
+  .title {
+    width: min-content;
+  }
+}
+
 .text {
   margin: 0;
   max-width: 36ch;

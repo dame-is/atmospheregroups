@@ -18,6 +18,7 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { join, relative, sep } from "node:path";
 import { STANDARD_PREFIX, site } from "./site";
+import { sentences } from "./text";
 
 // The reference host's schemas.
 export const HOST_PREFIX = "fyi.opensocial.";
@@ -160,9 +161,9 @@ export function describe(lexicon: Lexicon): string {
  * characters. Never part of a sentence.
  */
 export function opening(text: string, most: number): string {
-  const sentences = text.match(/[^.!?]+[.!?]+(?=\s|$)|[^.!?]+$/g)?.map((s) => s.trim()) ?? [text];
-  let kept = sentences[0];
-  for (const next of sentences.slice(1)) {
+  const [first, ...rest] = sentences(text);
+  let kept = first;
+  for (const next of rest) {
     if (kept.length + 1 + next.length > most) break;
     kept = `${kept} ${next}`;
   }

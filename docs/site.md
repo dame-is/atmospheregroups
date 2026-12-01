@@ -37,8 +37,8 @@ parts speak to the two ways in, community organizers and app makers. Behind it:
   the same short name. Its pages sit in the docs' frame, with their own contents down the
   left: the text, then the lexicons by kind, in the order of the spec's own tables. What the
   site does to the text, how a daily check notices when the copy falls behind, and what's
-  still open, is in [proposal.md](proposal.md). Its old addresses under `/proposal/` send
-  people on.
+  still open, is in [proposal.md](proposal.md). Its old addresses, `/proposal/` and
+  `/proposal/lexicons/`, send people on.
 - **The docs** (`/docs/`), adapted from [docs.opensocial.fyi](https://docs.opensocial.fyi),
   which Chad Miller wrote. Each page says where it came from and credits him. They were
   checked against the proposal and the schemas published on 2026-11-13, and the stale lines
@@ -128,7 +128,9 @@ parts speak to the two ways in, community organizers and app makers. Behind it:
   the docs' contents.
   [Pagefind](https://pagefind.app) builds the index from the finished pages after
   `next build` (`scripts/postbuild.mjs`), and the browser reads it, so it needs no server.
-  It isn't there under `pnpm dev`; use `pnpm build && pnpm preview` to try it.
+  Since the box is only in the docs' frame, the index is built only when the docs are in the
+  build, so a preview has search and the launch build doesn't. It isn't there under
+  `pnpm dev`; use `pnpm build && pnpm preview` to try it.
 - **What a page says about itself**: its tab's title, its sentence in search results, and
   the title, sentence and picture a link to it shows when it's shared. Every page of the
   launch sets its own through `pageMeta` (`src/lib/meta.ts`), from the words the page goes
@@ -224,7 +226,9 @@ All the copy is a draft for Dame to rewrite.
 ## The code
 
 Next.js (App Router), React and MDX, built as a static export: `pnpm build` writes plain
-HTML, CSS and JS to `out/`, so any static host can serve it.
+HTML, CSS and JS to `out/`, so any static host can serve it. The CSS is grouped by which pages
+import it (`cssChunking` in `next.config.ts`), so the reading pages don't load the landing
+page's styles.
 
 ```
 src/app/                    routes

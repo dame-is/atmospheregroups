@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { DocTitle } from "@/components/docs/DocTitle";
 import prose from "@/components/docs/prose.module.css";
+import { HoverPrefetchLink } from "@/components/HoverPrefetchLink";
 import { Breath } from "@/components/motion/Breath";
 import { Nsid } from "@/components/Nsid";
 import { ProposalFrame } from "@/components/proposal/ProposalFrame";
@@ -52,9 +53,9 @@ export default async function ProposalLexicons() {
                 {g.lexicons.map((l) => (
                   <tr key={l.id}>
                     <td>
-                      <Link href={l.href}>
+                      <HoverPrefetchLink href={l.href}>
                         <Nsid id={l.id} />
-                      </Link>
+                      </HoverPrefetchLink>
                     </td>
                     <td>{l.description}</td>
                   </tr>

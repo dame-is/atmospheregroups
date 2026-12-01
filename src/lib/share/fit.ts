@@ -7,6 +7,7 @@
 
 import metrics from "../../../assets/share/metrics.json";
 import widths from "../../../assets/share/widths.json";
+import { sentences } from "../text";
 
 // How big every picture is, in px.
 export const SIZE = { width: 1200, height: 630 };
@@ -125,12 +126,12 @@ export function fit(face: Face, text: string, box: Box): Fitted {
 // left does, and if even the first can't, that one is cut at a word, with an
 // ellipsis.
 export function fitSome(face: Face, text: string, box: Box): Fitted {
-  const sentences = text.match(/[^.!?]+[.!?]+(?=\s|$)|[^.!?]+$/g)?.map((s) => s.trim()) ?? [text];
-  for (let n = sentences.length; n >= 1; n--) {
-    const fitted = tryFit(face, sentences.slice(0, n).join(" "), box);
+  const said = sentences(text);
+  for (let n = said.length; n >= 1; n--) {
+    const fitted = tryFit(face, said.slice(0, n).join(" "), box);
     if (fitted) return fitted;
   }
-  const words = sentences[0].split(/\s+/);
+  const words = said[0].split(/\s+/);
   for (let n = words.length - 1; n >= 1; n--) {
     const cut = `${words
       .slice(0, n)

@@ -12,6 +12,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { Pre } from "@/components/docs/Pre";
+import { HoverPrefetchLink } from "@/components/HoverPrefetchLink";
 import { Picture } from "@/components/projects/Screen";
 import { newTab } from "@/components/site/NewTab";
 import { projectsUsing, type Use } from "@/content/projects";
@@ -424,7 +425,7 @@ function Ref({ refName, ctx }: { refName: string; ctx: Ctx }) {
       )}
     </code>
   );
-  return href ? <Link href={href}>{label}</Link> : label;
+  return href ? <HoverPrefetchLink href={href}>{label}</HoverPrefetchLink> : label;
 }
 
 // prefix labels the constraints when they belong to an array's items, not the field itself.

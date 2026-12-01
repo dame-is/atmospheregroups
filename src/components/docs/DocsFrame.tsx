@@ -1,7 +1,5 @@
 import type { ReactNode } from "react";
 import { DocArticle } from "./DocArticle";
-import { DocFoot } from "./DocFoot";
-import { DocsNav } from "./DocsNav";
 import s from "./docs.module.css";
 import { OnThisPage } from "./OnThisPage";
 import { Pane } from "./Pane";
@@ -21,14 +19,14 @@ import prose from "./prose.module.css";
 export function DocsFrame({
   children,
   rail,
-  nav = <DocsNav />,
-  foot = <DocFoot />,
+  nav,
+  foot,
   numbered = false,
 }: {
   children: ReactNode;
   rail?: ReactNode;
-  nav?: ReactNode;
-  foot?: ReactNode;
+  nav: ReactNode;
+  foot: ReactNode;
   numbered?: boolean;
 }) {
   return (

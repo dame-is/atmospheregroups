@@ -1,10 +1,10 @@
 import type { Root } from "hast";
 import { type Components, toJsxRuntime } from "hast-util-to-jsx-runtime";
-import Link from "next/link";
 import type { ComponentProps } from "react";
 import { Fragment, jsx, jsxs } from "react/jsx-runtime";
 import { Pre } from "@/components/docs/Pre";
 import prose from "@/components/docs/prose.module.css";
+import { HoverPrefetchLink } from "@/components/HoverPrefetchLink";
 import { newTab } from "@/components/site/NewTab";
 import { proposalTree } from "@/lib/proposal";
 
@@ -22,7 +22,7 @@ const components: Partial<Components> = {
   pre: Pre,
   a: ({ href = "", ...props }: ComponentProps<"a">) =>
     href.startsWith("/") ? (
-      <Link href={href} {...props} />
+      <HoverPrefetchLink href={href} {...props} />
     ) : (
       <a href={href} {...newTab(href)} {...props} />
     ),

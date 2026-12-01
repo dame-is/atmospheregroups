@@ -21,6 +21,8 @@ const nextConfig: NextConfig = {
   trailingSlash: true,
   images: { unoptimized: true },
   pageExtensions: ["ts", "tsx", "md", "mdx"],
+  // Keeps the landing page's CSS out of the stylesheets the reading pages load.
+  experimental: { cssChunking: "graph" },
 };
 
 // Plugins are named as strings, with plain JSON options, so they work under
