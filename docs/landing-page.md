@@ -166,8 +166,8 @@ All of Liftoff's wording is in `landing/copy.ts`, and all of it is a draft. Some
 elsewhere: its first two parts say what Orbit's first two chapters said, its statements and the
 names on the box are Breakout's, and the two parts for the ways in are their pages'. The line
 under the second part names atproto, so the page says what the network is where the group is
-first set free and not only at the end. Since 2026-12-01 it says only "Built on atproto", with
-a link to atproto.com. The page's description in search results and link previews is the
+first set free and not only at the end. Since 2026-12-01 it says "Built on atproto. Made by
+you.", with a link to atproto.com. The page's description in search results and link previews is the
 first part's line and the sentence under it. The words of the second part are inert while they're
 hidden, so the link can't be reached before it shows. It also uses Breakout's frame and typeface
 (`Frame.tsx`, `frame.module.css`), and Orbit's groups (`groups.ts`). On a phone each door's name
