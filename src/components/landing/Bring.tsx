@@ -32,26 +32,24 @@ import { STEPS, startShare } from "./start";
 export function Bring({ next }: { next: string }) {
   const rootRef = useRef<HTMLElement>(null);
   const [play, setPlay] = useState(false);
+  const [away, setAway] = useState(false);
 
   useEffect(() => {
     const root = rootRef.current;
     if (!root) return;
-    if (root.getBoundingClientRect().top < window.innerHeight * 0.5) {
-      setPlay(true);
-      return;
-    }
+    if (root.getBoundingClientRect().top < window.innerHeight * 0.5) setPlay(true);
     // A third of the screen taken up by it (start.ts). The browser can hand
     // over more than one change at a time, oldest first, so it goes by the
     // last one.
     const io = new IntersectionObserver(
       (entries) => {
         const entry = entries[entries.length - 1];
-        if (entry.intersectionRatio >= startShare(root)) {
-          setPlay(true);
-          io.disconnect();
-        }
+        // Kept watching after it plays, so the endless moves rest off screen.
+        setAway(!entry.isIntersecting);
+        if (entry.intersectionRatio >= startShare(root)) setPlay(true);
       },
-      { threshold: STEPS },
+      // Touching the viewport's edge, as after its own next link, isn't in view.
+      { threshold: STEPS, rootMargin: "-1px 0px" },
     );
     io.observe(root);
     return () => io.disconnect();
@@ -71,7 +69,7 @@ export function Bring({ next }: { next: string }) {
         </h2>
         <p className={s.lede}>{BRING.lede}</p>
       </div>
-      <Squad className={s.picture} held={!play} on="field" />
+      <Squad className={s.picture} held={!play} away={away} on="field" />
       <Onward to={next} className={lo.corner} />
     </section>
   );

@@ -342,7 +342,8 @@ function usePart(spec: Spec, hooks?: Hooks) {
         if (elapsed === null && entry.intersectionRatio >= startShare(root)) elapsed = 0;
         if (running() && !raf) raf = requestAnimationFrame(frame);
       },
-      { threshold: STEPS },
+      // Touching the viewport's edge, as after the next part's link, isn't in view.
+      { threshold: STEPS, rootMargin: "-1px 0px" },
     );
     io.observe(root);
 

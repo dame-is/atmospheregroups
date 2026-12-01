@@ -379,6 +379,11 @@
   }
 }
 
+/* Off screen, the signal stops running (Squad.tsx). */
+.squad[data-away] .beads {
+  animation-play-state: paused;
+}
+
 /* Still (src/lib/motion.ts). */
 :where(:root[data-motion="reduce"]) .picture *,
 :where(:root[data-motion="reduce"]) .picture *::before {

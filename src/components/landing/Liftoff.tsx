@@ -324,6 +324,7 @@ export function Liftoff({
     let raf = 0;
     let last = 0;
     const frame = (t: number) => {
+      if (gone) return;
       raf = 0;
       const dt = last ? Math.min(64, t - last) : 16;
       last = t;
@@ -331,9 +332,10 @@ export function Liftoff({
       stirred += dt;
       const over = partRef.current === LAST && after >= SETTLE.done;
       const resting = modeRef.current === "pause" || (over && stirred >= SETTLE.stir * 1000);
-      if (!isReduced && !resting && inView && pageVisible && !gone) {
+      // The burst in tick() may have asked for the next frame already; one chain only.
+      if (!raf && !isReduced && !resting && inView && pageVisible) {
         raf = requestAnimationFrame(frame);
-      } else last = 0;
+      } else if (!raf) last = 0;
     };
     const start = () => {
       if (!raf && !gone && inView && pageVisible) raf = requestAnimationFrame(frame);
@@ -357,7 +359,8 @@ export function Liftoff({
         half = entry.intersectionRatio >= 0.5;
         start();
       },
-      { threshold: [0, 0.5] },
+      // Touching the viewport's edge isn't in view.
+      { threshold: [0, 0.5], rootMargin: "-1px 0px" },
     );
     io.observe(stage);
     const onVisibility = () => {

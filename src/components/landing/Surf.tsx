@@ -253,7 +253,8 @@ export function Surf({ next }: { next: string }) {
         setAway(!entry.isIntersecting);
         if (entry.intersectionRatio >= startShare(root)) setPlay(true);
       },
-      { threshold: STEPS },
+      // Touching the viewport's edge, as after the next part's link, isn't in view.
+      { threshold: STEPS, rootMargin: "-1px 0px" },
     );
     io.observe(root);
     if (still !== false) return () => io.disconnect();

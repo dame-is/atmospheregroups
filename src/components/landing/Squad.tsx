@@ -107,15 +107,22 @@ const LABEL = `An app's groups page, drawn as a window under an open sky. At fir
 export function Squad({
   className,
   held,
+  away,
   on = "sky",
 }: {
   className?: string;
   held?: boolean;
+  /** Off screen, so the moves that never end can rest. */
+  away?: boolean;
   /** What the picture stands on, which its clouds are drawn for. */
   on?: "sky" | "field";
 }) {
   return (
-    <figure className={`${s.squad} ${className ?? ""}`} data-held={held || undefined}>
+    <figure
+      className={`${s.squad} ${className ?? ""}`}
+      data-held={held || undefined}
+      data-away={away || undefined}
+    >
       <div className={s.picture} role="img" aria-label={LABEL}>
         <div className={s.sky}>
           {PLACED.map((a, i) => (
