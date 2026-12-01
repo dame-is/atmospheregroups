@@ -12,7 +12,9 @@ import s from "./built.module.css";
 // way to all of them is in the site's foot, under them (Foot.tsx). It has no
 // way down of its own: the foot is right under it.
 //
-// The lede is Dame's (2026-11-25); the heading is still a draft for Dame.
+// The heading stands alone, a draft for Dame. Until 2026-12-01 a lede of
+// Dame's stood beside it, saying the projects are curated and asking new ones
+// in; it came off in feedback that the end of the page said too much.
 const places = landingPlaces();
 export const SHOWN = places.shown;
 const OPEN = places.open;
@@ -25,10 +27,6 @@ export function Built() {
       <h2 id="lo-built-h" className={s.title}>
         Already working with {site.name}.
       </h2>
-      <p className={s.lede}>
-        Curated apps and experiences that are using the standard. Integrate {site.name} into your
-        project for a chance to be included in the spotlight.
-      </p>
       <ul className={s.tiles}>
         {SHOWN.map((p, i) => (
           <li key={p.name}>
