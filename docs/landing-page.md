@@ -129,9 +129,9 @@ Dame picked it on 2026-12-01 from six mockups, a blend of two of them; until the
 rode a band there naming kinds of groups, with a mouse drawing it along the band. It's on the
 deeper paper, with the line across the top, on one line where there's room, and under it the
 windows of made-up apps (`src/content/demo-apps.ts`), cut through the paper and standing on the
-grid's columns, all looking out on one sky and its horizon. Each window has its own copy of the
-sky, as big as the wall and moved back by where the window is, so what's in it runs on from one
-window to the next. A small group fits in the window of an app it would meet in: Sam's Game Night
+grid's columns, all looking out on one sky and its horizon. The sky is drawn once, as big as
+the wall, and cut to the windows, and the groups in front are drawn in each window, moved back by
+where the window is, so what's in the sky runs on from one window to the next. A small group fits in the window of an app it would meet in: Sam's Game Night
 in Natter, the run club in Legwork and the book club in Dogear, drawn as they are in the part for
 app makers. The biggest, Kiln Hour, a made-up potter's channel with 24,000 fans, is too big for
 any one window, so it shows in pieces through Showbill, Pinhole and its own site, whose title bar
@@ -149,8 +149,23 @@ groups go to each other's windows, passing behind the wall between, and come bac
 game night and the run club, then the run club and the book club, on a loop of 36 seconds. For
 that, each small group is in every window's copy of the sky, and the small groups' three windows
 are set on the part itself (`--s0c` and the rest in `surf.module.css`), where each group can
-work out where both its windows are. Each group is drawn no bigger than the smallest of the
-windows it goes to lets it be. With reduced motion they're at home and still.
+work out where both its windows are, and so are the biggest group's (`--b0c`, `--stc`), which
+the sky behind the wall is cut to. Each group is drawn no bigger than the smallest of the
+windows it goes to lets it be.
+
+Further off, behind them, smaller and paler groups without names drift slowly across the sky,
+once across the wall in seven minutes (`FAR` in `Surf.tsx`, `--drift`), like the groups further
+off round the opening and the book club held still. A mouse over the part leans the two depths
+apart a little, the groups in front toward it and the ones further off away. Tapping a window,
+or pressing the wall as a button with a keyboard, sends the sky round once over six seconds: the
+groups in front slide a whole wall's width behind the wall and turn up in the other apps'
+windows, Kiln Hour as a slice of itself in the small ones, and come round to where they started,
+while the ones further off go about a third as far. Both depths have a second copy a wall's width
+to the right, which is what comes round into view; the drift runs as a CSS animation, and the
+lap as one from the script. It's an Easter egg, added on 2026-12-01, so nothing on the page
+says it's there; the button's label, for a keyboard and a screen reader, is `SURF.round`, a
+draft. With reduced motion the groups are at home and still, nothing drifts, the sky doesn't go
+round, and the wall isn't a button.
 
 The parts' colors take turns with paper, so no two colors meet: "Same group, every app." on
 paper, the field, paper, the deeper paper with the sky and the field in its windows, the field,
