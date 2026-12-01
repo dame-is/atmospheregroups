@@ -1,7 +1,6 @@
 import { DESCRIPTION, WAYS } from "@/components/landing/copy";
 import { Liftoff } from "@/components/landing/Liftoff";
 import { Foot } from "@/components/site/Foot";
-import { agentPrompt } from "@/content/prompts";
 import { pageMeta } from "@/lib/meta";
 import { draftNames } from "@/lib/proposal";
 import { site } from "@/lib/site";
@@ -24,11 +23,5 @@ export const metadata = pageMeta({
 // The spec's lexicons for Get started are read here, at build time, since
 // they come from the spec's files.
 export default async function Home() {
-  return (
-    <Liftoff
-      prompt={agentPrompt("start").text}
-      foot={<Foot />}
-      lexicons={await draftNames(WAYS.lexicons.kinds)}
-    />
-  );
+  return <Liftoff foot={<Foot />} lexicons={await draftNames(WAYS.lexicons.kinds)} />;
 }

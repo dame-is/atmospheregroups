@@ -32,6 +32,18 @@ export const SPEC_LEXICONS_HREF = "/spec/lexicons/";
 // lists after its own.
 export const PUBLISHED_HREF = "/reference/lexicons/";
 
+// Start building: what to read before building with the standard, and the
+// same words as a prompt for an AI agent (src/content/build.ts). Here rather
+// than there, which reads files at build time, so the ways to it in the
+// browser can link to it.
+export const BUILD_HREF = "/build/";
+
+// Where a page's Markdown copy is (src/lib/markdown.ts): its path, which ends
+// in a slash, with index.md after it, so /spec/ is also at /spec/index.md.
+export function markdownHref(path: string): string {
+  return `${path.endsWith("/") ? path : `${path}/`}index.md`;
+}
+
 // The spec comes first: it and its lexicons are the place to read what the
 // standard is. Its lexicons, and the reference of the published ones, are
 // reached through it, as its frame lists them. The docs aren't linked for the
@@ -46,8 +58,8 @@ export const MAIN_LINKS = [
 ];
 
 // The one button in the running head, on a wide screen: it goes to the
-// landing page's Get started, with its two ways, building with your agent
-// and reading the spec. `id` is
+// landing page's Get started, with its two ways, reading the spec and
+// starting to build. `id` is
 // that section's (Ways, in src/components/landing/Parts.tsx), so
 // on the landing page it scrolls down to them, and from any other page it
 // opens the landing page there.

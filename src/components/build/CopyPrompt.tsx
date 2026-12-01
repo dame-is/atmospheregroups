@@ -3,12 +3,14 @@
 import { type MouseEvent, type ReactNode, useEffect, useRef, useState } from "react";
 import s from "./copy-prompt.module.css";
 
-// A button that copies a prompt for someone's AI (src/content/prompts.ts),
-// in one tap. What it says is up to where it sits: `children` before, and
-// `copied` for a few seconds after. Where the words leave the copying to the
-// icon, `label` names the button for screen readers until it has copied. The
-// button carries data-state ("copied" or "failed") while it shows the result,
-// for the place's own styles. A screen reader hears the result either way.
+// A button that copies a prompt for someone's AI app in one tap: on Start
+// building (src/app/(site)/build/page.tsx), the page's own words as
+// Markdown (src/content/build.ts). What it says is up to where it sits:
+// `children` before, and `copied` for a few seconds after. Where the words
+// leave the copying to the icon, `label` names the button for screen readers
+// until it has copied. The button carries data-state ("copied" or "failed")
+// while it shows the result, for the place's own styles. A screen reader
+// hears the result either way.
 //
 // With `keepSize`, the button stays the size its first words give it: the
 // result is laid out in the same box, wrapping to fit, so the button and the
@@ -17,14 +19,14 @@ import s from "./copy-prompt.module.css";
 // without, since the box around the words would come between them.
 //
 // The text comes in as a prop, built at build time by a server component,
-// because the prompts' links are made from the site's address.
+// because the prompt's links are made from the site's address.
 
 type State = "idle" | "copied" | "failed";
 
 const SAYS: Record<State, string> = {
   idle: "",
-  copied: "Prompt copied. Paste it into your AI app.",
-  failed: "Your browser didn't let the prompt be copied.",
+  copied: "Page copied as Markdown. Paste it into your AI app.",
+  failed: "Your browser didn't let the page be copied.",
 };
 
 // How long the result shows before the button goes back to how it was.

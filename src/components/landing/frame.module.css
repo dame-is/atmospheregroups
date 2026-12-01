@@ -312,10 +312,10 @@
     "wght" 700;
 }
 
-/* The agent quick start: one tap copies a prompt to paste into an AI app
-   (MenuQuickStart.tsx). The one thing in the menu in signal orange. Once it
-   has copied, it turns to ink and says so. */
-.root .ai {
+/* The way to Start building (StartBuilding.tsx), the one thing in the menu
+   in signal orange. Until 2026-12-01 it copied the agent prompt. It's a link
+   like the ones over it, so it says a.ai to set their row's look aside. */
+.root .sheet a.ai {
   display: grid;
   grid-template-columns: 1fr auto;
   align-items: center;
@@ -327,11 +327,9 @@
   background: var(--signal);
   color: #121211;
   font: inherit;
+  min-height: 0;
   text-align: left;
-  cursor: pointer;
-  transition:
-    background-color 0.25s ease,
-    color 0.25s ease;
+  text-decoration: none;
 }
 
 .root .ai [data-ai="title"] {
@@ -354,11 +352,6 @@
 .root .ai svg {
   grid-column: 2;
   grid-row: 1 / span 2;
-}
-
-.root .ai[data-state] {
-  background: var(--ink);
-  color: var(--paper);
 }
 
 /* Day and night, in the menu. The one you're in is filled with ink. */
@@ -431,7 +424,8 @@
   --n: 5;
 }
 
-.root .ai {
+/* After the rows' own, which would count it as the second. */
+.root .sheet a.ai {
   --n: 5;
 }
 

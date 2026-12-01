@@ -2,8 +2,8 @@
 // when it's shared. Every page of the launch has one of its own, drawn at
 // build time from the words the page itself goes by, so a picture can't fall
 // out of step with its page: the landing page's from its copy
-// (src/components/landing/copy.ts), the spec's and the lists' from
-// src/content/pages.ts, and a lexicon's from its schema.
+// (src/components/landing/copy.ts), the spec's, the lists' and Start
+// building's from src/content/pages.ts, and a lexicon's from its schema.
 //
 // How a picture looks is another matter (src/components/share/). This only
 // says what's on it, and where it's served: the landing page's at /share.png,
@@ -86,6 +86,12 @@ export function cards(): Card[] {
       kind: "page",
       title: PAGES.projects.heading,
       line: PAGES.projects.line,
+    },
+    {
+      path: PAGES.build.href,
+      kind: "page",
+      title: PAGES.build.title,
+      line: PAGES.build.description,
     },
     ...draftLexicons().map(lexiconCard),
     ...allLexicons().map(lexiconCard),

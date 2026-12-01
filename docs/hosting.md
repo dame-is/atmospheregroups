@@ -13,6 +13,8 @@ writes everything to `out/`:
   directory's `index.html`
 - `404.html` for missing pages
 - `robots.txt` and `sitemap.xml`
+- each page's copy in Markdown, as `path/index.md` beside its `index.html`
+  (`src/lib/markdown.ts`), for agents
 - `share.png` and `share/`, the pictures a shared link shows, one for each page
 - the JS and CSS under `_next/`
 - the search index under `pagefind/`
@@ -27,7 +29,7 @@ reference (and the docs in a preview), to write the search index, which the sear
 their frame reads in the browser.
 
 The docs came off the site for the launch on 2026-11-24, when the site started pointing
-people at the spec and its lexicons instead, and the landing page's agent prompt with them.
+people at the spec and its lexicons instead, and the agent prompt with them.
 `DOCS_SHOWN` in `src/content/docs.ts` is the switch: while it's false, the docs are noindex
 and out of the sitemap and `llms.txt`. To bring them back, set it to true, take `out/docs`
 off the list in `scripts/postbuild.mjs`, and link them again (`MAIN_LINKS` in
@@ -44,17 +46,26 @@ Both are read at build time, so changing one needs a rebuild.
 
 | Variable | Default | What it does |
 | --- | --- | --- |
-| `SITE_URL` | see below | The canonical origin, used in metadata and the sitemap |
-| `SITE_INDEXABLE` | unset | `true` marks the launch build: it lets search engines in, and leaves out the docs. Anything else adds `noindex, nofollow` to every page and makes `robots.txt` disallow everything |
+| `SITE_URL` | `https://www.atmospheregroups.org` | The canonical origin, used in metadata, the sitemap, llms.txt and the prompt's links |
+| `SITE_INDEXABLE` | unset | `true` marks the launch build: it lets search engines index the pages, names the sitemap in `robots.txt`, and leaves out the docs. Anything else adds `noindex, nofollow` to every page |
 
-If `SITE_URL` is unset, a build on Vercel uses the project's production domain
-(`VERCEL_PROJECT_PRODUCTION_URL`): the `vercel.app` address until atmospheregroups.org is
-attached, then atmospheregroups.org. Builds anywhere else default to the domain in
-`src/lib/site.ts`, now `https://atmospheregroups.org`, so set `SITE_URL` on Cloudflare or
-another host if the site isn't there yet.
+If `SITE_URL` is unset, every build, on Vercel or anywhere else, uses the `www` address of
+the domain in `src/lib/site.ts`, which is the canonical one (see The domain, below). Set
+`SITE_URL` only for a build that should name some other address, such as a copy of the
+site on a host the domain doesn't point at yet. Until 2026-12-01 a build on Vercel took the
+project's production domain (`VERCEL_PROJECT_PRODUCTION_URL`), which by then was the same
+`www` address.
 
-Leave `SITE_INDEXABLE` unset everywhere until launch, then set it to `true` for the
-production build on atmospheregroups.org only. Preview builds should never have it.
+`robots.txt` lets every crawler in, on every build. On a build that isn't the launch build,
+it's the `noindex` tag on each page that keeps it out of search: a crawler shut out by
+`robots.txt` never reads the tag, and a search engine can still list a page's bare address
+from links to it elsewhere (`src/app/robots.ts`). Until 2026-12-01 `robots.txt` shut
+everyone out on those builds.
+
+The site is launched. Since 2026-12-01 `SITE_INDEXABLE` is `true` in the Vercel project's
+production environment only, so atmospheregroups.org is open to search engines, names its
+sitemap and leaves out the docs, and preview builds stay `noindex`. Preview builds should
+never have it. A new host needs it set the same way, on its production build alone.
 
 ## Vercel (now)
 
@@ -63,8 +74,8 @@ site, not a Next.js app: run `pnpm build`, then serve what's in `out/`. Vercel's
 preset deploys its own copy of the build and ignores anything written to `out/`
 afterwards, which would lose the search index and keep the docs, which the launch build takes
 out. Served this way, Vercel does what any other static host will. Node comes from
-`engines`. Don't set `SITE_INDEXABLE` yet. Previews and demos run on the project's
-`vercel.app` address until atmospheregroups.org is pointed at it.
+`engines`. `SITE_INDEXABLE` is set for production only (see Environment variables, above).
+Previews and demos run on the project's `vercel.app` addresses.
 
 `vercel.json` holds only that: no redirects or headers. It's the one file to drop when the
 site moves.
@@ -157,9 +168,14 @@ did the audience pages' old addresses under `/for/`, until those pages were take
 to docs.opensocial.fyi. Next's own `redirect()` doesn't do this in a static export:
 it writes an empty page that only moves once its JS has loaded.
 
-`/llms.txt`, `/llms-full.txt` and `/prompt.txt` (the landing page's agent prompt) are
+`/llms.txt`, `/llms-full.txt` and `/prompt.txt` (Start building's prompt) are
 route handlers marked `force-static` (`src/app/llms.txt/route.ts`), so the build writes
-them as plain files like any page. So are the share pictures, drawn from the copy at
+them as plain files like any page. So are the pages' copies in Markdown, each a route in an
+`index.md` folder beside its page (`src/app/(site)/spec/index.md/route.ts`), the lexicons'
+listed with `generateStaticParams`. A static host serves them by their extension, as
+`text/markdown`. Answering a request that asks for Markdown (`Accept: text/markdown`) with
+the copy, at the page's own address, would need the host's config: a rewrite on Vercel, or
+Cloudflare's own conversion, which turns any page's HTML into Markdown. Neither is set up. So are the share pictures, drawn from the copy at
 build time: `/share.png` (`src/app/share.png/route.tsx`), the landing page's, and one for
 every other page under `/share/` (`src/app/share/[name]/route.tsx`, which lists them with
 `generateStaticParams`). They're routes with a file extension rather than Next's
@@ -180,6 +196,13 @@ would be a bigger move than anything above, so it's worth deciding on purpose.
 atmospheregroups.org points at whichever host serves production. Moving hosts means
 deploying there first, then changing DNS. The domain isn't final; the one the site uses is
 set in `src/lib/site.ts`.
+
+The site's canonical address is `www.atmospheregroups.org`, as Dame decided on 2026-12-01.
+On Vercel the bare domain sends people on to it (a 308, checked 2026-11-30), and every
+page's canonical link, the sitemap, llms.txt and the prompt name it. A new host has to send
+the bare domain on to `www` the same way. atgrp.org and www.atgrp.org are attached to the
+same Vercel project too (checked 2026-12-01), so they serve the site as well; their pages'
+canonical links name the `www.atmospheregroups.org` address.
 
 The standard's lexicons are published under atgrp.org, not this domain, so atmospheregroups.org
 needs no `_lexicon` record (see `docs/lexicons.md`). Nothing else about the new domain's DNS has
