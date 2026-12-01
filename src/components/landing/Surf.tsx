@@ -102,6 +102,9 @@ const FAR = [
 // How fast the ones further off drift is in surf.module.css (--drift).
 const LAP = 6000;
 const LAP_EASE = "cubic-bezier(0.65, 0, 0.35, 1)";
+// How far the biggest group sways to either side, as a share of its width
+// (the sway keyframes in surf.module.css).
+const SWAY = 0.04;
 const FAR_LAP = 0.3;
 const LEAN = { near: 8, far: -12 };
 
@@ -298,23 +301,38 @@ export function Surf({ next }: { next: string }) {
   // round, unless it's going round already. The groups in front go a whole
   // wall's width, and the second copy of them comes into the first's place
   // (.again in surf.module.css), so when the lap ends they're back where
-  // they were. The ones further off are drifting already (--drift), so their
-  // drift is moved on, a little at a time, as far as FAR_LAP takes them.
+  // they were. Where the biggest runs on past the wall, as it does on a
+  // phone, they go further, until all of it has gone by, swaying included,
+  // so the copy coming in never meets it and none of it is still showing
+  // when the lap ends. The second copy stands that far to the right
+  // (--round). The ones further off are drifting already (--drift), so
+  // their drift is moved on, a little at a time, as far as FAR_LAP takes
+  // them.
   const surf = (e: MouseEvent<HTMLButtonElement>) => {
     const root = rootRef.current;
     const room = roomRef.current;
     if (!root || !room || still !== false || lapRef.current) return;
     if (e.detail !== 0 && !(e.target as Element).closest("[data-slot]")) return;
     const w = room.offsetWidth;
+    const big = root.querySelector<HTMLElement>(`.${s.lap} > .${s.big}`);
+    const reach = big ? big.offsetLeft + big.offsetWidth * (1 + SWAY) : 0;
+    const round = Math.ceil(Math.max(w, reach));
+    const laps = Array.from(root.querySelectorAll<HTMLElement>(`.${s.lap}`));
+    for (const el of laps) el.style.setProperty("--round", `${round}px`);
     root.setAttribute("data-lap", "");
-    const anims = Array.from(root.querySelectorAll<HTMLElement>(`.${s.lap}`)).map((el) =>
-      el.animate({ translate: ["0px 0px", `${-w}px 0px`] }, { duration: LAP, easing: LAP_EASE }),
+    const anims = laps.map((el) =>
+      el.animate(
+        { translate: ["0px 0px", `${-round}px 0px`] },
+        { duration: LAP, easing: LAP_EASE },
+      ),
     );
     const drifts = Array.from(root.querySelectorAll<HTMLElement>(`.${s.drift}`)).flatMap((el) =>
       el.getAnimations(),
     );
     const from = drifts.map((a) => Number(a.currentTime ?? 0));
-    const ahead = drifts.map((a) => FAR_LAP * Number(a.effect?.getComputedTiming().duration ?? 0));
+    const ahead = drifts.map(
+      (a) => FAR_LAP * (round / w) * Number(a.effect?.getComputedTiming().duration ?? 0),
+    );
     const lap: Lap = { anims, raf: 0 };
     lapRef.current = lap;
     const t0 = performance.now();

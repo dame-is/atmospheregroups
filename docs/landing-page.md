@@ -158,10 +158,12 @@ once across the wall in seven minutes (`FAR` in `Surf.tsx`, `--drift`), like the
 off round the opening and the book club held still. A mouse over the part leans the two depths
 apart a little, the groups in front toward it and the ones further off away. Tapping a window,
 or pressing the wall as a button with a keyboard, sends the sky round once over six seconds: the
-groups in front slide a whole wall's width behind the wall and turn up in the other apps'
-windows, Kiln Hour as a slice of itself in the small ones, and come round to where they started,
-while the ones further off go about a third as far. Both depths have a second copy a wall's width
-to the right, which is what comes round into view; the drift runs as a CSS animation, and the
+groups in front slide behind the wall and turn up in the other apps' windows, Kiln Hour as a
+slice of itself in the small ones, and come round to where they started, while the ones further
+off go about a third as far. They go a wall's width, or, where Kiln Hour runs on past the wall,
+as it does on a phone, far enough for all of it to go by, so its second copy never meets it and
+none of it is left showing when the lap ends. Both depths have a second copy that far to the
+right, which is what comes round into view; the drift runs as a CSS animation, and the
 lap as one from the script. It's an Easter egg, added on 2026-12-01, so nothing on the page
 says it's there; the button's label, for a keyboard and a screen reader, is `SURF.round`, a
 draft. With reduced motion the groups are at home and still, nothing drifts, the sky doesn't go

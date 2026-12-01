@@ -373,6 +373,13 @@
   translate: var(--wall-w) 0;
 }
 
+/* The second copy of the groups in front stands as far to the right as
+   they go when the sky goes round (--round, Surf.tsx), which is a wall's
+   width or, where the biggest runs on past the wall, more. */
+.lap > .again {
+  translate: var(--round, var(--wall-w)) 0;
+}
+
 /* The second copy of the groups in front shows only while the sky goes
    round, which is when it comes into view. */
 .surf:not([data-lap]) .lap > .again {
