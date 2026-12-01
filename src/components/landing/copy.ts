@@ -15,11 +15,9 @@ import { site } from "@/lib/site";
 //
 // Under the second line, where the group is first set free, the page names
 // the network it's set free onto, with a link to atproto.com: Daniel's
-// suggestion (2026-12-01). Until then it said what `description` says, which
-// was long and said what the parts after it say better. That sentence is
-// Dame's (2026-11-25), and it stays as the landing page's description in
-// search results and link previews (src/app/page.tsx), where there's no page
-// around it to say the rest.
+// suggestion (2026-12-01). Until then it said what a group's own account on
+// the AT Protocol lets it do, in a sentence of Dame's (2026-11-25) that was
+// long and said what the parts after it say better.
 export const OPENING = [
   {
     // A draft for Dame. It says what a group is up against without naming
@@ -31,9 +29,17 @@ export const OPENING = [
     title: "Owned by people, not by apps.",
     body: "Built on",
     link: { text: "atproto", href: EXTERNAL.atproto },
-    description: `With ${site.name}, a community gets its own account on the AT Protocol, so it works in any app that supports the standard.`,
   },
 ] as const;
+
+// The landing page's description in search results and link previews
+// (src/app/page.tsx), and the site's for a page that names none: the
+// opening's first line and the sentence under it, as the page says them. A
+// shared link's picture has the second line in its big letters
+// (src/lib/share/cards.ts), so between them a preview says the whole
+// opening. Until 2026-12-01 it was the sentence the page used to say under
+// the second line.
+export const DESCRIPTION = `${OPENING[0].title} ${OPENING[0].body}`;
 
 // What's written on FriendCorp's box: the app's name and the group's on the
 // lid (Box.tsx).

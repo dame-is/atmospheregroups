@@ -1,4 +1,4 @@
-import { OPENING, WAYS } from "@/components/landing/copy";
+import { DESCRIPTION, WAYS } from "@/components/landing/copy";
 import { Liftoff } from "@/components/landing/Liftoff";
 import { Foot } from "@/components/site/Foot";
 import { agentPrompt } from "@/content/prompts";
@@ -8,11 +8,11 @@ import { site } from "@/lib/site";
 
 // No title of its own, so the root layout's default is its title: the site's
 // name and the line under it in the foot. A shared link calls it by the name
-// alone, since its picture says the rest. The description is the sentence
-// kept with the line the page says once the group is set free.
+// alone, since its picture says the rest. The description is the opening's
+// first line and the sentence under it (DESCRIPTION in its copy.ts).
 export const metadata = pageMeta({
   shareTitle: site.name,
-  description: OPENING[1].description,
+  description: DESCRIPTION,
   path: "/",
 });
 
