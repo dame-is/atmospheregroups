@@ -22,14 +22,7 @@ export interface Places {
   /** Round it there: the room the other groups float in further off, and
    *  what they keep clear of besides the book club and its notes. */
   around?: { room: Rect; clear: Rect[] };
-  /** For Move (Parts.tsx), which isn't rendered on the page: the room the book club crosses,
-   *  the plot it leaves, the one it lands on, and further-off plots with their nearness `d`. */
-  move?: { room: Rect; from: Rect; to: Rect; far?: (Rect & { d: number })[] };
 }
-
-// Move's timing, as shares of the part's play: when the book club leaves, how long the trip
-// takes, and how long its hop on landing lasts. Parts.tsx times Move's type by it too.
-export const TRAVEL = { start: 0.3, length: 0.43, hop: 0.078 } as const;
 
 // What is behind a point of the picture, which sets how a cloud there is drawn: ink on "paper",
 // its group's own color on the opening's sky and field ("open"), paper white on "sky" or
@@ -37,8 +30,7 @@ export const TRAVEL = { start: 0.3, length: 0.43, hop: 0.078 } as const;
 export type Ground = "paper" | "open" | "sky" | "field" | "none";
 
 export interface Beat {
-  /** The scene: 0 and 1 are the opening, shut and burst; 2 is Lasting; 4 is Move, which isn't
-   *  rendered on the page. */
+  /** The scene: 0 and 1 are the opening, shut and burst; 2 is Lasting. */
   scene: number;
   /** Whether the box has burst and the clouds are out. */
   released: boolean;
@@ -240,10 +232,6 @@ function tokensOn(page: Element) {
 // Indexes into GROUPS for the opening's clouds on a wide and a narrow canvas, the book club first.
 const WIDE = [0, 1, 3, 2, 4, 5, 6];
 const NARROW = [0, 1, 3, 2, 6];
-// Move's groups on the further-off hosts, in the order of FAR in Parts.tsx. Each fades toward
-// the paper by HAZE * (1 - d), so the furthest are the palest.
-const FAR = [1, 3, 5, 2, 6, 4];
-const HAZE = 0.75;
 // Background groups, smaller and paler the further off: in the opening's sky (`sky`) and round
 // the book club in Lasting (`hold`). Each is a group from GROUPS (`pick`) or, in the sky, where
 // those are all in front already, a shape of its own (`dots`, `seed`). `u` and `v` are its
@@ -317,7 +305,7 @@ const SHEETS = [
 const FADE = [0.58, 0.3] as const;
 // How much of a cloud's lean each of the two takes: the front one all of it.
 const LEAN = [0.45, 1] as const;
-// How much a sheet swells as its note comes on, or as the cloud lands in Move. REST is no swell.
+// How much a sheet swells as its note comes on. REST is no swell.
 const SWELL = 0.07;
 const REST = [0, 0, 0];
 // In Lasting the book club hovers: how far up and down, as a share of its height, and how
@@ -338,10 +326,6 @@ const NONE = [0, 0, 0, 0];
 
 const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
-const smooth = (a: number, b: number, v: number) => {
-  const t = clamp((v - a) / (b - a));
-  return t * t * (3 - 2 * t);
-};
 const approach = (v: number, target: number, rate: number, dt: number) =>
   v + (target - v) * (1 - Math.exp(-rate * dt));
 const easeOut = (t: number) => 1 - (1 - t) ** 3;
@@ -697,8 +681,6 @@ export class Clouds {
   private big = 1;
   private built = "";
   private groups: Group[] = [];
-  // Move's groups on the further-off hosts, built on any single-group canvas.
-  private far: Group[] = [];
   // The groups further off (AROUND), for the picture this canvas shows, where
   // each is placed and how big, whether it found the room, and how far it
   // has come on.
@@ -716,8 +698,8 @@ export class Clouds {
   // Seconds since the clouds started to leave the box.
   private since = 0;
   // How much of each scene's own drawing shows: the names in the sky, the
-  // notes on the account, and Move's far groups and shadow.
-  private v = { sky: 0, hold: 0, move: 0 };
+  // notes on the account.
+  private v = { sky: 0, hold: 0 };
   // How far each sheet of the book club's cloud is swollen: the back one for
   // its members, the middle one for its roles, the front one for its account.
   private swell = [0, 0, 0];
@@ -759,7 +741,7 @@ export class Clouds {
     const tier = this.small ? "s" : "l";
     if (tier !== this.built) this.build(tier);
     this.big = this.small ? 1 : clamp(w / 1440, 1, 1.4);
-    for (const g of [...this.groups, ...this.far, ...this.around]) {
+    for (const g of [...this.groups, ...this.around]) {
       g.unit = g.base * this.big;
       g.hw = g.shape.hw * g.unit;
       g.hh = g.shape.hh * g.unit;
@@ -828,7 +810,6 @@ export class Clouds {
     const make = (pick: number, i: number) =>
       this.makeGroup(GROUPS[pick].short, shapeOf(pick), GROUPS[pick].dots, i, r);
     this.groups = picks.map(make);
-    this.far = this.opts.single ? FAR.map((pick, k) => make(pick, k + 1)) : [];
     this.aroundKind = null;
   }
 
@@ -1116,23 +1097,6 @@ export class Clouds {
 
   // ----------------------------------------------------------------- update
 
-  // The book club's scale in Move: as much of the narrower plot's width as fits, and no taller
-  // than the room over the plots allows.
-  private moveScale(g: Group, move: NonNullable<Places["move"]>) {
-    const wide = (Math.min(move.from.w, move.to.w) * (this.small ? 0.76 : 0.6)) / (g.hw * 2);
-    const high = (move.room.h * 0.4) / (g.hh * 2);
-    return clamp(Math.min(wide, high), 0.5, this.small ? 1.8 : 2.1);
-  }
-
-  // How far along its trip in Move the book club is, and through its landing hop, 0 to 1.
-  private tripAt(play: number) {
-    return clamp((play - TRAVEL.start) / TRAVEL.length);
-  }
-
-  private hopAt(play: number) {
-    return clamp((play - TRAVEL.start - TRAVEL.length) / TRAVEL.hop);
-  }
-
   step(dt: number, b: Beat) {
     const P = this.P;
     if (!P || !this.W || !this.groups.length) return;
@@ -1156,7 +1120,6 @@ export class Clouds {
     v.sky = ease(v.sky, scene === 1 && (snap || this.since > NAMED) ? 1 : 0, 3);
     this.toward = ease(this.toward, this.pointer, 3.5);
     v.hold = ease(v.hold, scene === 2 ? 1 : 0, 4);
-    v.move = ease(v.move, scene === 4 ? 1 : 0, 4);
 
     // In Lasting one of the account's four things can be picked out, quickly; with reduced motion
     // it's picked out at once.
@@ -1167,12 +1130,10 @@ export class Clouds {
     const lit = this.lit;
 
     // Each sheet of the book club's cloud swells a little as the note that
-    // names it comes on, and all three as it lands in Move. A sheet
-    // picked out stands a little bigger too.
-    const landed = v.move * bump(this.hopAt(b.play));
-    this.swell[0] = Math.max(v.hold * bump(this.tick(1, b.play)), landed, lit[1] * LIFT_OUT);
-    this.swell[1] = Math.max(v.hold * bump(this.tick(2, b.play)), landed, lit[2] * LIFT_OUT);
-    this.swell[2] = Math.max(v.hold * bump(this.tick(0, b.play)), landed, lit[0] * LIFT_OUT);
+    // names it comes on. A sheet picked out stands a little bigger too.
+    this.swell[0] = Math.max(v.hold * bump(this.tick(1, b.play)), lit[1] * LIFT_OUT);
+    this.swell[1] = Math.max(v.hold * bump(this.tick(2, b.play)), lit[2] * LIFT_OUT);
+    this.swell[2] = Math.max(v.hold * bump(this.tick(0, b.play)), lit[0] * LIFT_OUT);
 
     // Clouds. Shut in, they wait in the upper part of the box.
     const box = P.box ?? { x: this.W / 2, y: this.H / 2, w: 0, h: 0 };
@@ -1194,20 +1155,6 @@ export class Clouds {
           // where it rests moves, the notes glide there along with it.
           this.rest = snap || !Number.isFinite(this.rest) ? ty : approach(this.rest, ty, 2.8, dt);
           if (!still) ty += Math.sin(this.t * HOVER_RATE + 0.6) * g.hh * s * HOVER;
-        } else if (scene === 4 && P.move) {
-          // Move: from the far end of the first plot, up, across and down into the middle of
-          // the second, rising before it crosses and landing with a little hop.
-          const { room, from, to } = P.move;
-          s = this.moveScale(g, P.move);
-          const u = still ? 1 : this.tripAt(b.play);
-          const across = smooth(0.12, 0.88, u);
-          const ground = lerp(from.y, to.y, across);
-          // As high as the room over the plots allows, up to a few heights.
-          const peak = clamp(ground - room.y - g.hh * s * 2 - 8, 0, g.hh * s * 4.5);
-          const up = Math.sin(Math.PI * u) ** 0.6 * peak;
-          const hop = still ? 0 : bump(this.hopAt(b.play)) * g.hh * s * 0.14;
-          tx = lerp(from.x + from.w - g.hw * s, to.x + to.w / 2, across);
-          ty = ground - g.hh * s - up - hop;
         }
       }
       const should = snap ? scene >= 1 : released && this.since >= g.delay;
@@ -1279,12 +1226,9 @@ export class Clouds {
           g.a = approach(g.a, a, 6, dt);
         }
       } else {
-        // On its trip in Move it keeps close to its path.
-        const trip = scene === 4 && b.play > TRAVEL.start;
-        const rate = trip ? 9 : 2.8;
         g.age = LIFT;
-        g.x = approach(g.x, tx, rate, dt);
-        g.y = approach(g.y, ty, rate, dt);
+        g.x = approach(g.x, tx, 2.8, dt);
+        g.y = approach(g.y, ty, 2.8, dt);
         g.s = approach(g.s, s, 2.8, dt);
         g.a = approach(g.a, a, 5, dt);
       }
@@ -1302,24 +1246,6 @@ export class Clouds {
       const lean = sway - g.ux * 0.05 + this.toward * 0.07 * width;
       g.lean = clamp(lean, -0.075 * width, 0.075 * width);
       g.sink = clamp(-g.uy * 0.03, 0, g.hh * g.s * 0.18);
-    });
-
-    // Move's further-off groups stand in the middle of their plots, scaled by nearness, and fade
-    // in one after another as the part begins.
-    const far = scene === 4 && P.move ? P.move : null;
-    this.far.forEach((g, k) => {
-      const at = far?.far?.[k];
-      if (!far || !at || at.w < 1) {
-        g.a = 0;
-        return;
-      }
-      g.s = this.moveScale(this.groups[0], far) * at.d;
-      g.x = at.x + at.w / 2;
-      g.y = at.y - g.hh * g.s;
-      g.a = easeOut(clamp((b.play - 0.02 - k * 0.03) / 0.12));
-      const width = g.hw * 2 * g.s;
-      g.lean = Math.sin(this.t * 0.37 + g.seed * 1.3) * 0.014 * width;
-      g.sink = 0;
     });
 
     // The background groups fade in one after another: in Lasting a little after the book club,
@@ -1384,12 +1310,8 @@ export class Clouds {
     const c = this.ctx;
     c.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
     c.clearRect(0, 0, this.W, this.H);
-    // Back to front: the background groups, then Move's far groups and shadow, then the clouds.
+    // Back to front: the background groups, then the clouds.
     this.drawAround(b);
-    if (this.v.move > 0.01) {
-      this.drawFar();
-      this.drawShadow();
-    }
     // The book club last, over the others on their way out of the box.
     for (let i = this.groups.length - 1; i >= 0; i--) this.drawCloud(i, b);
     if (this.v.sky > 0.01) this.drawNames();
@@ -1723,23 +1645,6 @@ export class Clouds {
     }));
   }
 
-  // Move's further-off groups, paler the further off, fading in from the paper.
-  private drawFar() {
-    const far = this.P?.move?.far;
-    if (!far) return;
-    const c = this.ctx;
-    c.globalAlpha = 1;
-    this.far.forEach((g, k) => {
-      const at = far[k];
-      if (!at || g.a < 0.02) return;
-      const haze = 1 - (1 - HAZE * (1 - at.d)) * g.a;
-      c.save();
-      c.translate(g.x, g.y);
-      this.sheets(g, k + 1, "paper", step50(haze));
-      c.restore();
-    });
-  }
-
   // The background groups, paler the further off, fading in from what's behind them. They fade
   // further while one of the account's four things is picked out.
   private drawAround(b: Beat) {
@@ -1766,22 +1671,5 @@ export class Clouds {
       this.sheets(g, k + 1, ground, step50(1 - shown), dot);
       c.restore();
     });
-  }
-
-  // Move: the book club's shadow on the ground, smaller and fainter the higher it goes. Both
-  // plots stand on one line.
-  private drawShadow() {
-    const P = this.P;
-    if (!P?.move) return;
-    const g = this.groups[0];
-    const ground = P.move.from.y;
-    const above = Math.max(0, ground - (g.y + g.hh * g.s));
-    const near = clamp(1 - above / (g.hh * g.s * 4));
-    const c = this.ctx;
-    c.globalAlpha = this.v.move * g.a * (0.08 + 0.14 * near);
-    c.fillStyle = "#000";
-    c.beginPath();
-    c.ellipse(g.x, ground + 1, g.hw * g.s * (0.4 + 0.42 * near), this.small ? 3.5 : 5, 0, 0, TAU);
-    c.fill();
   }
 }

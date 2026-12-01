@@ -17,24 +17,22 @@ import { BOOK_CLUB } from "@/content/groups";
 import { prefersReducedMotion } from "@/lib/motion";
 import { SPEC_LEXICONS_HREF } from "@/lib/nav";
 import type { DraftNames } from "@/lib/proposal";
-import { Clouds, type Ground, type Places, type Rect, setNight, TRAVEL } from "./clouds";
-import { HOLDS, type HoldExample, LASTING_WORDS, MADE, MOVE, MOVE_LINE, WAYS } from "./copy";
+import { Clouds, type Ground, type Places, type Rect, setNight } from "./clouds";
+import { HOLDS, type HoldExample, LASTING_WORDS, MADE, WAYS } from "./copy";
 import { easeOut, span } from "./ease";
 import { Letters } from "./Letters";
 import s from "./liftoff.module.css";
 import { Onward } from "./Onward";
-import { outBack } from "./pressure";
 import { STEPS, startShare } from "./start";
 
-// Landing page parts: Lasting, Ways (Get started) and Move, which isn't rendered on the page.
-// Lasting and Move each draw the book club on a canvas of their own (clouds.ts) and play once
-// as they're scrolled to (start.ts). Below in Liftoff.tsx sets the order.
+// Landing page parts: Lasting and Ways (Get started). Lasting draws the book club on a canvas of
+// its own (clouds.ts) and plays once as it's scrolled to (start.ts). Below in Liftoff.tsx sets
+// the order.
 
 // What the book club is doing in each part, for screen readers.
 const FIGURES = {
   lasting:
     "Overdue Book Club up close, a cloud made of three sheets: the back one is its members, the middle one its roles, and the front one, with a dot on it, its account. A dashed line round the cloud is its rules. Further off, smaller and paler, other groups float round it.",
-  move: "Overdue Book Club's cloud stands on Host A's plot of ground, and two notices go up on the plot: prices going up, and closing in March. The cloud lifts off, leaves them there, and lands on Host B's plot. Further off, smaller and paler, other groups stand on other hosts' plots.",
 } as const;
 
 // How long a part takes to slow to a stop once its time is up, and how long
@@ -83,11 +81,10 @@ export function makeWriter(): Put {
 
 interface Spec {
   /** Which of the clouds' scenes the part is (clouds.ts). */
-  scene: 2 | 4;
+  scene: 2;
   /** What is behind the cloud. */
   ground: Ground;
-  /** How long its own type takes to play, in ms (for Move, the group's trip to its new host
-   *  as well). */
+  /** How long its own type takes to play, in ms. */
   play: number;
   /** How long it moves for before it slows to a stop, in ms. */
   ms: number;
@@ -134,55 +131,6 @@ const LASTING: Spec = {
   write: (slide, put, p) => {
     put(slide, "--w", span(p, 0.08, 0.78));
     put(slide, "--note", easeOut(span(p, 0.7, 0.9)));
-  },
-};
-
-// Move: the notices go up on the first host's plot one after the other while the group stands
-// there, the first line comes in as it leaves and the second as it lands. WHY_AT is when each
-// notice goes on, as a share of the play, and SLAP how long that takes, about as long as
-// FriendCorp's notices (pressure.ts).
-const WHY_AT = [0.1, 0.18];
-const SLAP = 0.028;
-
-// Hosts further off, each with a group on it. `d` is how near each is, as a share of the size of
-// Host A's and Host B's, so a further one is smaller, paler and higher up. `x` is where its plot
-// starts across the yard and `y` where its ground is down it, in percent. The plots are drawn
-// here, without names, and the groups on them by clouds.ts, which takes them in the same order.
-const FAR = [
-  { x: 39, y: 61, d: 0.42 },
-  { x: 4, y: 56, d: 0.36 },
-  { x: 22, y: 39, d: 0.26 },
-  { x: 62, y: 35, d: 0.24 },
-  { x: 85, y: 43, d: 0.27 },
-  { x: 49, y: 20, d: 0.15 },
-] as const;
-
-const MOVING: Spec = {
-  scene: 4,
-  ground: "paper",
-  play: 6000,
-  ms: 11000,
-  place: (root) => ({
-    move: {
-      room: room(root, "yard"),
-      from: room(root, "from"),
-      to: room(root, "to"),
-      far: Array.from(root.querySelectorAll<HTMLElement>("[data-far]"), (el) => ({
-        ...rectIn(el, root),
-        d: Number(el.dataset.far),
-      })),
-    },
-  }),
-  write: (slide, put, p) => {
-    const lands = TRAVEL.start + TRAVEL.length;
-    WHY_AT.forEach((at, k) => {
-      const on = span(p, at, at + SLAP);
-      put(slide, `--why${k}`, Math.min(1, on * 3));
-      put(slide, `--slap${k}`, 1.45 - 0.45 * outBack(on, 2.2));
-    });
-    put(slide, "--t1", easeOut(span(p, TRAVEL.start - 0.08, TRAVEL.start + 0.14)));
-    put(slide, "--land", easeOut(span(p, lands - 0.017, lands + 0.07)));
-    put(slide, "--t2", easeOut(span(p, lands, lands + 0.19)));
   },
 };
 
@@ -662,58 +610,6 @@ function Example({ example }: { example: HoldExample }) {
     );
   }
   return <div className={s.ex}>{body}</div>;
-}
-
-// Move: the book club changes hosts and keeps everyone. Not rendered on the page.
-export function Move({ next }: { next: string }) {
-  return (
-    <Part id="lo-move" next={next} spec={MOVING} className={s.move} figure={FIGURES.move}>
-      <div className={s.yard} data-room="yard" aria-hidden="true">
-        <span className={s.far}>
-          {FAR.map((f) => (
-            <span
-              key={`${f.x}-${f.y}`}
-              className={s.farPlot}
-              data-far={f.d}
-              style={{ "--x": f.x, "--y": f.y, "--d": f.d } as CSSProperties}
-            />
-          ))}
-        </span>
-        {MOVE.hosts.map((host, k) => (
-          <div key={host.at} className={s.host}>
-            <span className={s.plot} data-room={k ? "to" : "from"}>
-              {k ? null : (
-                <span className={s.why}>
-                  {MOVE.why.map((text, n) => (
-                    <span
-                      key={text}
-                      className={s.whyNote}
-                      style={
-                        { "--on": `var(--why${n})`, "--slap": `var(--slap${n})` } as CSSProperties
-                      }
-                    >
-                      {text}
-                    </span>
-                  ))}
-                </span>
-              )}
-            </span>
-            <span className={s.hostName}>{host.name}</span>
-            <span className={s.hostAt}>{host.at}</span>
-          </div>
-        ))}
-      </div>
-      <h2 id="lo-move-h" className={s.moveType} aria-label={MOVE_LINE}>
-        {MOVE.lines.map((line) => (
-          <span key={line} className={s.moveLine} aria-hidden="true">
-            {line}
-            <span className={s.moveStop}>.</span>
-          </span>
-        ))}
-      </h2>
-      <p className={s.note}>{MOVE.note}</p>
-    </Part>
-  );
 }
 
 // A lexicon's name, which may break before each word in it, as at the

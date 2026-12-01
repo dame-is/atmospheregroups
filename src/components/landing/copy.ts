@@ -184,21 +184,6 @@ export const SURF = {
   round: string;
 };
 
-// Move (Parts.tsx), not rendered on the page: the group lifts off one host's plot and lands on
-// another's. `lines` are set a line at a time, without the full stops Parts.tsx adds. The hosts
-// and their .example domain are made up, so no real host reads as the one being left.
-export const MOVE = {
-  lines: ["Change hosts", "Keep everyone"],
-  note: "A host is the service that keeps a group online. A group can move to another one and take its members, roles and rules. Not every host supports moving yet.",
-  hosts: [
-    { name: "Host A", at: "host-a.example" },
-    { name: "Host B", at: "host-b.example" },
-  ],
-  // Stuck up on the first host's plot before the group leaves, in this order.
-  why: ["Prices going up.", "Closing in March."],
-};
-export const MOVE_LINE = MOVE.lines.map((line) => `${line}.`).join(" ");
-
 // Lasting's four things the group's account holds, in the order of the notes on the book club's
 // cloud.
 export const MADE = ["Account", "Members", "Roles", "Rules"] as const;
