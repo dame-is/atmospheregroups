@@ -20,7 +20,7 @@ parts speak to the two ways in, community organizers and app makers. Behind it:
   that doesn't move. Labels beside the phone point at the group and the app. It plays while
   it's in view, with a bar under each app's name, like Liftoff's sections. The apps' names
   are placeholders that haven't been checked against real apps yet, and since the landing
-  page shows them, they need checking before launch.
+  page shows them, they need checking, now that the site is launched (2026-12-01).
 - **Pages taken out on 2026-11-30.** The pages for each way in (app makers, community
   organizers, and friends and family), six more explorations for the landing page and a
   first pass at it were kept in the repo, out of the launch build, until 2026-11-30. The
@@ -84,7 +84,7 @@ parts speak to the two ways in, community organizers and app makers. Behind it:
   mustard over the spec's text. What's still
   open is in [building-with-agents.md](building-with-agents.md).
 - **The running head** has Spec, Projects and Discuss, which goes to the community
-  standards working group's category on the atmosphere community forum. The foot links
+  standards working group's category on the Atmosphere community forum. The foot links
   there too. After them, on a wide screen, come Get started and the day and night switch.
   All of them are buttons of one height, the same distance apart: Get started filled with
   signal mustard, the only thing in the head in it, and the rest ruled in a muted ink that
@@ -96,10 +96,13 @@ parts speak to the two ways in, community organizers and app makers. Behind it:
   team picks them. After them come the two empty places the landing page has, "Your app
   here" and "Your project here" (`OPENINGS` in `src/content/projects.ts`), each a row that
   goes to the landing page's Get started, with a dashed rule under it and its name in the
-  softer ink. The same list shows in three other places: a few of them on the landing
-  page under Get started, each a picture standing on the horizon; a line of their names in
-  the foot, with a link to all of them; and on each lexicon's page, the
+  softer ink. The same list shows in two other places: a few of them on the landing
+  page under Get started, each a picture standing on the horizon, under a heading of its
+  own; and on each lexicon's page, the
   projects that use that schema and what each does with it, with a card down the right.
+  Until 2026-12-01 a line of their names also ran along the foot, "Works with groups", and
+  the landing page's had a lede beside its heading. Both came off in feedback that the end
+  of the landing page read as four footers in a row.
   Until the team adds screenshots, each project's picture is drawn
   (`src/components/projects/Screen.tsx`). What Grain and the reference host do with each
   schema is taken from the docs.
@@ -128,8 +131,10 @@ parts speak to the two ways in, community organizers and app makers. Behind it:
   launch sets its own through `pageMeta` (`src/lib/meta.ts`), from the words the page goes
   by, so they can't fall out of step with it:
   - The landing page's title is the site's name and the line under it in the foot
-    (`site.about`), and a shared link calls it by the name alone. Its description is what
-    the page says once the group is set free (`OPENING` in `src/components/landing/copy.ts`).
+    (`site.about`), and a shared link calls it by the name alone. Its description is the
+    opening's first line and the sentence under it (`DESCRIPTION` in
+    `src/components/landing/copy.ts`), and its picture has the second line, so a preview
+    says the whole opening.
   - The spec's page, the two lists of lexicons and the projects directory have their names
     and descriptions in `src/content/pages.ts`, which their own top lines read too. The
     spec's description is its own lede, the spec's first sentence as written (`specLede` in
@@ -288,8 +293,9 @@ ink on it; type and small marks straight on the day paper use a deeper mustard
 (`--signal-deep`), since the mustard itself is too light to read there. One typeface, Roboto
 Flex, does everything by moving along its width and weight, with Roboto Mono for code
 only. Both are loaded with `next/font` (`src/lib/fonts.ts`), which downloads them at build
-time and serves them from the site. The giant words (each door's name, the name in the
-foot) are sized to fill the width from their measured width in em, at optical size 144.
+time and serves them from the site. The giant word in the landing page's opening is sized
+to fill the width from its measured width in em (`--em` in
+`src/components/landing/liftoff.module.css`).
 
 The tokens are in `src/app/site.css`, on `.site`, the wrapper every one of the site's own
 pages sits in (`src/components/site/SiteFrame.tsx`), because `src/app/globals.css` sets some of
@@ -330,11 +336,6 @@ still.
   fresh, or reached from another part of the site, is just there.
 - **Day and night** (`turn` in `src/components/site/ThemeToggle.tsx`): the new theme opens
   out in a circle from the switch, where the browser has view transitions.
-- **The foot** (`src/components/site/Foot.tsx`): it ends under open sky, as the landing
-  page's opening does. The name stands on the horizon, the first five groups from the landing
-  page drift across the sky over it (drawn by `src/components/cloud/Cloud.tsx`), and the
-  field under it holds the address, a press sheet's color bar of the site's colors and a
-  registration mark, and the way back up.
 - **The grid** (`src/components/motion/GridLight.tsx`): the column rules nearest the mouse
   darken a little.
 - **The rule under the head** (`ReadingRule` in `src/components/site/Head.tsx`): on the

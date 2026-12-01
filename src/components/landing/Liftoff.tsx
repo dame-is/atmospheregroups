@@ -2,6 +2,7 @@
 
 import { memo, type ReactNode, Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { useReducedMotion } from "@/components/motion/useReducedMotion";
+import { out } from "@/components/site/NewTab";
 import { flex } from "@/lib/fonts";
 import { GET_STARTED } from "@/lib/nav";
 import type { DraftNames } from "@/lib/proposal";
@@ -462,9 +463,20 @@ export function Liftoff({
                 <h2 className={s.title}>{OPENING[0].title}</h2>
                 <p className={s.sub}>{OPENING[0].body}</p>
               </div>
-              <div className={`${s.say} ${s.after}`} aria-hidden={live && part === 0}>
+              {/* Inert while it's hidden, so its link can't be reached
+                  before it shows. */}
+              <div
+                className={`${s.say} ${s.after}`}
+                aria-hidden={live && part === 0}
+                inert={live && part === 0}
+              >
                 <h2 className={s.title}>{OPENING[1].title}</h2>
-                <p className={s.sub}>{OPENING[1].body}</p>
+                <p className={s.sub}>
+                  {OPENING[1].body}{" "}
+                  <a className={s.network} {...out(OPENING[1].link.href)}>
+                    {OPENING[1].link.text}
+                  </a>
+                </p>
               </div>
             </div>
           </div>

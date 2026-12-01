@@ -14,11 +14,12 @@ update to the copy reaches it too.
 The spec is written on tangled, at
 [tangled.org/atmospheregroups.org/spec](https://tangled.org/atmospheregroups.org/spec). It was
 at tangled.org/opensocial.group/proposal, under the standard's earlier name, until it moved
-in November 2026, and the old address is gone. Its history has commits by Daniel Holmgren (as
-`dholms`) and Bryan Newbold. The site credits them by name (`AUTHORS` in
-`src/lib/proposal.ts`). The text (its README and `spec.md`) is licensed CC BY 4.0 and its
-lexicons MIT, so the spec's page and each of its lexicon pages say so, with the credit and a
-note of what the site changes.
+in November 2026, and the old address is gone. The text (its README and `spec.md`) is
+licensed CC BY 4.0 and its lexicons MIT, so the spec's page and each of its lexicon pages say
+so, with a credit (the spec on tangled and the commit the copy is of) and a note of what the
+site changes. The credit doesn't name the people in the spec's history: it did until
+2026-11-30, when they asked to be left off, which CC BY 4.0 allows (section 3(a)(3)). Don't
+add names back without asking them.
 
 ## The copy
 
@@ -33,10 +34,9 @@ pnpm proposal update <rev>    # a branch, tag or commit
 pnpm proposal check           # whether main has moved on since the copy
 ```
 
-`scripts/proposal.mjs` clones the repository into a temporary folder, replaces `proposal/`
-with the new copy and lists the names in its history, to check against `AUTHORS`. Don't edit
-anything in `proposal/` by hand. Commit it whole, then run `pnpm build`, which stops if the
-new copy has a link the site can't place (below). Since lex.atgrp.org publishes the spec's
+`scripts/proposal.mjs` clones the repository into a temporary folder and replaces `proposal/`
+with the new copy. Don't edit anything in `proposal/` by hand. Commit it whole, then run
+`pnpm build`, which stops if the new copy has a link the site can't place (below). Since lex.atgrp.org publishes the spec's
 lexicons, update the published ones too (`pnpm lexicons update`, `docs/lexicons.md`), so the
 two sets match where they should; each lexicon page says whether they do.
 

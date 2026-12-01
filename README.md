@@ -9,7 +9,7 @@ The site shows the spec and its lexicons, makes the case for groups on its landi
 keeps a directory of projects that use the standard. It isn't an app or a host. Groups live on
 hosts, such as the reference host at opensocial.fyi, and the site documents what those hosts
 and the apps that talk to them share. The idea for the site came from Bryan Newbold's
-[post on the atmosphere community forum](https://discourse.atmosphere.community/t/website-for-opensocial-group/1308)
+[post on the Atmosphere community forum](https://discourse.atmosphere.community/t/website-for-opensocial-group/1308)
 on 2026-10-02, with [standard.site](https://standard.site) as the model.
 
 The spec isn't written here. It's on tangled,

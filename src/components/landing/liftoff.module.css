@@ -365,6 +365,22 @@ div.root.lent {
   text-wrap: pretty;
 }
 
+/* The network named under the second line goes to atproto.com. The page's
+   links lose their underline (frame.module.css), so this one gets it back,
+   in the color of the words around it. */
+.sub .network {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+}
+
+@media (hover: hover) {
+  .sub .network:hover {
+    text-decoration-thickness: 2px;
+  }
+}
+
 /* Seen before, and moving, those words come up as the page opens. It's on
    the words in .after and not on .after itself, which the script keeps clear
    on the visit where the box bursts: seen.ts marks <html> as it bursts, so
@@ -536,7 +552,7 @@ div.root.lent {
 }
 
 /* The card on one of the four: what it is, how it looks in the book club and
-   where the docs say more. On a wide screen it stands in the last three
+   where the spec says more. On a wide screen it stands in the last three
    columns, beside the names, on the line the note stands on. Where the room
    is short it goes up past the room, over the statement, rather than be cut
    off. */
@@ -637,14 +653,6 @@ div.root.lent {
   gap: 8px;
   padding-top: 14px;
   border-top: 1px solid color-mix(in oklab, var(--ink) 18%, transparent);
-}
-
-.exNote {
-  margin: 0;
-  font-size: 14px;
-  line-height: 1.35;
-  color: var(--ink-soft);
-  text-wrap: pretty;
 }
 
 .exWho {
@@ -1596,10 +1604,6 @@ div.root.lent {
 
     .ex {
       padding-top: 10px;
-    }
-
-    .exNote {
-      display: none;
     }
 
     .root .cardMore {

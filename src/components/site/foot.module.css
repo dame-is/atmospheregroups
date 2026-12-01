@@ -1,5 +1,4 @@
-/* The foot: ink, whatever the time of day, opening out at the end onto the
-   sky and the field, with the name standing on the horizon. */
+/* The foot: ink, whatever the time of day. */
 
 .foot {
   --foot-ink: light-dark(#121211, #05070f);
@@ -10,7 +9,7 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: clamp(40px, 7vw, 96px);
-  padding: clamp(44px, 6vw, 72px) var(--m) 0;
+  padding: clamp(44px, 6vw, 72px) var(--m) clamp(12px, 2vw, 20px);
   background: var(--foot-ink);
   color: var(--foot-paper);
   font-size: 15px;
@@ -108,220 +107,18 @@
   }
 }
 
-/* The projects, in one line of names, with a square of signal mustard
-   between each, the way the band of group kinds runs in Liftoff. The square
-   follows its name, so a line that wraps doesn't start with one. */
-.names {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px 22px;
-  padding: 22px 6px 0;
-  border-top: 1px solid rgb(241 238 230 / 0.2);
-}
-
-.namesLabel {
-  color: rgb(241 238 230 / 0.6);
-}
-
-.names ul {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px 22px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.names li {
-  display: flex;
-  align-items: center;
-  gap: 22px;
-}
-
-.names li:not(:last-child)::after {
-  content: "";
-  flex: none;
-  width: 9px;
-  height: 9px;
-  background: var(--signal);
-}
-
-.name {
-  font-size: clamp(22px, 2.4vw, 34px);
-  line-height: 1.1;
-  text-decoration: none;
-  font-variation-settings:
-    "wdth" 125,
-    "wght" 760;
-  transition: font-variation-settings 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-
-.all {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  min-height: 44px;
-  text-decoration: none;
-  font-variation-settings:
-    "wdth" 100,
-    "wght" 540;
-}
-
-.allArrow {
-  display: inline-grid;
-  place-items: center;
-  width: 26px;
-  height: 26px;
-  box-sizing: border-box;
-  border: 1px solid currentColor;
-  font-size: 13px;
-  line-height: 1;
-  transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-
-@media (hover: hover) {
-  .name:hover {
-    font-variation-settings:
-      "wdth" 151,
-      "wght" 900;
-  }
-
-  .all:hover .allArrow {
-    transform: translateX(4px);
-  }
-}
-
-/* The sky and the field, out to the page's edges and down to its end, past
-   the foot's margins. It's a container, so the name can be measured against
-   the whole width. */
-.land {
-  display: grid;
-  margin: 0 calc(-1 * var(--m));
-  container-type: inline-size;
-  color: var(--on-color);
-}
-
-.sky {
-  position: relative;
-  display: grid;
-  background: var(--sky);
-  /* Stars by night (--night-stars, globals.css). */
-  background-image: var(--night-stars, none);
-}
-
-/* The room the groups fly in, over the name. --unit is how wide a cloud of
-   k 1 is. It's a container too, so a cloud can be sent all the way across. */
-.air {
-  --unit: clamp(64px, 8.4vw, 140px);
-  --room: clamp(150px, 19vw, 300px);
-  position: relative;
-  height: var(--room);
-  overflow: clip;
-  container-type: inline-size;
-  pointer-events: none;
-}
-
-/* Each group crosses from just off the left edge to just off the right, at
-   its own pace, starting partway along (--x), so the sky is never empty and
-   never looks the same twice. --y is where its top is, as a share of the
-   room the air leaves under a cloud of its size and shape. */
-.drift {
-  --w: calc(var(--k) * var(--unit));
-  position: absolute;
-  top: calc(var(--y) * (var(--room) - var(--tall) * var(--w)));
-  left: 0;
-  width: var(--w);
-  animation: cross var(--dur) linear infinite;
-  animation-delay: calc(-1 * var(--x) * var(--dur));
-}
-
-/* And bobs a little as it goes. */
-.cloud {
-  display: block;
-  width: 100%;
-  height: auto;
-  overflow: visible;
-  animation: bob 7s ease-in-out infinite alternate;
-  animation-delay: calc(-1 * var(--x) * 23s);
-}
-
-@keyframes cross {
-  from {
-    translate: calc(-1 * var(--w)) 0;
-  }
-
-  to {
-    translate: 100cqw 0;
-  }
-}
-
-@keyframes bob {
-  from {
-    translate: 0 -3%;
-  }
-
-  to {
-    translate: 0 3%;
-  }
-}
-
-/* Held where each starts. */
-:where(:root[data-motion="reduce"]) .drift,
-:where(:root[data-motion="reduce"]) .cloud {
-  animation: none;
-}
-
-:where(:root[data-motion="reduce"]) .drift {
-  translate: calc(var(--x) * (100cqw + var(--w)) - var(--w)) 0;
-}
-
-/* The name stands with its feet on the horizon, as wide as the foot's
-   margins allow. Its box is its caps, so the sky ends at the baseline and
-   the tails of the p's hang down into the field, drawn over it. --em is its
-   width at this setting, in em: 13.44 at optical size 144, measured in a
-   browser, and a hair to spare. Measure it again when the name changes
-   (src/lib/site.ts). */
-.word {
-  --em: 13.49;
-  position: relative;
-  z-index: 1;
-  margin: 0;
-  padding: 0 var(--m);
-  font-size: calc((100cqw - 2 * var(--m)) / var(--em));
-  line-height: 1;
-  white-space: nowrap;
-  color: var(--on-color);
-  font-variation-settings:
-    "wdth" 151,
-    "wght" 1000,
-    "opsz" 144;
-  text-box: trim-both cap alphabetic;
-}
-
-/* Where the browser can't trim it, the box runs on below the baseline, by
-   about this much. */
-@supports not (text-box: trim-both cap alphabetic) {
-  .word {
-    margin-bottom: -0.22em;
-  }
-}
-
-.field {
-  padding: clamp(40px, 5vw, 72px) var(--m) 0;
-  background: var(--field);
-}
-
+/* The address, the color bar and the way back up, under a rule along the
+   foot's end. */
 .bottom {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
   gap: 0 24px;
-  padding: 0 6px;
+  padding: 12px 6px 0;
+  border-top: 1px solid rgb(241 238 230 / 0.2);
   font-size: 13.5px;
-  color: rgb(241 238 230 / 0.86);
+  color: rgb(241 238 230 / 0.72);
 }
 
 .bottom a,
@@ -334,7 +131,7 @@
 
 @media (hover: hover) {
   .bottom a:hover {
-    color: var(--on-color);
+    color: var(--foot-paper);
   }
 }
 

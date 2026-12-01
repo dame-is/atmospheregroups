@@ -1,7 +1,4 @@
 import Link from "next/link";
-import type { CSSProperties } from "react";
-import { Cloud, cloudBox } from "@/components/cloud/Cloud";
-import { PROJECTS } from "@/content/projects";
 import { BUILD_HREF, EXTERNAL, PUBLISHED_HREF, SPEC_HREF, SPEC_LEXICONS_HREF } from "@/lib/nav";
 import { site } from "@/lib/site";
 import s from "./foot.module.css";
@@ -50,31 +47,18 @@ const COLUMNS = [
   },
 ];
 
-// The groups in the sky over the name: the first five that rise out of the
-// box on the landing page, in the shapes and colors they have there
-// (clouds.ts), the book club biggest. `y` is how far down the sky each flies
-// and `x` where along its way it starts, both 0 to 1, and `dur` how many
-// seconds it takes to cross.
-const GROUPS = [
-  { dots: 58, seed: 40, tint: "#eeb111", y: 0.34, x: 0.38, dur: 150 },
-  { dots: 30, seed: 57, tint: "#c9b8ff", y: 0.5, x: 0.7, dur: 170 },
-  { dots: 36, seed: 74, tint: "#f1eee6", y: 0.1, x: 0.08, dur: 190 },
-  { dots: 24, seed: 91, tint: "#93e6bb", y: 0.16, x: 0.9, dur: 210 },
-  { dots: 28, seed: 108, tint: "#ffa3c9", y: 0.42, x: 0.22, dur: 230 },
-].map((g) => ({
-  ...g,
-  // As wide as its size calls for, and as tall as its shape is for that.
-  k: 1.2 * Math.sqrt(g.dots / 58),
-  tall: 1 / cloudBox(g.dots, g.seed).aspect,
-}));
-
-// The foot of every page: the ways on and a line of the projects that use
-// the standard (src/content/projects.ts), on ink. Then it opens out under
-// the sky, as the landing page does: the groups drift over the name, which
-// stands on the horizon the way Groups does there, and the field under it
-// holds the address, a press sheet's color bar of the site's colors and the
-// way back up. The landing page ends on it too (Liftoff.tsx), and its last
-// way down comes here, by the id.
+// The foot of every page, on ink: the ways on, and under a rule the address,
+// a press sheet's color bar of the site's colors and the way back up. The
+// landing page ends on it too (Liftoff.tsx), and its last way down comes
+// here, by the id.
+//
+// Until 2026-12-01 it had two more parts. A line of the projects' names,
+// "Works with groups", ran under the ways on, which already go to Projects,
+// on a landing page that shows the projects just before the foot. And it
+// opened out at the end under the sky, with the first five groups from the
+// landing page drifting over the name on the horizon, and the field under
+// that. At the end of the landing page they made four parts in a row that
+// each read as an ending, so both came off.
 export function Foot() {
   return (
     <footer id="foot" className={s.foot}>
@@ -106,76 +90,21 @@ export function Foot() {
         ))}
       </div>
 
-      <nav className={s.names} aria-label="Projects that work with groups">
-        <span className={s.namesLabel}>Works with groups</span>
-        <ul>
-          {PROJECTS.map((p) => (
-            <li key={p.name}>
-              <a href={p.url} className={s.name} {...newTab(p.url)}>
-                {p.name}
-              </a>
-            </li>
-          ))}
-        </ul>
-        <Link href="/projects/" className={s.all}>
-          All projects
-          <span className={s.allArrow} aria-hidden="true">
-            →
-          </span>
-        </Link>
-      </nav>
-
-      <div className={s.land}>
-        <div className={s.sky}>
-          <div className={s.air} aria-hidden="true">
-            {GROUPS.map((g) => (
-              <div
-                key={g.seed}
-                className={s.drift}
-                style={
-                  {
-                    "--k": g.k,
-                    "--tall": g.tall,
-                    "--y": g.y,
-                    "--x": g.x,
-                    "--dur": `${g.dur}s`,
-                  } as CSSProperties
-                }
-              >
-                <Cloud
-                  members={g.dots}
-                  seed={g.seed}
-                  on="sky"
-                  tint={g.tint}
-                  id={`foot-cloud-${g.seed}`}
-                  className={s.cloud}
-                />
-              </div>
+      <div className={s.bottom}>
+        <span>{site.domain}</span>
+        <span className={s.colorbar} aria-hidden="true">
+          <span className={s.swatches}>
+            {SWATCHES.map((c) => (
+              <i key={c.name} title={c.name} style={{ background: c.color }} />
             ))}
-          </div>
-          <p className={s.word} aria-hidden="true">
-            {site.name}
-          </p>
-        </div>
-
-        <div className={s.field}>
-          <div className={s.bottom}>
-            <span>{site.domain}</span>
-            <span className={s.colorbar} aria-hidden="true">
-              <span className={s.swatches}>
-                {SWATCHES.map((c) => (
-                  <i key={c.name} title={c.name} style={{ background: c.color }} />
-                ))}
-              </span>
-              <svg viewBox="0 0 18 18" aria-hidden="true">
-                <circle cx="9" cy="9" r="5" fill="none" stroke="currentColor" />
-                <circle cx="9" cy="9" r="2.2" fill="currentColor" />
-                <path d="M9 0v18M0 9h18" stroke="currentColor" fill="none" />
-              </svg>
-            </span>
-            <a href="#top">Back to the top ↑</a>
-          </div>
-        </div>
+          </span>
+          <svg viewBox="0 0 18 18" aria-hidden="true">
+            <circle cx="9" cy="9" r="5" fill="none" stroke="currentColor" />
+            <circle cx="9" cy="9" r="2.2" fill="currentColor" />
+            <path d="M9 0v18M0 9h18" stroke="currentColor" fill="none" />
+          </svg>
+        </span>
+        <a href="#top">Back to the top ↑</a>
       </div>
     </footer>
   );

@@ -56,14 +56,16 @@ site on a host the domain doesn't point at yet. Until 2026-12-01 a build on Verc
 project's production domain (`VERCEL_PROJECT_PRODUCTION_URL`), which by then was the same
 `www` address.
 
-`robots.txt` lets every crawler in, before launch too. It's the `noindex` tag on each page
-that keeps the site out of search until then: a crawler shut out by `robots.txt` never
-reads the tag, and a search engine can still list a page's bare address from links to it
-elsewhere (`src/app/robots.ts`). Until 2026-12-01 `robots.txt` shut everyone out before
-launch.
+`robots.txt` lets every crawler in, on every build. On a build that isn't the launch build,
+it's the `noindex` tag on each page that keeps it out of search: a crawler shut out by
+`robots.txt` never reads the tag, and a search engine can still list a page's bare address
+from links to it elsewhere (`src/app/robots.ts`). Until 2026-12-01 `robots.txt` shut
+everyone out on those builds.
 
-Leave `SITE_INDEXABLE` unset everywhere until launch, then set it to `true` for the
-production build on atmospheregroups.org only. Preview builds should never have it.
+The site is launched. Since 2026-12-01 `SITE_INDEXABLE` is `true` in the Vercel project's
+production environment only, so atmospheregroups.org is open to search engines, names its
+sitemap and leaves out the docs, and preview builds stay `noindex`. Preview builds should
+never have it. A new host needs it set the same way, on its production build alone.
 
 ## Vercel (now)
 
@@ -72,8 +74,8 @@ site, not a Next.js app: run `pnpm build`, then serve what's in `out/`. Vercel's
 preset deploys its own copy of the build and ignores anything written to `out/`
 afterwards, which would lose the search index and keep the docs, which the launch build takes
 out. Served this way, Vercel does what any other static host will. Node comes from
-`engines`. Don't set `SITE_INDEXABLE` yet. Previews and demos run on the project's
-`vercel.app` address until atmospheregroups.org is pointed at it.
+`engines`. `SITE_INDEXABLE` is set for production only (see Environment variables, above).
+Previews and demos run on the project's `vercel.app` addresses.
 
 `vercel.json` holds only that: no redirects or headers. It's the one file to drop when the
 site moves.
@@ -198,7 +200,9 @@ set in `src/lib/site.ts`.
 The site's canonical address is `www.atmospheregroups.org`, as Dame decided on 2026-12-01.
 On Vercel the bare domain sends people on to it (a 308, checked 2026-11-30), and every
 page's canonical link, the sitemap, llms.txt and the prompt name it. A new host has to send
-the bare domain on to `www` the same way.
+the bare domain on to `www` the same way. atgrp.org and www.atgrp.org are attached to the
+same Vercel project too (checked 2026-12-01), so they serve the site as well; their pages'
+canonical links name the `www.atmospheregroups.org` address.
 
 The standard's lexicons are published under atgrp.org, not this domain, so atmospheregroups.org
 needs no `_lexicon` record (see `docs/lexicons.md`). Nothing else about the new domain's DNS has

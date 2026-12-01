@@ -9,6 +9,7 @@
 // the projects whose `uses` name it.
 
 import { GET_STARTED } from "@/lib/nav";
+import { site } from "@/lib/site";
 import { BOOK_CLUB, type ExampleGroup } from "./groups";
 
 /** How a project uses a schema. Shown beside its name on the schema's page. */
@@ -46,7 +47,7 @@ export const PROJECTS: Project[] = [
     name: "Grain",
     url: "https://grain.social",
     kind: "App",
-    summary: "Photo sharing on the atmosphere, with atmosphere groups.",
+    summary: `Photo sharing on the Atmosphere, with ${site.name}.`,
     landing: true,
     screen: { sketch: "photos", group: BOOK_CLUB },
     // From Adding groups to an existing app (/docs/build/existing-app/),

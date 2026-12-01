@@ -8,7 +8,7 @@ export const EXTERNAL = {
   // The standard's account on Bluesky. The handle is the account's, set on
   // the network, so it's spelled out here rather than read from site.domain.
   bluesky: "https://bsky.app/profile/atmospheregroups.org",
-  // The thread on the atmosphere community forum that started this site.
+  // The thread on the Atmosphere community forum that started this site.
   forumThread: "https://discourse.atmosphere.community/t/website-for-opensocial-group/1308",
   // The community standards working group's category on the same forum,
   // where the standard is talked over.

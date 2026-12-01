@@ -10,7 +10,6 @@ import { PAGES } from "@/content/pages";
 import { pageMeta } from "@/lib/meta";
 import { BUILD_HREF } from "@/lib/nav";
 import {
-  AUTHORS,
   commitUrl,
   draftLexicons,
   onTangled,
@@ -66,10 +65,6 @@ export default async function ProposalPage() {
             </a>
             , {proposalDate()}
           </dd>
-        </div>
-        <div>
-          <dt>Commits by</dt>
-          <dd>{AUTHORS.join(", ")}</dd>
         </div>
         <div>
           <dt>Lexicons</dt>

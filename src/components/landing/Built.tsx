@@ -10,8 +10,12 @@ import { BUILT } from "./copy";
 // marked `landing` in src/content/projects.ts, then the openings there, empty
 // windows that ask the next project in, so the row stays three across. The
 // way to all of them is in the site's foot, under them (Foot.tsx). It has no
-// way down of its own: the foot is right under it. Its words are in BUILT
-// in copy.ts.
+// way down of its own: the foot is right under it.
+//
+// The heading stands alone, a draft for Dame, in BUILT in copy.ts. Until
+// 2026-12-01 a lede of Dame's stood beside it, saying the projects are
+// curated and asking new ones in; it came off in feedback that the end of
+// the page said too much.
 const places = landingPlaces();
 export const SHOWN = places.shown;
 const OPEN = places.open;
@@ -24,7 +28,6 @@ export function Built() {
       <h2 id="lo-built-h" className={s.title}>
         {BUILT.title}
       </h2>
-      <p className={s.lede}>{BUILT.lede}</p>
       <ul className={s.tiles}>
         {SHOWN.map((p, i) => (
           <li key={p.name}>

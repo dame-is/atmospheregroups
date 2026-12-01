@@ -45,7 +45,6 @@ import {
 import { proposalForAgents } from "./llms";
 import { EXTERNAL, PUBLISHED_HREF } from "./nav";
 import {
-  AUTHORS,
   commitUrl,
   draftGroups,
   inProposal,
@@ -80,7 +79,10 @@ export function homeMarkdown(): string {
     `# ${site.name}`,
     site.about,
     from("/"),
-    ...OPENING.flatMap((o) => [`## ${o.title}`, o.body]),
+    ...OPENING.flatMap((o) => [
+      `## ${o.title}`,
+      "link" in o ? `${o.body} [${o.link.text}](${o.link.href}).` : o.body,
+    ]),
     `## ${EVERY.apps.title}`,
     `${EVERY.apps.lede} The page shows one group, a coffee shop, in app after app. The apps are made up for the picture.`,
     `## ${LASTING_WORDS.title}`,
@@ -97,7 +99,6 @@ export function homeMarkdown(): string {
       link(WAYS.spec.name, WAYS.spec.href, WAYS.spec.line),
     ].join("\n"),
     `## ${BUILT.title}`,
-    BUILT.lede,
     [
       ...shown.map((p) => `- [${p.name}](${p.url}): ${p.kind}. ${p.summary}`),
       ...open.map((o) => link(o.name, o.href, o.meta)),
@@ -114,7 +115,6 @@ export async function specMarkdown(): Promise<string> {
     [
       `- Source: ${repo}`,
       `- This copy: commit ${commit.slice(0, 7)}, ${proposalDate()} (${commitUrl()})`,
-      `- Commits by: ${AUTHORS.join(", ")}`,
       `- Its lexicons: ${fullHref(PROPOSAL_LEXICONS_HREF)}`,
     ].join("\n"),
     await proposalForAgents(0),
