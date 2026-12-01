@@ -135,8 +135,12 @@ parts speak to the two ways in, community organizers and app makers. Behind it:
     opening's first line and the sentence under it (`DESCRIPTION` in
     `src/components/landing/copy.ts`), and its picture has the second line, so a preview
     says the whole opening.
-  - The spec's page, the two lists of lexicons and the projects directory have their names
-    and descriptions in `src/content/pages.ts`, which their own top lines read too. The
+  - The spec's page, the two lists of lexicons, the projects directory and Start building
+    have their names and descriptions in `src/content/pages.ts`, which their own top lines
+    read too. Start building's description is its lede, which is Dame's, and its picture
+    says what's on the page instead, a draft. Until 2026-12-01 its lede was written into the
+    page, so when the page changed, its description and picture went on telling people to
+    paste one prompt into an AI app. The
     spec's description is its own lede, the spec's first sentence as written (`specLede` in
     `src/lib/proposal.ts`). A shared link to the directory goes by its top line, "Already
     using" and the site's name, while its tab says Projects, and its description is its

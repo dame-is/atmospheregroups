@@ -12,7 +12,8 @@
 // letters, where that isn't its name or its top line, and `line` what the
 // picture says under them, where that's something other than the
 // description. They're drafts for Dame to rewrite (2026-11-30), but for the
-// directory's lede and the spec's picture, which are Dame's.
+// directory's lede, Start building's lede and the spec's picture, which are
+// Dame's.
 
 import { BUILD_HREF, PUBLISHED_HREF, SPEC_HREF, SPEC_LEXICONS_HREF } from "@/lib/nav";
 import { site } from "@/lib/site";
@@ -53,11 +54,18 @@ export const PAGES = {
     line: "A selection of high quality apps, experiences, and projects that support the specification.",
   },
   // What to read before building, and the prompt for an agent
-  // (src/content/build.ts). Its title is the brief's own.
+  // (src/content/build.ts). Its title is the brief's own. The page's lede,
+  // which is Dame's (2026-12-01), is its description, as the directory's is,
+  // and its picture says what's on the page. Until 2026-12-01 both said to
+  // paste one prompt into an AI app, from when the page was a button that
+  // copied a prompt, since the lede was written into the page and not here.
   build: {
     href: BUILD_HREF,
     title: "Start building",
-    description: `Paste one prompt into your AI app to have it read the ${site.name} spec before it writes any code.`,
+    description:
+      "Whether you're a seasoned developer or brand new to making software, this page has you covered. Copy it for an AI agent in one click, or read it yourself.",
+    // A draft for Dame, after the page's parts.
+    line: "What a group is, what to read first and what to know before writing code, for you or your AI agent.",
   },
   // The page for an address with nothing at it (src/app/not-found.tsx).
   missing: {

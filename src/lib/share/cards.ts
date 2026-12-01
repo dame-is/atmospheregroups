@@ -91,7 +91,7 @@ export function cards(): Card[] {
       path: PAGES.build.href,
       kind: "page",
       title: PAGES.build.title,
-      line: PAGES.build.description,
+      line: PAGES.build.line,
     },
     ...draftLexicons().map(lexiconCard),
     ...allLexicons().map(lexiconCard),

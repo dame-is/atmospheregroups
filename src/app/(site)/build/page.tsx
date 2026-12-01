@@ -29,6 +29,8 @@ export const metadata: Metadata = pageMeta({
 // them; a tap on the address selects all of it. The lede, the part's
 // heading and the button's words are Dame's (2026-12-01); the line under the
 // button and what the button says once it has copied are drafts for Dame.
+// The lede is kept in src/content/pages.ts, since it's the page's
+// description too.
 export default function BuildPage() {
   const { title, sections } = brief();
   const address = fullHref(PAGES.build.href);
@@ -38,10 +40,7 @@ export default function BuildPage() {
         <h1 className={s.title}>
           <Breath>{title}</Breath>
         </h1>
-        <p className={s.lede}>
-          Whether you're a seasoned developer or brand new to making software, this page has you
-          covered. Copy it for an AI agent in one click, or read it yourself.
-        </p>
+        <p className={s.lede}>{PAGES.build.description}</p>
       </header>
 
       <section className={`${s.part} ${s.give}`} aria-labelledby="prompt">
