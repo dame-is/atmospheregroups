@@ -362,11 +362,6 @@ export const WAYS = {
     name: "Start building",
     line: "Where to begin with groups on atproto. Read it yourself, or copy it for your AI agent.",
     go: "Open the page",
-    // Beside the way to the page, a button that copies the page as Markdown
-    // without going there, as its own button does, and what it says once it
-    // has. Dame asked for it on 2026-12-01. A draft for Dame.
-    copy: "Copy for your agent",
-    copied: "Copied",
   },
   spec: {
     href: SPEC_HREF,

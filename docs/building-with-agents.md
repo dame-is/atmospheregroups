@@ -25,8 +25,7 @@ Markdown, so what someone reads is what their agent gets. It's written about the
 rather than by them ("ask what the person is making"), and its last section, For AI
 agents, speaks to the agent.
 
-The ways to it: the landing page, which leads with it as Get started's card, which can also
-copy it without going there, and whose
+The ways to it: the landing page, which leads with it as Get started's card, and whose
 opening's Get started goes down to that card; the last of the facts on the spec's page; the foot's Get
 started; and the running head's menu on a phone, on every page. On a wide screen the head leaves it out,
 and its Get started goes to the landing page's.
