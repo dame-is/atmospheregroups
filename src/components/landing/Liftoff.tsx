@@ -10,7 +10,7 @@ import { site } from "@/lib/site";
 import { Box } from "./Box";
 import { Bring } from "./Bring";
 import { Built, SHOWN } from "./Built";
-import { Clouds, type Ground, setNight } from "./clouds";
+import { Clouds, type Ground, SKY_IN, setNight } from "./clouds";
 import { EVERY, OPENING, START } from "./copy";
 import { EveryApp } from "./EveryApp";
 import { Head } from "./Frame";
@@ -61,12 +61,16 @@ import { hasSeen, markSeen } from "./seen";
 // down the page. Get started, filled in, goes down to the part of that name
 // (GET_STARTED in src/lib/nav.ts), as the running head's button does, where
 // Start building and Read the spec are. The control is a small square with
-// no words: Pause while the opening plays, Play once it's paused, and Replay
-// once it's over, which shuts the group back in the box and plays the
-// opening from the start. It moves the opening only, the box, the clouds and
-// the words; the parts below keep their own clocks. With less motion, or
-// without the script, nothing plays, and it isn't there. Dame asked for the
-// row as it is on 2026-12-01. Before, since 2026-11-25, it held two ways in,
+// no words: Pause while the group is shut in the box, Play once it's paused,
+// and Replay from the moment the box bursts, which shuts the group back in
+// the box and plays the opening from the start. The clouds rising out of the
+// burst box can't be paused; they come to rest on their own a few seconds
+// later. It moves the opening only, the box, the clouds and the words; the
+// parts below keep their own clocks. With less motion, or without the
+// script, nothing plays, and it isn't there. Dame asked for the row as it is
+// on 2026-12-01, and later that day suggested Replay come with the burst;
+// until then it offered Pause until the clouds had come to rest. Before,
+// since 2026-11-25, the row held two ways in,
 // Read the spec and Copy prompt and then Start building and Read the spec,
 // and no control: until 2026-11-25 it had Next, which burst the box straight
 // away, Rewind after the burst, and Pause, until Dame swapped Next and Rewind
@@ -110,14 +114,19 @@ const FIGURES = [
 ] as const;
 
 // After the burst the clouds rise, drift a little and come to rest, in
-// seconds: they keep their full pace until `from`, slow to a stop by `to`,
-// and the picture stops being drawn at `done`. A mouse moving over the
-// picture keeps it drawn for `stir` after it stops.
-const SETTLE = { from: 2, to: 4.5, done: 5.5, stir: 1.5 } as const;
+// seconds since they left the box: they keep their full pace until `from`
+// and slow to a stop by `to`, as the last of the groups further off comes
+// into the sky (SKY_IN in clouds.ts), the last thing that can be seen
+// moving. A moment later, at `done`, the picture stops being drawn. Until
+// 2026-12-01 they slowed from 2 s to 4.5 s and it was drawn until 5.5 s,
+// about two seconds after anything could be seen moving. A mouse moving
+// over the picture keeps it drawn for `stir` after it stops.
+const SETTLE = { from: 1.5, to: SKY_IN, done: SKY_IN + 0.3, stir: 1.5 } as const;
 
-// Whether the opening plays or is paused, with the box, the clouds and the
-// words stopped where they are. The control and the picture both go by this,
-// so the control can't say one thing while the picture does another.
+// Whether the opening plays or is paused, with the box and the words stopped
+// where they are. The control and the picture both go by this, so the
+// control can't say one thing while the picture does another. Only the
+// squeeze can be paused: once the box has burst the control offers Replay.
 type Mode = "play" | "pause";
 
 export function Liftoff({
@@ -136,9 +145,6 @@ export function Liftoff({
 
   const [part, setPart] = useState(0);
   const [mode, setModeState] = useState<Mode>("play");
-  // Whether the opening has played out and come to rest, when the control
-  // offers Replay.
-  const [done, setDoneState] = useState(false);
   // Null until the page knows (useReducedMotion.ts).
   const still = useReducedMotion();
   const reduced = still === true;
@@ -150,7 +156,6 @@ export function Liftoff({
   const partRef = useRef(0);
   const storyRef = useRef(0); // ms the current part has been on screen
   const modeRef = useRef<Mode>("play");
-  const doneRef = useRef(false);
   const kick = useRef(() => {});
 
   const playing = !reduced && mode === "play" && part < LAST;
@@ -159,11 +164,6 @@ export function Liftoff({
   const setMode = useCallback((next: Mode) => {
     modeRef.current = next;
     setModeState(next);
-  }, []);
-  const setDone = useCallback((next: boolean) => {
-    if (doneRef.current === next) return;
-    doneRef.current = next;
-    setDoneState(next);
   }, []);
 
   // Open a part and start its clock from the beginning. Once the box has
@@ -177,13 +177,14 @@ export function Liftoff({
     kick.current();
   }, []);
 
-  // The control. Played out, it plays the opening again from the start: the
-  // box runs back and shuts the group in (pressure.ts), and the squeeze
-  // begins again. Otherwise it pauses the opening where it is, or plays it on
+  // The control. Once the box has burst, it plays the opening again from the
+  // start, even while the clouds are still rising: the box runs back and
+  // shuts the group in (pressure.ts), and the squeeze begins again. While
+  // the group is shut in, it pauses the opening where it is, or plays it on
   // from there.
+  const burst = part === LAST;
   const control = () => {
-    if (done) {
-      setDone(false);
+    if (partRef.current === LAST) {
       setMode("play");
       open(0);
       return;
@@ -319,7 +320,7 @@ export function Liftoff({
     // One loop drives everything. With reduced motion it draws a frame when
     // something changes, and otherwise rests. Paused, or played out and come
     // to rest, it draws only while a mouse moves over it, or something else
-    // changes. Played out, the control offers Replay.
+    // changes.
     let raf = 0;
     let last = 0;
     const frame = (t: number) => {
@@ -329,7 +330,6 @@ export function Liftoff({
       tick(dt);
       stirred += dt;
       const over = partRef.current === LAST && after >= SETTLE.done;
-      if (!isReduced) setDone(over);
       const resting = modeRef.current === "pause" || (over && stirred >= SETTLE.stir * 1000);
       if (!isReduced && !resting && inView && pageVisible && !gone) {
         raf = requestAnimationFrame(frame);
@@ -496,7 +496,8 @@ export function Liftoff({
               {GET_STARTED.label}
             </a>
             <Control
-              mode={done ? "replay" : mode === "pause" ? "play" : "pause"}
+              mode={burst ? "replay" : mode === "pause" ? "play" : "pause"}
+              live={live}
               onClick={control}
             />
             <Onward to="lo-every" />
@@ -564,8 +565,20 @@ const Later = memo(function Later({ children }: { children: ReactNode }) {
 // for screen readers and under the pointer (START in copy.ts). It's in the
 // page from the first paint, so nothing in the row moves when the script
 // comes in, and the styles leave it out with less motion and without the
-// script, when nothing plays (.control in liftoff.module.css).
-function Control({ mode, onClick }: { mode: "pause" | "play" | "replay"; onClick: () => void }) {
+// script, when nothing plays (.control in liftoff.module.css). Until the
+// script comes in it has both Pause and Replay, and the styles show Replay
+// to a reader who has seen the box burst, whose opening starts burst
+// (seen.ts), and Pause to anyone else, so the sign doesn't change as the
+// script takes over.
+function Control({
+  mode,
+  live,
+  onClick,
+}: {
+  mode: "pause" | "play" | "replay";
+  live: boolean;
+  onClick: () => void;
+}) {
   const name = START[mode];
   return (
     <button
@@ -575,28 +588,35 @@ function Control({ mode, onClick }: { mode: "pause" | "play" | "replay"; onClick
       aria-label={name}
       title={name}
     >
-      <Sign kind={mode} />
+      {live ? (
+        <Sign kind={mode} />
+      ) : (
+        <>
+          <Sign kind="pause" className={s.signShut} />
+          <Sign kind="replay" className={s.signSeen} />
+        </>
+      )}
     </button>
   );
 }
 
-function Sign({ kind }: { kind: "play" | "pause" | "replay" }) {
+function Sign({ kind, className }: { kind: "play" | "pause" | "replay"; className?: string }) {
   if (kind === "pause") {
     return (
-      <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+      <svg className={className} viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
         <path d="M5 3v10M11 3v10" fill="none" stroke="currentColor" strokeWidth="2.2" />
       </svg>
     );
   }
   if (kind === "play") {
     return (
-      <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+      <svg className={className} viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
         <path d="M4.5 2.8v10.4L13 8Z" fill="currentColor" />
       </svg>
     );
   }
   return (
-    <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+    <svg className={className} viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
       <path
         d="M3 8a5 5 0 1 0 1.6-3.7M3 2.5v2.8h2.8"
         fill="none"
