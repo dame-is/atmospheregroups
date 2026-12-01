@@ -386,9 +386,10 @@ export const BUILT = {
 } as const;
 
 // The opening's control (Liftoff.tsx), named by what it does, for screen
-// readers and under the pointer: Pause while the opening plays, Play once
-// it's paused, Replay once it's over. Beside it in the bottom row, Get
-// started goes down to the part of that name, with the running head's words
+// readers and under the pointer: Pause while the group is shut in the box,
+// Play once it's paused, Replay once the box has burst. Beside it in the
+// bottom row, Get started goes down to the part of that name, with the
+// running head's words
 // (GET_STARTED in src/lib/nav.ts). Dame asked for the two on 2026-12-01.
 // Before, since 2026-11-25, the row held two ways in: Read the spec and Copy
 // prompt, and then Start building and Read the spec. A draft for Dame.

@@ -25,18 +25,26 @@ Get started, the opening's control and a way down the page. Get started, filled 
 to the part of that name, as the running head's button does, so someone who doesn't need the
 pitch can skip to Start building and Read the spec. The control is a small square with no
 words (`Control` in `landing/Liftoff.tsx`, its names for screen readers and under the pointer
-in `START` in `landing/copy.ts`): Pause while the opening plays, Play once it's paused, and
-Replay once it has played out, which runs the box back, shuts the group in and plays the
-opening from the start. It moves the opening only: the box, the clouds and the words. The
-parts below and the foot keep their own clocks. With less motion, or without the script,
+in `START` in `landing/copy.ts`): Pause while the group is shut in the box, Play once it's
+paused, and Replay from the moment the box bursts, which runs the box back, shuts the group in
+and plays the opening from the start, even while the clouds are still rising. The clouds
+rising out of the burst box can't be paused; they come to rest on their own a few seconds
+later. Until the script comes in, the control shows Replay to a reader who has seen the box
+burst, whose opening starts burst, and Pause to anyone else, so its sign doesn't change as the
+script takes over. Dame suggested Replay come with the burst on 2026-12-01; until then the
+control offered Pause until the clouds had come to rest, and Replay only then. It moves the
+opening only: the box, the clouds and the words. The parts below and the foot keep their own
+clocks. With less motion, or without the script,
 nothing plays and the control isn't there. Dame asked for this row on 2026-12-01. Before,
 since 2026-11-25, it held two ways in: Read the spec and a small button that copied the agent
 prompt, and then for a day Start building and Read the spec. Until 2026-11-25 the row had
 Next, which burst the box straight away, after the burst Rewind, which shut the group back in
 and played the opening again, and Pause, which stopped the whole picture, until Dame swapped
 Next and Rewind for the ways in and took Pause off. The clouds still come to rest a few
-seconds after the burst: they rise, drift a little and slow to a stop, and the picture stops
-being drawn (`SETTLE` in `landing/Liftoff.tsx`). That's when the control offers Replay. A
+seconds after the burst: they rise, drift a little and slow to a stop as the last of the paler
+groups further off comes into the sky, and a moment later, about four seconds in, the picture
+stops being drawn (`SETTLE` in `landing/Liftoff.tsx`, `SKY_IN` in `landing/clouds.ts`). Until
+2026-12-01 it was drawn for two seconds longer, after nothing could be seen moving. A
 mouse over the picture still leans their sheets toward it. The box itself is on screen for
 4.8 seconds before it bursts (6.5 until Dame had it cut under 5 on 2026-11-25), with
 everything done to it brought closer together to fit.
