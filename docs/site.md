@@ -137,10 +137,9 @@ parts speak to the two ways in, community organizers and app makers. Behind it:
     says the whole opening.
   - The spec's page, the two lists of lexicons, the projects directory and Start building
     have their names and descriptions in `src/content/pages.ts`, which their own top lines
-    read too. Start building's description is its lede, which is Dame's, and its picture
-    says what's on the page instead, a draft. Until 2026-12-01 its lede was written into the
-    page, so when the page changed, its description and picture went on telling people to
-    paste one prompt into an AI app. The
+    read too. Start building's description is its lede, which is Dame's. Until 2026-12-01
+    its lede was written into the page, so when the page changed, its description and
+    picture went on telling people to paste one prompt into an AI app. The
     spec's description is its own lede, the spec's first sentence as written (`specLede` in
     `src/lib/proposal.ts`). A shared link to the directory goes by its top line, "Already
     using" and the site's name, while its tab says Projects, and its description is its
@@ -167,8 +166,10 @@ parts speak to the two ways in, community organizers and app makers. Behind it:
   (`/spec/lexicons/` is `/share/spec-lexicons.png`). Until 2026-11-30 every page showed the
   landing page's. What each says is in `src/lib/share/cards.ts`, read from the same words
   as the page's title and description: a title, a sentence, and for a lexicon the rest of
-  its name and what it is. Its alt text is made from those. They're drawn at build time, so
-  they change when the words do.
+  its name and what it is. The spec's and Start building's say the line Get started has for
+  them on the landing page instead of their descriptions, so a card and a picture for the
+  same page say the same thing. A picture's alt text is made from those. They're drawn at build
+  time, so they change when the words do.
 
   The spec's picture says "Specification" in its big letters, and the list of its lexicons'
   "Specification lexicons", where the pages themselves say "The spec" and "The spec's
