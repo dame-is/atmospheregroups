@@ -1,17 +1,13 @@
 import { site } from "@/lib/site";
 
-// Links that leave the site open in a new tab, so the page you were reading
-// stays open behind it. Spread newTab(href) onto any link that might go to
-// another site: one that does gets a new tab and a description that says so,
-// and one on this site gets nothing. The description is NewTabNote, which the
-// root layout puts on every page once, hidden, so a link's own words stay as
-// they are and nothing is added inside it.
+// Links off the site open in a new tab. Spread newTab(href) onto any link that might leave the
+// site: an external one gets target, rel and aria-describedby pointing at NewTabNote, which the
+// root layout renders once per page, hidden, so the link's own text stays as it is.
 const NOTE_ID = "new-tab-note";
 
 const NEW_TAB = { target: "_blank", rel: "noopener", "aria-describedby": NOTE_ID } as const;
 
-// Whether an address is on another site: a full address, or one starting
-// with //, whose host isn't the site's own. Paths and #ids are this site's.
+// True for an absolute or protocol-relative URL whose host isn't the site's own.
 export function isExternal(href: string) {
   if (!/^(https?:)?\/\//i.test(href)) return false;
   const host = new URL(href, `https://${site.domain}`).hostname.replace(/^www\./, "");
@@ -22,8 +18,7 @@ export function newTab(href: string) {
   return isExternal(href) ? NEW_TAB : {};
 }
 
-// The address and the new tab together, for a link written out in place:
-// <a {...out(address)}>.
+// href and the new-tab props together, for <a {...out(address)}>.
 export function out(href: string) {
   return { href, ...newTab(href) };
 }

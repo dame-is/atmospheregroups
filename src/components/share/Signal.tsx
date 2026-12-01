@@ -2,10 +2,8 @@ import type { Card } from "@/lib/share/cards";
 import { fit, fitSome, measure } from "@/lib/share/fit";
 import { Brand, Cloud, cloudHeight, DAY, FONT, GROUPS, H, Lines, mix, SIDE, W } from "./parts";
 
-// Signal: the mustard, all of it. The site keeps its signal for the one
-// thing that matters on a screen; in a feed full of other links, that's the
-// picture. Ink on mustard like the site's Get started, the title across the
-// top, and the mark's cloud in ink sheets, big, coming in from the corner.
+// The signal share picture: ink on a full mustard ground, the title across the top, and a large
+// ink cloud coming in from the bottom right corner.
 
 const { ink, signal } = DAY;
 const SOFT = mix(signal, ink, 0.78);
@@ -33,7 +31,7 @@ export function Signal({ card }: { card: Card }) {
   });
   const top = 128 + (card.prefix ? 50 : 0);
   const titleEnd = top + title.lines.length * title.size * lead;
-  // What the page is, down the left, beside the cloud.
+  // The description, bottom left, beside the cloud.
   const said = fitSome("text", card.line, {
     w: 500,
     h: H - 56 - titleEnd - 30,

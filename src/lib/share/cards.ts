@@ -1,17 +1,7 @@
-// What each page's share picture says: the picture a link to that page shows
-// when it's shared. Every page of the launch has one of its own, drawn at
-// build time from the words the page itself goes by, so a picture can't fall
-// out of step with its page: the landing page's from its copy
-// (src/components/landing/copy.ts), the spec's, the lists' and Start
-// building's from src/content/pages.ts, and a lexicon's from its schema.
-//
-// How a picture looks is another matter (src/components/share/). This only
-// says what's on it, and where it's served: the landing page's at /share.png,
-// which is also the picture of any page without one, and the rest under
-// /share/, one file each, named after the page's path.
-//
-// The docs' pages have none yet. They're off the site for the launch
-// (DOCS_SHOWN in src/content/docs.ts), and show the landing page's.
+// What each page's share picture says, and where it's served. The words come from the page's own
+// (copy.ts, pages.ts, a lexicon's schema), so the picture can't drift from its page. The landing
+// page's is /share.png, also used for any page without a card, such as the docs; the rest are
+// under /share/, named after the page's path. src/components/share/ draws them.
 
 import { OPENING, WAYS } from "@/components/landing/copy";
 import { PAGES } from "@/content/pages";
@@ -50,7 +40,8 @@ function lexiconCard(lexicon: Lexicon): Card {
     kind: "lexicon",
     title: lexicon.id.slice(dot),
     prefix: lexicon.id.slice(0, dot),
-    // A schema with no description says what it is instead, once.
+    // Without a description the line says what the schema is, and the note is left out so that
+    // isn't said twice.
     line: lexicon.description ?? what.sentence,
     note: lexicon.description ? what.short : undefined,
   };
@@ -91,7 +82,7 @@ export function cards(): Card[] {
       path: PAGES.build.href,
       kind: "page",
       title: PAGES.build.title,
-      // What the landing page's Get started says the page is, as the spec's.
+      // What the landing page's Get started says the page is, like the spec's.
       line: WAYS.build.line,
     },
     ...draftLexicons().map(lexiconCard),
@@ -104,8 +95,8 @@ export function cardFor(path: string): Card | undefined {
   return cards().find((c) => c.path === path);
 }
 
-// The file a page's picture is, under /share/: its path with the slashes
-// turned to hyphens, so /spec/lexicons/ is spec-lexicons.png.
+// The picture's file name under /share/: the path with slashes turned to hyphens, so
+// /spec/lexicons/ is spec-lexicons.png.
 export function fileOf(card: Card): string {
   return `${card.path.replace(/^\/|\/$/g, "").replaceAll("/", "-")}.png`;
 }
@@ -117,9 +108,8 @@ export function pictureUrl(card: Card): string {
 
 const sentence = (s: string) => (/[.!?…]$/.test(s) ? s : `${s}.`);
 
-// What a picture says, for anyone who can't see it: the site's name and the
-// card's own words. A picture only has room for the start of a long line, so
-// this gives the start of it too.
+// The picture's alt text: the site's name and the card's words. A long line is cut to its
+// opening, as the picture cuts it.
 export function altOf(card: Card): string {
   const title = `${card.prefix ?? ""}${card.title}`;
   return [site.name, title, card.note, opening(card.line, 180)]
@@ -128,10 +118,7 @@ export function altOf(card: Card): string {
     .join(" ");
 }
 
-/**
- * A page's picture, as its metadata names it (src/lib/meta.ts). A page
- * without a card gets the landing page's.
- */
+/** A page's picture, as its metadata names it. A page without a card gets the landing page's. */
 export function pictureOf(path: string) {
   const card = cardFor(path) ?? HOME;
   return { url: pictureUrl(card), ...SIZE, alt: altOf(card), type: "image/png" };

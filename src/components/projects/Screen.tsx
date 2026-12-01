@@ -1,12 +1,8 @@
 import { hostOf, type Project } from "@/content/projects";
 import s from "./screen.module.css";
 
-// A project's picture: its screenshot, or until the team adds one, a window
-// drawn in flat color with the host in its bar and one of the made-up groups
-// inside. Either way it stands on the horizon, the sky over the field, the
-// way the groups stand out in the open on the landing page.
-//
-// `ground` moves the horizon: "high" puts more field under the window.
+// A project's picture: its screenshot, or a flat drawing of a window with the host in its bar and
+// a made-up group inside, on a sky-over-field horizon. `ground: "high"` puts more field under it.
 
 export function Picture({
   project,
@@ -26,8 +22,7 @@ export function Picture({
   );
 }
 
-// The horizon and a window still to be filled, outlined in dashes, for a
-// place on the landing page that no project has taken yet.
+// An empty dashed window on the horizon, for a slot in Built that no project has taken yet.
 export function Empty({
   ground = "low",
   className,

@@ -5,25 +5,18 @@ import { useCallback, useEffect, useRef } from "react";
 import { prefersReducedMotion } from "@/lib/motion";
 import s from "./horizon.module.css";
 
-// Going from one part of the site to another, the page changes through the
-// horizon: the sky opens up and the field opens down from a line across the
-// middle, the new page arrives behind them, and they close again. It's the
-// burst on the landing page, played as two even motions, one on each page.
+// The transition between parts of the site: sky and field bands spread from a line across the
+// middle to cover the screen, the next page loads under them, and they fold back to the line.
 //
-// The new page starts loading as the cover shuts, so there's little to wait
-// for once it's shut, and the cover only opens once the new page has painted
-// under it. A click partway through, or the back button, turns the bands
-// around from wherever they are.
-//
-// Only between parts: within the docs, or along one page, a link is a plain
-// link. Nor with reduced motion, a modified click, a new tab or the browser's
-// own back and forward.
+// Loading starts as the cover shuts, and it opens only once the new page has painted. A click or
+// Back mid-transition reverses the bands from where they are. No transition within one part, with
+// reduced motion, for modified clicks or new tabs, or on the browser's own back and forward.
 
 const SHUT_MS = 400;
 const OPEN_MS = 500;
-// Even on both ends, so neither the shutting nor the opening jumps.
+// Eased evenly at both ends, so neither shutting nor opening jumps.
 const EASE = "cubic-bezier(0.45, 0, 0.55, 1)";
-// If the new page never comes, the cover doesn't stay shut.
+// Opens the cover anyway if the new page never arrives.
 const GIVE_UP_MS = 4000;
 
 // The docs and the lexicon reference are one part: they share a frame.
@@ -56,8 +49,7 @@ export function Horizon() {
   const pathname = usePathname();
   const router = useRouter();
   const cover = useRef<HTMLDivElement>(null);
-  // Each shutting gets a number. One that a later click or the back button
-  // has overtaken doesn't go anywhere when it's done.
+  // Numbers each shut, so one overtaken by a later click or Back doesn't navigate when it ends.
   const turn = useRef(0);
   const giveUp = useRef(0);
 
@@ -67,14 +59,14 @@ export function Horizon() {
     turn.current++;
     window.clearTimeout(giveUp.current);
     el.removeAttribute("data-shut");
-    // Flat again, the cover goes out of sight (horizon.module.css says why).
-    // A click that turns it around partway leaves it showing.
+    // Hidden once flat (horizon.module.css says why); a click that reverses it partway keeps it
+    // visible.
     move(el, 0, OPEN_MS).then((opened) => {
       if (opened) el.removeAttribute("data-moving");
     });
   }, []);
 
-  // The new page is in. Wait for a frame of it to paint, then open.
+  // After a route change, wait two frames so the new page has painted, then open.
   // biome-ignore lint/correctness/useExhaustiveDependencies: runs when the page changes
   useEffect(() => {
     if (!cover.current?.hasAttribute("data-shut")) return;
@@ -110,7 +102,7 @@ export function Horizon() {
         giveUp.current = window.setTimeout(open, GIVE_UP_MS);
       });
     };
-    // A page the browser kept and brought back with the cover shut opens again.
+    // Restored from the back/forward cache with the cover shut: open it.
     const onShow = (e: PageTransitionEvent) => {
       if (e.persisted) open();
     };

@@ -18,20 +18,16 @@ import {
   W,
 } from "./parts";
 
-// Open sky: the landing page once the group is set free. Sky above and the
-// field below, the groups out in their own colors, and the page's title in
-// the giant paper-white letters that stand on the horizon there, their tails
-// in the grass. What the page is goes in the field under it.
+// The open-sky share picture: sky over field, groups in their own colors, and the title in giant
+// paper-white letters standing on the horizon, with what the page is in the field below.
 
 const { paper, sky, field } = DAY;
 const WIDE = W - 2 * SIDE;
-// Where the name and the mark end, and the sky is free for the groups.
+// The foot of the brand row; the sky below it is free for the groups.
 const HEAD = 104;
 
-// One cloud in a sky laid out by hand: which of the groups it is, how wide
-// it's drawn, where its left edge is and where its flat base stands, in px.
-// `far` is how far off it is, 0 to 1: a far one is drawn pale, in the sky's
-// own color, as the landing page draws the groups behind the ones it's about.
+// One hand-placed cloud: its index in GROUPS, then width, left edge and base, in px. `far`, 0 to 1,
+// draws it paler, toward the sky's color, as a group in the distance.
 interface Placed {
   g: number;
   w: number;
@@ -40,17 +36,9 @@ interface Placed {
   far?: number;
 }
 
-// The landing page's sky, laid out by hand: the book club big over the middle
-// of the word, three more groups small around it, and two far off. Dame
-// picked it on 2026-11-30 from seven; until then its groups stood side by
-// side over the word, placed by cloudsIn as any other page's are. The giant
-// word's capital reaches higher than its small letters, so the sky is deeper
-// to the right of it, and this uses that room, which the row left empty.
-//
-// It's drawn back to front, and it's made for the word it names, the last of
-// the site's name as the picture stands it. If the name changes, the groups
-// go back to standing side by side, which suits any word, until someone lays
-// a sky out for the new one.
+// The home picture's sky, placed by hand for `word` and listed back to front. The capital reaches
+// higher than the small letters, so the sky to its right is deeper, and this uses that room. For
+// any other word the groups fall back to cloudsIn, side by side.
 const HOME_SKY: { word: string; clouds: Placed[] } = {
   word: "Groups",
   clouds: [
@@ -68,12 +56,11 @@ export function OpenSky({ card }: { card: Card }) {
   const home = card.kind === "home";
   const horizon = lexicon ? 412 : 440;
 
-  // The giant words. The landing page stands the last word of the site's
-  // name there, and its headline goes in the field.
+  // The giant words: the last word of the site's name on the home picture, else the title.
   const face = lexicon ? "title" : "display";
   const lead = 0.9;
   const track = lexicon ? -0.02 : -0.01;
-  // No taller than leaves the groups room in the sky over them.
+  // Capped so the groups keep room in the sky above.
   const word = fit(face, home ? (site.name.split(" ").at(-1) ?? site.name) : card.title, {
     w: WIDE,
     h: lexicon ? 130 : 204,
@@ -89,12 +76,11 @@ export function OpenSky({ card }: { card: Card }) {
   const capTop = horizon - (word.lines.length - 1) * word.size * lead - capHeight(face, word.size);
   const tail = word.size * 0.22;
 
-  // A lexicon's name stands under the rest of its name, set smaller.
+  // A lexicon's NSID prefix sits above its name, set smaller.
   const prefixSize = 40;
   const wordTop = lexicon ? capTop - prefixSize * 1.25 : capTop;
 
-  // In the field: the headline on the landing page's picture, and on any
-  // other the sentence that says what the page is.
+  // In the field: the headline on the home picture, the page's description on any other.
   const below = horizon + tail + 14;
   const said = home
     ? fit("strong", card.title, {
@@ -116,12 +102,12 @@ export function OpenSky({ card }: { card: Card }) {
         even: true,
       });
 
-  // Top right, across from the name: what the page is, in a few words.
+  // Top right, across from the brand: a few words on what the page is.
   const aside = home ? card.line : card.note;
   const asideWidth = aside ? measure("text", aside) * 26 : 0;
 
-  // The groups go wherever the sky is free: over the title, and beside its
-  // last line when that stops short.
+  // The groups go wherever the sky is free: over the title, and beside its last line when that
+  // stops short.
   const last = word.lines.at(-1) ?? "";
   const lastWidth = measure(face, last, track) * word.size;
   const over: Rect = { x: SIDE, y: HEAD, w: WIDE, h: wordTop - 22 - HEAD };

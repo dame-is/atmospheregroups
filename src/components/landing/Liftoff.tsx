@@ -23,80 +23,13 @@ import { Pressure } from "./pressure";
 import { Surf } from "./Surf";
 import { hasSeen, markSeen } from "./seen";
 
-// Liftoff, the landing page. It joined two of the explorations for the
-// landing page, Breakout and Orbit, which are no longer in the repo. From
-// Breakout it took the poster: the box that gives onto sky and field, one big
-// statement to a screen, the grid, the type that moves along its width and
-// weight, and the two ways to get started. From Orbit it took its opening,
-// which plays on its own, and who is in the picture: made-up groups
-// (groups.ts), acting out each statement. Each is a cloud (clouds.ts).
-//
-// The opening is one screen in two parts. First the groups are shut in
-// FriendCorp's box (Box.tsx), its app drawn as a window, which FriendCorp
-// makes worse while they're in it, until the pressure bursts it
-// (pressure.ts). Then the sky and the field open out from the horizon and
-// the groups rise out of where the box was, as clouds. That plays on its own, once, and stays on the sky. Below
-// it the page scrolls like any other: the parts after the opening are
-// sections in its ordinary flow, a screen each, and each plays once as it
-// comes into view (Parts.tsx). Two of them began on pages for the two ways
-// in, community organizers and app makers, which were taken out of the repo
-// on 2026-11-30. The first part of all is one group in one app after another
-// (EveryApp.tsx), then "Sociable, durable, and portable." (Lasting in
-// Parts.tsx), then
-// the same groups twice, in FriendCorp's app and out under the sky, with a
-// line between them to drag (Itself.tsx), then "Surf the web, together.",
-// groups of every size seen through apps' windows (Surf.tsx), and just
-// before Get started one person's groups coming into one app, for
-// app makers (Bring.tsx). Dame put the organizers' part first on 2026-11-24,
-// with "No more starting over." after it. Moving day, where the group changes
-// hosts and keeps everyone, was a part here until the launch took it off
-// (2026-11-24). It's still in Parts.tsx (Move), shown nowhere, kept for
-// later.
-//
-// The first time someone comes to the page it opens on the box. Once they've
-// seen it burst, every visit after that opens on the sky, with the box
-// already gone and the clouds rising (seen.ts).
-//
-// The bottom row holds Get started, the control for the opening, and a way
-// down the page. Get started, filled in, goes down to the part of that name
-// (GET_STARTED in src/lib/nav.ts), as the running head's button does, where
-// Start building and Read the spec are. The control is a small square with
-// no words: Pause while the group is shut in the box, Play once it's paused,
-// and Replay from the moment the box bursts, which shuts the group back in
-// the box and plays the opening from the start. The clouds rising out of the
-// burst box can't be paused; they come to rest on their own a few seconds
-// later. It moves the opening only, the box, the clouds and the words; the
-// parts below keep their own clocks. With less motion, or without the
-// script, nothing plays, and it isn't there. Dame asked for the row as it is
-// on 2026-12-01, and later that day suggested Replay come with the burst;
-// until then it offered Pause until the clouds had come to rest. Before,
-// since 2026-11-25, the row held two ways in,
-// Read the spec and Copy prompt and then Start building and Read the spec,
-// and no control: until 2026-11-25 it had Next, which burst the box straight
-// away, Rewind after the burst, and Pause, until Dame swapped Next and Rewind
-// for the ways in and then took Pause off too. The clouds still come to rest
-// a few seconds after the burst (SETTLE): they rise, drift a little and slow
-// to a stop, and the picture stops being drawn. A mouse over the picture
-// still leans their sheets toward it, which is the reader's own doing. Each
-// part after the
-// opening has its own way down to the one after it (Onward.tsx), the last of
-// them down to the site's foot, which page.tsx hands in as `foot`
-// (src/components/site/Foot.tsx), with its way back up to the top. Until
-// 2026-11-25 the page ended on Breakout's ending instead. With reduced motion
-// the opening shows its second part, the group already out of the box, as it
-// does for a reader who has seen the box burst, and nothing moves. Asked for
-// while the page is open, by a change in the browser's setting
-// (src/lib/motion.ts), it goes to the second part the same way. Motion
-// allowed again leaves it at the part it was on.
-//
-// All its wording is in copy.ts, and all of it is a draft for Dame to
-// rewrite.
+// Liftoff, the landing page. The opening plays once: the groups are shut in FriendCorp's box
+// (Box.tsx) until it bursts (pressure.ts), then rise out of it as clouds (clouds.ts). Later
+// visits and reduced motion open on the sky (seen.ts). The parts below it are in Below.
 
-// The opening's two parts. `ms` is how long the first is on screen before
-// the box bursts. The second stays. The squeeze is timed for 6500 ms and
-// stretched to fit (pressure.ts); Dame had it cut to under 5 s on 2026-11-25,
-// so it plays out before the five seconds after which motion that starts by
-// itself should have a way to stop it.
+// The opening's two parts. `ms` is how long the first is on screen before the box bursts; the
+// second stays. The squeeze is timed for 6500 ms and scaled to fit (SPAN in pressure.ts). 4800
+// keeps it under five seconds (WCAG 2.2.2, motion that starts on its own).
 const PARTS = [
   { label: "Boxed in", ms: 4800 },
   { label: "Set free", ms: 0 },
@@ -106,27 +39,19 @@ const LAST = PARTS.length - 1;
 // What each part says, for anyone who can't see it play.
 const SAYS = [OPENING[0].title, OPENING[1].title] as const;
 
-// What the groups are doing in each part, for screen readers. A draft, like
-// the rest.
+// What the groups are doing in each part, for screen readers.
 const FIGURES = [
   "The groups are shut in FriendCorp's app with the word, out of sight. The app is a window, and FriendCorp keeps making it worse: an ad and bars that sell upgrades come down over the word, notices pop up over it, and more small print comes up along the bottom, faster each time. The word has less and less room, and the window swells.",
   "The window has burst. The groups have risen out of it as clouds and float in the sky, each in its own color with its name under it. Further off, smaller and paler, other groups float among them.",
 ] as const;
 
-// After the burst the clouds rise, drift a little and come to rest, in
-// seconds since they left the box: they keep their full pace until `from`
-// and slow to a stop by `to`, as the last of the groups further off comes
-// into the sky (SKY_IN in clouds.ts), the last thing that can be seen
-// moving. A moment later, at `done`, the picture stops being drawn. Until
-// 2026-12-01 they slowed from 2 s to 4.5 s and it was drawn until 5.5 s,
-// about two seconds after anything could be seen moving. A mouse moving
-// over the picture keeps it drawn for `stir` after it stops.
+// How the clouds come to rest after the burst, in seconds since they left the box: full pace
+// until `from`, stopped by `to`, when the last far-off group is in (SKY_IN), the last thing that
+// moves. At `done` the loop stops drawing. A mouse over the picture keeps it drawn for `stir` s.
 const SETTLE = { from: 1.5, to: SKY_IN, done: SKY_IN + 0.3, stir: 1.5 } as const;
 
-// Whether the opening plays or is paused, with the box and the words stopped
-// where they are. The control and the picture both go by this, so the
-// control can't say one thing while the picture does another. Only the
-// squeeze can be paused: once the box has burst the control offers Replay.
+// Whether the opening plays or is paused. The control and the loop both read it, so they can't
+// disagree. Only the squeeze can be paused: once the box has burst the control offers Replay.
 type Mode = "play" | "pause";
 
 export function Liftoff({
@@ -145,11 +70,11 @@ export function Liftoff({
 
   const [part, setPart] = useState(0);
   const [mode, setModeState] = useState<Mode>("play");
-  // Null until the page knows (useReducedMotion.ts).
+  // Null until the reduced motion setting is known.
   const still = useReducedMotion();
   const reduced = still === true;
-  // Whether the script is running. Until it is, the words of both parts can
-  // be read: without scripts the group is shown already out.
+  // Whether the script is running. Until it is, both parts' words stay readable, and without
+  // scripts the group is shown already out.
   const [live, setLive] = useState(false);
 
   // What the loop reads every frame.
@@ -166,8 +91,7 @@ export function Liftoff({
     setModeState(next);
   }, []);
 
-  // Open a part and start its clock from the beginning. Once the box has
-  // burst, this browser has seen it.
+  // Opens a part and restarts its clock. Reaching the burst marks the box as seen.
   const open = useCallback((i: number) => {
     const next = Math.max(0, Math.min(LAST, i));
     partRef.current = next;
@@ -177,11 +101,8 @@ export function Liftoff({
     kick.current();
   }, []);
 
-  // The control. Once the box has burst, it plays the opening again from the
-  // start, even while the clouds are still rising: the box runs back and
-  // shuts the group in (pressure.ts), and the squeeze begins again. While
-  // the group is shut in, it pauses the opening where it is, or plays it on
-  // from there.
+  // After the burst the control is Replay: the box runs back (pressure.ts) and the opening
+  // starts over, even while the clouds are still rising. Before it, Pause and Play.
   const burst = part === LAST;
   const control = () => {
     if (partRef.current === LAST) {
@@ -193,8 +114,7 @@ export function Liftoff({
     kick.current();
   };
 
-  // The picture and the clock, set up once, and again if the reader asks for
-  // more motion or less.
+  // Sets up the picture and the clock, and again when the reduced motion setting changes.
   // biome-ignore lint/correctness/useExhaustiveDependencies: set up by the motion; open is stable
   useEffect(() => {
     const stage = stageRef.current;
@@ -205,7 +125,8 @@ export function Liftoff({
     if (still === null || !stage || !canvas || !opening || !crate || !deck) return;
 
     const isReduced = still;
-    // Still, or set up again with the box already burst, it opens burst.
+    // Opens burst with reduced motion, after a visit that saw the burst, or when set up again
+    // after the burst.
     const seen = isReduced || hasSeen() || partRef.current === LAST;
     setLive(true);
     const family = getComputedStyle(stage).getPropertyValue("--font-flex").trim();
@@ -221,14 +142,14 @@ export function Liftoff({
     let H = 1;
     let horizon = 0;
     let deckY = 0;
-    // Whether the controls are on a color: on the field, for a reader who
-    // has seen the box burst before.
+    // How far the bottom row stands on the field rather than paper, 0 to 1, written as --on
+    // (liftoff.module.css). Already 1 when it opens on the sky.
     let onDeck = seen ? 1 : 0;
     let ready = false;
     let gone = false;
 
-    // What is behind a point at height y: the box's own paper until the sky
-    // and the field, which open out from the horizon, have got there.
+    // What is behind a point at height y: paper until the sky and the field, opening out from
+    // the horizon, reach it.
     const groundAt = (y: number): Ground => {
       const reach = sky * H;
       return y >= horizon - reach && y <= horizon + reach ? "open" : "paper";
@@ -243,16 +164,15 @@ export function Liftoff({
       clouds.resize(W, H);
       pressure.measure(W, H);
       const m = Math.min(36, Math.max(16, W * 0.024));
-      // Where the crate is laid out, which is where the word ends up. Shut,
-      // the box is lifted from there to the middle of the room between the
-      // head and the words under it (.crate in liftoff.module.css).
+      // The crate is laid out where the word ends up. While shut, the box is lifted by --lift
+      // to the middle of the room between the head and the words (.crate in liftoff.module.css).
       const box = { height: crate.offsetHeight };
       const top = crate.offsetTop;
       // The crate is as tall as the word's capitals, 0.711 of its size, and
       // shut in at its narrowest the word is 1.36 of its size wide.
       const shut = (box.height / 0.711) * 1.36;
       horizon = top + box.height;
-      // Under the head.
+      // Just under the running head.
       const skyTop = W > 560 ? 64 : 60;
       // The window stands out past the crate: its top bar and its tabs over
       // it, and under it the word's descender and the window's bottom. The
@@ -291,7 +211,7 @@ export function Liftoff({
       pressure.step(dt, now >= 1, held || !ready);
       sky = pressure.sky;
 
-      // Whether the controls are on a color or on paper.
+      // Eases --on toward the ground under the bottom row.
       const k = isReduced ? 1 : 1 - Math.exp(-dt / 90);
       onDeck += ((groundAt(deckY) === "open" ? 1 : 0) - onDeck) * k;
       write(stage, "--on", onDeck);
@@ -317,10 +237,9 @@ export function Liftoff({
       if (advancing && ms && fill >= 1) open(now + 1);
     };
 
-    // One loop drives everything. With reduced motion it draws a frame when
-    // something changes, and otherwise rests. Paused, or played out and come
-    // to rest, it draws only while a mouse moves over it, or something else
-    // changes.
+    // One loop drives everything. With reduced motion it draws a frame only when something
+    // changes. Paused, or come to rest after the burst, it draws only while a mouse moves over
+    // the picture or something else changes.
     let raf = 0;
     let last = 0;
     const frame = (t: number) => {
@@ -342,16 +261,17 @@ export function Liftoff({
     };
     kick.current = start;
 
-    // It tells of the size the stage starts at too, just after it has been
-    // measured at that size, so it's measured again only at a new one.
+    // ResizeObserver fires once on observe, right after the first measure(), so only
+    // re-measure on a real size change.
     const ro = new ResizeObserver(() => {
       const st = stage.getBoundingClientRect();
       if (st.width !== W || st.height !== H) measure();
       start();
     });
     ro.observe(stage);
-    // It only plays while most of it is on screen, and only draws while any
-    // of it is. Given more than one change at a time, the last is the latest.
+    // The story clock waits for half the stage to be on screen (`half`); the loop, and the
+    // squeeze with it, runs while any of it is. IntersectionObserver may batch entries; the last
+    // is current.
     const io = new IntersectionObserver(
       (entries) => {
         const entry = entries[entries.length - 1];
@@ -359,7 +279,7 @@ export function Liftoff({
         half = entry.intersectionRatio >= 0.5;
         start();
       },
-      // Touching the viewport's edge isn't in view.
+      // Only touching the viewport's edge isn't in view.
       { threshold: [0, 0.5], rootMargin: "-1px 0px" },
     );
     io.observe(stage);
@@ -369,11 +289,9 @@ export function Liftoff({
     };
     document.addEventListener("visibilitychange", onVisibility);
 
-    // Wait for the typeface, but not for long, so the letters don't jump
-    // mid-push and the clouds know where the word ends up.
-    // Most often the typeface is in already, as on a visit after the first,
-    // and was when the picture was measured, so there's nothing to measure
-    // again.
+    // Wait up to 1.2 s for the webfont, so the letters don't jump mid-squeeze and the clouds
+    // know where the word ends up. If it was already loaded at the first measure, as on a
+    // return visit, there's no need to re-measure.
     const typeIn = document.fonts?.status === "loaded";
     const begin = () => {
       if (ready || gone) return;
@@ -384,14 +302,14 @@ export function Liftoff({
     const timer = window.setTimeout(begin, 1200);
     document.fonts?.ready.then(() => {
       if (gone) return;
-      // Come late, the typeface throws out what was measured without it,
-      // such as how wide the word is at rest.
+      // A webfont that loads after the timeout changes the word's width: re-measure once the
+      // font loads.
       if (ready) measure();
       else begin();
     });
 
-    // Where a mouse is over the picture: the clouds' sheets lean a little
-    // toward it. A finger isn't over the picture until it taps, so not there.
+    // A mouse over the picture leans the clouds' sheets toward it. Only for a fine pointer that
+    // hovers: a finger has no position until it taps.
     const leans = !isReduced && window.matchMedia("(hover: hover) and (pointer: fine)").matches;
     const onMove = (e: PointerEvent) => {
       const st = stage.getBoundingClientRect();
@@ -409,9 +327,8 @@ export function Liftoff({
       stage.addEventListener("pointerleave", onLeave);
     }
 
-    // Day or night. The page's colors follow the theme by themselves; the
-    // clouds are drawn, so they're told. --night is set on the root element
-    // (globals.css) by the switch.
+    // Theme: canvas colors don't follow CSS, so on each data-theme change read --night (set on
+    // <html> in globals.css) and pass it to setNight().
     const hour = () => {
       const night = getComputedStyle(document.documentElement).getPropertyValue("--night");
       setNight(night.trim() === "1", stage);
@@ -506,7 +423,8 @@ export function Liftoff({
             <Onward to="lo-every" />
           </div>
 
-          {/* Says each part aloud once it's still, or in the reader's hands. */}
+          {/* Announces the part's title once the opening isn't playing: paused, burst, or with
+              reduced motion. */}
           <p className={bo.srOnly} aria-live="polite">
             {playing ? "" : SAYS[part]}
           </p>
@@ -519,16 +437,10 @@ export function Liftoff({
   );
 }
 
-// The parts after the opening, each a Suspense boundary, so that coming to
-// the page React gets the opening going first and the parts after it, which
-// are further down, once it has: it leaves a boundary the server has already
-// drawn for later. On a phone that's most of a second sooner for the clouds.
-// The parts are drawn from the start all the same, and a tap or a click on
-// one gets it going straight away.
-//
-// Both are memo so the opening's own changes, as its script takes over and
-// as the box bursts, don't reach the boundaries: React would get a boundary
-// going there and then to take a change.
+// The parts after the opening, in page order. Each is a Suspense boundary, so React hydrates the
+// opening first and the server-rendered parts after it; on a phone the clouds start most of a
+// second sooner. A click or tap on a part still hydrates it at once. Below and Later are memo so
+// the opening's state changes don't reach the boundaries, which would force them to hydrate.
 const Below = memo(function Below({ lexicons }: { lexicons?: DraftNames[] }) {
   return (
     <>
@@ -559,20 +471,15 @@ const Below = memo(function Below({ lexicons }: { lexicons?: DraftNames[] }) {
   );
 });
 
-// The foot, which page.tsx hands in, the same way.
+// The foot, passed in by page.tsx, in a boundary of its own for the same reason.
 const Later = memo(function Later({ children }: { children: ReactNode }) {
   return <Suspense>{children}</Suspense>;
 });
 
-// The opening's control: Pause, Play or Replay, a sign with no words, named
-// for screen readers and under the pointer (START in copy.ts). It's in the
-// page from the first paint, so nothing in the row moves when the script
-// comes in, and the styles leave it out with less motion and without the
-// script, when nothing plays (.control in liftoff.module.css). Until the
-// script comes in it has both Pause and Replay, and the styles show Replay
-// to a reader who has seen the box burst, whose opening starts burst
-// (seen.ts), and Pause to anyone else, so the sign doesn't change as the
-// script takes over.
+// The opening's control: Pause, Play or Replay, an icon named by aria-label and title (START in
+// copy.ts). It's in the server HTML so the row doesn't shift when the script loads; CSS hides it
+// with reduced motion or without scripts (.control in liftoff.module.css). Until `live` it
+// holds both icons, and CSS shows Replay once the box has been seen (seen.ts), else Pause.
 function Control({
   mode,
   live,

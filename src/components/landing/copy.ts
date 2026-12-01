@@ -10,28 +10,14 @@ import {
 import { BUILD_HREF, EXTERNAL, SPEC_HREF } from "@/lib/nav";
 import { site } from "@/lib/site";
 
-// The landing page's words, all of them drafts for Dame to rewrite. Some
-// began on pages and explorations that are no longer in the repo, and say so
-// where they're kept: the box's names and two statements from Breakout, the
-// opening's two lines from Orbit, and the two parts for the ways in from the
-// organizers' and app makers' pages.
+// The landing page's words, and the data each part needs to lay them out.
 
-// The opening, which plays on its own (Liftoff.tsx): the group shut in the
-// box, and then set free. Each view has a line and a sentence under it. The
-// second line is also the share picture's headline (src/lib/share/cards.ts). The
-// lines are Orbit's first two chapters.
-//
-// Under the second line, where the group is first set free, the page names
-// the network it's set free onto, with a link to atproto.com: Daniel's
-// suggestion (2026-12-01), and then who makes it, in Dame's words the same
-// day. Until then it said what a group's own account on the AT Protocol lets
-// it do, in a sentence of Dame's (2026-11-25) that was long and said what the
-// parts after it say better. The second view's sentence is in three pieces:
-// the words before the link, the link, and the words after it.
+// The opening's two views (Liftoff.tsx): the group shut in the box, then set free. Each has a
+// line and a sentence under it. The second line is also the share picture's headline
+// (src/lib/share/cards.ts). The second sentence is in three pieces: before, link, after.
 export const OPENING = [
   {
-    // A draft for Dame. It says what a group is up against without naming
-    // anything done to it.
+    // Says what a group is up against without naming anything done to it.
     title: "A group is bigger than any one app.",
     body: "Its data and context shouldn't be hard to move, switch, or use across platforms.",
   },
@@ -43,13 +29,9 @@ export const OPENING = [
   },
 ] as const;
 
-// The landing page's description in search results and link previews
-// (src/app/page.tsx), and the site's for a page that names none: the
-// opening's first line and the sentence under it, as the page says them. A
-// shared link's picture has the second line in its big letters
-// (src/lib/share/cards.ts), so between them a preview says the whole
-// opening. Until 2026-12-01 it was the sentence the page used to say under
-// the second line.
+// The description in search results and link previews, for the landing page (src/app/page.tsx)
+// and any page that sets none (src/app/layout.tsx): the opening's first line and its sentence.
+// The share picture carries the second line, so together a preview says the whole opening.
 export const DESCRIPTION = `${OPENING[0].title} ${OPENING[0].body}`;
 
 // What's written on FriendCorp's box: the app's name and the group's on the
@@ -59,14 +41,10 @@ export const BOX = {
   group: "Overdue Book Club",
 };
 
-// What FriendCorp does to its app while the group is shut in it, in the
-// opening's first view. The app is the box, drawn as a window (Box.tsx): its
-// name and the group's are in BOX, above, and the rest of what's written in
-// it is here. Lines of small print come up in the bar along the bottom, and
-// notices come: bands that come down from under the tabs, and pop-ups over the
-// window. They take turns, a line and then a notice, for as long as there are
-// both, and come faster each time (pressure.ts). Then the wording of the
-// parts after the opening, and Get started near the end.
+// What FriendCorp does to its app, the box drawn as a window, while the group is shut in it.
+// Lines of small print come up in the bar along the bottom, and notices come: bands down from
+// under the tabs and pop-ups over the window. They alternate, a line then a notice, for as long
+// as there are both, and come faster each time (pressure.ts).
 
 // A small box, as on a phone, has room for fewer of these, set bigger. A line
 // or a notice marked `roomy` only comes where the box has room for them all.
@@ -135,13 +113,10 @@ export const NOTICES: (Band | Popup)[] = [
 export const BANDS = NOTICES.filter((n): n is Band => n.kind === "band");
 export const POPUPS = NOTICES.filter((n): n is Popup => n.kind === "popup");
 
-// After "Sociable, durable, and portable.": the same six groups twice, with a line
-// between that the reader drags (Itself.tsx). On one side they're in
-// FriendCorp's app, each in the same grey card. On the other they're out under the sky, each drawn its own way, in a place where an app
-// might show it that way. The groups are the ones whose clouds rise out of
-// the box in the opening (`group` is their place in GROUPS, in groups.ts),
-// so they're made up, and so are the apps. `looks` is how each is drawn, read
-// out for anyone who can't see it. The note is Dame's words (2026-11-25).
+// Itself (Itself.tsx): the same six groups twice, with a line between that the reader drags. On
+// one side they're in FriendCorp's app, each in the same grey card; on the other each is drawn
+// its own way, in a place where an app might show it. `group` is the index in GROUPS
+// (groups.ts); the groups and apps are made up. `looks` describes each drawing for screen readers.
 export const ITSELF = {
   flat: "In FriendCorp's app, every group looks the same.",
   loud: "Out here, each one can look like itself.",
@@ -171,19 +146,11 @@ export const ITSELF = {
   ],
 } as const;
 
-// The fifth part: surf the web, together (Surf.tsx). The line is Breakout's.
-// Under it, apps' windows cut through the paper look out on one open sky,
-// with groups of every size out in it. Each small group fits in the window of
-// an app it would meet in, made up like the apps themselves (demo-apps.ts).
-// The biggest is too big for any one window, so it shows through three at
-// once, its own site among them. Dame picked it from mockups on 2026-12-01,
-// with a creator's fans as the biggest group, where the mockup had a
-// neighborhood, and the note's "a whole fandom" to match. The note's words
-// are Dame's, rewritten on 2026-12-01.
-// Until then the book club rode a band naming kinds of groups.
-// Which group is in which window is here; how big each is drawn and in what
-// color is in Surf.tsx. The site's name is made up, on the .example domain
-// like the book club's handle. A draft, like the rest.
+// Surf (Surf.tsx): apps' windows onto one open sky, with groups of every size in it. Each small
+// group is in the window of an app it would meet in, made up like the apps (demo-apps.ts). The
+// biggest shows in pieces through its apps' windows and its own site at once. Which group is in
+// which window is here; how big each is drawn and in what color is in Surf.tsx. The site's name
+// is made up, on the .example domain like the book club's handle.
 export const SURF = {
   line: "Surf the web, together.",
   note: `From a few friends to a whole fandom, ${site.name} will let you and your community stay connected and social across every website... including one you build for yourself.`,
@@ -200,8 +167,8 @@ export const SURF = {
     site: "kilnhour.example",
     place: "Its own site",
   },
-  // What the windows do, as a button, for a keyboard or a screen reader:
-  // the sky goes round once, through every window. A draft.
+  // The windows' button label, for a keyboard or a screen reader: the sky goes round once,
+  // through every window.
   round: "Send the sky round",
 } as const satisfies {
   line: string;
@@ -217,14 +184,9 @@ export const SURF = {
   round: string;
 };
 
-// Moving day: change hosts, keep everyone. The group lifts off one host's plot and lands
-// on another's. The statement is set a line at a time, without its full
-// stops, which are drawn in the signal mustard. The hosts are made up, and so
-// is their .example domain, so no real host reads as the one being left.
-// While the group stands on the first host's plot, notices go up on it one
-// after the other, as FriendCorp's come up in its app: why a group would
-// want to leave. The group goes, and the notices stay. Not every host can
-// move a group yet, and the note says so.
+// Move (Parts.tsx), not rendered on the page: the group lifts off one host's plot and lands on
+// another's. `lines` are set a line at a time, without the full stops Parts.tsx adds. The hosts
+// and their .example domain are made up, so no real host reads as the one being left.
 export const MOVE = {
   lines: ["Change hosts", "Keep everyone"],
   note: "A host is the service that keeps a group online. A group can move to another one and take its members, roles and rules. Not every host supports moving yet.",
@@ -237,25 +199,14 @@ export const MOVE = {
 };
 export const MOVE_LINE = MOVE.lines.map((line) => `${line}.`).join(" ");
 
-// Under "Sociable, durable, and portable.": the four things the group's
-// account holds, in the order of the notes on the book club's cloud.
+// Lasting's four things the group's account holds, in the order of the notes on the book club's
+// cloud.
 export const MADE = ["Account", "Members", "Roles", "Rules"] as const;
 
-// What each of them is, for the card that opens when one of them is picked on
-// the book club's cloud (Parts.tsx). Keyed by the names in MADE. Each says
-// what it is in a sentence or two and shows it in the book club, which is
-// made up like everything in it. That's all a card holds: until 2026-12-01
-// each ended on a link to where the spec says more, and Dame took the links
-// out so the cards stay brief and don't lead off the page.
-//
-// Rewritten on 2026-12-01 after Daniel said the cards were in the weeds and
-// read as machine-made: they had said how each works in records, and a note
-// under each example said again that it's the same in every app. The notes
-// are gone, and the words are a draft for Dame. The claims were checked
-// against the spec that day. Rules had moved since the cards were first
-// written: they're kept in the members space now, not with the group's
-// profile, and a report can cite one. The
-// roles are the spec's conventions: hosts make `admin` and `member` for a new
+// The card that opens when one of MADE is picked on the book club's cloud (Lasting in
+// Parts.tsx), keyed by those names: what it is in a sentence or two, and an example from the
+// made-up book club. Claims checked against the spec on 2026-12-01: rules are kept in the
+// members space and a report can cite one; hosts make `admin` and `member` roles for a new
 // group, and `moderator` is one a group may add.
 export type HoldExample =
   | { kind: "handle"; handle: string }
@@ -296,16 +247,9 @@ export const HOLDS: Record<string, { text: string; example: HoldExample }> = {
   },
 };
 
-// The two parts for the ways in, one group in every app and then one
-// person's groups coming into one app. Each began as part of a page of its
-// own, for community organizers and for app makers, which were kept back
-// from the launch and then taken out of the repo on 2026-11-30.
-//
-// First of all the parts after the opening, "Same group, every app.":
-// Matchbox Coffee Shop in one app after another, on a phone (EveryApp.tsx).
-// The apps are in src/content/demo-apps.ts. The lede and the lines beside
-// the phone, under "The group" and "The app", are Dame's words (2026-11-25
-// and 2026-11-29).
+// EveryApp, the first part after the opening: Matchbox Coffee Shop in one app after another, on
+// a phone (EveryApp.tsx; the apps are in src/content/demo-apps.ts). `stays` and `app` are the
+// lines beside the phone, under "The group" and "The app".
 export const EVERY = {
   apps: {
     title: "Same group, every app.",
@@ -318,47 +262,24 @@ export const EVERY = {
   cloud: { members: 30, seed: 57 },
 };
 
-// The part after it (Lasting in Parts.tsx) was headed "No more starting
-// over." with Breakout's note under it until 2026-11-25, when that line moved
-// up to the part before and Dame gave this one its own headline and note. Dame's words, the note's ending picked from
-// a few drafts.
+// Lasting's heading and note (Parts.tsx).
 export const LASTING_WORDS = {
   title: "Sociable, durable, and portable.",
   note: `${site.name} are part of an open network built by many people, so no single company owns your group or decides where it can go.`,
 } as const;
 
-// Then, just before Get started, the part for app makers: its title and
-// lede, and the picture beside them (Squad.tsx). The lede is Daniel's
-// (2026-12-01), in place of one that read as corporate, with "their groups"
-// so that "millions" counts only the accounts: Bluesky alone reported nearly
-// 46 million registered accounts in August 2026, and groups under the
-// standard are new.
+// Bring's title and lede (Bring.tsx), for app makers. In the lede "millions" counts the accounts
+// only, not "their groups": Bluesky alone reported nearly 46 million registered accounts in
+// August 2026, and groups under the standard are new.
 export const BRING = {
   title: "Let your users bring their squad with them.",
   lede: `When your app implements the ${site.name} standard, it becomes usable by millions of existing Atmosphere accounts and their groups.`,
 };
 
-// The last part: get started (Ways in Parts.tsx). Start building
-// (src/content/build.ts) is the way in, the card in signal mustard: the page
-// that says what to read first and copies the same words as a prompt for
-// someone's AI app. Under it, smaller, in the paper's warm grey, reading the
-// spec. Dame asked for Start building to lead on 2026-12-01, the day it
-// became a page. Before, the spec was the card and under it a smaller button
-// copied the prompt, since 2026-11-25, when Dame asked for the spec on its own
-// so the page wouldn't read as an AI product. Until 2026-11-24 there were two
-// doors the height of the screen, with "Agent quick start" and "Read the
-// proposal" in giant type, and then until 2026-11-25 two cards side by side,
-// building with your agent as the sky's. Each line says what its page is,
-// and that page's share picture says it too (src/lib/share/cards.ts). The
-// lines were rewritten on 2026-12-01, when Dame found the old ones read as
-// machine-made: both were lists that opened on "What". Start building's was
-// rewritten again later that day, after the page's lede, which says it's for
-// anyone to read or copy for an agent: until then it said to paste one prompt
-// into an AI app, and the card said "Get the prompt". A draft for Dame to
-// rewrite. The headline is Dame's pick (2026-12-01) from a round of drafts;
-// it was "Get started." until then, which said the same as the card under
-// it. The part is still Get started to the running head's button
-// (GET_STARTED in src/lib/nav.ts) and the foot, which go to it.
+// Ways, the Get started part (Parts.tsx): Start building (src/content/build.ts) is the one card,
+// with the link to the spec under it. Each `line` says what its page is and is also that page's
+// share picture line (src/lib/share/cards.ts) and its entry in src/lib/markdown.ts. The links
+// that go to the part call it Get started (GET_STARTED in src/lib/nav.ts).
 export const WAYS = {
   title: "Make something for your people",
   build: {
@@ -372,12 +293,9 @@ export const WAYS = {
     name: "Read the spec",
     line: "The whole spec on one page. Every lexicon it names links to its schema.",
   },
-  // Beside the two ways, the lexicons the spec defines, of the kinds named here
-  // (their titles on the spec's lexicons page, draftGroups in
-  // src/lib/proposal.ts), each a link to its page, and a link to all of them.
-  // Dame picked it on 2026-11-29 from five mockups for the room beside the
-  // card. The heading and the link's words are Dame's (2026-12-01), in place of
-  // "The lexicons it defines" and "All its lexicons".
+  // The spec's lexicons beside the two ways, each a link to its page, then a link to all of
+  // them. `kinds` must match group titles from draftGroups in src/lib/proposal.ts, as on the
+  // spec's lexicons page; src/app/page.tsx reads them at build time.
   lexicons: {
     title: "Lexicons for Groups",
     kinds: ["Records", "Methods"],
@@ -385,21 +303,14 @@ export const WAYS = {
   },
 } as const;
 
-// Under Get started, a few of the projects that use the standard (Built.tsx).
-// The heading is a draft for Dame. Until 2026-12-01 a lede of Dame's stood
-// beside it.
+// Built's heading, over a few of the projects that use the standard (Built.tsx).
 export const BUILT = {
   title: `Already working with ${site.name}.`,
 } as const;
 
-// The opening's control (Liftoff.tsx), named by what it does, for screen
-// readers and under the pointer: Pause while the group is shut in the box,
-// Play once it's paused, Replay once the box has burst. Beside it in the
-// bottom row, Get started goes down to the part of that name, with the
-// running head's words
-// (GET_STARTED in src/lib/nav.ts). Dame asked for the two on 2026-12-01.
-// Before, since 2026-11-25, the row held two ways in: Read the spec and Copy
-// prompt, and then Start building and Read the spec. A draft for Dame.
+// The opening's control (Control in Liftoff.tsx), named by what it does, for screen readers and
+// under the pointer: Pause while the group is shut in the box, Play once it's paused, Replay
+// once the box has burst.
 export const START = {
   pause: "Pause the animation",
   play: "Play the animation",

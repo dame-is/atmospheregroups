@@ -1,7 +1,5 @@
-// The made-up groups the landing page draws as clouds: all of them over the
-// opening, and some again side by side in "Itself" (Itself.tsx). All names
-// here are fictional. They came from Orbit, one of the explorations for the
-// landing page, which is no longer in the repo.
+// The made-up groups the landing page draws as clouds: all of them in the opening, and some
+// again in Itself. All names here are fictional.
 
 export interface GroupDef {
   name: string;

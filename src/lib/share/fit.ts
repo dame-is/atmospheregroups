@@ -1,9 +1,6 @@
-// How the share pictures' words fit their space (src/components/share/).
-// The renderer can't be asked how wide a line came out, so each line is
-// measured here first, from each character's width in the picture's fonts
-// (assets/share/widths.json, made by scripts/share-fonts.py), and then set on
-// its own, so what's drawn is what was measured. When a line can't fit, the
-// build stops and says which, rather than draw a picture with words cut off.
+// Fits the share pictures' words to their space. The renderer can't report how wide a line came
+// out, so each line is measured from per-character widths (assets/share/widths.json, made by
+// scripts/share-fonts.py) and set on its own. A line that can't fit stops the build.
 
 import metrics from "../../../assets/share/metrics.json";
 import widths from "../../../assets/share/widths.json";
@@ -110,8 +107,7 @@ function tryFit(face: Face, text: string, box: Box): Fitted | undefined {
   return undefined;
 }
 
-// The largest size at which `text` fits its box, and the lines it breaks
-// into there.
+// The largest size at which `text` fits its box, and the lines it breaks into there.
 export function fit(face: Face, text: string, box: Box): Fitted {
   const fitted = tryFit(face, text, box);
   if (fitted) return fitted;
@@ -121,10 +117,8 @@ export function fit(face: Face, text: string, box: Box): Fitted {
   );
 }
 
-// The same, for words that may run long, like a schema's description: when
-// all of it can't fit, its sentences are dropped from the end until what's
-// left does, and if even the first can't, that one is cut at a word, with an
-// ellipsis.
+// Like fit, for text that may run long, such as a schema's description: drops sentences from the
+// end until the rest fits, and if even the first can't, cuts it at a word with an ellipsis.
 export function fitSome(face: Face, text: string, box: Box): Fitted {
   const said = sentences(text);
   for (let n = said.length; n >= 1; n--) {
@@ -146,9 +140,8 @@ export function fitSome(face: Face, text: string, box: Box): Fitted {
   );
 }
 
-// Where a line's letters stand in its height. The renderer centers the font's
-// own rise and fall in the line, so a line `size` px big and `lead` tall has
-// its baseline this far down from its top, in px.
+// The baseline's distance from the top of a line `size` px big and `lead` tall, in px. The
+// renderer centers the font's ascent and descent in the line.
 export function baseline(face: Face, size: number, lead: number): number {
   const m = metrics[face];
   return ((lead - (m.ascent + m.descent)) / 2 + m.ascent) * size;

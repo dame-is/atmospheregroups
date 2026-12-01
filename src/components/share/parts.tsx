@@ -1,11 +1,9 @@
-// What the share pictures are drawn with (src/components/share/): the site's
-// colors, the mark and the name, a group's cloud, and lines of fitted type.
+// The pieces the share pictures are drawn with: day colors, the mark and name, a group's cloud,
+// and lines of fitted type.
 //
-// Next's ImageResponse draws these, which is not a browser: it lays out with
-// flexbox only, so every box with more than one thing in it says
-// `display: "flex"`; it reads plain colors, so nothing here uses the page's
-// tokens; and its fonts are Roboto Flex fixed at a few settings
-// (scripts/share-fonts.py), one family name each.
+// ImageResponse isn't a browser. It lays out with flexbox only, so every box with more than one
+// child sets `display: "flex"`; it reads plain colors, not the page's tokens; and its fonts are
+// Roboto Flex fixed at a few settings (scripts/share-fonts.py), one family name each.
 
 import type { CSSProperties } from "react";
 import { cloudArt } from "@/components/cloud/Cloud";
@@ -17,7 +15,7 @@ export const H = SIZE.height;
 /** The margin down each side, in px. */
 export const SIDE = 62;
 
-// The site's colors (src/app/site.css), by day.
+// The day values of the color tokens in src/app/site.css.
 export const DAY = {
   paper: "#f1eee6",
   ink: "#121211",
@@ -26,9 +24,8 @@ export const DAY = {
   signal: "#eeb111",
 };
 
-// The groups out under the sky, as the foot draws them (Foot.tsx): the first
-// five to rise out of the box on the landing page, in their shapes and their
-// own colors, the book club first.
+// The landing page's groups in their own colors, the first five in WIDE order (clouds.ts), book
+// club first. Seeds match clouds.ts, which shapes a group from seed 40 + 17 per place in WIDE.
 export const GROUPS = [
   { members: 58, seed: 40, tint: "#eeb111" },
   { members: 30, seed: 57, tint: "#c9b8ff" },
@@ -46,7 +43,7 @@ export const FONT: Record<Face, string> = {
   strong: "Strong",
 };
 
-/** One color `t` of the way to another, both as #rrggbb. */
+/** Mixes `t` of the way from one #rrggbb color to another. */
 export function mix(from: string, to: string, t: number): string {
   const part = (hex: string, i: number) => Number.parseInt(hex.slice(i, i + 2), 16);
   return `#${[1, 3, 5]
@@ -58,9 +55,8 @@ export function mix(from: string, to: string, t: number): string {
     .join("")}`;
 }
 
-// The mark (src/components/site/Mark.tsx): the front sheet in `color`, the
-// two behind it that color mixed into `ground`, 42% and 70%, as its
-// stylesheet has them, and the account's dot.
+// The site's Mark in plain fills: the front sheet in `color`, the two behind it `color` mixed into
+// `ground` at 42% and 70% (as in mark.module.css), and the account's dot.
 export function Mark({
   height,
   color,
@@ -134,9 +130,8 @@ export function cloudHeight(look: CloudLook, width: number): number {
   return width / cloudArt({ ...look, behind: DAY.sky }).aspect;
 }
 
-// A group's cloud (src/components/cloud/Cloud.tsx), `width` px wide with its
-// top left corner at `left`, `top`. `behind` is the color it's on, and
-// `light` says that's a light one, where a color's back sheets go deeper.
+// A group's cloud from cloudArt, `width` px wide with its top left corner at `left`, `top`.
+// `behind` is the ground color; `light` marks a light ground, where a tint's back sheets go deeper.
 export function Cloud({
   look,
   behind,
@@ -187,10 +182,8 @@ export function Cloud({
   );
 }
 
-// Lines of fitted type (src/lib/share/fit.ts), each set on its own so it
-// comes out as wide as it was measured. `stop` is a color for the full stop
-// the last line ends on, if it does: the landing page draws its statements'
-// in the signal mustard.
+// Lines of fitted type, each set on its own so it comes out as wide as it was measured. `stop`
+// colors the full stop the last line ends on, if it does.
 export function Lines({
   fitted,
   face,
@@ -236,9 +229,8 @@ export function Lines({
 }
 
 /**
- * How far down the top of a block of fitted lines goes, in px, for its last
- * line's letters to stand on `y`: a word on the horizon, as the landing page
- * stands Groups on it.
+ * The top, in px, of a block of fitted lines whose last line's baseline sits on `y`, as for a
+ * word standing on the horizon.
  */
 export function standOn(y: number, face: Face, fitted: Fitted, lead: number): number {
   return y - (fitted.lines.length - 1) * fitted.size * lead - baseline(face, fitted.size, lead);
@@ -251,9 +243,8 @@ export interface Rect {
   h: number;
 }
 
-// Clouds for a room in a picture: as many of `looks` as it has width for,
-// side by side, none of them level with the next, the first the biggest.
-// `most` is the widest a full-sized group's cloud is drawn, in px.
+// Clouds for a room in a picture: as many of `looks` as fit across, side by side, staggered in
+// height. `most` is the widest a full-sized group's cloud is drawn, in px.
 export function cloudsIn(
   room: Rect,
   looks: readonly CloudLook[],
@@ -265,7 +256,7 @@ export function cloudsIn(
   // Where in its cell each one sits, across and down, 0 to 1.
   const ACROSS = [0.5, 0.42, 0.6, 0.38, 0.56];
   const DOWN = [0.7, 0.12, 0.5, 0.92, 0.3];
-  // The book club goes in the middle cell, so it leads.
+  // The first look (the book club) takes the middle cell, the rest fan outward.
   const order = [...Array(count).keys()].sort(
     (a, b) => Math.abs(a - (count - 1) / 2) - Math.abs(b - (count - 1) / 2),
   );

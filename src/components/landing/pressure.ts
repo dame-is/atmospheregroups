@@ -1,45 +1,17 @@
-// Liftoff's box: how the pressure builds in it, and how it bursts.
-//
-// The box is FriendCorp's app, drawn as a window. While the group is shut in
-// it, FriendCorp makes the app worse: a line of small print comes up in the
-// bar along the bottom, then a notice comes, and so on, each sooner after the
-// last. Some notices are bands that come down from under the tabs. The others
-// pop up over the window. The word has less room every time, from above and
-// from below, so it puts on weight and swells a notch. At first it has the
-// room: the window is wider than the word. Once the word has filled it, the
-// word pushes it out, and the window's outline bows, all four sides a little
-// further each time. What's in the window bends with it: its bars arch to
-// the top and the bottom, and what's written in them keeps to its sides. In between, the pressure boils in it: the box rumbles,
-// and a side bulges here and there, quick to come and go, more often and
-// harder as the pressure builds. When the story moves on it cracks like a
-// screen, holds dead still for an instant, and bursts: its outline in pieces,
-// and each bar, band and notice thrown as a piece of its own. Color opens out
-// from the horizon in the same moment, and the clouds rise out of it
-// (clouds.ts).
-//
-// Everything here is worked out from one clock, so the page can run it
-// forward, hold it, wind it back, or start it after the burst for a reader
-// who has seen it before (skip). Box.tsx is the box itself, and
-// box.module.css how it reads what this writes.
-//
-// What changes every frame is written straight onto what it changes: the
-// word, the box, and the few things in the window's inside that move. A
-// value written on the slide would have every style under it worked out
-// again, and there's a lot under it. Only what the slide's own styles read
-// goes there, and what stays put while the window holds.
+// Animates Liftoff's box (Box.tsx): FriendCorp's small print and notices squeeze the word, the
+// window bows and boils under the pressure, then cracks and bursts. Everything follows one
+// clock, so the page can run it, hold it, run it back for Replay, or skip() to after the burst.
 
 import { BANDS, NOTICES, POPUPS, SMALL_PRINT } from "./copy";
 
-// Where the outline breaks: places round it, starting from its top left
-// corner, a quarter of the way to each side. And the order its cracks show.
+// Where the outline breaks, as shares of the way round it from the top left corner (a quarter
+// to each side), and the order the cracks show in. Box.tsx draws a shard and a crack for each.
 export const CUTS = [0.06, 0.16, 0.235, 0.33, 0.45, 0.555, 0.64, 0.73, 0.85, 0.945];
 const CRACKED = [3, 7, 0, 5, 9, 2, 6, 1, 8, 4];
 
-// The way each crack runs in from the outline: how long it is, the three
-// places it turns, as how far along it is and how far it has strayed to one
-// side, and a short fork off its middle turn. Both are parts of its length.
-// Made up once and the same every time, so the window cracks the same way
-// whichever way the clock runs.
+// The way each crack runs in from the outline: its length, three turns (how far along and how
+// far aside, as shares of its length) and a short fork off the middle turn. Seeded, so the
+// window cracks the same way whichever way the clock runs.
 const rand = (i: number, k: number) => {
   const x = Math.sin(i * 127.1 + k * 311.7) * 43758.5453;
   return x - Math.floor(x);
@@ -54,25 +26,19 @@ const FAULTS = CUTS.map((_, i) => {
   return { turns, fork, long: 46 + 70 * rand(i, 12) };
 });
 
-// The squeeze is timed for a first part this long, in ms, and stretched to
-// fit whatever it's given. These are the times the app can do something to
-// the box, closer together as it goes on. A small box, as on a phone, has
-// fewer things done to it (copy.ts), so its times are further apart, and
-// each thing can be read before the next.
+// The squeeze is timed for a first part of SPAN ms and scaled to the real one (opts.shut).
+// EVENTS are when the app does something to the box, closer together as it goes. A small box,
+// as on a phone, has fewer events (copy.ts), so they're further apart and each can be read.
 const SPAN = 6500;
 const EVENTS = [700, 1650, 2500, 3260, 3940, 4540, 5060, 5510, 5900, 6240];
 const EVENTS_SMALL = [700, 2100, 3400, 4500, 5500];
-// The ad spaces on an ad (copy.ts) pop in this long after it starts to come
-// down, which takes 320 ms, and this far apart. They're all an ad has on it,
-// so they start while it's still coming down, and it never shows blank.
+// An ad's spaces pop in `wait` ms after it starts to come down (which takes 320 ms), `step` ms
+// apart. They're all an ad has on it, so they start before it's down and it never shows blank.
 const AD_SPACES = { wait: 180, step: 160 };
 
-// What it does at them: a line of small print comes up, then a notice comes,
-// taking turns for as long as there are both (copy.ts). Each takes the next
-// time, so there's a time for each line and each notice, and `beats` is all
-// of them in order. A notice is a band or a pop-up, and each kind has its
-// own list of times. What a small box has no room for never comes: its time
-// is never.
+// Gives each line of small print and each notice a time, taking turns while there are both;
+// `beats` is all the times in order. Bands and pop-ups each get their own list. What a small box
+// has no room for (roomy) gets Infinity, so it never comes.
 function plan(small: boolean) {
   const times = small ? EVENTS_SMALL : EVENTS;
   const comes = (x: { roomy?: boolean }) => !(small && x.roomy);
@@ -104,9 +70,9 @@ const STOP = 300;
 const BURST = 370;
 const RELEASE = 620;
 const END = 2500;
-// How fast the clock runs when it isn't keeping time: through what's left of
-// the squeeze when the story is moved on early, and back through the burst
-// and the squeeze when the story goes back to the start.
+// Clock speeds when it isn't keeping time: RUSH through what's left of the squeeze if the story
+// moves on before it ends, and REWIND and UNSQUEEZE back through the burst and the squeeze for
+// Replay.
 const RUSH = 10;
 const REWIND = 3;
 const UNSQUEEZE = 14;
@@ -146,8 +112,7 @@ const span = (v: number, a: number, b: number) => clamp((v - a) / (b - a));
 const easeOut = (t: number) => 1 - (1 - t) ** 3;
 const outQuart = (t: number) => 1 - (1 - t) ** 4;
 const outExpo = (t: number) => (t >= 1 ? 1 : 1 - 2 ** (-10 * t));
-// Past its mark and back, like something slapped down. Moving day's notices
-// (Parts.tsx) are slapped on with it too.
+// Past its mark and back, like something slapped down. Parts.tsx uses it too.
 export const outBack = (t: number, more: number) =>
   1 + (more + 1) * (t - 1) ** 3 + more * (t - 1) ** 2;
 const n1 = (v: number) => v.toFixed(1);
@@ -378,12 +343,12 @@ export class Pressure {
   /** Whether the box has burst and the clouds are out. */
   released = false;
 
-  /** How far the window stands over the top of the word: its top bar, its tabs and the room under them. */
+  /** How far the window stands over the top of the word: top bar, tabs and the room under them. */
   get above() {
     return this.L + this.B + this.PT;
   }
 
-  /** Whether it is on its way back to the start, with the burst undone. */
+  /** Whether it is running back to the start for Replay. */
   get rewinding() {
     return this.back;
   }
@@ -593,22 +558,15 @@ export class Pressure {
     return got;
   }
 
-  // Things that stack up in the window, fitted to it: the lines of small
-  // print in the bar along the bottom, or the bands under the tabs, in the
-  // order they come, each at its time. The window is narrowest at rest,
-  // before the pressure has put weight on the word. On a phone that's
-  // narrower than the longer ones. So each is set to the room the window has
-  // when it comes, the word at rest under the pressure it's under then, and
-  // wraps where that's too narrow. The window only gets wider after that, so
-  // nothing runs past its outline and nothing has to wrap again.
+  // Fits a stack to the window: the lines of small print in the bottom bar, or the bands under
+  // the tabs, in the order they come. Each gets a max-width of the window's width at its time
+  // (the word at rest, under the pressure then) and wraps there; the window only widens after
+  // that, so nothing runs past the outline or has to wrap again.
   //
-  // Each one takes its own height from the word's room, whatever the size of
-  // the box, so the window shows as many as fit in `most`, the newest ones,
-  // and always the newest one. Each one after that pushes the oldest out of
-  // sight. What comes back is how far the stack has grown, and how far the
-  // oldest have gone out, once so many have come: none, one, and so on to
-  // all of them. And how many it shows at once. `lead` is room the stack
-  // keeps over its top one, for as long as there is one.
+  // The window shows the newest that fit in `most`, always at least one, and each new one pushes
+  // the oldest out of sight. Returns how far the stack has grown and how far the oldest have gone
+  // out once 0, 1, ... of them have come, and how many show at once. `lead` is room kept over
+  // the top one while there is one.
   private fit(
     els: HTMLElement[],
     times: number[],
@@ -665,8 +623,7 @@ export class Pressure {
   // to after the burst, with the box gone, the sky and the field open, the
   // words under the word on, and the clouds free to leave. It's where the
   // styles have had the opening since the first paint (liftoff.module.css),
-  // so the script takes over without changing anything. Until 2026-11-30 it
-  // started before the words came on, so they waited for the script.
+  // so the script takes over without changing anything.
   skip() {
     this.at = this.opts.shut + END;
     this.over = 0;
@@ -674,7 +631,8 @@ export class Pressure {
     this.drawn = "";
   }
 
-  // Back to the very start at once: the box whole and shut, nothing in it yet.
+  // Back to the very start at once: the box whole and shut, nothing in it yet. Nothing calls it
+  // at present.
   reset() {
     this.at = 0;
     this.over = 0;
@@ -694,11 +652,11 @@ export class Pressure {
       if (opened) {
         this.back = false;
         this.over = 0;
-        // Moved on early, the rest of the squeeze goes by in a rush.
+        // If the story moved on before the squeeze ended, catch up fast.
         if (this.at < shut) this.at = Math.min(shut, this.at + dt * RUSH);
         else this.at = Math.min(shut + END, this.at + dt);
       } else if (this.at > shut || this.back) {
-        // Back to the start: the burst and the squeeze run backwards, fast.
+        // Replay: the burst and the squeeze run backwards, fast.
         this.back = true;
         this.at -= dt * (this.at > shut ? REWIND : UNSQUEEZE);
         if (this.at <= 0) {
@@ -787,8 +745,10 @@ export class Pressure {
 
   // ----------------------------------------------------------------- draw
 
-  // Writes a value where the styles read it, if it has changed: on the
-  // slide, or on the one thing that reads it.
+  // Writes a value where the styles read it, if it has changed: on the slide, or on the one
+  // element that reads it. Per-frame values go on that element, since a custom property on the
+  // slide restyles everything under it; the slide gets only what its own styles read and what
+  // stays put while the window holds.
   private put(name: string, value: number | string, on: HTMLElement | SVGElement = this.host) {
     const text = typeof value === "number" ? value.toFixed(4) : value;
     if (this.written.get(name) === text) return;
@@ -926,7 +886,7 @@ export class Pressure {
         this.set(`ad ${j} ${k}`, "scale", lerp(0.6, 1, outBack(on, 1.8)).toFixed(3));
       }
     });
-    // What the slide reads too.
+    // The pane's fade, and the values the slide's own styles read.
     this.put("--inside", inside, this.pane);
     this.put("--open", open);
     this.put("--before", before);

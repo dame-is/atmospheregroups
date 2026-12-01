@@ -1,7 +1,5 @@
-/* The front sheet takes the color of the name beside it, and the two behind
-   are that color mixed into what the mark sits on (--mark-ground, the paper
-   unless a place says otherwise, as the foot does), so the cloud is right by
-   day, by night and on the foot's ink without a version for each. */
+/* The front sheet is currentColor and the two behind mix it into --mark-ground (the paper unless
+   set, as the foot sets it), so one drawing works in either theme and on the foot's ink. */
 .mark {
   --ground: var(--mark-ground, var(--paper));
   flex: none;
@@ -26,13 +24,9 @@
   fill: var(--sky, #2a5cf0);
 }
 
-/* The sheets rise into place one after another as the page arrives, the way
-   the clouds rise out of the box on the landing page, and lift apart a
-   little when you point at the name. How far they rise is counted in the
-   drawing's own units, of which it is 14 tall, so the distance grows with
-   the mark. It's 5 of them unless the place the mark is in sets --mark-rise,
-   as the heads do on a phone, where the mark is drawn big and 5 would start
-   it below the head's rule. */
+/* The sheets rise in one after another on load and lift apart when the link is hovered. The rise
+   is in the drawing's units (it's 14 tall), so it scales with the mark: 5 unless --mark-rise is
+   set, as the heads set it on phones, where 5 would start the big mark below the head's rule. */
 .back,
 .middle,
 .front {
@@ -68,7 +62,6 @@
   }
 }
 
-/* Still (src/lib/motion.ts). */
 :where(:root[data-motion="reduce"]) .back,
 :where(:root[data-motion="reduce"]) .middle,
 :where(:root[data-motion="reduce"]) .front {

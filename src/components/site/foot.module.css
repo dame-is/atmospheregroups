@@ -1,4 +1,4 @@
-/* The foot: ink, whatever the time of day. */
+/* The foot stays on ink in both themes. */
 
 .foot {
   --foot-ink: light-dark(#121211, #05070f);
@@ -107,8 +107,7 @@
   }
 }
 
-/* The address, the color bar and the way back up, under a rule along the
-   foot's end. */
+/* The address, the color bar and the back-to-top link, under a rule. */
 .bottom {
   display: flex;
   flex-wrap: wrap;
@@ -158,10 +157,8 @@
   }
 }
 
-/* The color bar printed along the edge of a press sheet: the site's colors
-   as flat squares, then a registration mark. The day's colors, by day and
-   night. One hairline frames the whole strip, as on the share pictures
-   (Paper.tsx), so Paper has the same edge as the rest. */
+/* A press sheet's color bar: the day colors in both themes, then a registration mark. One
+   hairline frames the swatches, as on the Paper share picture, so the paper swatch has an edge. */
 .colorbar {
   display: inline-flex;
   align-items: center;
@@ -185,7 +182,7 @@
   color: rgb(241 238 230 / 0.7);
 }
 
-/* Not on paper: a printed page ends with its own address (DocFoot.tsx). */
+/* Hidden in print: a printed page ends with its own address (DocFoot.tsx). */
 @media print {
   .foot {
     display: none;

@@ -3,12 +3,9 @@
 import { useEffect, useRef } from "react";
 import { useReducedMotion } from "./useReducedMotion";
 
-// The grid: the twelve columns, drawn as thin rules behind everything. Where
-// there's a mouse, the rules nearest it darken a little and fade back, as if
-// the layout sheet were lit from where you are (.site-grid in site.css reads
-// --gx, the pointer's place counted in columns). Not on touch screens, and
-// not with reduced motion (src/lib/motion.ts), which puts the light out if
-// it's asked for while the page is open.
+// The twelve-column grid, drawn as rules behind the page. The rules nearest a fine pointer darken
+// (.site-grid in site.css reads --gx, the pointer's position in columns). Off on touch screens and
+// with reduced motion, including when reduced motion turns on while the page is open.
 export function GridLight() {
   const grid = useRef<HTMLDivElement>(null);
   const still = useReducedMotion();

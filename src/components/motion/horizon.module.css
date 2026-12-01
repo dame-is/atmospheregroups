@@ -1,7 +1,5 @@
-/* The horizon a page changes through (Horizon.tsx). Two bands over
-   everything, flat on the line across the middle until a link to another
-   part of the site opens them. The script moves them; while they're shut, or
-   shutting, the cover takes the clicks. */
+/* The cover for page transitions (Horizon.tsx): two bands over everything, flat on the middle
+   line until the script moves them. While shut or shutting, it takes the clicks. */
 
 .horizon {
   position: fixed;
@@ -11,11 +9,10 @@
   visibility: hidden;
 }
 
-/* Hidden between page changes, not only flat. Safari on iOS 26 colors the
-   status bar and the space around its toolbar from a fixed layer at the
-   screen's edge, and a layer that covers the whole screen keeps the first
-   color Safari gave it. Left showing, the cover held the bars to the paper
-   the page loaded with, through every switch between day and night. */
+/* Hidden between transitions, not only flat. Safari on iOS 26 tints the status bar and toolbar
+   area from a fixed layer at the screen's edge and keeps the first color it took from a
+   full-screen one, so a visible cover holds the bars to the load-time paper through theme
+   changes. */
 .horizon[data-moving] {
   visibility: visible;
 }

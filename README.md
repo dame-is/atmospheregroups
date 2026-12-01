@@ -1,16 +1,15 @@
-<!-- A draft for Dame to rewrite. -->
-
 # Atmosphere Groups site
 
-The website for Atmosphere Groups, a proposed standard for groups on atproto. It will be at
-[atmospheregroups.org](https://atmospheregroups.org).
+The website for Atmosphere Groups, a proposed standard for groups on atproto, live at
+[www.atmospheregroups.org](https://www.atmospheregroups.org).
 
-The site shows the spec and its lexicons, makes the case for groups on its landing page, and
-keeps a directory of projects that use the standard. It isn't an app or a host. Groups live on
-hosts, such as the reference host at opensocial.fyi, and the site documents what those hosts
-and the apps that talk to them share. The idea for the site came from Bryan Newbold's
-[post on the Atmosphere community forum](https://discourse.atmosphere.community/t/website-for-opensocial-group/1308)
-on 2026-10-02, with [standard.site](https://standard.site) as the model.
+The site shows the spec and its lexicons, makes the case for groups on its landing page, keeps a
+directory of projects that use the standard, and has Start building, a page on where to begin
+that also serves as a prompt for an AI agent. It isn't an app or a host. Groups live on hosts,
+such as the reference host at opensocial.fyi, and the site documents what those hosts and the
+apps that talk to them share. The site started from Bryan Newbold's
+[post on the Atmosphere community forum](https://discourse.atmosphere.community/t/website-for-opensocial-group/1308),
+with [standard.site](https://standard.site) as the model.
 
 The spec isn't written here. It's on tangled,
 [tangled.org/atmospheregroups.org/spec](https://tangled.org/atmospheregroups.org/spec), and the
@@ -18,10 +17,9 @@ site shows a copy of it. The standard is talked over in the
 [community standards working group](https://discourse.atmosphere.community/c/wg/community-standards-wg/46)
 on the same forum.
 
-The standard was called Open Social until 2026-11-17. The reference host and its published
-schemas (`fyi.opensocial.*`) still use that name. The standard's own lexicons are
-`org.atgrp.*`, as the spec names them and as they're published. The site's name, domain and
-that prefix are each set once, in `src/lib/site.ts`.
+The standard's own lexicons are `org.atgrp.*`, as the spec names them and as they're published.
+The reference host and its schemas (`fyi.opensocial.*`) use the standard's earlier name, Open
+Social. The site's name, domain and lexicon prefix are each set once, in `src/lib/site.ts`.
 
 ## Running it
 
@@ -32,41 +30,53 @@ pnpm install
 pnpm dev          # http://localhost:3000
 pnpm build        # static site in out/
 pnpm preview      # serve out/ locally
-pnpm check        # Biome lint and format check (pnpm format to fix)
+pnpm check        # Biome lint and format check
+pnpm format       # fix what pnpm check finds
 pnpm typecheck
 ```
 
-The build is a plain static site, with no server, so any static host can serve `out/`. Search
-is built by `pnpm build` after Next.js finishes, so it isn't there under `pnpm dev`.
+The build is a plain static site, with no server, so any static host can serve `out/`. After
+Next.js finishes, `pnpm build` runs `scripts/postbuild.mjs`, which builds the search index with
+Pagefind only when the docs are in the build. The production build (`SITE_INDEXABLE=true`) leaves
+the docs out, so it has no search, and `pnpm dev` never has search.
+[docs/hosting.md](docs/hosting.md) covers this and the environment variables.
 
 To see whether the copy of the spec is behind tangled, run `pnpm proposal check`, and to bring
 it up to date, `pnpm proposal update`. A GitHub Action runs the check daily and opens an issue
 when it's behind. To add a published schema to the lexicon reference, run
-`pnpm lexicons add <nsid>`.
+`pnpm lexicons add <nsid>`, and to re-fetch every pinned schema, `pnpm lexicons update`.
 
 ## Where things are
 
 - `src/app/`: the pages. The landing page is `page.tsx`, and the site's other pages are under
-  `(site)/`.
+  `(site)/`. Route handlers there write plain files at build time: `llms.txt`,
+  `llms-full.txt`, `prompt.txt`, `robots.txt`, `sitemap.xml`, the share pictures, and each
+  page's Markdown copy from an `index.md` folder beside the page. `proposal/` sends old links
+  on to `/spec/`.
 - `src/components/landing/`: the landing page, and its words in `copy.ts`.
-- `src/content/`: the projects directory, the docs' order, the made-up example groups and
-  apps, and the words of Start building, the page that is also the prompt for AI agents.
+- `src/content/`: the projects directory, the docs' order, what each page is called and how it
+  describes itself, the made-up example groups and apps, and the words of Start building.
+- `src/lib/site.ts`: the site's name, domain, lexicon prefix and build-time settings.
 - `proposal/`: the copy of the spec, and `lexicons/`: the published schemas the reference
   pages are made from. Neither is edited by hand.
+- `scripts/`: `proposal.mjs` and `lexicons.mjs`, behind `pnpm proposal` and `pnpm lexicons`;
+  `postbuild.mjs`, the step after `next build`; and three that make committed files, which the
+  build doesn't run: `share-fonts.py` (the share pictures' fonts in `assets/share/`), `badge.py`
+  (the badges in `public/badge/`) and `stars.mjs` (`public/night-stars.svg`).
 - `docs/`: notes for people working on the site.
   - [site.md](docs/site.md): what's on the site and how the code is laid out
   - [landing-page.md](docs/landing-page.md): how the landing page works
-  - [hosting.md](docs/hosting.md): building, deploying and moving hosts
+  - [hosting.md](docs/hosting.md): building, deploying, the domain and moving hosts
   - [lexicons.md](docs/lexicons.md): how the schemas are fetched and shown
   - [proposal.md](docs/proposal.md): how the spec is copied and shown, and the daily check
     that notices when the copy falls behind
-  - [building-with-agents.md](docs/building-with-agents.md): open questions about building
-    with an AI agent, and Start building, the page and prompt for it
+  - [building-with-agents.md](docs/building-with-agents.md): Start building, the page and
+    prompt for building with an AI agent, and open questions about it
 
 ## Adding a project to the directory
 
-The directory in `src/content/projects.ts` is curated: the team decides what goes in it, and
-what it says a project does with each schema comes from the project's own docs or code. If
+The directory in `src/content/projects.ts` is curated: the maintainers decide what goes in it,
+and what it says a project does with each schema comes from the project's own docs or code. If
 you're building something with groups, say so on the
 [community forum](https://discourse.atmosphere.community/t/website-for-opensocial-group/1308).
 

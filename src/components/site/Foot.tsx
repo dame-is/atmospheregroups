@@ -5,7 +5,7 @@ import s from "./foot.module.css";
 import { Mark } from "./Mark";
 import { newTab } from "./NewTab";
 
-// The colors in the foot's color bar: the day's, whatever the hour.
+// The color bar's swatches: the day colors, in either theme.
 const SWATCHES = [
   { name: "Ink", color: "#121211" },
   { name: "Paper", color: "#f1eee6" },
@@ -14,14 +14,8 @@ const SWATCHES = [
   { name: "Signal", color: "#eeb111" },
 ];
 
-// The first column is the landing page's Get started, with its two ways on:
-// Start building (src/content/build.ts) and reading the spec, and since
-// 2026-12-01 a third, running a group host, which goes to group-host's
-// repository, the open source host Start building points at. Until
-// 2026-12-01 the first was Build with your agent, which opened the landing
-// page at its Get started, where a button copied the agent prompt. Until
-// 2026-11-24 the foot also went to the docs, which aren't part of the launch
-// (docs/hosting.md). The links off the site open in a new tab (NewTab.tsx).
+// The first column follows the landing page's Get started (Ways), plus group-host's repository,
+// the open source host that Start building points to.
 const COLUMNS = [
   {
     title: "Get started",
@@ -50,18 +44,7 @@ const COLUMNS = [
   },
 ];
 
-// The foot of every page, on ink: the ways on, and under a rule the address,
-// a press sheet's color bar of the site's colors and the way back up. The
-// landing page ends on it too (Liftoff.tsx), and its last way down comes
-// here, by the id.
-//
-// Until 2026-12-01 it had two more parts. A line of the projects' names,
-// "Works with groups", ran under the ways on, which already go to Projects,
-// on a landing page that shows the projects just before the foot. And it
-// opened out at the end under the sky, with the first five groups from the
-// landing page drifting over the name on the horizon, and the field under
-// that. At the end of the landing page they made four parts in a row that
-// each read as an ending, so both came off.
+// The foot of every page, the landing page included, where Liftoff links to it by its id.
 export function Foot() {
   return (
     <footer id="foot" className={s.foot}>
