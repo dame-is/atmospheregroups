@@ -15,9 +15,11 @@ import { site } from "@/lib/site";
 //
 // Under the second line, where the group is first set free, the page names
 // the network it's set free onto, with a link to atproto.com: Daniel's
-// suggestion (2026-12-01). Until then it said what a group's own account on
-// the AT Protocol lets it do, in a sentence of Dame's (2026-11-25) that was
-// long and said what the parts after it say better.
+// suggestion (2026-12-01), and then who makes it, in Dame's words the same
+// day. Until then it said what a group's own account on the AT Protocol lets
+// it do, in a sentence of Dame's (2026-11-25) that was long and said what the
+// parts after it say better. The second view's sentence is in three pieces:
+// the words before the link, the link, and the words after it.
 export const OPENING = [
   {
     // A draft for Dame. It says what a group is up against without naming
@@ -27,8 +29,9 @@ export const OPENING = [
   },
   {
     title: "Owned by people, not by apps.",
-    body: "Built on",
+    body: "Built on ",
     link: { text: "atproto", href: EXTERNAL.atproto },
+    after: ". Made by you.",
   },
 ] as const;
 

@@ -429,10 +429,11 @@ export function Liftoff({
               >
                 <h2 className={s.title}>{OPENING[1].title}</h2>
                 <p className={s.sub}>
-                  {OPENING[1].body}{" "}
+                  {OPENING[1].body}
                   <a className={s.network} {...out(OPENING[1].link.href)}>
                     {OPENING[1].link.text}
                   </a>
+                  {OPENING[1].after}
                 </p>
               </div>
             </div>
