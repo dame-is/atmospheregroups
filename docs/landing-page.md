@@ -97,8 +97,9 @@ sheet that stands for it, and a dashed line round the cloud for its rules. There
 slowly in place while the names of the notes stay put, and the dashed line creeps round it.
 Each name is a button: pointing at a name or at the part of the cloud it names picks that part
 out (its sheet darkens and swells, the rest fade back), and picking it opens a card on it,
-with what it is, how it looks in the book club and a link to the docs page on it. The cards'
-wording is in `landing/copy.ts` (`HOLDS`). On a phone the card comes up along the bottom and
+with what it is in a sentence or two, how it looks in the book club and a link to where the
+spec says more. The cards' wording is in `landing/copy.ts` (`HOLDS`), rewritten on
+2026-12-01 to say less about how each works. On a phone the card comes up along the bottom and
 the cloud moves up to make room. In the next part, "Change hosts. Keep everyone.", on paper
 between the field before it and the sky after it, it moves to another host, as in Orbit's
 fourth chapter. Two made-up hosts' plots of
@@ -165,7 +166,10 @@ All of Liftoff's wording is in `landing/copy.ts`, and all of it is a draft. Some
 elsewhere: its first two parts say what Orbit's first two chapters said, its statements and the
 names on the box are Breakout's, and the two parts for the ways in are their pages'. The line
 under the second part names atproto, so the page says what the network is where the group is
-first set free and not only at the end. It also uses Breakout's frame and typeface
+first set free and not only at the end. Since 2026-12-01 it says only "Built on atproto", with
+a link to atproto.com. The page's description in search results and link previews is the
+first part's line and the sentence under it. The words of the second part are inert while they're
+hidden, so the link can't be reached before it shows. It also uses Breakout's frame and typeface
 (`Frame.tsx`, `frame.module.css`), and Orbit's groups (`groups.ts`). On a phone each door's name
 wraps a piece to a line ("Agent" over "quick start", "Read the" over "docs"), and a sign in
 its corner stands in for what it does (an arrow for the docs, the copy icon for the quick

@@ -76,7 +76,7 @@ parts speak to the two ways in, community organizers and app makers. Behind it:
   reads. The prompts are in `src/content/prompts.ts`; what's still open is in
   [building-with-agents.md](building-with-agents.md).
 - **The running head** has Spec, Projects and Discuss, which goes to the community
-  standards working group's category on the atmosphere community forum. The foot links
+  standards working group's category on the Atmosphere community forum. The foot links
   there too. After them, on a wide screen, come Get started and the day and night switch.
   All of them are buttons of one height, the same distance apart: Get started filled with
   signal mustard, the only thing in the head in it, and the rest ruled in a muted ink that
@@ -111,8 +111,10 @@ parts speak to the two ways in, community organizers and app makers. Behind it:
   launch sets its own through `pageMeta` (`src/lib/meta.ts`), from the words the page goes
   by, so they can't fall out of step with it:
   - The landing page's title is the site's name and the line under it in the foot
-    (`site.about`), and a shared link calls it by the name alone. Its description is what
-    the page says once the group is set free (`OPENING` in `src/components/landing/copy.ts`).
+    (`site.about`), and a shared link calls it by the name alone. Its description is the
+    opening's first line and the sentence under it (`DESCRIPTION` in
+    `src/components/landing/copy.ts`), and its picture has the second line, so a preview
+    says the whole opening.
   - The spec's page, the two lists of lexicons and the projects directory have their names
     and descriptions in `src/content/pages.ts`, which their own top lines read too. The
     spec's description is its own lede, the spec's first sentence as written (`specLede` in
