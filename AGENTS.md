@@ -58,10 +58,10 @@ https://discourse.atmosphere.community/t/website-for-opensocial-group/1308
   reads the same words (`docs/site.md`).
   Don't add projects on your own; the examples in `src/content/groups.ts` are made up. A
   project's `uses` (which schemas it reads, writes, calls or serves) are claims about a real
-  project, so take them only from something public, like the docs or the project itself. The
-  agent quick start's prompts are in `src/content/prompts.ts`; they're public copy too, and
-  every link in them is a page on the site, apart from a few of atproto's own docs that
-  the spec builds on. The apps in the landing page's "Same group,
+  project, so take them only from something public, like the docs or the project itself.
+  Start building's words, which are also the prompt for AI agents, are in
+  `src/content/build.ts`; they're public copy too, and every link in them is a page on the
+  site, apart from a few of atproto's own docs that the spec builds on. The apps in the landing page's "Same group,
   every app." are made up, in `src/content/demo-apps.ts`; their names are
   placeholders until someone checks them against real apps.
 - **The spec comes from tangled.** The site shows the spec there, and its lexicons, under

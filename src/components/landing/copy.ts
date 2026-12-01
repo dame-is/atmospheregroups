@@ -7,7 +7,7 @@ import {
   KILN_HOUR,
   RUN_CLUB,
 } from "@/content/groups";
-import { EXTERNAL, SPEC_HREF } from "@/lib/nav";
+import { BUILD_HREF, EXTERNAL, SPEC_HREF } from "@/lib/nav";
 import { site } from "@/lib/site";
 
 // The landing page's words, all of them drafts for Dame to rewrite. Some
@@ -23,9 +23,11 @@ import { site } from "@/lib/site";
 //
 // Under the second line, where the group is first set free, the page names
 // the network it's set free onto, with a link to atproto.com: Daniel's
-// suggestion (2026-12-01). Until then it said what a group's own account on
-// the AT Protocol lets it do, in a sentence of Dame's (2026-11-25) that was
-// long and said what the parts after it say better.
+// suggestion (2026-12-01), and then who makes it, in Dame's words the same
+// day. Until then it said what a group's own account on the AT Protocol lets
+// it do, in a sentence of Dame's (2026-11-25) that was long and said what the
+// parts after it say better. The second view's sentence is in three pieces:
+// the words before the link, the link, and the words after it.
 export const OPENING = [
   {
     // A draft for Dame. It says what a group is up against without naming
@@ -35,8 +37,9 @@ export const OPENING = [
   },
   {
     title: "Owned by people, not by apps.",
-    body: "Built on",
+    body: "Built on ",
     link: { text: "atproto", href: EXTERNAL.atproto },
+    after: ". Made by you.",
   },
 ] as const;
 
@@ -336,25 +339,38 @@ export const BRING = {
   lede: `When your app implements the ${site.name} standard, it becomes usable by millions of existing Atmosphere accounts and their groups.`,
 };
 
-// The last part: get started (Ways in Parts.tsx). Reading the spec is the
-// way in, the field's card. Under it a small button copies the agent quick
-// start (src/content/prompts.ts), which has someone's AI app read the spec and
-// its lexicons with them; its words are in src/components/prompt/words.ts, as
-// on the spec's page. Until 2026-11-24 there were two doors the height of the
-// screen, with "Agent quick start" and "Read the proposal" in giant type. Then
-// until 2026-11-25 there were two cards side by side, building with your agent
-// as the sky's, until Dame asked for the spec on its own with a smaller quick
-// start under it, so the page doesn't read as an AI product. The spec's line
-// follows what the spec's page says it holds. A draft for Dame to rewrite.
+// The last part: get started (Ways in Parts.tsx). Start building
+// (src/content/build.ts) is the way in, the card in signal mustard: the page
+// that says what to read first and copies the same words as a prompt for
+// someone's AI app. Under it, smaller, in the paper's warm grey, reading the
+// spec. Dame asked for Start building to lead on 2026-12-01, the day it
+// became a page. Before, the spec was the card and under it a smaller button
+// copied the prompt, since 2026-11-25, when Dame asked for the spec on its own
+// so the page wouldn't read as an AI product. Until 2026-11-24 there were two
+// doors the height of the screen, with "Agent quick start" and "Read the
+// proposal" in giant type, and then until 2026-11-25 two cards side by side,
+// building with your agent as the sky's. The spec's line says what its page
+// is, and its share picture says it too (src/lib/share/cards.ts). The lines
+// were rewritten on 2026-12-01, when Dame found the old ones read as
+// machine-made: both were lists that opened on "What". A draft for Dame to
+// rewrite. The headline is Dame's pick (2026-12-01) from a round of drafts;
+// it was "Get started." until then, which said the same as the card under
+// it. The part is still Get started to the running head's button
+// (GET_STARTED in src/lib/nav.ts) and the foot, which go to it.
 export const WAYS = {
-  title: "Get started",
+  title: "Make something for your people",
+  build: {
+    href: BUILD_HREF,
+    name: "Start building",
+    line: "Paste one prompt into your AI app to have it read the spec before it writes any code.",
+    go: "Get the prompt",
+  },
   spec: {
     href: SPEC_HREF,
     name: "Read the spec",
-    line: "What a group is on atproto, how apps and group hosts work with one, and the lexicons they share.",
-    go: "Start reading",
+    line: "The whole spec on one page. Every lexicon it names links to its schema.",
   },
-  // Beside the spec's card, the lexicons it defines, of the kinds named here
+  // Beside the two ways, the lexicons the spec defines, of the kinds named here
   // (their titles on the spec's lexicons page, draftGroups in
   // src/lib/proposal.ts), each a link to its page, and a link to all of them.
   // Dame picked it on 2026-11-29 from five mockups for the room beside the
@@ -366,14 +382,22 @@ export const WAYS = {
   },
 } as const;
 
-// The two ways in that sit in the opening's bottom row, so someone who
-// doesn't need the pitch can start without scrolling down to Get started:
-// the spec, and a small button that copies the agent quick start (the same
-// prompt as Get started's). Dame asked for them in place of Rewind on
-// 2026-11-25. A draft for Dame to rewrite.
+// Under Get started, a few of the projects that use the standard (Built.tsx).
+// The heading is a draft for Dame. Until 2026-12-01 a lede of Dame's stood
+// beside it.
+export const BUILT = {
+  title: `Already working with ${site.name}.`,
+} as const;
+
+// The opening's control (Liftoff.tsx), named by what it does, for screen
+// readers and under the pointer: Pause while the opening plays, Play once
+// it's paused, Replay once it's over. Beside it in the bottom row, Get
+// started goes down to the part of that name, with the running head's words
+// (GET_STARTED in src/lib/nav.ts). Dame asked for the two on 2026-12-01.
+// Before, since 2026-11-25, the row held two ways in: Read the spec and Copy
+// prompt, and then Start building and Read the spec. A draft for Dame.
 export const START = {
-  spec: WAYS.spec.name,
-  prompt: "Copy prompt",
-  // On the narrowest phones, beside the copy icon.
-  promptShort: "Prompt",
+  pause: "Pause the animation",
+  play: "Play the animation",
+  replay: "Replay the animation",
 } as const;

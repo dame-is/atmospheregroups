@@ -1,0 +1,361 @@
+/* Start building (page.tsx). The head as the projects directory has it, the
+   title over most of the width and the lede at the right. Then each part of
+   the brief under a rule across the page: its heading in the first four
+   columns, its words in the rest. The pages it points at are rows like the
+   directory's, smaller, which fill with ink as you point at them. */
+
+.page {
+  display: grid;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  padding: clamp(40px, 6vw, 88px) var(--m) clamp(80px, 10vw, 140px);
+}
+
+.head {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: subgrid;
+  align-items: end;
+  row-gap: 24px;
+  margin-bottom: clamp(36px, 6vw, 80px);
+}
+
+.title {
+  grid-column: 1 / span 8;
+  margin: 0;
+  padding-left: 6px;
+  font-size: clamp(44px, 7vw, 112px);
+  font-weight: 400;
+  line-height: 0.92;
+  letter-spacing: -0.02em;
+  font-variation-settings:
+    "wdth" 120,
+    "wght" 860;
+  text-wrap: balance;
+}
+
+.lede {
+  grid-column: 9 / span 4;
+  margin: 0;
+  padding-left: 6px;
+  font-size: clamp(17px, 1.4vw, 20px);
+  line-height: 1.3;
+  color: var(--ink-soft);
+  text-wrap: pretty;
+}
+
+.lede a,
+.body p a {
+  color: var(--link);
+  text-underline-offset: 0.18em;
+}
+
+/* --------------------------------------------------------------- the parts */
+
+.part {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: subgrid;
+  align-items: start;
+  padding-top: 16px;
+  border-top: 1px solid var(--edge);
+  margin-bottom: clamp(44px, 6vw, 80px);
+}
+
+.heading {
+  grid-column: 1 / span 4;
+  margin: 0;
+  padding: 0 16px 16px 6px;
+  font-size: clamp(23px, 2vw, 28px);
+  font-weight: 400;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+  font-variation-settings:
+    "wdth" 110,
+    "wght" 720;
+  text-wrap: balance;
+  /* Under the running head when the lede's link brings it into view. */
+  scroll-margin-top: calc(var(--head) + 24px);
+}
+
+.body {
+  grid-column: 5 / -1;
+  padding-left: 6px;
+  font-size: clamp(17px, 1.25vw, 19px);
+  line-height: 1.5;
+}
+
+.body > p {
+  max-width: 40rem;
+  margin: 0 0 1em;
+  text-wrap: pretty;
+}
+
+.body code {
+  padding: 0.08em 0.3em;
+  background: var(--paper-2);
+  font-family: var(--code);
+  font-size: 0.84em;
+  overflow-wrap: anywhere;
+}
+
+/* What to know before writing code: a list with the manual's small square
+   for each point, as the docs' lists have. */
+.points {
+  max-width: 40rem;
+  margin: 0;
+  padding-left: 1.1em;
+}
+
+.points li {
+  margin: 0 0 0.6em;
+  padding-left: 0.2em;
+  text-wrap: pretty;
+}
+
+.points li::marker {
+  content: "■  ";
+  font-size: 0.6em;
+  color: var(--ink-faint);
+}
+
+/* ------------------------------------------------------- the pages it names */
+
+.links {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.body > p + .links {
+  margin-top: 8px;
+  border-top: 1px solid var(--line);
+}
+
+.links li + li {
+  border-top: 1px solid var(--line);
+}
+
+/* The way's name, what's there, and where it is beside the arrow. The row
+   reaches back over the body's inset, so its name lines up with the words
+   above it and its fill starts at the column's edge. */
+.way {
+  display: grid;
+  grid-template-columns: minmax(0, 14rem) minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 20px;
+  margin-left: -6px;
+  padding: 16px 6px;
+  text-decoration: none;
+  transition:
+    background-color 0.25s ease,
+    color 0.25s ease;
+}
+
+.name {
+  font-size: clamp(20px, 1.7vw, 25px);
+  line-height: 1.1;
+  font-variation-settings:
+    "wdth" 112,
+    "wght" 680;
+  overflow-wrap: anywhere;
+}
+
+.what {
+  font-size: 16px;
+  line-height: 1.4;
+  color: var(--ink-soft);
+  text-wrap: pretty;
+}
+
+.where {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 13.5px;
+  color: var(--ink-soft);
+  white-space: nowrap;
+}
+
+.where :global(.arrow) {
+  color: var(--ink);
+}
+
+@media (hover: hover) {
+  .way:hover {
+    background: var(--ink);
+    color: var(--paper);
+  }
+
+  .way:hover .what,
+  .way:hover .where {
+    color: inherit;
+  }
+
+  .way:hover code {
+    background: color-mix(in oklab, var(--paper) 16%, transparent);
+  }
+
+  .way:hover .where :global(.arrow) {
+    color: inherit;
+    transform: translateX(-6px);
+  }
+}
+
+.way:focus-visible {
+  outline-offset: -2px;
+}
+
+/* ------------------------------------------------- giving it to an agent */
+
+/* The prompt, as the way to this page looks in the phone menu
+   (.ai in src/components/site/head.module.css): its name over a line, on
+   signal mustard. Once it has copied it turns to ink and says so. */
+.copy {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 4px 16px;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 440px;
+  min-height: 76px;
+  margin: 0 0 14px;
+  padding: 16px 18px 17px;
+  border: 0;
+  border-radius: 0;
+  background: var(--signal);
+  color: #121211;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background-color 0.25s ease,
+    color 0.25s ease;
+}
+
+.copy [data-ai="title"] {
+  font-size: 22px;
+  line-height: 1.05;
+  font-variation-settings:
+    "wdth" 112,
+    "wght" 700;
+}
+
+.copy [data-ai="note"] {
+  grid-row: 2;
+  font-size: 15px;
+  line-height: 1.3;
+  font-variation-settings:
+    "wdth" 100,
+    "wght" 480;
+}
+
+.copy svg {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+}
+
+.copy[data-state] {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+@media (hover: hover) {
+  .copy:not([data-state]):hover {
+    background: color-mix(in oklab, var(--signal) 86%, #121211);
+  }
+}
+
+.copy:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+}
+
+/* Under the button, the other ways to hand it over: the page's address,
+   which one tap selects whole, and the plain file. */
+.give .note {
+  max-width: 36rem;
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.45;
+  color: var(--ink-soft);
+  text-wrap: pretty;
+}
+
+.give .note a {
+  color: var(--link);
+  text-underline-offset: 0.18em;
+}
+
+.url {
+  color: var(--ink);
+  font-variation-settings:
+    "wdth" 100,
+    "wght" 560;
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+
+:where(:root[data-motion="reduce"]) .way,
+:where(:root[data-motion="reduce"]) .copy {
+  transition: none;
+}
+
+/* --------------------------------------------------------- narrower screens */
+
+@media (max-width: 960px) {
+  .title,
+  .lede,
+  .heading,
+  .body {
+    grid-column: 1 / -1;
+  }
+
+  .body {
+    padding-left: 6px;
+  }
+
+  .way {
+    grid-template-columns: minmax(0, 1fr) auto;
+    row-gap: 4px;
+  }
+
+  .name,
+  .what {
+    grid-column: 1;
+  }
+
+  .where {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+  }
+}
+
+/* On a phone, where the address beside the arrow would squeeze what's
+   there, the arrow stands alone. */
+@media (max-width: 560px) {
+  .where {
+    font-size: 0;
+    gap: 0;
+  }
+}
+
+/* On paper, one thing under another, as the directory is printed, and
+   without the part that gives it to an agent, whose buttons do nothing
+   there. */
+@media print {
+  .page,
+  .head,
+  .part {
+    display: block;
+  }
+
+  .lede {
+    margin-top: 20px;
+  }
+
+  .where :global(.arrow),
+  .give {
+    display: none;
+  }
+}

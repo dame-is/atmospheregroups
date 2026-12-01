@@ -2,7 +2,15 @@
   "$schema": "https://biomejs.dev/schemas/2.6.5/schema.json",
   "vcs": { "enabled": true, "clientKind": "git", "useIgnoreFile": true },
   "files": {
-    "includes": ["**", "!**/*.md", "!lexicons", "!lexicons.json", "!proposal", "!pnpm-lock.yaml"]
+    "includes": [
+      "**",
+      "!*.md",
+      "!docs",
+      "!lexicons",
+      "!lexicons.json",
+      "!proposal",
+      "!pnpm-lock.yaml"
+    ]
   },
   "formatter": { "indentStyle": "space", "indentWidth": 2, "lineWidth": 100 },
   "javascript": { "formatter": { "quoteStyle": "double" } },

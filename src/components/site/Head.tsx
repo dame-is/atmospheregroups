@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
-import { MenuQuickStart } from "@/components/prompt/MenuQuickStart";
+import { StartBuilding } from "@/components/build/StartBuilding";
 import { GET_STARTED, MAIN_LINKS, PUBLISHED_HREF, SPEC_HREF } from "@/lib/nav";
 import { site } from "@/lib/site";
 import s from "./head.module.css";
@@ -17,12 +17,12 @@ import { ThemeSwitch, ThemeToggle } from "./ThemeToggle";
 // site's tagline beside it, or under it on a phone, with the stage chip
 // ("Beta") after the tagline. The section you're in is
 // marked by a piece of the rule in signal mustard. On a phone the links fold
-// into a menu, with the day and night switch and a button that copies the
-// agent quick start (`prompt`, from src/content/prompts.ts). The menu unrolls
+// into a menu, with the day and night switch and the way to Start building
+// (StartBuilding.tsx). The menu unrolls
 // from the head's rule and rolls back up into it (Menu.tsx). On a wide
 // screen, after the links, Get started opens the landing page at its Get
 // started, with its two ways in (GET_STARTED in src/lib/nav.ts).
-export function Head({ prompt }: { prompt: string }) {
+export function Head() {
   const pathname = usePathname();
 
   // The published lexicons are read in the spec's frame, so Spec is marked
@@ -92,7 +92,7 @@ export function Head({ prompt }: { prompt: string }) {
               </Link>
             ))}
           </nav>
-          <MenuQuickStart prompt={prompt} className={s.ai} />
+          <StartBuilding className={s.ai} />
           <ThemeSwitch className={s.switch} />
         </div>
       </Menu>

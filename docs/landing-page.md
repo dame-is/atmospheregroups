@@ -21,15 +21,22 @@ web, together.", whose groups keep drifting a little while it's on screen). Its 
 only runs while it's on screen, so it waits for anyone who scrolls away part way through, and
 a part that's already on screen or above it when the page loads is shown played. The
 opening's bottom corner, as far up from the bottom as the margin is in from the sides, holds
-two ways in and a way down the page. The ways in are Read the spec and a small button
-that copies the agent quick start (`START` in `landing/copy.ts`), so someone who doesn't need
-the pitch can start without scrolling to Get started. On phones narrower than 360px the
-copy button says just Prompt beside its icon, so the row fits. Until 2026-11-25 the row also
-had Next, which burst the box straight away, after the burst Rewind, which shut the group back
-in and played the opening again, and Pause, which stopped the whole picture. Dame swapped Next
-and Rewind for the ways in, and then took Pause off. So that nothing keeps moving with no way
-to stop it, the clouds come to rest a few seconds after the burst: they rise, drift a little
-and slow to a stop, and the picture stops being drawn (`SETTLE` in `landing/Liftoff.tsx`). A
+Get started, the opening's control and a way down the page. Get started, filled in, goes down
+to the part of that name, as the running head's button does, so someone who doesn't need the
+pitch can skip to Start building and Read the spec. The control is a small square with no
+words (`Control` in `landing/Liftoff.tsx`, its names for screen readers and under the pointer
+in `START` in `landing/copy.ts`): Pause while the opening plays, Play once it's paused, and
+Replay once it has played out, which runs the box back, shuts the group in and plays the
+opening from the start. It moves the opening only: the box, the clouds and the words. The
+parts below and the foot keep their own clocks. With less motion, or without the script,
+nothing plays and the control isn't there. Dame asked for this row on 2026-12-01. Before,
+since 2026-11-25, it held two ways in: Read the spec and a small button that copied the agent
+prompt, and then for a day Start building and Read the spec. Until 2026-11-25 the row had
+Next, which burst the box straight away, after the burst Rewind, which shut the group back in
+and played the opening again, and Pause, which stopped the whole picture, until Dame swapped
+Next and Rewind for the ways in and took Pause off. The clouds still come to rest a few
+seconds after the burst: they rise, drift a little and slow to a stop, and the picture stops
+being drawn (`SETTLE` in `landing/Liftoff.tsx`). That's when the control offers Replay. A
 mouse over the picture still leans their sheets toward it. The box itself is on screen for
 4.8 seconds before it bursts (6.5 until Dame had it cut under 5 on 2026-11-25), with
 everything done to it brought closer together to fit.
@@ -170,11 +177,15 @@ it on the sky, and the doors' band of ink carries it on. It's at least a screen 
 over the picture. Both wait until most of the part is in view: the title lets its breath out
 and the picture plays, once. The title and lede are in `BRING` (`landing/copy.ts`).
 The last part is Get started, on paper (`Ways` in `Parts.tsx`, words in `WAYS` in
-`landing/copy.ts`). Read the spec leads, a card on the field in half the width, which goes to
-the spec. Under it, as wide, is the agent quick start as it is in the phone menu: Build with
-your agent over "A prompt to paste into any AI app", on signal mustard, turning to ink once
-it has copied. Until 2026-11-25 the quick start was a card of its own on the sky, beside the
-spec's; before 2026-11-24 the two were doors the height of the screen in giant type.
+`landing/copy.ts`), headed "Make something for your people." since 2026-12-01, when Dame
+picked it over "Get started.", which said the same as the card under it. Start building leads, a card in signal mustard in half the width, which
+goes to the page that says what to read first and copies the prompt. Under it, as wide and
+smaller, is the way to the spec, drawn as the way to Start building is in the phone menu:
+Read the spec over its line, in the paper's warm grey, with an arrow. Dame put Start building
+first on 2026-12-01. Before, Read the spec was the card, and under it Build with your agent,
+a button that copied the agent prompt and turned to ink once it had. Until 2026-11-25 that
+was a card of its own on the sky, beside the spec's; before 2026-11-24 the two were doors the
+height of the screen in giant type.
 
 Under Get started come the projects, on the deeper paper so they stand apart from the paper
 above and the foot's ink below, and then the site's foot, the same as on every other page
@@ -190,8 +201,8 @@ All of Liftoff's wording is in `landing/copy.ts`, and all of it is a draft. Some
 elsewhere: its first two parts say what Orbit's first two chapters said, its statements and the
 names on the box are Breakout's, and the two parts for the ways in are their pages'. The line
 under the second part names atproto, so the page says what the network is where the group is
-first set free and not only at the end. Since 2026-12-01 it says only "Built on atproto", with
-a link to atproto.com. The page's description in search results and link previews is the
+first set free and not only at the end. Since 2026-12-01 it says "Built on atproto. Made by
+you.", with a link to atproto.com. The page's description in search results and link previews is the
 first part's line and the sentence under it. The words of the second part are inert while they're
 hidden, so the link can't be reached before it shows. It also uses Breakout's frame and typeface
 (`Frame.tsx`, `frame.module.css`), and Orbit's groups (`groups.ts`). On a phone each door's name

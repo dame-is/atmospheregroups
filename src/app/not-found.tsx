@@ -4,7 +4,6 @@ import { Foot } from "@/components/site/Foot";
 import { Head } from "@/components/site/Head";
 import { SiteFrame } from "@/components/site/SiteFrame";
 import { PAGES } from "@/content/pages";
-import { agentPrompt } from "@/content/prompts";
 import { addresslessMeta } from "@/lib/meta";
 import { SPEC_HREF } from "@/lib/nav";
 import s from "./not-found.module.css";
@@ -16,7 +15,7 @@ export const metadata = addresslessMeta(PAGES.missing);
 export default function NotFound() {
   return (
     <SiteFrame>
-      <Head prompt={agentPrompt("start").text} />
+      <Head />
       <main id="content" className={s.page}>
         {/* FriendCorp's box with its lid up and nothing in it, and the group out
             over it. Drawn in not-found.module.css. */}

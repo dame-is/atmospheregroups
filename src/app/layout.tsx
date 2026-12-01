@@ -73,6 +73,10 @@ export default function RootLayout({ children }: { children: ReactNode }) {
             themeScript comes from a client module and can only be passed on. */}
         {/* biome-ignore lint/security/noDangerouslySetInnerHtml: a fixed script with no user input */}
         <script dangerouslySetInnerHTML={{ __html: seenScript }} />
+        {/* The file that tells an agent what's on the site, as llms.txt
+            suggests every page name it (src/lib/llms.ts). Each page's own
+            copy in Markdown is named in its metadata (src/lib/meta.ts). */}
+        <link rel="describedby" href="/llms.txt" />
       </head>
       <body>
         {children}

@@ -18,13 +18,15 @@
 // every page's description as well; the pages now say their own
 // (src/lib/meta.ts), and the landing page's is its own opening line.
 //
-// SITE_URL      the canonical origin. If unset on Vercel, the project's
-//               production domain (VERCEL_PROJECT_PRODUCTION_URL, which
-//               becomes the domain below once it's attached). Otherwise
-//               the launch domain.
+// SITE_URL      the canonical origin. If unset, the www address of the
+//               domain below, which is the canonical one: the bare domain
+//               sends people on to it (docs/hosting.md). Until 2026-12-01 a
+//               build on Vercel took the project's production domain
+//               instead, which was the same www address by then.
 // SITE_INDEXABLE  "true" lets search engines index the site. Anything else
-//               (including unset) keeps every page noindex and robots.txt
-//               closed, which is what preview and staging builds want.
+//               (including unset) keeps every page noindex, which is what
+//               preview and staging builds want. robots.txt lets crawlers
+//               in either way, so they can read that (src/app/robots.ts).
 // VERCEL        set to "1" by Vercel on its own builds, and never by us. It
 //               turns on Vercel Web Analytics, whose script only Vercel
 //               serves, so a build anywhere else leaves it out
@@ -48,12 +50,7 @@ export const site = {
   domain,
   description:
     "Atmosphere Groups gives a group a home of its own on the Atmosphere, so it keeps its name, members and roles in every app that supports the standard.",
-  url: (
-    process.env.SITE_URL ??
-    (process.env.VERCEL_PROJECT_PRODUCTION_URL
-      ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
-      : `https://${domain}`)
-  ).replace(/\/$/, ""),
+  url: (process.env.SITE_URL ?? `https://www.${domain}`).replace(/\/$/, ""),
   indexable: process.env.SITE_INDEXABLE === "true",
   analytics: process.env.VERCEL === "1",
 };

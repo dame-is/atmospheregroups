@@ -147,10 +147,11 @@ div.root.lent {
   white-space: nowrap;
 }
 
-/* The two ways in (START in copy.ts). Read the spec is the one filled in:
-   with what the controls are drawn in, and its words in what they're drawn
-   on, the paper or a dark ink on the colors. Under .deck, so it wins over
-   the links' own color (.root a in frame.module.css). */
+/* Get started, the one filled in: with what the controls are drawn in, and
+   its words in what they're drawn on, the paper or a dark ink on the
+   colors. Under .deck, so it wins over the links' own color (.root a in
+   frame.module.css). Until 2026-12-01 the row held two ways in, and the
+   first was filled in. */
 .deck .lead {
   border-color: var(--fg);
   background: var(--fg);
@@ -161,34 +162,22 @@ div.root.lent {
     "wght" 640;
 }
 
-/* The copy button keeps the size its first words give it (keepSize in
-   CopyPrompt.tsx), so the row doesn't move when it says Copied. */
-.copy {
-  gap: 8px;
-  padding: 0 14px 0 12px;
-}
-
-/* The row doesn't squeeze its buttons: on phones narrower than 360px the
-   copy button says just Prompt beside its icon instead. */
+/* The row doesn't squeeze its buttons. */
 .deck > * {
   flex-shrink: 0;
 }
 
-.short {
+/* The opening's control: Pause, Play or Replay (Control in Liftoff.tsx).
+   With less motion, or without the script, nothing plays, so it isn't
+   there; the mark on the root is set before the first paint
+   (src/lib/motion.ts), so the row doesn't move. */
+:where(:root[data-motion="reduce"]) .control {
   display: none;
 }
 
-@media (max-width: 359px) {
-  .deck {
-    gap: 6px;
-  }
-
-  .long {
+@media (scripting: none) {
+  .control {
     display: none;
-  }
-
-  .short {
-    display: inline;
   }
 }
 
@@ -1005,15 +994,16 @@ div.root.lent {
 /* ------------------------------------------------ part five: get started */
 
 /* Get started, and under it the way to the spec, a card in half the width,
-   and under that, as wide, the button that copies the agent
-   quick start (src/components/prompt/QuickStart.tsx), as in the phone menu. A statement like the
+   and under that, as wide, the way to Start building
+   (src/components/build/StartBuilding.tsx), as in the phone menu. Until
+   2026-12-01 that copied the agent prompt. A statement like the
    other parts', on paper, with the way the size of a card, not of the
    screen. Until 2026-11-24 there were two doors the height of the screen,
    the sky over the field, with their names in giant type, and until
    2026-11-25 two cards side by side, the sky's copying the quick start. */
 .ways {
-  /* The inset of what's in the way to the spec, and the quick start's from
-     its sides, so their words start on the same line. */
+  /* The inset of what's in the way to the spec, and Start building's from
+     their sides, so their words start on the same line. */
   --door-pad: clamp(18px, 2.4cqw, 32px);
   display: grid;
   grid-template-columns: repeat(var(--cols), 1fr);
@@ -1069,12 +1059,13 @@ div.root.lent {
   color: var(--on-color);
 }
 
-/* The way to the spec, in the warm grey of the paper's second tone, so it
-   stands on the paper without a color of its own. It was the field's until
-   2026-11-29, when the part before it took the field (Bring.tsx). */
-.read {
-  background: var(--paper-2);
-  color: var(--ink);
+/* Start building, the way in, in signal mustard with the dark ink on it, by
+   day and by night. Until 2026-12-01 the card was the spec's, in the paper's
+   warm grey, and the field's before 2026-11-29, when the part before it took
+   the field (Bring.tsx). */
+.signal {
+  background: var(--signal);
+  color: #121211;
 }
 
 .door {
@@ -1113,16 +1104,65 @@ div.root.lent {
   text-wrap: pretty;
 }
 
-/* The quick start, under the way to the spec and as wide as it, drawn as it
-   is in the phone menu (QuickStart.tsx). */
-.waysQuick {
-  grid-column: 1 / -1;
+/* The way to the spec, under Start building and as wide as it: its name over
+   its line, with an arrow, as the way to Start building is drawn in the phone
+   menu (.ai in frame.module.css), in the warm grey of the paper's second tone.
+   Its words are inset from its sides as far as the card's, so the two names
+   start on the same line. */
+.waysSpec {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 4px 16px;
+  min-height: 76px;
+  padding: 16px var(--door-pad) 17px;
+  background: var(--paper-2);
+  color: var(--ink);
+  transition: background-color 0.25s ease;
 }
 
-/* The card and the quick start stand in the left half, and the lexicons the
-   spec defines in the columns past it (Ways in Parts.tsx). */
+.waysSpecName {
+  font-size: 22px;
+  line-height: 1.05;
+  font-variation-settings:
+    "wdth" 112,
+    "wght" 700;
+}
+
+.waysSpecLine {
+  grid-row: 2;
+  max-width: 52ch;
+  font-size: 15px;
+  line-height: 1.3;
+  font-variation-settings:
+    "wdth" 100,
+    "wght" 480;
+  text-wrap: pretty;
+}
+
+.waysSpec svg {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@media (hover: hover) {
+  .waysSpec:hover {
+    background: color-mix(in oklab, var(--paper-2) 88%, var(--ink));
+  }
+
+  .waysSpec:hover svg {
+    transform: translateX(4px);
+  }
+}
+
+.waysSpec:focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: -9px;
+}
+
+/* The card and the way to the spec stand in the left half, and the lexicons
+   the spec defines in the columns past it (Ways in Parts.tsx). */
 .waysLeft {
   grid-column: 1 / span 6;
   grid-row: 2;
@@ -1130,8 +1170,7 @@ div.root.lent {
   display: grid;
 }
 
-.waysLeft .doors,
-.waysLeft .waysQuick {
+.waysLeft .doors {
   grid-template-columns: minmax(0, 1fr);
 }
 
@@ -1238,14 +1277,6 @@ div.root.lent {
   outline-offset: -2px;
 }
 
-/* As wide as the card over it, and inset from its sides as far as what's in
-   the card is, so the two names start on the same line. It keeps its own
-   height. */
-.waysQuick > button {
-  max-width: none;
-  padding-inline: var(--door-pad);
-}
-
 .go {
   align-self: end;
   display: inline-flex;
@@ -1324,7 +1355,7 @@ div.root.lent {
     margin-top: 0;
   }
 
-  /* Get started: the card and the quick start in four of the six columns,
+  /* Get started: the card and Start building in four of the six columns,
      and the lexicons under them. */
   .waysLeft {
     grid-column: 1 / span 4;
@@ -1375,7 +1406,7 @@ div.root.lent {
     left: var(--m);
   }
 
-  /* Pause and the ways in on the left, the way down on the right. */
+  /* Get started and the control on the left, the way down on the right. */
   .deck > :last-child {
     margin-left: auto;
   }
@@ -1516,9 +1547,8 @@ div.root.lent {
     font-size: 16px;
   }
 
-  /* The way to the spec takes the width, and the quick start under it. */
-  .doors,
-  .waysQuick {
+  /* Start building takes the width, and the way to the spec under it. */
+  .doors {
     grid-template-columns: 1fr;
   }
 
@@ -1596,13 +1626,11 @@ div.root.lent {
     --cap: 1;
   }
 
-  /* The row of controls is on the field. Copying needs the script, so only
-     Read the spec and the way down are there. */
+  /* The row of controls is on the field. */
   .stage {
     --on: 1;
   }
 
-  .copy,
   .clouds,
   .keys {
     display: none;
@@ -1612,6 +1640,8 @@ div.root.lent {
 /* Still (src/lib/motion.ts). */
 :where(:root[data-motion="reduce"]) .btn,
 :where(:root[data-motion="reduce"]) .door,
+:where(:root[data-motion="reduce"]) .waysSpec,
+:where(:root[data-motion="reduce"]) .waysSpec svg,
 :where(:root[data-motion="reduce"]) .arrow,
 :where(:root[data-motion="reduce"]) .cardClose,
 :where(:root[data-motion="reduce"]) .root .cardMore {
