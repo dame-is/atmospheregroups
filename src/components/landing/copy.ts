@@ -312,9 +312,12 @@ export const BRING = {
 // is, and its share picture says it too (src/lib/share/cards.ts). The lines
 // were rewritten on 2026-12-01, when Dame found the old ones read as
 // machine-made: both were lists that opened on "What". A draft for Dame to
-// rewrite.
+// rewrite. The headline is Dame's pick (2026-12-01) from a round of drafts;
+// it was "Get started." until then, which said the same as the card under
+// it. The part is still Get started to the running head's button
+// (GET_STARTED in src/lib/nav.ts) and the foot, which go to it.
 export const WAYS = {
-  title: "Get started",
+  title: "Make something for your people",
   build: {
     href: BUILD_HREF,
     name: "Start building",

@@ -7,7 +7,7 @@ other notes here go further into hosting, the lexicons, the proposal and buildin
 ## What's on it
 
 A first pass at the whole site in Liftoff's look. Liftoff, the landing page design that was
-picked ([landing-page.md](landing-page.md)), is the home page at `/`. Its last part, Get started, leads with Start
+picked ([landing-page.md](landing-page.md)), is the home page at `/`. Its last part, Get started ("Make something for your people."), leads with Start
 building, a card in signal mustard, with the way to the spec under it. Just before it, two
 parts speak to the two ways in, community organizers and app makers. Behind it:
 

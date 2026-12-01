@@ -147,7 +147,8 @@ it on the sky, and the doors' band of ink carries it on. It's at least a screen 
 over the picture. Both wait until most of the part is in view: the title lets its breath out
 and the picture plays, once. The title and lede are in `BRING` (`landing/copy.ts`).
 The last part is Get started, on paper (`Ways` in `Parts.tsx`, words in `WAYS` in
-`landing/copy.ts`). Start building leads, a card in signal mustard in half the width, which
+`landing/copy.ts`), headed "Make something for your people." since 2026-12-01, when Dame
+picked it over "Get started.", which said the same as the card under it. Start building leads, a card in signal mustard in half the width, which
 goes to the page that says what to read first and copies the prompt. Under it, as wide and
 smaller, is the way to the spec, drawn as the way to Start building is in the phone menu:
 Read the spec over its line, in the paper's warm grey, with an arrow. Dame put Start building
