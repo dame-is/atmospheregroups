@@ -200,6 +200,9 @@ export const SURF = {
     site: "kilnhour.example",
     place: "Its own site",
   },
+  // What the windows do, as a button, for a keyboard or a screen reader:
+  // the sky goes round once, through every window. A draft.
+  round: "Send the sky round",
 } as const satisfies {
   line: string;
   note: string;
@@ -211,6 +214,7 @@ export const SURF = {
     site: string;
     place: string;
   };
+  round: string;
 };
 
 // Moving day: change hosts, keep everyone. The group lifts off one host's plot and lands
