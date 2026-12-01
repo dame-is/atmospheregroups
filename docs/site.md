@@ -88,10 +88,13 @@ parts speak to the two ways in, community organizers and app makers. Behind it:
   team picks them. After them come the two empty places the landing page has, "Your app
   here" and "Your project here" (`OPENINGS` in `src/content/projects.ts`), each a row that
   goes to the landing page's Get started, with a dashed rule under it and its name in the
-  softer ink. The same list shows in three other places: a few of them on the landing
-  page under Get started, each a picture standing on the horizon; a line of their names in
-  the foot, with a link to all of them; and on each lexicon's page, the
+  softer ink. The same list shows in two other places: a few of them on the landing
+  page under Get started, each a picture standing on the horizon, under a heading of its
+  own; and on each lexicon's page, the
   projects that use that schema and what each does with it, with a card down the right.
+  Until 2026-12-01 a line of their names also ran along the foot, "Works with groups", and
+  the landing page's had a lede beside its heading. Both came off in feedback that the end
+  of the landing page read as four footers in a row.
   Until the team adds screenshots, each project's picture is drawn
   (`src/components/projects/Screen.tsx`). What Grain and the reference host do with each
   schema is taken from the docs.
@@ -267,8 +270,9 @@ ink on it; type and small marks straight on the day paper use a deeper mustard
 (`--signal-deep`), since the mustard itself is too light to read there. One typeface, Roboto
 Flex, does everything by moving along its width and weight, with Roboto Mono for code
 only. Both are loaded with `next/font` (`src/lib/fonts.ts`), which downloads them at build
-time and serves them from the site. The giant words (each door's name, the name in the
-foot) are sized to fill the width from their measured width in em, at optical size 144.
+time and serves them from the site. The giant word in the landing page's opening is sized
+to fill the width from its measured width in em (`--em` in
+`src/components/landing/liftoff.module.css`).
 
 The tokens are in `src/app/site.css`, on `.site`, the wrapper every one of the site's own
 pages sits in (`src/components/site/SiteFrame.tsx`), because `src/app/globals.css` sets some of
@@ -309,11 +313,6 @@ still.
   fresh, or reached from another part of the site, is just there.
 - **Day and night** (`turn` in `src/components/site/ThemeToggle.tsx`): the new theme opens
   out in a circle from the switch, where the browser has view transitions.
-- **The foot** (`src/components/site/Foot.tsx`): it ends under open sky, as the landing
-  page's opening does. The name stands on the horizon, the first five groups from the landing
-  page drift across the sky over it (drawn by `src/components/cloud/Cloud.tsx`), and the
-  field under it holds the address, a press sheet's color bar of the site's colors and a
-  registration mark, and the way back up.
 - **The grid** (`src/components/motion/GridLight.tsx`): the column rules nearest the mouse
   darken a little.
 - **The rule under the head** (`ReadingRule` in `src/components/site/Head.tsx`): on the
