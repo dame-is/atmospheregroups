@@ -1,22 +1,16 @@
-// Whether this browser has seen Liftoff's box burst. The first time someone
-// comes to the landing page it opens on the box, which plays on its own until
-// it bursts. Every time after that it opens on the sky and the field, with the
-// box already gone and the clouds rising out of where it was.
-//
-// Kept in localStorage. The root layout's inline script reads it before the
-// first paint and marks <html>, so the shut box doesn't show for a moment
-// before the script gets going; liftoff.module.css and box.module.css read
-// the mark. No "use client", so the server layout can import the script.
+// Whether this browser has seen Liftoff's box burst, kept in localStorage. The first visit opens
+// on the box; later visits open on the sky, with the box already gone. No "use client", so the
+// server layout can import seenScript.
 
-// On. It was off while the site was being worked on, so the box played on
-// every visit; set it to false to have that again, and nothing is read or
-// stored. To see the box again in a browser that has seen it burst, remove
-// "liftoff-seen" from the site's localStorage.
+// Set to false to play the box on every visit; nothing is then read or stored. To see the box
+// again in a browser that has seen it burst, remove "liftoff-seen" from localStorage.
 export const REMEMBER = true;
 
 export const SEEN_KEY = "liftoff-seen";
 export const SEEN_ATTR = "data-liftoff-seen";
 
+// Inline in the root layout: marks <html> before the first paint, so the shut box doesn't flash
+// before hydration. liftoff.module.css and box.module.css read the mark.
 export const seenScript = REMEMBER
   ? `try{if(localStorage.getItem("${SEEN_KEY}"))document.documentElement.setAttribute("${SEEN_ATTR}","")}catch(e){}`
   : "";

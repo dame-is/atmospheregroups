@@ -1,4 +1,5 @@
-/* The running head: Liftoff's, carried onto every page. */
+/* The running head (Head.tsx). landing/frame.module.css styles the landing page's near copy, so
+   keep the two in step. */
 
 .head {
   position: sticky;
@@ -36,16 +37,12 @@
     "wght" 820;
 }
 
-/* The tagline, set off from the name by a short rule, in the links' own
-   weight and a softer ink. */
 .tagline {
   padding-left: 10px;
   border-left: 1px solid var(--line);
   color: var(--ink-soft);
 }
 
-/* The version after it, past a comma, in the signal's type color and a touch
-   heavier, like an edition number on a title page. */
 .version {
   color: var(--signal-deep);
   font-variant-numeric: tabular-nums;
@@ -54,10 +51,8 @@
     "wght" 620;
 }
 
-/* The stage after it, as a small chip: "Beta" in the signal's type color,
-   ruled in the signal, square like the site's other blocks. A round pill
-   until 2026-11-25, when Dame asked for squared corners. Sized in em so it
-   follows the tagline down on a phone, where it's filled instead (below). */
+/* The stage chip ("Beta"). Sized in em so it follows the tagline down on a phone, where it's
+   filled instead (below). */
 .stage {
   display: inline-block;
   margin-left: 0.6em;
@@ -73,13 +68,8 @@
     "wght" 620;
 }
 
-/* The links, Get started and the day and night switch, in a row at the far
-   end, all the same height and the same distance apart. Plain links until
-   2026-11-29, when Dame asked for them all to be buttons: Get started filled
-   with signal mustard, and the rest ruled in ink, like the menu button on a
-   phone. Their rules are muted, a third of the ink, since 2026-11-29: a
-   button's rule comes up to full ink under the pointer, and stays at full
-   ink on the section you're in. */
+/* The links, Get started and the theme switch, one height and evenly spaced. The rules are muted
+   to a third of the ink and come up to full ink on hover and on the current section. */
 .controls {
   display: flex;
   align-items: center;
@@ -129,8 +119,8 @@
   }
 }
 
-/* The section you're in has its button ruled in full ink, and its piece of
-   the head's rule filled in with signal mustard under it. */
+/* The current section: a full-ink rule, and under it a mustard piece of the head's rule (the
+   ::after reaches from the 32px button down to the head's bottom edge). */
 .nav a[aria-current="page"] {
   border-color: currentColor;
 }
@@ -145,9 +135,7 @@
   background: var(--signal);
 }
 
-/* Get started: the one thing in the head in signal mustard, a button that
-   opens the landing page at its Get started. Ink on mustard by day and by
-   night. */
+/* Get started, the only mustard in the head: ink on mustard in both themes. */
 .start {
   padding: 0 14px;
   background: var(--signal);
@@ -168,16 +156,15 @@
   outline-offset: 2px;
 }
 
-/* The switch is square, with its sun or moon drawn a little smaller to sit
-   in it (`size` on ThemeToggle). */
+/* The theme switch is square; Head passes ThemeToggle a smaller icon `size` to fit. */
 .controls :global(.theme-toggle) {
   width: 32px;
   padding: 0;
   cursor: pointer;
 }
 
-/* The rule fills as the page is read: its length is how far down the page
-   you are, set from the scroll position (ReadingRule in Head.tsx). */
+/* The reading-progress rule. ReadingRule in Head.tsx sets its transform from the scroll
+   position. */
 .read {
   display: none;
   position: absolute;
@@ -191,7 +178,6 @@
   pointer-events: none;
 }
 
-/* Not while still (src/lib/motion.ts). */
 :where(:root:not([data-motion="reduce"])) .read {
   display: block;
 }
@@ -231,12 +217,10 @@
   display: inline;
 }
 
-/* The sheet reaches a little past the left edge of the screen, with its
-   rows set back by as much, so it looks the same. Safari on iOS 26 colors the
-   space around its toolbar from a fixed layer at the bottom of the screen,
-   and keeps the first color it found for one about the screen's size. A
-   little wider, and Safari reads the paper again each time it changes, so
-   switching between day and night here turns the bar with it. */
+/* The sheet reaches 10vw past the screen's left edge, with its padding set back to match. Safari
+   on iOS 26 tints its toolbar area from a fixed layer at the bottom of the screen and keeps the
+   first color it found for one about the screen's size; a wider one gets re-read, so the bar
+   follows a theme change made here. */
 .sheet {
   position: fixed;
   top: var(--head);
@@ -268,9 +252,8 @@
   color: var(--signal-deep);
 }
 
-/* The way to Start building (StartBuilding.tsx), the one thing in the menu
-   in signal mustard. Until 2026-12-01 it copied the agent prompt. It's a link
-   like the ones over it, so it says a.ai to set their row's look aside. */
+/* The Start building link (StartBuilding.tsx), the only mustard in the menu. It's a link like
+   the rows above, so a.ai overrides their row styles. */
 .sheet a.ai {
   display: grid;
   grid-template-columns: 1fr auto;
@@ -310,7 +293,7 @@
   grid-row: 1 / span 2;
 }
 
-/* Day and night, in the menu. The one you're in is filled with ink. */
+/* The theme switch in the menu. */
 .switch {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -348,10 +331,9 @@
   cursor: default;
 }
 
-/* The menu unrolls from the head's rule like a blind, and its rows come up
-   into place one after another. Closing rolls it back up into the head, a
-   little quicker, and the button reads Menu again as it goes. Menu.tsx
-   keeps the menu open while that plays. */
+/* Opening unrolls the sheet from the head's rule and staggers its rows in by --n. Closing rolls
+   it back up, faster, while the summary already reads Menu; Menu.tsx keeps the <details> open
+   (data-closing) until that ends. */
 .menu[data-closing] .open {
   display: inline;
 }
@@ -380,7 +362,7 @@
   --n: 5;
 }
 
-/* After the rows' own, which would count it as the second. */
+/* a.ai is the sheet's second child, which the rule above would give --n: 1. */
 .sheet a.ai {
   --n: 5;
 }
@@ -389,7 +371,6 @@
   --n: 6;
 }
 
-/* None of it while still (src/lib/motion.ts). */
 :where(:root:not([data-motion="reduce"])) .menu[open] .sheet {
   animation: unroll 0.42s cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
@@ -443,20 +424,10 @@
   }
 }
 
-/* Where the tagline won't fit beside the name, it goes under it, and the
-   mark stands beside the two, drawn bigger to match: 30px tall, a little
-   over the height of the two lines, so it stands just above the name's
-   capitals and just below the stage's chip. It ran from the top of the
-   capitals down to the line the tagline sits on, 25.5px, until 2026-11-30,
-   when Dame picked this from four sizes drawn side by side. Its column is
-   set to its own width, so a tight head can't squeeze it back to its small
-   size. It's taller than the two lines and the gap between them, and would
-   push them apart to fit, so its margins keep that height out of the
-   rows. As the page arrives its sheets rise into place from below
-   (mark.module.css), and --mark-rise is how far, in the drawing's own
-   units: 2.8 of them is 6px at this size, which starts the cloud with its
-   base on the head's rule. At the mark's own 5 it started 4px below the
-   rule, over the page. */
+/* Where the tagline won't fit beside the name it goes under it, and the mark stands beside both
+   at 30px, a little taller than the two lines. Its column is fixed to its own width so a tight
+   head can't squeeze it, and negative margins keep its extra height out of the rows. --mark-rise
+   (mark.module.css) of 2.8 drawing units is 6px here, so the rise starts on the head's rule. */
 @media (max-width: 560px) {
   .brand {
     --mark-h: 30px;
@@ -481,15 +452,10 @@
     font-size: 11.5px;
   }
 
-  /* Under the name the stage is a filled chip: ink on signal mustard, with
-     no rule. The ruled chip's box was taller than the tagline's line, so it
-     stretched the second row, which lifted the name off the top of the mark
-     and set the two lines further apart. This one is shorter, and its
-     margins take the rest of its height off the line, so the row is as tall
-     as the tagline alone. Its height is the typeface's own line with the
-     same sliver of padding over and under it, which leaves as much mustard
-     above its capital as below its letters. Dame picked it on 2026-11-30
-     from four ways to fix that, drawn side by side. */
+  /* Under the name the stage is a filled chip with no border: a bordered chip is taller than the
+     tagline's line and would stretch the row, pushing the two lines apart. Negative margins take
+     its extra height off the line, and equal padding leaves as much mustard above the capitals as
+     below the letters. */
   .stage {
     margin-block: -0.4em;
     padding: 0.05em 0.42em;
@@ -500,10 +466,8 @@
   }
 }
 
-/* On the narrowest phones the name, the tagline and the mark all come down
-   a size, and the gap before the menu closes up, so the name still fits
-   beside the menu at full width. The smaller mark has more room under it,
-   so its sheets rise further, from the head's rule as before. */
+/* On the narrowest phones the name, tagline and mark come down a size and the gap before the menu
+   closes up, so the name still fits. The smaller mark rises further, still from the head's rule. */
 @media (max-width: 359px) {
   .head {
     gap: 12px;
@@ -523,8 +487,7 @@
   }
 }
 
-/* On paper the head is the name and the tagline over the page, with nothing
-   to press, and it stays at the top of the first sheet. */
+/* In print the head is just the name and tagline, static at the top of the first page. */
 @media print {
   .head {
     position: static;

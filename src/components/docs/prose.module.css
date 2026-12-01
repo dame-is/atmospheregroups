@@ -1,6 +1,4 @@
-/* Long-form writing: the docs, the lexicon reference, anything in MDX. One
-   face throughout; monospace is for code only. Each section opens under a
-   rule, like a printed manual's. */
+/* Long-form writing: the docs, the spec, the lexicon pages and anything in MDX. */
 
 .prose {
   max-width: 44rem;
@@ -64,12 +62,9 @@
   scroll-margin-top: calc(var(--head) + 64px);
 }
 
-/* Section numbers, the way a spec numbers its sections: the page's number
-   before its title, and the page's, then the section's, before each of its
-   sections (src/content/docs.ts, set on the article by DocArticle.tsx). In
-   the deep mustard and a lighter weight than the heading. Only the article's own h2s are counted,
-   which is what OnThisPage.tsx numbers too. The title's number is its own
-   element (DocTitle.tsx), so it can roll from one page's to the next. */
+/* Docs section numbers: --doc-number and data-number from DocArticle.tsx, then the count of the
+   article's own h2s, as OnThisPage.tsx numbers them. The title's number is its own element
+   (DocTitle.tsx) so it can roll between pages. */
 .prose[data-number] {
   counter-reset: section;
 }
@@ -96,11 +91,9 @@
     "wght" 560;
 }
 
-/* An article that counts its own sections from 1, as the proposal's text
-   does (data-sections, DocArticle.tsx): 5 before a section, 13.2 before a
-   part of one. The same marks as the docs' numbers, and only the article's
-   own headings, which is what OnThisPage.tsx and the proposal's lexicon
-   pages count too (src/lib/proposal.ts). */
+/* data-sections (DocArticle.tsx): the article counts its own h2s and h3s from 1, as the spec's
+   text does: 5 for a section, 13.2 for a part of one. OnThisPage.tsx and the section numbers in
+   src/lib/proposal.ts count the same headings. */
 .prose[data-sections] {
   counter-reset: section;
 }
@@ -132,9 +125,8 @@
     "wght" 520;
 }
 
-/* Moving from one page of the docs to another (DocArticle.tsx), the title
-   arrives first, its number rolling and its words letting their breath out,
-   and the rest of the page rises into place a moment behind it. */
+/* After a move between pages (data-moved, DocArticle.tsx), the rest rises in just after the
+   title. */
 :where(:root:not([data-motion="reduce"])) .prose[data-moved] > :not(h1) {
   animation: rise 0.5s 80ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
 }
@@ -202,7 +194,7 @@
   border-top: 1px solid var(--line);
 }
 
-/* Code: the only place for the mono. */
+/* Monospace is for code only. */
 .prose code,
 .prose pre {
   font-family: var(--code);
@@ -260,7 +252,7 @@
   opacity: 1;
 }
 
-/* Nothing to point with, so the button is always there. */
+/* Without hover, the copy button is always visible. */
 @media (hover: none) {
   .copy {
     opacity: 1;
@@ -285,7 +277,8 @@
   tab-size: 2;
 }
 
-/* Highlighted by Shiki at build time, with a day and a night theme. */
+/* Shiki writes both themes as --shiki-light and --shiki-dark (next.config.ts); light-dark()
+   picks one by the theme. */
 .prose pre span {
   color: light-dark(var(--shiki-light), var(--shiki-dark));
 }
@@ -305,8 +298,8 @@
   margin: 0;
 }
 
-/* Tables sit in a scroller (mdx-components.tsx), so a wide one never pushes
-   the page sideways. */
+/* The table scroller (mdx-components.tsx, ProposalText.tsx), so a wide table doesn't push the
+   page sideways. */
 .table {
   margin: 0 0 24px;
   overflow-x: auto;
@@ -355,7 +348,7 @@
     "wght" 600;
 }
 
-/* An aside: on the paper's darker shade, led by a square of signal. */
+/* The aside (Note.tsx). */
 .note {
   margin: 0 0 20px;
   padding: 16px 20px 2px;
@@ -397,7 +390,7 @@
   }
 }
 
-/* The list of lexicons: a name stays on one line where there's room. */
+/* .names, the lexicon list tables: a name stays on one line where there's room. */
 @media (min-width: 561px) {
   .names td:first-child wbr {
     display: none;
@@ -409,8 +402,8 @@
   }
 }
 
-/* The works-with badges (Badges.tsx), each on the kind of ground it's made
-   for, by day and night alike. */
+/* The works-with badges (Badges.tsx), each on the background it's made for, in either theme,
+   so the colors are fixed rather than tokens. */
 .prose ul.badges {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr));
@@ -451,17 +444,12 @@
   color: var(--ink-soft);
 }
 
-/* ------------------------------------------------------------- on paper */
+/* ---------------------------------------------------------------- print */
 
-/* On paper a link can't be followed, so its address is written after it:
-   the site's own pages under the site's address (--site-host, set by
-   SiteFrame.tsx), and other sites' in full. Not in tables, where the
-   addresses would crowd out what the table says, nor after a link that is
-   only a schema's or method's name, which the reference lists by name. Code
-   wraps instead of scrolling, headings stay with what follows them, and
-   asides, code and table rows aren't split across sheets. The screen's
-   spacing is closed up a little for a sheet of paper, and inline code drops
-   the padding its shading needed, since the shading doesn't print. */
+/* Print: a link's address follows it, with --site-host (SiteFrame.tsx) before the site's own
+   paths. Not in tables, where it would crowd the cells, or after a link that is only a schema or
+   method name. Code wraps, headings stay with what follows, and blocks don't split. Inline code
+   drops its background, which browsers don't print by default, and the padding it needed. */
 @media print {
   .prose {
     max-width: none;

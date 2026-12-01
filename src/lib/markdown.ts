@@ -1,23 +1,8 @@
-// Each of the site's own pages as Markdown, for agents and anyone who'd
-// rather not read through the HTML: the page's address with index.md after
-// it, so /spec/ is also at /spec/index.md, as llms.txt suggests for an
-// address that ends in a slash (https://llmstxt.org). Each page names its
-// copy in its head, as an alternate of type text/markdown (src/lib/meta.ts),
-// and llms.txt lists them (src/lib/llms.ts).
+// Each of the site's own pages as Markdown at its address plus index.md (/spec/index.md), as
+// llmstxt.org suggests: the words alone, from the pages' sources, without Next's payload or the
+// landing page's drawings. Route handlers (index.md/route.ts) write them as files at build time.
 //
-// The HTML already has every page's words in it, written at build time, but
-// most of the file is Next's own copy of the page for the browser's script,
-// and the landing page's words sit among its drawings' made-up ones. These
-// are the words alone, from the same sources as the pages, so they can't
-// drift apart. Route handlers under each page's folder (index.md/route.ts)
-// write them as plain files at build time, so any static host serves them
-// (docs/hosting.md).
-//
-// The docs aren't part of the launch (DOCS_SHOWN in src/content/docs.ts),
-// so they have none yet. Runs at build time only.
-//
-// Added on 2026-12-01. What it says about each page beyond the page's own
-// words is a draft for Dame.
+// The docs have none, since they aren't part of the site (DOCS_SHOWN in src/content/docs.ts).
 
 import {
   BRING,
@@ -176,9 +161,8 @@ export function publishedMarkdown(lexicons: Lexicon[]): string {
 }
 
 /**
- * One lexicon's page: what it is, where it comes from, its counterparts, and
- * the schema itself. The page lays each def out in tables; here the schema
- * is given whole, which says the same.
+ * One lexicon's page: what it is, where it comes from, its counterparts, and the schema whole,
+ * which says what the page's tables do.
  */
 export async function lexiconMarkdown(lexicon: Lexicon): Promise<string> {
   const draft = lexicon.set === "proposal";

@@ -12,28 +12,20 @@ import { Menu } from "./Menu";
 import { newTab } from "./NewTab";
 import { ThemeSwitch, ThemeToggle } from "./ThemeToggle";
 
-// The running head, as on the landing page: a strip of paper over the top of
-// every page, ruled off underneath like a printed manual's. The name has the
-// site's tagline beside it, or under it on a phone, with the stage chip
-// ("Beta") after the tagline. The section you're in is
-// marked by a piece of the rule in signal mustard. On a phone the links fold
-// into a menu, with the day and night switch and the way to Start building
-// (StartBuilding.tsx). The menu unrolls
-// from the head's rule and rolls back up into it (Menu.tsx). On a wide
-// screen, after the links, Get started opens the landing page at its Get
-// started, with its two ways in (GET_STARTED in src/lib/nav.ts).
+// The running head on every page but the landing page: brand, tagline and stage chip, the main
+// links, Get started (to the landing page's Ways) and the theme toggle. On a phone the links and
+// the toggle go in a Menu with Start building. landing/Frame.tsx is a near copy, so keep the two
+// in step.
 export function Head() {
   const pathname = usePathname();
 
-  // The published lexicons are read in the spec's frame, so Spec is marked
-  // there too.
+  // The published lexicons are read in the spec's frame, so Spec is marked there too.
   const current = (href: string) =>
     pathname.startsWith(href) || (href === SPEC_HREF && pathname.startsWith(PUBLISHED_HREF))
       ? ("page" as const)
       : undefined;
 
-  // On the spec, the docs and the lexicon reference, the rule under the head
-  // fills as the page is read.
+  // On the spec, the docs and the lexicon reference, the head's rule shows reading progress.
   const reading = [SPEC_HREF, "/docs/", "/reference/"].some((p) => pathname.startsWith(p));
 
   return (
@@ -101,13 +93,9 @@ export function Head() {
   );
 }
 
-// The rule under the head fills as the page is read: its length is how far
-// down the page you are. It's set from the scroll position whenever the page
-// moves or changes length, straight on the element rather than through a
-// render. Not a scroll-driven animation in the stylesheet: Safari on a phone
-// drew one at the right length while a finger moved the page and cut it back
-// to a fraction of that when the page came to rest, so it jumped back and
-// forth on every swipe.
+// The head's rule as a reading-progress bar, scaled from the scroll position on the element itself
+// rather than through a render. Not a CSS scroll-driven animation: Safari on iOS drew one at the
+// right length mid-swipe and cut it back once scrolling stopped, so it jumped on every swipe.
 function ReadingRule() {
   const rule = useRef<HTMLSpanElement>(null);
 
@@ -124,8 +112,7 @@ function ReadingRule() {
     draw();
     window.addEventListener("scroll", draw, { passive: true });
     window.addEventListener("resize", draw);
-    // The page's length changes too: another page, or fonts and code
-    // coming in after it.
+    // Re-measure when the page's height changes: a new route, or fonts and code loading late.
     const watch = new ResizeObserver(draw);
     watch.observe(document.documentElement);
     return () => {

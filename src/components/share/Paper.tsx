@@ -3,11 +3,8 @@ import { fit, fitSome } from "@/lib/share/fit";
 import { site } from "@/lib/site";
 import { Brand, DAY, FONT, H, Lines, mix, SIDE, W } from "./parts";
 
-// Paper: a sheet of the site's reading pages. Paper and ink, the twelve
-// columns drawn as thin rules, the running head ruled off under the name,
-// and at the foot what the site's foot has in its field: the address, a
-// press sheet's color bar and a registration mark. The only color is in
-// that bar, the stage's chip and a headline's full stop.
+// The paper share picture, styled like the site's reading pages: paper and ink, the twelve column
+// rules, a running head, and a foot with the address, a color bar and a registration mark.
 
 const { paper, ink, signal } = DAY;
 const SOFT = mix(paper, ink, 0.66);
@@ -27,8 +24,8 @@ export function Paper({ card }: { card: Card }) {
   const lead = lexicon ? 1 : 0.96;
   const track = lexicon ? -0.02 : -0.01;
 
-  // Under the title, what the page is. The landing page's line goes in the
-  // foot instead, and its headline takes the room.
+  // Under the title, the page's description. The home picture puts its line in the foot instead,
+  // so the headline gets the room.
   const said = home
     ? undefined
     : fitSome("text", card.line, {
@@ -66,7 +63,7 @@ export function Paper({ card }: { card: Card }) {
         position: "relative",
       }}
     >
-      {/* The twelve columns, as rules behind everything. */}
+      {/* The twelve columns' rules, behind everything. */}
       {[...Array(13).keys()].map((i) => (
         <div
           key={i}
@@ -80,7 +77,7 @@ export function Paper({ card }: { card: Card }) {
           }}
         />
       ))}
-      {/* The running head: the name, the tagline and how far along it is. */}
+      {/* The running head: brand, tagline and stage chip. */}
       <div
         style={{
           display: "flex",
@@ -110,7 +107,7 @@ export function Paper({ card }: { card: Card }) {
           )}
         </div>
       </div>
-      {/* The title, and under it what the page is. */}
+      {/* The title, and the description under it. */}
       <div
         style={{
           display: "flex",

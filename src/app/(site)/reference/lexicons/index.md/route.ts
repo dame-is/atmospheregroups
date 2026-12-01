@@ -1,7 +1,7 @@
 import { allLexicons } from "@/lib/lexicons";
 import { markdownResponse, publishedMarkdown } from "@/lib/markdown";
 
-// The list of the published lexicons as Markdown (src/lib/markdown.ts).
+// The list of published lexicons as Markdown.
 export const dynamic = "force-static";
 
 export function GET() {

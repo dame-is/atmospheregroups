@@ -11,16 +11,9 @@ interface Heading {
   number?: string;
 }
 
-// The page's sections, down the right on a wide screen, with the one you're
-// reading marked. Read from the page once it's there, so MDX pages need
-// nothing extra. On a page in the docs' list, each of the article's own
-// sections carries its number, counted the way the prose styles count them
-// (src/content/docs.ts). On a page whose article counts its sections from 1
-// (data-sections, as the proposal's does), they carry those numbers.
-//
-// Read before the page is painted, so the last page's list is never seen
-// beside this one, and each page's list fades in with the page
-// (docs.module.css).
+// The article's h2s down the right, with the current one marked, numbered as prose.module.css
+// numbers them. Read in a layout effect so the last page's list never paints beside this one;
+// the list is keyed by path so its fade-in in docs.module.css replays.
 export function OnThisPage() {
   const pathname = usePathname();
   const [toc, setToc] = useState<{ path: string; headings: Heading[] }>({
@@ -50,8 +43,7 @@ export function OnThisPage() {
     setActive(found[0]?.id ?? null);
     if (!found.length) return;
 
-    // The section you're in is the last one whose heading has passed the top
-    // third of the screen.
+    // The current section is the last whose heading is above 30% of the viewport height.
     const onScroll = () => {
       const line = window.innerHeight * 0.3;
       let current = found[0].id;

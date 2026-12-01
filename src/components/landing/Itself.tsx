@@ -19,45 +19,26 @@ import { LOOKS } from "./Looks";
 import { Onward } from "./Onward";
 import { STEPS, startShare } from "./start";
 
-// After "Sociable, durable, and portable." (Parts.tsx): the same six
-// groups twice, one picture over the other, and a line between them that the
-// reader drags. The slider began in Commons, another exploration for the
-// landing page.
-//
-// On the left is FriendCorp's app, drawn as the opening draws it (Box.tsx):
-// a window with a black bar over it, tabs (not on a phone), a band of ads,
-// and small print along the bottom. In it every group gets the same grey
-// card, and the longer names are cut short. On the right the window is gone, there's sky over field as in
-// the opening once the box has burst, and each group is drawn its own way
-// (Looks.tsx), with the kind of app that might show it that way under it.
-// The groups are the opening's (copy.ts), in the same places on both sides,
-// so dragging the line turns one card at a time into the group it stands for.
-//
-// The first time it comes into view, the line sweeps across from the right,
-// so the reader sees FriendCorp's side first and then the open one come out
-// from under it. With reduced motion, or once the reader has taken hold of
-// the line, it stays where it is, and asked for while it sweeps
-// (src/lib/motion.ts), it goes back to the middle. Without scripts it stands
-// at the middle.
-//
-// Its wording is a draft for Dame to rewrite (copy.ts).
+// Itself: the opening's six groups twice, as FriendCorp's identical cards (Corp) over the groups
+// drawn their own way (Open, Looks.tsx), split by a line the reader drags. The line sweeps in
+// from the right once; with reduced motion it stays at the middle, and once held it stays put.
 
+// The line's position in percent from the left: START at rest and without scripts, FROM before
+// the sweep. SWEEP is how long the sweep takes and WAIT the delay before it, in ms.
 const START = 50;
-// Where the line is before the sweep, and how long the sweep takes, in ms.
 const FROM = 97;
 const SWEEP = 1700;
 const WAIT = 350;
 
-// The ad spaces along the band: a few wide ones, sharing it. On a narrow
-// window what doesn't fit wraps onto a second row, out of sight.
+// On a narrow window the ad spaces that don't fit wrap to a second row, which .ads clips.
 const AD_SPACES = Array.from({ length: 6 }, (_, k) => k);
 
 const ROWS = ITSELF.groups.map((g) => ({ ...g, ...GROUPS[g.group] }));
 
-// FriendCorp cuts every name to fit its one card.
+// FriendCorp truncates every name to fit its one card.
 const squeeze = (name: string) => (name.length > 16 ? `${name.slice(0, 15).trimEnd()}…` : name);
 
-// What the picture shows, for anyone who can't see it.
+// The picture, described for screen readers.
 const SAYS = `The same six groups, shown twice. On one side, in FriendCorp's app, each is the same grey card with a grey picture and a View group button, and the longer names are cut short. On the other, out under open sky, each is drawn its own way: ${ROWS.map(
   (g) => `${g.name} as ${g.looks}, ${g.place.toLowerCase()}`,
 ).join("; ")}.`;
@@ -130,8 +111,7 @@ function Open() {
 export function Itself({ next }: { next: string }) {
   const [x, setX] = useState(START);
   const frame = useRef<HTMLDivElement>(null);
-  // Once the reader has taken hold of the line, it's theirs: the sweep
-  // doesn't come, or stops where it is.
+  // Set once the reader drags or keys the line: the sweep then doesn't start, or stops.
   const held = useRef(false);
   const still = useReducedMotion();
 
@@ -142,15 +122,14 @@ export function Itself({ next }: { next: string }) {
       if (!held.current) setX(START);
       return;
     }
-    // Already in view, as after a reload part way down, it stays at the
-    // middle.
+    // Already in view, as after a reload part way down: no sweep.
     const r = el.getBoundingClientRect();
     if (r.top < window.innerHeight * 0.75) return;
     setX(FROM);
     let raf = 0;
     let wait = 0;
-    // It sweeps once a third of the screen has scrolled to it (start.ts).
-    // Given more than one change at a time, the last is the latest.
+    // Sweeps once startShare of it is on screen. IntersectionObserver can batch entries; the last
+    // one is current.
     const io = new IntersectionObserver(
       (entries) => {
         const entry = entries[entries.length - 1];
@@ -183,8 +162,8 @@ export function Itself({ next }: { next: string }) {
     setX(Math.min(100, Math.max(0, ((clientX - r.left) / r.width) * 100)));
   };
 
-  // A mouse can take hold anywhere on the picture. On a touch screen only the
-  // handle drags, so the page still scrolls.
+  // A mouse can drag from anywhere on the picture; touch and pen only from the knob, so the page
+  // still scrolls.
   const onPointerDown = (e: ReactPointerEvent<HTMLDivElement>) => {
     if (e.button !== 0) return;
     if (e.pointerType !== "mouse" && !(e.target as Element).closest("[data-handle]")) return;

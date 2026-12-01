@@ -14,10 +14,8 @@ const CHECKED = new Date(`${DOCS_CHECKED}T00:00:00Z`).toLocaleDateString("en-GB"
   timeZone: "UTC",
 });
 
-// Under each page: where it came from, when it was last checked against the
-// proposal, and the pages before and after it, with their numbers
-// (src/content/docs.ts). On paper, the page's own address instead of the
-// pages around it, so a printed copy says where it came from.
+// Under each docs page: its source and credit, when it was last checked (DOCS_CHECKED), and the
+// pager. In print the page's address replaces the pager, so a printed copy says where it's from.
 export function DocFoot() {
   const found = findDoc(usePathname());
   if (!found) return null;

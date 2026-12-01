@@ -1,7 +1,6 @@
 import { llmsText } from "@/lib/llms";
 
-// The spec, and the docs when they're part of the site, as one Markdown file,
-// for agents (src/lib/llms.ts). Built once, with the rest of the static site.
+// The spec, and the docs when DOCS_SHOWN is true, as one Markdown file for agents.
 export const dynamic = "force-static";
 
 export async function GET() {

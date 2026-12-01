@@ -10,26 +10,13 @@ import { Paper } from "./Paper";
 import { FONT } from "./parts";
 import { Signal } from "./Signal";
 
-// The share pictures: what a link to a page shows when it's shared. What
-// each says is in src/lib/share/cards.ts, and this draws it, at build time,
-// as a PNG.
-//
-// There are three designs, each a whole look that can draw any kind of page.
-// Dame picked which page gets which on 2026-11-30, from six drawn side by
-// side (the other three were the night sky, the words beside a window of
-// sky, and the one picture every page had shared until then):
-//
-// - Open sky (OpenSky.tsx) for the landing page and the projects directory,
-//   the two that make the case.
-// - Paper (Paper.tsx) for the spec's page and every lexicon's, the ones
-//   people read.
-// - Signal (Signal.tsx) for the two lists of lexicons.
+// Draws each page's share picture from its card, as a PNG at build time. Three designs, any of
+// which can draw any page: OpenSky for the landing page, the projects directory and Start
+// building, Paper for the spec and every lexicon, and Signal for the two lists of lexicons.
 
 type Draw = (props: { card: Card }) => ReactElement;
 
-// The design for each kind of page, and for the pages that have one of their
-// own, by path. A page of the site that's named in neither is drawn like the
-// landing page.
+// The design for each kind of page, overridden by path for the pages that have their own.
 const BY_KIND: Record<Card["kind"], Draw> = {
   home: OpenSky,
   page: OpenSky,

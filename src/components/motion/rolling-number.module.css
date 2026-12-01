@@ -1,14 +1,9 @@
-/* A number that rolls to a new one (RollingNumber.tsx). Each digit that
-   changes has a slot as tall as its line, clipped at the top and foot, and
-   the old digit leaves through one edge as the new one comes in through the
-   other, the two moving together like the wheel of a counter. Tabular
-   figures, so no digit changes the number's width. The number is drawn, not
-   written: like the numbers the styles set before headings, it can't be
-   selected. */
+/* RollingNumber.tsx. Each changed digit has a slot clipped to its line; the old digit leaves
+   through one edge as the new one enters through the other. Tabular figures keep the width
+   steady, and the number isn't selectable, like the numbers set before headings. */
 
 .number {
-  /* Up: the old digit leaves through the top and the new one rises from the
-     foot. Down, the other way. */
+  /* Up: the old digit leaves through the top and the new one enters from below. Down reverses. */
   --leave: -100%;
   --enter: 100%;
   white-space: nowrap;
@@ -32,14 +27,13 @@
   display: inline-block;
 }
 
-/* Gone once it has rolled out, and never there without motion. */
+/* Hidden after it rolls out, and always with reduced motion. */
 .old {
   position: absolute;
   inset: 0;
   opacity: 0;
 }
 
-/* Not while still (src/lib/motion.ts). */
 :where(:root:not([data-motion="reduce"])) .old,
 :where(:root:not([data-motion="reduce"])) .new {
   animation-duration: 0.6s;

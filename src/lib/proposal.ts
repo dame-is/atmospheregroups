@@ -1,31 +1,25 @@
-// The proposal for Atmosphere Groups, which the site calls the spec and shows
-// under /spec/ (it was at /proposal/ until 2026-11-24, and src/app/proposal/
-// sends old links on): its text and its draft lexicons, from the copy in proposal/ (made by
-// `pnpm proposal update`, scripts/proposal.mjs). Runs at build time only.
+// The spec, shown under /spec/: its text and its lexicons, from the copy in proposal/ (made by
+// `pnpm proposal update`). The code calls the spec the proposal and its lexicons drafts. Runs at
+// build time only.
 //
-// The spec is someone else's document, kept on tangled, so the site shows it
-// as written: its words, its names (org.atgrp.*) and its headings. It's
-// licensed CC BY 4.0, its lexicons MIT. What the site does to it:
+// The spec is someone else's document, kept on tangled, so the site shows it as written: its
+// words, its names (org.atgrp.*) and its headings. It's licensed CC BY 4.0, its lexicons MIT.
+// What the site does to it:
 //
-// - Its README and spec.md become one page, with spec.md in place of the
-//   README's section that points to it ("Read the spec"). Left out are both
-//   titles, the sentence in spec.md that points back to the README, and
-//   spec.md's status note, which repeats the README's word for word.
-//   spec.md's opening paragraphs go under a heading of the site's, "The
-//   model", taken from their first sentence.
-// - Links between its files go to the same place on this site, a link to an
-//   anchor that has moved goes to where it is now (MOVED), and a link to any
-//   other file in its repository goes to that file on tangled at the same
-//   commit. A link to an anchor that's nowhere stops the build, so a change
-//   upstream that breaks one is caught when the copy is updated.
-// - A lexicon's name, in code, links to its page: a full name anywhere, and
-//   a short one (`about`, `mod.submitReport`) in the tables, which name most
-//   of them that way.
+// - Its README and spec.md become one page, with spec.md in place of the README's section that
+//   points to it ("Read the spec"). Left out are both titles, the sentence in spec.md that points
+//   back to the README, and spec.md's status note, which repeats the README's word for word.
+//   spec.md's opening paragraphs go under a heading of the site's, "The model", taken from their
+//   first sentence.
+// - Links between its files go to the same place on this site, a link to an anchor that has moved
+//   goes to where it is now (MOVED), and a link to any other file in its repository goes to that
+//   file on tangled at the same commit. A link to an anchor that's nowhere stops the build, so an
+//   upstream change that breaks one is caught when the copy is updated.
+// - A lexicon's name, in code, links to its page: a full name anywhere, and a short one (`about`,
+//   `mod.submitReport`) in the tables, which name most of them that way.
 //
-// Its lexicons get a page each, built by the same component as the published
-// schemas' (src/components/LexiconDoc.tsx), with `set: "proposal"`. The code
-// calls them drafts, as it did when the spec's were the only ones under its
-// names; since 2026-11-30 lex.atgrp.org publishes the same schemas.
+// Its lexicons get a page each from the same component as the published schemas'
+// (src/components/LexiconDoc.tsx), with `set: "proposal"`.
 
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -50,18 +44,14 @@ import { SPEC_HREF, SPEC_LEXICONS_HREF } from "./nav";
 
 const DIR = join(process.cwd(), "proposal");
 
-/**
- * What the spec names its lexicons under: the standard's namespace. It was
- * group.opensocial., from the earlier name, until 2026-11-25.
- */
+/** What the spec names its lexicons under: the standard's namespace. */
 export const PROPOSAL_PREFIX = STANDARD_PREFIX;
 
 export const PROPOSAL_HREF = SPEC_HREF;
 export const PROPOSAL_LEXICONS_HREF = SPEC_LEXICONS_HREF;
 
-// Anchors the spec links to that its headings no longer make, and the
-// heading each one is now. Empty since 2026-11-25, when the spec fixed its
-// one stale link.
+// Stale anchors the spec still links to, each mapped to its heading's current id. Empty while the
+// spec has none.
 const MOVED: Record<string, string> = {};
 
 // ------------------------------------------------------------- the copy
@@ -82,7 +72,7 @@ export function proposalSource(): ProposalSource {
   return source as ProposalSource;
 }
 
-/** A file or folder in the proposal's repository on tangled, at the copy's commit. */
+/** A file or folder in the spec's repository on tangled, at the copy's commit. */
 export function onTangled(path: string): string {
   const { repo, commit } = proposalSource();
   const clean = path.replace(/^\.\//, "");
@@ -157,9 +147,8 @@ export function shortName(lexicon: Lexicon): string {
 }
 
 /**
- * A ref's link target from a draft: another draft's page, or for a schema
- * from another namespace, such as com.atproto.label.defs, its page in the
- * reference if it's there.
+ * A ref's link target from a draft: another draft's page, or for a schema from another namespace,
+ * such as com.atproto.label.defs, its page in the reference if it's there.
  */
 export function draftRefHref(ref: string, fromId: string): string | null {
   return refIn(ref, fromId, (id) =>
@@ -184,8 +173,8 @@ export function onHost(draft: Lexicon): Lexicon | undefined {
 }
 
 /**
- * The spec's own copy of a published schema: the one with its NSID, or for
- * one of the reference host's, the one with its short name.
+ * The spec's own copy of a published schema: the one with its NSID, or for one of the reference
+ * host's, the one with its short name.
  */
 export function inProposal(published: Lexicon): Lexicon | undefined {
   if (published.id.startsWith(PROPOSAL_PREFIX)) return getDraft(published.id);
@@ -239,8 +228,8 @@ export function proposalMarkdown(): string {
 }
 
 /**
- * Where a link in the proposal goes on this site, given the anchors its page
- * has. Other sites' links are left alone.
+ * Where a link in the spec goes on this site, given the anchors its page has. Other sites' links
+ * are left alone.
  */
 export function proposalHref(href: string, anchors: Set<string>): string {
   if (/^[a-z][a-z0-9+.-]*:/i.test(href)) return href;
@@ -275,12 +264,11 @@ function isElement(node: RootContent | ElementContent, tag?: string): node is El
   return node.type === "element" && (!tag || node.tagName === tag);
 }
 
-// The draft a name in code stands for: a full name, with or without a
-// record key after it (org.atgrp.meta/self), or with `short`, one
-// without its prefix (`about`, `mod.submitReport`). The text names most drafts the short way,
-// so that counts toward where each is named. Only the tables' short names
-// are linked, as the docs' tables link theirs, so the prose isn't strung
-// with links.
+// The draft a name in code stands for: a full name, with or without a record key after it
+// (org.atgrp.meta/self), or with `short`, one without its prefix (`about`, `mod.submitReport`).
+// The text names most drafts the short way, so short names count toward where each is named, but
+// only the tables' short names are linked, as the docs' tables link theirs, so the prose isn't
+// strung with links.
 function draftNamed(code: string, short: boolean): Lexicon | undefined {
   const name = code.trim().replace(/\/self$/, "");
   if (name.startsWith(PROPOSAL_PREFIX)) return getDraft(name);
@@ -288,8 +276,7 @@ function draftNamed(code: string, short: boolean): Lexicon | undefined {
   return undefined;
 }
 
-// Every element in a tree, with whether it's in a table, a link or a block of
-// code, for the plugins below.
+// Every element in a tree, with whether it's in a table, a link or a block of code.
 function eachElement(
   parent: Root | Element,
   visit: (el: Element, parent: Root | Element, at: { table: boolean; skip: boolean }) => void,
@@ -341,9 +328,8 @@ function linkNames() {
 let tree: Promise<Root> | undefined;
 
 /**
- * The proposal as an HTML tree, ready for the page (ProposalText.tsx): its
- * links sent where they go on this site, the lexicons' names linked, and its
- * code highlighted the way the docs' is (next.config.ts).
+ * The spec as an HTML tree for its page (ProposalText.tsx): links sent where they go on this site,
+ * lexicon names linked, and code highlighted with the same Shiki themes as next.config.ts.
  */
 export function proposalTree(): Promise<Root> {
   tree ??= (async () => {
@@ -383,13 +369,10 @@ interface Walked {
 
 let walked: Promise<Walked> | undefined;
 
-// The page's sections, numbered as the page numbers them, which of them name
-// each draft, and where each is first named. Only the tree's own headings
-// count, as on the page, where only the article's own h2s and h3s are
-// numbered. A section is the stretch from its heading to the next of either
-// kind, so a draft named under 13.2 counts there and not in 13. Names in the
-// opening, before the first heading, count toward the order but not as a
-// section.
+// The page's sections, numbered as the page numbers them, which of them name each draft, and where
+// each is first named. Only the tree's own h2s and h3s count, as on the page. A section runs from
+// its heading to the next of either kind, so a draft named under 13.2 counts there and not in 13.
+// Names before the first heading count toward the order but not as a section.
 function walk(): Promise<Walked> {
   walked ??= proposalTree().then((root) => {
     const sections: ProposalSection[] = [];
@@ -446,9 +429,8 @@ function walk(): Promise<Walked> {
 }
 
 /**
- * The spec's first sentence, as plain words: its page's lede is the paragraph
- * that sentence opens (ProposalText.tsx), so it's what the page says about
- * itself in search results and link previews (src/app/(site)/spec/page.tsx).
+ * The spec's first sentence, as plain words. Its page's lede is the paragraph that sentence opens
+ * (ProposalText.tsx), so it's the page's description in search results and link previews.
  * Undefined if the spec opens with a heading, or with anything but a sentence.
  */
 export async function specLede(): Promise<string | undefined> {
@@ -465,14 +447,13 @@ export async function proposalSections(): Promise<ProposalSection[]> {
   return (await walk()).sections;
 }
 
-/** The sections of the proposal that name a draft. */
+/** The sections of the spec that name a draft. */
 export async function mentionsOf(lexicon: Lexicon): Promise<ProposalSection[]> {
   return (await walk()).mentions.get(lexicon.id) ?? [];
 }
 
-// The drafts by what they are, the way the proposal's tables at the end
-// sort them. Each goes in the first group it fits, and the rest under
-// shared definitions.
+// The drafts by what they are, as the spec's tables at the end sort them. Each goes in the first
+// group it fits, and the rest under shared definitions.
 const GROUPS: { title: string; has: (l: Lexicon) => boolean }[] = [
   { title: "Spaces", has: (l) => l.kind === "space" },
   { title: "Records", has: (l) => l.kind === "record" },
@@ -496,9 +477,8 @@ export interface DraftNames {
 }
 
 /**
- * The drafts of the kinds named, by their titles in draftGroups, each by its
- * short name and its page, in the same order: for the list in the landing
- * page's Get started (WAYS in Liftoff's copy.ts).
+ * The drafts of the kinds named, by their titles in draftGroups, each by its short name and its
+ * page, in the same order: for the lexicons in Ways (WAYS.lexicons in landing/copy.ts).
  */
 export async function draftNames(kinds: readonly string[]): Promise<DraftNames[]> {
   const groups = await draftGroups();
@@ -510,9 +490,9 @@ export async function draftNames(kinds: readonly string[]): Promise<DraftNames[]
 }
 
 /**
- * The drafts in groups, each group in the order of the proposal's tables at
- * the end ("at a glance"). Any the tables leave out follow, in the order the
- * text first names them, and any it never names come last, by name.
+ * The drafts in groups, each in the order of the spec's tables at the end ("at a glance"). Any the
+ * tables leave out follow, in the order the text first names them, and any it never names come
+ * last, by name.
  */
 export async function draftGroups(): Promise<DraftGroup[]> {
   const { first, firstInTables } = await walk();

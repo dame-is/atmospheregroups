@@ -1,9 +1,6 @@
-// llms.txt and llms-full.txt: the spec and the docs as one plain Markdown
-// file each, for people's agents, generated at build time from the same
-// sources as the pages. llms-full.txt adds every schema, the published ones
-// and the spec's own. While the docs
-// aren't part of the site (DOCS_SHOWN in src/content/docs.ts), they're left
-// out, which leaves the spec and the schemas. Runs at build time only.
+// llms.txt and llms-full.txt: the spec, and the docs while DOCS_SHOWN is true, as one Markdown file
+// each for agents, built from the same sources as the pages at build time. llms-full.txt adds every
+// schema, the published ones and the spec's own.
 
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -31,10 +28,8 @@ function sourceOf(href: string): string | null {
   return join(DOCS_DIR, rest, "page.mdx");
 }
 
-// Number a page's sections the way the pages do (src/content/docs.ts): each
-// heading of the page's own sections, outside code, gets the page's number and
-// its place. "## Spaces hold the data" on page 1.3 becomes "## 1.3.2 Spaces
-// hold the data" if it's the second.
+// Numbers a page's sections as the pages do: each "## " heading outside code gets the page's number
+// and its place, so the second on page 1.3 becomes "## 1.3.2 Spaces hold the data".
 function numberSections(mdx: string, number: string): string {
   let fenced = false;
   let n = 0;
@@ -49,8 +44,7 @@ function numberSections(mdx: string, number: string): string {
     .join("\n");
 }
 
-// The works-with badges (<Badges />, on /docs/build/badge/) as a list of
-// their files, and the HTML for the first (<BadgeHtml />) as a code block.
+// <Badges /> as a list of the badge files, and <BadgeHtml /> as a code block of the first's HTML.
 function badgesMarkdown(): string {
   return badges()
     .map((b) => `- ${b.use}, ${b.width} by ${b.height}: ${site.url}${b.path}`)
@@ -61,10 +55,9 @@ function badgeHtmlMarkdown(): string {
   return `\`\`\`html\n${badgeHtml(badges()[0])}\n\`\`\``;
 }
 
-// MDX to plain Markdown: drop the metadata export and the page's own title,
-// number the page's sections, turn each <Note> into a paragraph led by its
-// title, push headings down a level so each page sits under its own, make the
-// site's links absolute, and write the badges out in full.
+// MDX to plain Markdown: drop the metadata export and the page's title, number its sections, turn
+// each <Note> into a paragraph led by its title, push headings down a level so each page sits under
+// its own, make the site's links absolute, and write the badges out in full.
 function toMarkdown(mdx: string, number: string): string {
   return numberSections(mdx, number)
     .replace(/^export const metadata = \{[\s\S]*?\n\}\n/m, "")
@@ -80,11 +73,9 @@ function toMarkdown(mdx: string, number: string): string {
     .trim();
 }
 
-// The proposal as its page shows it (src/lib/proposal.ts): each heading
-// numbered as the page numbers it, and each link written out in full. Here
-// each heading is pushed down a level, under "## The spec"; the spec's page
-// as Markdown (src/lib/markdown.ts) leaves them where they are, under its
-// own title, with `down` at 0.
+// The spec as its page shows it: each heading numbered as the page numbers it, and each link in
+// full. `down` pushes headings down that many levels: 1 here, under "## The spec", and 0 for the
+// spec's page as Markdown (src/lib/markdown.ts).
 export async function proposalForAgents(down = 1): Promise<string> {
   const sections = await proposalSections();
   const anchors = new Set(sections.map((s) => s.id));
@@ -116,8 +107,7 @@ export async function proposalForAgents(down = 1): Promise<string> {
 
 const NAMES = `The standard's lexicons are \`${STANDARD_PREFIX}*\`, as the spec names them and as they're published on the network. The reference host (https://opensocial.fyi) publishes its own versions as \`${HOST_PREFIX}*\`, which differ in places, along with extensions of its own. Check which names a host serves before you call it: method NSIDs, space types, record \`$type\`s and OAuth scopes.`;
 
-// Each of the site's own pages as Markdown (src/lib/markdown.ts): at its
-// address with index.md after it. Drafts for Dame.
+// Each of the site's own pages as Markdown (src/lib/markdown.ts), at its address plus index.md.
 const at = (path: string) => `${site.url}${markdownHref(path)}`;
 const PAGES_MD = `## The pages as Markdown
 

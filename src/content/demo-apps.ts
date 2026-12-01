@@ -1,29 +1,20 @@
-// The made-up apps in "Same group, every app." (src/components/landing/
-// EveryApp.tsx), on the landing page: Matchbox Coffee Shop in one app after
-// another, on a phone. The apps, their names, their marks and
-// everything in them are made up; only the books in Dogear are real. The names
-// haven't been checked against real apps yet, so check them before the site
-// is public, and rename any that turn out to be taken. A draft for Dame to
-// rewrite, like the words in the apps themselves (src/components/landing/
-// apps.tsx).
-//
-// `kind` is said beside the phone and `short` under it, by the app's name.
-// `says` is what the app shows, read out for anyone who can't see it.
-//
-// DEMO_APPS_NOTE is said under the row of apps, small, so nobody takes them
-// for real apps that support the standard. The real ones are in the directory
-// (src/content/projects.ts). Dame's words, 2026-11-30.
+// The apps EveryApp shows on the landing page, one after another on a phone, each with Matchbox
+// Coffee Shop in it. Everything in them is made up except the books in Dogear.
 
 export type DemoAppKey = "showbill" | "pinhole" | "dogear" | "natter" | "legwork";
 
 export interface DemoApp {
   key: DemoAppKey;
   name: string;
+  /** Shown beside the phone, under the app's name. */
   kind: string;
+  /** Shown under the app's name in the row of buttons below the phone. */
   short: string;
+  /** What the app shows, announced to screen readers when the apps don't cycle on their own. */
   says: string;
 }
 
+// Shown small under the row of apps, so nobody takes them for real apps that support the standard.
 export const DEMO_APPS_NOTE = "Apps shown are fictional and for illustration only.";
 
 export const DEMO_APPS: DemoApp[] = [

@@ -3,6 +3,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { DocTitle } from "@/components/docs/DocTitle";
 import prose from "@/components/docs/prose.module.css";
+import { HoverPrefetchLink } from "@/components/HoverPrefetchLink";
 import { Breath } from "@/components/motion/Breath";
 import { Nsid } from "@/components/Nsid";
 import { ProposalFrame } from "@/components/proposal/ProposalFrame";
@@ -30,13 +31,9 @@ export const metadata: Metadata = pageMeta({
   path: PAGES.published.href,
 });
 
-// The reference sits in the spec's frame, as the last part of its contents
-// (ProposalFrame.tsx). It sat in the docs' frame until the docs were taken out
-// of the site for the launch (docs/hosting.md).
-//
-// The standard's schemas sorted by kind, then the reference host's, then its
-// extensions, then what they refer to from other namespaces. The words are a
-// draft for Dame (2026-11-30).
+// The published lexicons sit in the spec's frame, as the last part of its contents. The
+// standard's schemas are grouped by these kinds, in this order (any other kind under Other), and
+// the reference host's are sorted by them.
 const KINDS = [
   { title: "Records", kinds: ["record"] },
   { title: "Spaces", kinds: ["space"] },
@@ -161,9 +158,9 @@ function Section({
           {lexicons.map((l) => (
             <tr key={l.id}>
               <td>
-                <Link href={l.href}>
+                <HoverPrefetchLink href={l.href}>
                   <Nsid id={l.id} />
-                </Link>
+                </HoverPrefetchLink>
               </td>
               <td>{l.description}</td>
             </tr>

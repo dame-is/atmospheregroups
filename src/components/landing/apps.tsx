@@ -3,21 +3,13 @@ import type { DemoAppKey } from "@/content/demo-apps";
 import type { ExampleGroup } from "@/content/groups";
 import s from "./everyapp.module.css";
 
-// The five made-up apps on the phone in "Same group, every app." on the
-// organizers page (EveryApp.tsx), each drawn its own way: its own mark,
-// colors, settings of the one typeface, layout and furniture. What they
-// share is the group's row, which EveryApp.tsx draws over each of them in the
-// same place, so the screens leave room for it, from 84 to 148 down.
-//
-// Drawn in the phone's own pixels, 298 by 594 for the screen, and zoomed to
-// size (everyapp.module.css). Everything in them is made up, and the words are
-// a draft for Dame; only the books in Dogear are real. The apps' names and
-// what each is are in src/content/demo-apps.ts.
+// The five made-up apps on EveryApp's phone, on the landing page. Each screen leaves room for the
+// group's row, which EveryApp draws over it from 84px to 148px down. Drawn in the phone's own
+// pixels (a 298 by 594 screen) and zoomed in everyapp.module.css. Only Dogear's books are real.
 
 type People = ExampleGroup["people"];
 
-// A face from the group by its initial, so the same people have the same
-// colors in every app.
+// A person's color, by initial, so the same people have the same colors in every app.
 const colorOf = (people: People, initial: string) =>
   people.find((p) => p.initial === initial)?.color ?? "#b49cff";
 
@@ -121,7 +113,7 @@ const ICON = {
   ),
 };
 
-/** Each app's mark, drawn flat like the rest of the site. */
+/** Each app's mark, used in its header and in the tile beside the phone. */
 export const MARKS: Record<DemoAppKey, ReactNode> = {
   // A ticket stub with a star on it.
   showbill: (
@@ -188,7 +180,7 @@ export const MARKS: Record<DemoAppKey, ReactNode> = {
   ),
 };
 
-/** What the mark sits on beside the phone, for the marks without a ground of their own. */
+/** The tile's background beside the phone, for the marks without a background of their own. */
 export const TILES: Record<DemoAppKey, string | undefined> = {
   showbill: undefined,
   pinhole: "#ffffff",
@@ -208,7 +200,6 @@ function Status() {
   );
 }
 
-// Showbill, an events app: round, blue, wide and heavy, with a tab bar.
 function Showbill({ people }: { people: People }) {
   return (
     <>
@@ -265,7 +256,7 @@ function Showbill({ people }: { people: People }) {
   );
 }
 
-// The tables the lattes in Pinhole stand on, in the site's colors.
+// The backgrounds of Pinhole's photos (--t in everyapp.module.css).
 const TABLES = [
   "#2a5cf0",
   "#14864a",
@@ -278,7 +269,6 @@ const TABLES = [
   "#c9b8ff",
 ];
 
-// Pinhole, a photos app: white, square, light and wide, photos to the edge.
 function Pinhole() {
   return (
     <>
@@ -311,8 +301,7 @@ function Pinhole() {
   );
 }
 
-// The books on the café's swap shelf in Dogear, all real. Their covers are
-// the app's own plain ones, a color and the title, not the books' own.
+// Real books on Dogear's swap shelf, with plain covers (a color and the title), not their own.
 const SHELF = [
   { title: "Braiding Sweetgrass", color: "#5f7f52" },
   { title: "The Left Hand of Darkness", color: "#d29a36" },
@@ -320,8 +309,6 @@ const SHELF = [
   { title: "A Psalm for the Wild-Built", color: "#3e5c76" },
 ];
 
-// Dogear, a book tracker: cream paper, brick red, and a bookplate round the
-// group.
 function Dogear() {
   return (
     <>
@@ -365,7 +352,6 @@ function Dogear() {
   );
 }
 
-// Natter, a chat app: dark, round and mustard.
 function Natter({ people }: { people: People }) {
   const messages = [
     { who: "Rosa", initial: "R", text: "Who's playing first on Friday?" },
@@ -408,7 +394,7 @@ function Natter({ people }: { people: People }) {
   );
 }
 
-// Who's run the most this week in Legwork, in km.
+// Legwork's board for the week, in km; each bar is scaled to the first row.
 const BOARD = [
   { who: "Dee", initial: "D", km: 21.4 },
   { who: "Rosa", initial: "R", km: 18.0 },
@@ -416,7 +402,6 @@ const BOARD = [
   { who: "You", initial: "", km: 9.8 },
 ];
 
-// Legwork, a fitness tracker: orange, black and narrow, heavy numbers.
 function Legwork({ people }: { people: People }) {
   return (
     <>

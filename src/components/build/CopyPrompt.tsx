@@ -3,23 +3,14 @@
 import { type MouseEvent, type ReactNode, useEffect, useRef, useState } from "react";
 import s from "./copy-prompt.module.css";
 
-// A button that copies a prompt for someone's AI app in one tap: on Start
-// building (src/app/(site)/build/page.tsx), the page's own words as
-// Markdown (src/content/build.ts). What it says is up to where it sits:
-// `children` before, and `copied` for a few seconds after. Where the words
-// leave the copying to the icon, `label` names the button for screen readers
-// until it has copied. The button carries data-state ("copied" or "failed")
-// while it shows the result, for the place's own styles. A screen reader
-// hears the result either way.
+// A button that copies a prompt for an AI app, such as Start building's page as Markdown.
+// It shows `children`, then `copied` or `failed` for HOLD_MS; `label` names an icon-only
+// button for screen readers. data-state ("copied" or "failed") is set while a result shows.
 //
-// With `keepSize`, the button stays the size its first words give it: the
-// result is laid out in the same box, wrapping to fit, so the button and the
-// ones beside it don't move when it copies. That's for a button sized by its
-// words. One that lays its parts out itself, like a row in a grid, goes
-// without, since the box around the words would come between them.
+// `keepSize` stacks all three faces in one box, so the button keeps its first size and the
+// buttons beside it don't move. Leave it off for a button that lays out its own parts.
 //
-// The text comes in as a prop, built at build time by a server component,
-// because the prompt's links are made from the site's address.
+// `text` comes from a server component at build time, since its links use the site's address.
 
 type State = "idle" | "copied" | "failed";
 
@@ -29,7 +20,7 @@ const SAYS: Record<State, string> = {
   failed: "Your browser didn't let the page be copied.",
 };
 
-// How long the result shows before the button goes back to how it was.
+// How long a result shows before the button resets.
 const HOLD_MS = 4000;
 
 export function CopyPrompt({
@@ -73,8 +64,8 @@ export function CopyPrompt({
         data-state={state === "idle" ? undefined : state}
       >
         {keepSize ? (
-          // All three are there all the time, one on top of the other, and
-          // only the one for now is seen. The first sets the size.
+          // All three faces stay in the box and only the current one is visible. The first
+          // sets the size.
           <span className={s.faces}>
             {(
               [
@@ -108,9 +99,8 @@ export function CopyPrompt({
   );
 }
 
-// The clipboard API where there is one. Where there isn't, or it says no,
-// the old way: select the text in a hidden box and copy that, then give the
-// focus back to the button.
+// The Clipboard API, or where it's missing or refused, execCommand("copy") from a hidden
+// textarea, then focus goes back to the button.
 async function copy(text: string, from: HTMLElement): Promise<boolean> {
   if (navigator.clipboard?.writeText) {
     try {

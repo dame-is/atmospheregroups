@@ -1,22 +1,15 @@
 #!/usr/bin/env node
-// Copy the spec for Atmosphere Groups from its repository on tangled into
-// proposal/, where the site reads it: the README, spec.md and the draft
-// lexicons. proposal/source.json says which commit the copy is of. Builds read
-// the copy and never touch the network (docs/proposal.md).
+// Copies the spec from its repository on tangled into proposal/ (the README, spec.md and the draft
+// lexicons), with the commit in proposal/source.json, so builds never touch the network. Nothing in
+// proposal/ is edited by hand; src/lib/proposal.ts adapts it at build time (docs/proposal.md).
 //
 //   pnpm proposal update          the latest commit on the spec's main branch
 //   pnpm proposal update <rev>    a branch, tag or commit
 //   pnpm proposal check           whether main has moved on since the copy
 //
-// The repository is cloned whole into a temporary folder, since tangled serves
-// it over plain git and it's small. Nothing in proposal/ is edited by hand: the
-// site joins the two Markdown files and fixes their links as it builds
-// (src/lib/proposal.ts), and stops if a link has nowhere to go.
-//
-// `check` exits 0 when the copy is of main's latest commit, 1 when main has
-// moved on, and 2 when it can't tell (tangled unreachable, say). What it
-// prints when behind is Markdown, so the daily check
-// (.github/workflows/spec-check.yml) can put it in an issue as it is.
+// The repository is cloned whole, since tangled serves it over plain git and it's small. `check`
+// exits 0 when the copy is current, 1 when main has moved on, and 2 when it can't tell. It prints
+// Markdown, so .github/workflows/spec-check.yml can put the report in an issue as it is.
 
 import { execFileSync } from "node:child_process";
 import {
@@ -31,15 +24,12 @@ import {
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-// It was at tangled.org/opensocial.group/proposal until it moved here, in
-// November 2026.
 const REPO = "https://tangled.org/atmospheregroups.org/spec";
 const BRANCH = "main";
 const ROOT = join(import.meta.dirname, "..");
 const OUT = join(ROOT, "proposal");
 
-// What the site shows, as paths in the spec's repository. spec.md was
-// proposal.md until 2026-11-25.
+// What the site shows, as paths in the spec's repository.
 const FILES = ["README.md", "spec.md"];
 const LEXICONS = "lexicons";
 
@@ -49,8 +39,7 @@ const git = (dir, ...args) =>
     stdio: ["ignore", "pipe", "pipe"],
   }).trim();
 
-// Clone quietly: tangled answers with a redirect to its knot, which git
-// reports on stderr every time.
+// Clone quietly: tangled answers with a redirect to its knot, which git always reports on stderr.
 function clone(into, ...flags) {
   execFileSync("git", ["clone", "--quiet", ...flags, REPO, into], {
     stdio: ["ignore", "ignore", "pipe"],
@@ -100,8 +89,7 @@ function day(iso) {
 
 const commitLink = (hash) => `[\`${hash.slice(0, 7)}\`](${REPO}/commit/${hash})`;
 
-// A commit's subject in a code span, so nothing in it turns into a mention or
-// a link when the report lands in an issue.
+// A commit's subject in a code span, so nothing in it turns into a mention or a link in an issue.
 const quoted = (text) => `\`${text.replaceAll("`", "'")}\``;
 
 function check() {

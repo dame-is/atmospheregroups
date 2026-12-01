@@ -1,34 +1,6 @@
-// The landing page's groups: clouds drawn on a canvas over the picture. They
-// are the made-up groups in groups.ts, which began in Orbit, one of the
-// explorations for the landing page. Nobody is drawn one by one. A group
-// is a cloud of three sheets of cut paper standing on one base: the back
-// sheet is its members, the middle one its roles, and the front one, with a
-// ringed dot on it, its account. Here they act out the page's statements. In
-// the opening, all of them on one canvas, they rise out of the box when it
-// bursts, one after another, and float in the sky. In each of the parts the
-// page scrolls on to (Parts.tsx) the book club is on its own canvas, alone:
-// it holds still, and, in a part kept for later, moves from one host's plot
-// of ground to another's, with other groups standing on hosts further off
-// behind it. Until 2026-12-01 it also rode along a band of kinds of groups,
-// in "Surf the web, together.", which is now a picture of its own (Surf.tsx).
-//
-// The sheets are not stuck together. The two in front sway a little on their
-// own, trail behind when the cloud moves, and lean toward a mouse over the
-// picture, the front one most, so a cloud has some depth to it.
-//
-// Held still under "Sociable, durable, and portable.", the book club hovers in place,
-// and each of the four things its account holds can be picked out: a sheet,
-// the dot or the line round it. The page asks which one is under a point
-// (hit) and says which one to pick out (focus). The names of the four are the
-// page's own buttons, laid over the canvas where notes() says.
-//
-// Behind the groups a picture is about, other groups float further off,
-// smaller and paler (AROUND): in the opening's sky once the groups are out,
-// and round the book club held still. They
-// give the sky some depth, and the groups in front stand out among them.
-//
-// No libraries. The page runs the clock and calls step(); this only knows
-// where every cloud should be and draws it.
+// The landing page's groups (groups.ts) drawn as clouds on a canvas: rising out of the burst box
+// into Liftoff's sky, and the book club alone in Lasting. Each cloud is three sheets on one base:
+// members at the back, roles in the middle, and the account, with a ringed dot, in front.
 
 import { GROUPS } from "./groups";
 
@@ -39,42 +11,34 @@ export interface Rect {
   h: number;
 }
 
-// Where things are on the canvas, measured from the page. Each canvas has
-// the places for the scenes it shows: the opening its box and sky, and each
-// part after it its own room.
+// Rects on the canvas in CSS px, measured by the page, for the scenes the canvas shows.
 export interface Places {
   /** The box while it's shut. The clouds start inside it. */
   box?: Rect;
   /** The open sky over the word, once the groups are out. */
   sky?: Rect;
-  /** Where the book club sits under "Sociable, durable, and portable." */
+  /** Where the book club sits in Lasting. */
   hold?: Rect;
   /** Round it there: the room the other groups float in further off, and
    *  what they keep clear of besides the book club and its notes. */
   around?: { room: Rect; clear: Rect[] };
-  /** Moving day: the room the book club travels through, and the two hosts'
-   *  plots it stands on, the one it leaves and the one it lands on. `far`
-   *  are the hosts further off, with how near each is (`d`). */
+  /** For Move (Parts.tsx), which isn't rendered on the page: the room the book club crosses,
+   *  the plot it leaves, the one it lands on, and further-off plots with their nearness `d`. */
   move?: { room: Rect; from: Rect; to: Rect; far?: (Rect & { d: number })[] };
 }
 
-// Moving day, as shares of the part's own play: when the book club leaves
-// the first plot, how long it takes to get to the second, and how long its
-// hop as it lands lasts. Parts.tsx times the notices it leaves, the type and
-// the landing by them too.
+// Move's timing, as shares of the part's play: when the book club leaves, how long the trip
+// takes, and how long its hop on landing lasts. Parts.tsx times Move's type by it too.
 export const TRAVEL = { start: 0.3, length: 0.43, hop: 0.078 } as const;
 
-// What is behind a point of the picture, which says how a cloud there is
-// drawn. Paper takes ink. The opening's sky and field take the groups' own
-// colors: that is where the picture turns from black and white to color. The
-// sky and the field of the statements after it take paper. On the doors
-// nothing is drawn.
+// What is behind a point of the picture, which sets how a cloud there is drawn: ink on "paper",
+// its group's own color on the opening's sky and field ("open"), paper white on "sky" or
+// "field", and nothing on "none".
 export type Ground = "paper" | "open" | "sky" | "field" | "none";
 
 export interface Beat {
-  /** The scene: 0 and 1 are the opening, shut and set free, and 2 and 4 the
-   *  parts after it, the book club held still and moving. 3 was riding the
-   *  band, until 2026-12-01. */
+  /** The scene: 0 and 1 are the opening, shut and burst; 2 is Lasting; 4 is Move, which isn't
+   *  rendered on the page. */
   scene: number;
   /** Whether the box has burst and the clouds are out. */
   released: boolean;
@@ -82,8 +46,8 @@ export interface Beat {
   play: number;
   /** How far through its time moving the scene is, 0 to 1. */
   story: number;
-  /** Whether the clocks are stopped: until the typeface is in, and for the
-   *  Pause the opening had until 2026-11-25. */
+  /** Whether the clocks are stopped: until the typeface is in, and while the opening is
+   *  paused. */
   held: boolean;
   /** How fast the clouds sway, breathe and bob, 1 at full speed. A part slows
    *  it to 0 as it comes to rest. */
@@ -158,7 +122,7 @@ export interface Note {
   dim: number;
 }
 
-// What the page can point at on the book club held still, measured from its
+// What the page can point at on the book club in Lasting, measured from its
 // middle: its three sheets, the line round it, and its account.
 interface Hits {
   x: number;
@@ -213,22 +177,16 @@ interface Group {
 
 const TAU = Math.PI * 2;
 
-// Liftoff's ink, paper and signal, and three more for the groups once
-// they're out under the sky. The book club, the group the story follows, is
-// the signal mustard of every full stop on the page. The others are paler, so
-// it stands out among them.
+// Ink, paper and the signal mustard, then three paler colors for the other groups under the sky.
+// HUES colors each cloud by its place in the picks, so the book club is the signal.
 const PAPER = 1;
 const SIGNAL = 2;
 const COLORS = ["#121211", "#f1eee6", "#eeb111", "#c9b8ff", "#93e6bb", "#ffa3c9"];
 const HUES = [SIGNAL, 3, PAPER, 4, 5, 3, PAPER];
-// The sky and the field. A white cloud's back sheets fade off into them.
-// What's ink, what's paper and how deep the sky and the field are depend on
-// the hour: by night the paper is the night sky and the ink is paper, as in
-// liftoff.module.css. COLORS[PAPER] stays the paper white of anything on a color.
-// `mark` is the signal for a small mark straight on the paper: by day the
-// mustard is too light to see there, so it's deeper (--signal-deep). These
-// are what's drawn where the page doesn't say; where it does, its own tokens
-// win (setNight), so the canvas and the CSS can't drift apart.
+// Theme colors for what depends on day or night: ink, paper, sky and field. By night paper is
+// the night sky and ink is light, as in liftoff.module.css. These are fallbacks: setNight reads
+// the page's own tokens where it sets them. COLORS[PAPER] stays the paper white on any color.
+// `mark` is --signal-deep, the mustard darkened to show on paper by day; nothing here draws it.
 const DAY = {
   ink: "#121211",
   paper: "#f1eee6",
@@ -245,16 +203,14 @@ const NIGHT = {
 };
 let hour = DAY;
 
-/** Day or night. The next frame is drawn in its colors: the page's own, read
- *  from its tokens on `page`, an element in it, where given. */
+/** Sets the theme for the next frame, reading the page's color tokens from `page` if given. */
 export function setNight(night: boolean, page?: Element) {
   const base = night ? NIGHT : DAY;
   hour = page ? { ...base, ...tokensOn(page) } : base;
 }
 
-// The page's colors for what's drawn here, as #rrggbb, read off a hidden
-// probe in it, which resolves light-dark() for the hour. A token the page
-// doesn't set is left out.
+// The page's color tokens as #rrggbb, read through a hidden probe so light-dark() resolves for
+// the current theme. A token the page doesn't set (the rgb(1, 2, 3) fallback) is left out.
 const TOKENS = {
   ink: "--ink",
   paper: "--paper",
@@ -281,28 +237,20 @@ function tokensOn(page: Element) {
   return out;
 }
 
-// Which of the groups (groups.ts) come along, the book club first.
+// Indexes into GROUPS for the opening's clouds on a wide and a narrow canvas, the book club first.
 const WIDE = [0, 1, 3, 2, 4, 5, 6];
 const NARROW = [0, 1, 3, 2, 6];
-// Moving day's other groups, one on each host further off, in the order the
-// page lists those hosts (FAR in Parts.tsx). How far toward the paper one is
-// drawn is HAZE times how far off it is (1 - d), so the furthest are the
-// palest; the page draws their plots as pale (.farPlot).
+// Move's groups on the further-off hosts, in the order of FAR in Parts.tsx. Each fades toward
+// the paper by HAZE * (1 - d), so the furthest are the palest.
 const FAR = [1, 3, 5, 2, 6, 4];
 const HAZE = 0.75;
-// Groups further off, behind the ones a picture is about, smaller and paler
-// the further off they are, so those stand out among them: in the opening's
-// sky, behind the groups that rose out of the box (`sky`); and round the
-// book club held still (`hold`). Each
-// is one of the groups in groups.ts (`pick`), or in the sky, where all of those are
-// already out and named, a shape of its own (`dots`, `seed`). `u` and `v` are
-// where in the room it would be if nothing were in the way, across and down,
-// 0 to 1, and `d` how near it is, where 1 is as near as the groups in front.
-// Each finds the nearest place to its own that keeps clear of what's in front
-// (the groups and their names in the sky, the book club and its notes), of
-// what the page says to keep clear of,
-// and of the ones placed before it. One with no room near its place, even a
-// little smaller, isn't drawn. On a phone only the first four come.
+// Background groups, smaller and paler the further off: in the opening's sky (`sky`) and round
+// the book club in Lasting (`hold`). Each is a group from GROUPS (`pick`) or, in the sky, where
+// those are all in front already, a shape of its own (`dots`, `seed`). `u` and `v` are its
+// ideal place in the room, 0 to 1 across and down, and `d` its nearness, 1 being as near as the
+// groups in front. arrangeAround moves each to the nearest place clear of what's in front, of
+// Places.around.clear and of those placed before it, and leaves out one with no room even at
+// 0.8 its size. A phone shows the first four.
 interface Far {
   pick?: number;
   dots?: number;
@@ -329,21 +277,18 @@ const AROUND: Record<AroundKind, readonly Far[]> = {
     { pick: 2, u: 0.3, v: 0.62, d: 0.55 },
   ],
 };
-// How far toward what's behind them one as near as the groups in front would
-// be faded, and how much less that is for each step nearer. Even the nearest
-// is paler than a group's back sheet (FADE). With one of the four things the
-// book club's account holds picked out, they fade further, by this much.
+// A background group fades toward what's behind it by AROUND_HAZE[0] - AROUND_HAZE[1] * d, so
+// even the nearest is paler than a group's back sheet (FADE). AROUND_BACK fades them further
+// while one of the account's four things is picked out.
 const AROUND_HAZE = [0.97, 0.52] as const;
 const AROUND_BACK = 0.45;
-// How far they shift away from a mouse over the picture, in px, as the book
-// club's front sheet leans toward it: the further off, the more.
+// How far, in px, the background groups shift away from the pointer as the book club's front
+// sheet leans toward it: the further off, the more.
 const PARALLAX = 26;
-// In the opening, on a tall sky, as on a tablet held upright or a phone, two
-// rows of clouds leave a wide band of empty sky between them, so the clouds
-// are spread over its height instead, each at its own height down it (0 to
-// 1) by its place across, the book club still low in the middle. How tall
-// the sky is beside its width decides how far toward these they go; a
-// laptop's wide sky keeps the two rows.
+// On a tall sky (a portrait tablet or a phone), two rows of clouds leave an empty band between
+// them, so the clouds spread down it instead: each slot's height, 0 to 1, keyed by how many
+// clouds there are. The sky's aspect ratio sets how far toward these they go; a wide sky keeps
+// the two rows.
 const SPREAD: Record<number, readonly number[]> = {
   7: [0.42, 0.06, 0.66, 0.92, 0.28, 0.74, 0.1],
   5: [0.5, 0.08, 0.92, 0.3, 0.7],
@@ -355,19 +300,16 @@ const SPREAD: Record<number, readonly number[]> = {
 const STAGGER = 0.092;
 const LIFT = 1.4;
 const NAMED = 1.7;
-// The groups further off in the opening's sky come on with the names, one
-// after another this far apart, each taking this long. SKY_IN is when the
-// last of them is in (a little sooner on a phone, where fewer come), the
-// last thing to come into the sky: the page stops drawing the opening just
-// after it (SETTLE in Liftoff.tsx).
+// The sky's background groups come on with the names, AROUND_STEP s apart, each over
+// AROUND_IN s. SKY_IN is when the last is in (sooner on a phone, where fewer come), the last
+// change in the sky; Liftoff.tsx's SETTLE stops drawing the opening just after it.
 const AROUND_STEP = 0.15;
 const AROUND_IN = 0.9;
 export const SKY_IN = NAMED + AROUND_STEP * (AROUND.sky.length - 1) + AROUND_IN;
 
-// The two sheets in front of the back one: how big each is beside it, and
-// how far across it stands, as a share of the cloud's width, if the cloud
-// has room for it there (sheetsFor fits them to each cloud). And how far the
-// back sheet and the middle one are faded.
+// The two front sheets: their size beside the back one, and how far across each stands as a
+// share of the cloud's width, before sheetsFor fits them to a cloud. FADE is how far the back
+// and middle sheets are faded.
 const SHEETS = [
   { k: 0.78, dx: -0.09 },
   { k: 0.52, dx: 0.15 },
@@ -375,17 +317,15 @@ const SHEETS = [
 const FADE = [0.58, 0.3] as const;
 // How much of a cloud's lean each of the two takes: the front one all of it.
 const LEAN = [0.45, 1] as const;
-// How much a sheet swells as its note lands, or as the cloud lands on its new
-// host, and a cloud at rest.
+// How much a sheet swells as its note comes on, or as the cloud lands in Move. REST is no swell.
 const SWELL = 0.07;
 const REST = [0, 0, 0];
-// Held still, the book club hovers: how far up and down it goes, as a share
-// of its height, and how fast, in radians a second.
+// In Lasting the book club hovers: how far up and down, as a share of its height, and how
+// fast, in radians a second.
 const HOVER = 0.045;
 const HOVER_RATE = 0.8;
-// How big it can be drawn held still where its room runs the width of the
-// part, as on a tablet held upright, beside 2.1 where it shares the width
-// with the note.
+// The largest scale for the book club in Lasting where its room runs the part's full width, as
+// on a portrait tablet, against 2.1 where it shares the width with the note.
 const HELD_WIDE = 3.2;
 // Picking out one of the four things the account holds: how far the others
 // fade toward the paper, how much darker the one picked out gets, and how
@@ -558,9 +498,7 @@ export function sheetsFor(lobes: Lobe[]): Sheet[] {
   // Whether a sheet standing `dx` across keeps the rim of the back sheet round
   // it all the way along its edge: every point of its edge inside the back
   // sheet's and at least the rim in from it. It stops at the first point that
-  // isn't. Until 2026-11-30 it worked out how far in the nearest point was
-  // and asked whether that was the rim or more, which came to the same
-  // answers seven times more slowly, and the opening waited for it.
+  // fails, which keeps building shapes quick enough not to hold up the opening.
   const keeps = (k: number, dx: number) => {
     const circles = lobes.map((l) => ({
       x: mid + (l.x - mid) * k + dx * width,
@@ -666,8 +604,8 @@ function within(lobes: Lobe[], x: number, y: number) {
   return x >= lobes[0].x && x <= lobes[lobes.length - 1].x && y >= roof;
 }
 
-// Each of the groups in groups.ts has one shape, whatever the screen, and so does
-// each of the groups further off that has a shape of its own.
+// A group's shape is seeded by its place in WIDE, so it's the same on every screen. Shapes are
+// cached by dots and seed.
 function shapeOf(pick: number): Shape {
   return shapeFor(GROUPS[pick].dots, 40 + WIDE.indexOf(pick) * 17);
 }
@@ -746,6 +684,7 @@ function partway(c: CanvasRenderingContext2D, o: Outline, share: number) {
   c.lineTo(last.x - left, o.base);
 }
 
+// The page runs the clock and calls step() each frame; this places the clouds and draws them.
 export class Clouds {
   private ctx: CanvasRenderingContext2D;
   private canvas: HTMLCanvasElement;
@@ -758,7 +697,7 @@ export class Clouds {
   private big = 1;
   private built = "";
   private groups: Group[] = [];
-  // Moving day's groups on the hosts further off. Only a part has them.
+  // Move's groups on the further-off hosts, built on any single-group canvas.
   private far: Group[] = [];
   // The groups further off (AROUND), for the picture this canvas shows, where
   // each is placed and how big, whether it found the room, and how far it
@@ -777,7 +716,7 @@ export class Clouds {
   // Seconds since the clouds started to leave the box.
   private since = 0;
   // How much of each scene's own drawing shows: the names in the sky, the
-  // notes on the account, the shadow on the ground.
+  // notes on the account, and Move's far groups and shadow.
   private v = { sky: 0, hold: 0, move: 0 };
   // How far each sheet of the book club's cloud is swollen: the back one for
   // its members, the middle one for its roles, the front one for its account.
@@ -792,7 +731,7 @@ export class Clouds {
   // which one the page has picked out, and how far each one is picked out.
   private picked: number | null = null;
   private lit = [0, 0, 0, 0];
-  // Where the book club rests, held still, before it hovers: the notes stay
+  // Where the book club rests in Lasting, before it hovers: the notes stay
   // put by it while the cloud hovers.
   private rest = Number.NaN;
   // Where the notes go, how big their names are, and what can be pointed at,
@@ -959,9 +898,8 @@ export class Clouds {
     if (!P?.sky || !this.groups.length) return;
     const tall = P.sky.h > (this.small ? 190 : 210);
     this.named = tall || !this.small;
-    // On a screen taller than it's wide, a tablet held upright, the sky is
-    // tall, and the clouds are as big as it has the room for up to more, and
-    // more again on a big tablet.
+    // On a portrait screen the sky is tall, so the clouds can start bigger, and bigger again on a
+    // large tablet.
     const upright = 2.2 * clamp(this.W / 820, 1, 1.4);
     let scale = this.small ? 1.5 : this.H > this.W ? upright : 1.4;
     let found = this.arrange(P.sky, scale);
@@ -976,12 +914,10 @@ export class Clouds {
     });
   }
 
-  // The clouds' places at one scale: across the sky in one row, every other
-  // one set as much lower as there's the height for, the book club in the
-  // middle and among the lower ones, as it is on a tall sky (SPREAD), so on
-  // the way from one to the other no two clouds cross over.
-  // Then they're pushed apart until none overlap, each with room for its
-  // name. `fits` is whether the sky had the room.
+  // The clouds' places at one scale: across the sky in one row, every other one as much lower as
+  // the height allows, the book club in the middle among the lower ones, as on a tall sky
+  // (SPREAD), so no two clouds cross between the two layouts. Then they're pushed apart until
+  // none overlap, each with room for its name. `fits` is whether the sky had the room.
   private arrange(sky: Rect, scale: number) {
     const n = this.groups.length;
     const label = this.small ? 15 : 20;
@@ -1050,10 +986,10 @@ export class Clouds {
     return { fits, at: at.map((p, i) => ({ x: p.x, y: p.y - boxes[i].drop })) };
   }
 
-  // Where the book club sits held still, and how big: the figure, the cloud
-  // and its notes, in the middle of its room. Where that room runs the width
-  // of the part, as on a tablet held upright (liftoff.module.css), it can be
-  // bigger than beside the note; on a phone it's as big as the width allows.
+  // Where the book club sits in Lasting, and how big: the cloud and its notes, in the middle of
+  // its room. Where that room runs the part's full width, as on a portrait tablet
+  // (liftoff.module.css), it can be bigger than beside the note; on a phone it's as big as the
+  // width allows.
   private holdAt(g: Group, hold: Rect) {
     const notes = this.small ? 108 : 160;
     const pad = this.small ? 14 : 24;
@@ -1068,19 +1004,16 @@ export class Clouds {
     };
   }
 
-  // How big the names of the notes are set, beside the book club held still
-  // at a scale: bigger on a wide screen, and beside a cloud drawn bigger than
-  // usual, as on a tablet held upright.
+  // The notes' type size beside the book club at scale `s`: bigger on a wide screen, and beside
+  // a cloud drawn bigger than usual, as on a portrait tablet.
   private noteSizeAt(s: number) {
     return this.small ? 12.5 : 14.5 * Math.min(Math.max(this.big, s / 2.1), 1.25);
   }
 
-  // What the groups further off keep clear of in front, how big the groups
-  // in front are drawn, and the room they're placed in, for the picture this
-  // canvas shows, or null if it has none. Held still, the book club's figure
-  // is the cloud, the line round it and its notes out to the end of their
-  // names, as high and low as it hovers. In the sky, it's each group and its
-  // name.
+  // For the background groups on this canvas: what they keep clear of, the scale of the groups
+  // in front, and the room they're placed in, or null if there are none. In Lasting the book
+  // club takes the cloud, the line round it and its notes out to the end of their names, as high
+  // and low as it hovers. In the sky, each group and its name.
   private infront(): { kind: AroundKind; room: Rect; taken: Rect[]; s: number } | null {
     const P = this.P;
     const main = this.groups[0];
@@ -1113,7 +1046,7 @@ export class Clouds {
     return null;
   }
 
-  // The places of the groups further off (AROUND).
+  // Places the background groups (AROUND).
   private arrangeAround() {
     const front = this.infront();
     const before = this.aroundAt;
@@ -1183,17 +1116,15 @@ export class Clouds {
 
   // ----------------------------------------------------------------- update
 
-  // How far along its trip to the new host the book club is, 0 to 1, and how
-  // far through the hop it gives as it lands.
-  // How big the book club is drawn on moving day: as much of the narrower
-  // plot as it has the width for, and no taller than the room over the plots
-  // allows.
+  // The book club's scale in Move: as much of the narrower plot's width as fits, and no taller
+  // than the room over the plots allows.
   private moveScale(g: Group, move: NonNullable<Places["move"]>) {
     const wide = (Math.min(move.from.w, move.to.w) * (this.small ? 0.76 : 0.6)) / (g.hw * 2);
     const high = (move.room.h * 0.4) / (g.hh * 2);
     return clamp(Math.min(wide, high), 0.5, this.small ? 1.8 : 2.1);
   }
 
+  // How far along its trip in Move the book club is, and through its landing hop, 0 to 1.
   private tripAt(play: number) {
     return clamp((play - TRAVEL.start) / TRAVEL.length);
   }
@@ -1218,7 +1149,7 @@ export class Clouds {
     if (!released) this.since = 0;
     else if (!b.held) this.since += dt;
 
-    // Held, the fades from one part to the next stop where they are too.
+    // Held, the fades from one scene to the next stop where they are too.
     const ease = (cur: number, to: number, rate = 3.2) =>
       snap ? to : b.held ? cur : approach(cur, to, rate, dt);
     const v = this.v;
@@ -1227,8 +1158,8 @@ export class Clouds {
     v.hold = ease(v.hold, scene === 2 ? 1 : 0, 4);
     v.move = ease(v.move, scene === 4 ? 1 : 0, 4);
 
-    // Held still, one of the four things the account holds can be picked
-    // out, quickly. Without motion it's picked out at once.
+    // In Lasting one of the account's four things can be picked out, quickly; with reduced motion
+    // it's picked out at once.
     for (let k = 0; k < 4; k++) {
       const to = scene === 2 && this.picked === k ? 1 : 0;
       this.lit[k] = still ? to : approach(this.lit[k], to, 10, dt);
@@ -1236,7 +1167,7 @@ export class Clouds {
     const lit = this.lit;
 
     // Each sheet of the book club's cloud swells a little as the note that
-    // names it comes on, and all three as it lands on its new host. A sheet
+    // names it comes on, and all three as it lands in Move. A sheet
     // picked out stands a little bigger too.
     const landed = v.move * bump(this.hopAt(b.play));
     this.swell[0] = Math.max(v.hold * bump(this.tick(1, b.play)), landed, lit[1] * LIFT_OUT);
@@ -1264,11 +1195,8 @@ export class Clouds {
           this.rest = snap || !Number.isFinite(this.rest) ? ty : approach(this.rest, ty, 2.8, dt);
           if (!still) ty += Math.sin(this.t * HOVER_RATE + 0.6) * g.hh * s * HOVER;
         } else if (scene === 4 && P.move) {
-          // Moving day: standing at the far end of the first host's plot,
-          // the near end left to the notices stuck up there (Parts.tsx), then
-          // up, across and down into the middle of the second's. It goes up
-          // before it goes across and comes down after, and gives a little
-          // hop as it lands.
+          // Move: from the far end of the first plot, up, across and down into the middle of
+          // the second, rising before it crosses and landing with a little hop.
           const { room, from, to } = P.move;
           s = this.moveScale(g, P.move);
           const u = still ? 1 : this.tripAt(b.play);
@@ -1351,7 +1279,7 @@ export class Clouds {
           g.a = approach(g.a, a, 6, dt);
         }
       } else {
-        // On its trip to the new host it keeps close to its path.
+        // On its trip in Move it keeps close to its path.
         const trip = scene === 4 && b.play > TRAVEL.start;
         const rate = trip ? 9 : 2.8;
         g.age = LIFT;
@@ -1376,10 +1304,8 @@ export class Clouds {
       g.sink = clamp(-g.uy * 0.03, 0, g.hh * g.s * 0.18);
     });
 
-    // Moving day's other groups stand in the middle of their hosts' plots,
-    // further off, as big as they'd be that far away beside the book club.
-    // They come up out of the paper one after another as the part begins,
-    // and stay where they are, only swaying a little.
+    // Move's further-off groups stand in the middle of their plots, scaled by nearness, and fade
+    // in one after another as the part begins.
     const far = scene === 4 && P.move ? P.move : null;
     this.far.forEach((g, k) => {
       const at = far?.far?.[k];
@@ -1396,13 +1322,10 @@ export class Clouds {
       g.sink = 0;
     });
 
-    // The groups further off come up out of what's behind them one after
-    // another, in a part as it begins, a little after the book club, and in
-    // the opening once the groups are out of the box and named. Then they
-    // float where they are: drifting a little, hovering more slowly the
-    // further off they are, and shifting away from a mouse. Placed again, as
-    // when a card opens on a phone, they glide to their new places, and one
-    // with no room there fades out.
+    // The background groups fade in one after another: in Lasting a little after the book club,
+    // and in the opening once the groups are out and named. They drift, hover more slowly the
+    // further off they are, and shift away from the pointer. Placed again, as when a card opens
+    // on a phone, they glide to their new places, and one with no room there fades out.
     const kind = this.aroundKind;
     const showing = kind === "hold" ? scene === 2 : kind === "sky" && scene === 1;
     const seen = kind === "hold" ? v.hold : v.sky;
@@ -1450,8 +1373,8 @@ export class Clouds {
     this.ctx.letterSpacing = "0px";
   }
 
-  // The four ticks of the account's notes, timed as Breakout's list is: each
-  // comes on in turn in the second half of the statement.
+  // How far note `k` of the account has come on, 0 to 1: each in turn, in the second half of
+  // the part's play.
   private tick(k: number, play: number) {
     const w = clamp((play - 0.08) / 0.7);
     return clamp((w - 0.5 - k * 0.1) / 0.12);
@@ -1461,9 +1384,7 @@ export class Clouds {
     const c = this.ctx;
     c.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
     c.clearRect(0, 0, this.W, this.H);
-    // The groups further off first, behind everything. Whatever runs to the
-    // account goes in next, so it comes out from behind the cloud, and the
-    // shadow goes under it.
+    // Back to front: the background groups, then Move's far groups and shadow, then the clouds.
     this.drawAround(b);
     if (this.v.move > 0.01) {
       this.drawFar();
@@ -1482,8 +1403,8 @@ export class Clouds {
   }
 
   // What is behind the picture between two heights, top to bottom: one band
-  // for each ground. Mostly that's one. While a slide comes up, or the sky
-  // closes in, its edge can be part of the way down a cloud.
+  // for each ground. Mostly that's one. While the sky opens or closes, its
+  // edge can cross a cloud.
   private bands(y0: number, y1: number, b: Beat) {
     const out: Band[] = [];
     const step = 6;
@@ -1509,8 +1430,8 @@ export class Clouds {
     return out;
   }
 
-  // A cloud, drawn by what's behind it. Where the edge of a slide crosses it,
-  // each part of it is drawn for its own side of the edge.
+  // A cloud, drawn by what's behind it. Where the edge between two grounds crosses it, each band
+  // is clipped and drawn for its own ground.
   private drawCloud(i: number, b: Beat) {
     const g = this.groups[i];
     if (g.a < 0.02) return;
@@ -1572,8 +1493,8 @@ export class Clouds {
     }
     c.restore();
 
-    // The account. Out in the opening's sky it's a hole in the cloud; after
-    // that it's the mustard full stop, ringed in what's behind the cloud.
+    // The account. On the opening's sky it's a hole in the cloud; elsewhere a signal dot, ringed
+    // in the color behind the cloud.
     const front = g.shape.sheets[1];
     const x = lerp(front.dx, front.swelled, swell[2]) * width + g.lean;
     const y = g.hh * g.s * (1 - front.k) + g.sink;
@@ -1645,13 +1566,11 @@ export class Clouds {
     }
   }
 
-  // What the group's account holds, as notes on the figure: the account on
-  // the front sheet, the members as the back sheet, the roles as the middle
-  // one, and the rules as the line round the cloud. Each has a leader out to
-  // its name on the right, at its own height, so no two cross. The names are
-  // the page's own buttons, put where notes() says; this draws the leaders
-  // and the line. The names stay where the cloud rests, and the leaders
-  // follow it as it hovers.
+  // The notes on what the account holds: the account (the front sheet and its dot), members (the
+  // back sheet), roles (the middle one) and rules (a dashed line round the cloud). Each has a
+  // leader out to its name on the right, at its own height, so no two cross. The names are the
+  // page's own buttons, placed where notes() says; this draws the leaders and the line. The
+  // names stay where the cloud rests, and the leaders follow it as it hovers.
   private drawNotes(b: Beat) {
     const c = this.ctx;
     const g = this.groups[0];
@@ -1669,9 +1588,9 @@ export class Clouds {
     const middle = g.shape.sheets[0];
     const front = g.shape.sheets[1];
 
-    // Where each note points, in the order of the list: the account's dot,
-    // high on the back sheet where nothing stands in front of it, the middle
-    // sheet's left shoulder, and the line round the cloud at its lower right.
+    // Where each note points, in the order of the list: the account's dot; the members, high on
+    // the back sheet where nothing stands in front of it; the roles, on the middle sheet's left
+    // shoulder; and the rules, on the line round the cloud at its lower right.
     const pointsAt = (
       back: Outline,
       line: Outline,
@@ -1804,8 +1723,7 @@ export class Clouds {
     }));
   }
 
-  // Moving day: the groups on the hosts further off, behind the book club,
-  // each as pale as it is far, and coming up out of the paper as it arrives.
+  // Move's further-off groups, paler the further off, fading in from the paper.
   private drawFar() {
     const far = this.P?.move?.far;
     if (!far) return;
@@ -1822,9 +1740,8 @@ export class Clouds {
     });
   }
 
-  // The groups further off, each as pale as it is far, and coming up out of
-  // what's behind it as it arrives. With one of the four things the book
-  // club's account holds picked out, they fade further.
+  // The background groups, paler the further off, fading in from what's behind them. They fade
+  // further while one of the account's four things is picked out.
   private drawAround(b: Beat) {
     const c = this.ctx;
     const any = Math.max(...this.lit);
@@ -1851,8 +1768,8 @@ export class Clouds {
     });
   }
 
-  // Moving day: the book club's shadow on the ground, smaller and fainter
-  // the higher it goes. Both plots stand on one line.
+  // Move: the book club's shadow on the ground, smaller and fainter the higher it goes. Both
+  // plots stand on one line.
   private drawShadow() {
     const P = this.P;
     if (!P?.move) return;

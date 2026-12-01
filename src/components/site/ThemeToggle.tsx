@@ -3,26 +3,20 @@
 import { useSyncExternalStore } from "react";
 import { prefersReducedMotion } from "@/lib/motion";
 
-// Day or night. Day is the default; night is a choice the reader makes, kept
-// in localStorage. The inline script in the root layout applies a saved
-// choice before first paint; these switches only change it.
-//
-// Two forms: an icon button for the running head, and a pair of buttons for
-// the phone menu, where the head has no room for it.
+// The day and night theme switches. Day is the default; a night choice is kept in localStorage and
+// applied before first paint by themeScript in the root layout. Two forms: an icon button for the
+// running head and a pair of buttons for the phone menu.
 
 type Theme = "light" | "dark";
 const KEY = "theme";
 const LABEL: Record<Theme, string> = { light: "Day", dark: "Night" };
 
-// What the browser's own bars are tinted, by day and by night: the paper.
-// Chrome on Android and Safari before 26 read it from theme-color. Safari 26
-// ignores the tag and takes the color from the page itself, which is why the
-// fixed layers (the horizon, the landing page's grid, the menu sheet) are
-// built so that Safari reads the head and the paper instead of them.
+// The browser bars' tint per theme: the paper. Chrome on Android and Safari before 26 read
+// theme-color. Safari 26 ignores it and samples the page, which is why the fixed layers (Horizon's
+// cover, the landing page's grid, the menu sheet) are built so Safari reads the head and the paper.
 const BAR: Record<Theme, string> = { light: "#f1eee6", dark: "#0c1020" };
 
-// The theme is read off <html>, so every switch on the page shows the same
-// one, whichever of them was pressed.
+// Read from <html>, so every switch on the page shows the same theme.
 function subscribe(change: () => void) {
   const watch = new MutationObserver(change);
   watch.observe(document.documentElement, { attributeFilter: ["data-theme"] });
@@ -33,8 +27,7 @@ function current(): Theme {
   return document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light";
 }
 
-// Null on the server and in the first paint, so the switch can hold its space
-// without guessing.
+// Null on the server and in the first paint, so the switch can hold its space without guessing.
 function useTheme(): Theme | null {
   return useSyncExternalStore(subscribe, current, () => null);
 }
@@ -49,9 +42,8 @@ function apply(theme: Theme) {
   }
 }
 
-// The new theme opens out in a circle from the switch, where the browser can
-// do it (view transitions) and the reader hasn't asked for less motion.
-// Anywhere else the theme just changes.
+// Reveals the new theme in a circle from the switch with a view transition, unless reduced motion
+// is on or the browser has no view transitions.
 function turn(from: Element, theme: Theme) {
   const box = from.getBoundingClientRect();
   const x = box.left + box.width / 2;
@@ -99,8 +91,8 @@ function Icon({ theme, size = 18 }: { theme: Theme; size?: number }) {
   );
 }
 
-// The icon button in the running head. It shows the theme you're in. The
-// heads that set it in a ruled square draw the icon a little smaller (`size`).
+// The icon button in the running head, showing the current theme. Heads that set it in a ruled
+// square pass a smaller `size`.
 export function ThemeToggle({ size }: { size?: number }) {
   const theme = useTheme();
 
@@ -121,8 +113,7 @@ export function ThemeToggle({ size }: { size?: number }) {
   );
 }
 
-// Day and night side by side, for the phone menu. The one you're in is
-// pressed in.
+// Day and night side by side for the phone menu; the current one is pressed.
 export function ThemeSwitch({ className }: { className?: string }) {
   const theme = useTheme();
   return (

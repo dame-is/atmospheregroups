@@ -8,15 +8,14 @@ import { pageMeta } from "@/lib/meta";
 
 type Props = { params: Promise<{ slug: string }> };
 
-// One page per schema in lexicons/, built ahead of time. Any other name 404s.
-// Each sits in the spec's frame (ProposalFrame.tsx), with a card down the right
-// when a project in the directory uses the schema.
+// One page per schema in lexicons/, in the spec's frame. Any other slug 404s. The rail card lists
+// the directory's projects that use the schema.
 export const dynamicParams = false;
 
 export function generateStaticParams() {
   const all = allLexicons();
-  // A project's use of a schema shows on that schema's page, so it has to
-  // name one that's here. Caught at build time rather than shown nowhere.
+  // A project's `uses` show on the schema's page, so each must name a schema in lexicons/. Fail
+  // the build rather than drop it silently.
   const published = new Set(all.map((l) => l.id));
   for (const p of PROJECTS) {
     for (const u of p.uses ?? []) {

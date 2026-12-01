@@ -1,14 +1,11 @@
-// When a part of the landing page starts to play as it's scrolled to: once
-// it covers a third of the screen, or a third of itself if it's shorter than
-// the screen. Until 2026-11-25 it waited for most of it (0.6), which on a
-// phone left a part sitting blank while it filled half the screen.
-//
-// IntersectionObserver gives how much of the part is on screen as a share of
-// the part, so a part taller than the screen needs a smaller share. These
-// are the thresholds to watch, and the share to start at.
+// When a part of the landing page starts to play as it's scrolled to: once it covers a third of
+// the screen, or a third of itself if it's shorter than the screen.
 
+// A third: at 0.6, a part on a phone would sit blank while already filling half the screen.
 export const START = 1 / 3;
 
+// IntersectionObserver reports the visible share of the part, not of the screen, so a part
+// taller than the screen needs a smaller share. These are the thresholds to watch.
 export const STEPS = Array.from({ length: 21 }, (_, i) => i / 20);
 
 // How much of `el` has to be on screen for it to start, as a share of `el`.

@@ -3,15 +3,11 @@
 import { usePathname } from "next/navigation";
 import { type ReactNode, useCallback, useEffect, useRef } from "react";
 
-// The phone menu, for both running heads (Head.tsx here, and the landing
-// page's in src/components/landing/Frame.tsx), and the docs'
-// contents where they fold into a bar (DocsNav.tsx). It's a <details>, so it
-// opens and closes without any of this, and the stylesheet of whatever uses
-// it plays the sheet in when it opens. A <details> shuts at once,
-// though, so this holds it open while the sheet plays out: closing marks it
-// with data-closing, waits for the animations that starts, then shuts it.
-// With reduced motion nothing plays, and it shuts at once. It also shuts
-// after a link in it takes you to another page.
+// The phone menu for both running heads (Head, landing/Frame.tsx) and the folded contents list
+// (ContentsNav.tsx): a <details>, so it opens and shuts without scripts, animated by the caller's
+// stylesheet. A <details> shuts at once, so closing sets data-closing, waits for the animations
+// that starts, then shuts; with reduced motion nothing plays and it shuts at once. It also closes
+// on a route change.
 export function Menu({ className, children }: { className: string; children: ReactNode }) {
   const pathname = usePathname();
   const ref = useRef<HTMLDetailsElement>(null);
@@ -35,8 +31,8 @@ export function Menu({ className, children }: { className: string; children: Rea
     close();
   }, [pathname, close]);
 
-  // The button closes it the same way. Enter and Space on a <summary> come
-  // through as clicks too. A tap while it's closing keeps it open.
+  // The summary closes it the same way; Enter and Space on a <summary> arrive as clicks too. A tap
+  // while it's closing keeps it open.
   useEffect(() => {
     const menu = ref.current;
     if (!menu) return;

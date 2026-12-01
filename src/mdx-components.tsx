@@ -8,19 +8,16 @@ import s from "@/components/docs/prose.module.css";
 import { Breath } from "@/components/motion/Breath";
 import { newTab } from "@/components/site/NewTab";
 
-// Components every MDX page gets. The elements are styled by the docs'
-// prose styles (src/components/docs/prose.module.css). Tables get a scroller
-// so a wide one never pushes the page sideways, code blocks get a button that
-// copies them, and <Note> is the aside. <Badges /> and <BadgeHtml /> show the works-with badge and the HTML for it
-// (/docs/build/badge/). Links off the site open in a new tab (NewTab.tsx).
+// Components every MDX page gets, styled by prose.module.css. Tables get a scroller so a wide one
+// never pushes the page sideways, code blocks a copy button, and <Note> is the aside. <Badges />
+// and <BadgeHtml /> show the works-with badge and its HTML. Links off the site open in a new tab.
 const components: MDXComponents = {
   table: (props: ComponentProps<"table">) => (
     <div className={s.table}>
       <table {...props} />
     </div>
   ),
-  // A page's title lets its breath out as it arrives, after its number
-  // (src/components/docs/DocTitle.tsx).
+  // A plain-text title gets the Breath animation; DocTitle puts the page's number before it.
   h1: ({ children, ...props }: ComponentProps<"h1">) => (
     <DocTitle {...props}>
       {typeof children === "string" ? <Breath>{children}</Breath> : children}

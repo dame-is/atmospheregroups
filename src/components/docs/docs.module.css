@@ -1,4 +1,4 @@
-/* The docs' frame: contents, page and sections on the twelve columns. */
+/* The docs frame (DocsFrame.tsx): contents, article and sections on the twelve-column grid. */
 
 .docs {
   display: grid;
@@ -7,9 +7,8 @@
   padding: 0 var(--m);
 }
 
-/* The side columns stay put under the head while the page scrolls past.
-   Each scrolls inside itself (Pane.tsx), so the column's own box is free to
-   draw its scrollbar on the rule at its edge. */
+/* The side columns stick under the head. Each scrolls inside itself (Pane.tsx), so the outer
+   box can draw the scrollbar on its edge rule. */
 .side {
   grid-column: 1 / span 3;
   position: sticky;
@@ -32,11 +31,9 @@
   padding-bottom: 24px;
 }
 
-/* ---------------------------------------- the side columns' own scroll */
+/* ------------------------------------------------ side column scrolling */
 
-/* What scrolls, inside each column. The browser's scrollbar is hidden: it
-   comes and goes in the system's grey, outside the site's look. The column
-   draws its own below. */
+/* The scrolling box in each column. The system scrollbar is hidden; .track below replaces it. */
 .scroll {
   max-height: calc(100svh - var(--head));
   overflow-y: auto;
@@ -56,12 +53,9 @@
   padding: 44px 6px 48px 24px;
 }
 
-/* A column fades out at an edge where there's more of it out of sight
-   (Pane.tsx sets data-above and data-below), deeper at the foot, where the
-   button sits. Only on a wide screen: on a narrow one the contents are a
-   bar over the page, and a mask would cut off the list it opens.
-   DocsNav.tsx keeps the page you're on clear of these fades, so it counts
-   on their sizes. */
+/* Edge fades where more is out of sight (data-above, data-below from Pane.tsx), deeper at the
+   bottom for the button. Wide screens only, since on narrow ones the mask would clip the folded
+   list. CLEAR_TOP and CLEAR_BOTTOM in ContentsNav.tsx depend on these sizes. */
 @property --fade-top {
   syntax: "<length>";
   inherits: false;
@@ -97,17 +91,10 @@
   }
 }
 
-/* The scrollbar: the grid's own rule down the column's right edge is the
-   track, and the thumb is a short bar laid on it, as far down the rule as
-   the column is scrolled (Pane.tsx sets --thumb-top, and reads the thumb's
-   length from here). Its length doesn't follow how much of the column is in
-   sight, which would make it most of the rule's height: it's a mark of
-   where you are, and the fades say how much more there is. At rest it's a
-   darker stretch of the rule.
-   With the pointer over the column, or while it scrolls, it turns signal,
-   like the other marks of where you are; held, or under the pointer, it
-   widens. The track takes a strip wider than the rule, centred on it, so
-   it's easy to catch. Only there when the column has more than fits. */
+/* The scrollbar: the grid rule on the column's edge is the track, and the thumb sits on it at
+   --thumb-top (set by Pane.tsx, which reads the thumb's height from here). The thumb has a fixed
+   length; one in proportion to the visible fraction would fill most of the rule. The track is
+   wider than the rule so it's easy to grab, and shows only when the column overflows. */
 .track {
   position: absolute;
   top: 18px;
@@ -155,8 +142,7 @@
   user-select: none;
 }
 
-/* The button that scrolls a column down, at its foot, in line with the
-   column's words, and shown only while there's more below. */
+/* The scroll-down button, shown while there's more below (data-below). */
 .paneMore {
   position: absolute;
   right: 20px;
@@ -246,7 +232,7 @@
     font-variation-settings 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
-/* The page you're on: a square of signal beside it. */
+/* The current page's marker. */
 .navSection a::before {
   content: "";
   position: absolute;
@@ -280,15 +266,13 @@
   transform: scale(1);
 }
 
-/* Each part and page with its number (src/content/docs.ts), in a column of
-   its own so a long title wraps under itself. */
+/* The number gets its own column so a long title wraps under itself. */
 .navSection a {
   display: grid;
   grid-template-columns: 2.6em minmax(0, 1fr);
 }
 
-/* A page without a number, like a lexicon in the proposal's list, takes the
-   whole width. */
+/* A page without a number, like a lexicon in ProposalNav's list, takes the whole width. */
 .navSection a.unnumbered {
   display: block;
 }
@@ -308,7 +292,7 @@
   color: var(--signal-deep);
 }
 
-/* The search box at the head of the contents, and what it finds. */
+/* DocsSearch: the box and its results. */
 .search {
   display: block;
 }
@@ -415,7 +399,7 @@
   border-left: 1px solid var(--line);
 }
 
-/* Each page's list comes in with the page, behind its title (OnThisPage.tsx). */
+/* Fades in just after the page's title. OnThisPage.tsx keys the list by path so it replays. */
 :where(:root:not([data-motion="reduce"])) .toc ul {
   animation: toc-in 0.4s 120ms ease-out backwards;
 }
@@ -481,7 +465,7 @@
   text-underline-offset: 0.18em;
 }
 
-/* The page's address, for paper only (the print styles below). */
+/* The page's address, shown only in print (see @media print below). */
 .address {
   display: none;
 }
@@ -643,11 +627,10 @@
       "wght" 520;
   }
 
-  /* Open, the list is a sheet laid over the page from the bar to the foot of
-     the window, as the phone menu's sheet is, so the page under it stays put.
-     Its height is the window's less the head and the bar (the 100%, which
-     here is the bar's height, however many lines the page's title takes),
-     and it follows the window as a phone's toolbars come and go. */
+  /* Open, the list is a sheet over the page from the bar to the bottom of the window, like the
+     phone menu's, so the page under it stays put. Its height is the window less the head and the
+     bar (100% here is the bar's height, however many lines the title takes); dvh follows a
+     phone's toolbars as they come and go. */
   .fold[open] .navList {
     position: absolute;
     top: 100%;
@@ -661,10 +644,8 @@
     border-top: 1px solid var(--line);
   }
 
-  /* It unrolls from the bar like a blind, and the search box and each part
-     come up into place one after another. Closing rolls it back up into the
-     bar, a little quicker. The same moves and timing as the phone menu
-     (head.module.css), and Menu.tsx keeps the list open while it plays. */
+  /* Stagger order for the open animation below. Same timing as the phone menu in
+     head.module.css; Menu.tsx keeps the list open while the closing animation plays. */
   .navList > :nth-child(2) {
     --n: 1;
   }
@@ -691,7 +672,7 @@
   }
 }
 
-/* Not while still (src/lib/motion.ts). */
+/* Fold animations, off with reduced motion. */
 @media (max-width: 860px) {
   :where(:root:not([data-motion="reduce"])) .fold[open] .navList {
     animation: unroll 0.42s cubic-bezier(0.2, 0.8, 0.2, 1) both;
@@ -753,13 +734,10 @@
   }
 }
 
-/* ------------------------------------------------------------- on paper */
+/* ---------------------------------------------------------------- print */
 
-/* Printed or saved as a PDF, a docs page is its article alone, the full
-   width of the sheet and clear of the head's rule: no contents, no sections
-   down the right, and the page's own address where the pages around it
-   were. The paper itself is set in site.css, and the article's own print
-   rules in prose.module.css. */
+/* In print a page is its article alone at full width, with its address in place of the pager.
+   The page background is set in site.css and the article's print rules in prose.module.css. */
 @media print {
   .docs {
     display: block;

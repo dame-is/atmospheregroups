@@ -1,15 +1,11 @@
 import { type CSSProperties, Fragment } from "react";
 
-// A title that lets its breath out: it arrives narrow, the way the word is
-// shut in Liftoff's box, and opens to its own width, a word at a time. Only
-// the typeface moves, along its width and weight (.breath in site.css).
+// A title whose words widen from narrow and light to full width and weight, one after another
+// (.breath in site.css; --w staggers the delay).
 //
-// The lines must break where they will end up, so nothing under the title
-// shifts. So each word keeps a copy of itself at full width, in a pseudo
-// element that takes no height and can't be seen (the word again, in
-// data-word). That holds the word's place while the word itself widens. The
-// copy is drawn by CSS, so screen readers, selection and the search index only
-// ever meet the word once.
+// Each word keeps a hidden, zero-height copy at full width in ::before (from data-word), so lines
+// break where they end up and nothing below shifts. CSS draws the copy, so screen readers,
+// selection and search only meet the word once.
 export function Breath({ children }: { children: string }) {
   const words = children.split(" ");
   return words.map((word, i) => (

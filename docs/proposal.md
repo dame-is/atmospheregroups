@@ -1,25 +1,25 @@
 # The spec
 
 The site shows the spec for Atmosphere Groups at `/spec/`, and each of its lexicons on a page
-of its own under `/spec/lexicons/`. It was at `/proposal/` until 2026-11-24, when the site
-started calling it the spec, and the old addresses send people on (`src/app/proposal/`). Its
-own text called itself a proposal until 2026-11-25, which is why the code, the copy's folder
-and this file still say proposal. With the docs off the site for the launch (see
-[hosting.md](hosting.md)), the spec and its lexicons are the place to read what the standard
-is, so the running head lists Spec first. The published lexicons sit in the spec's frame too,
-after its own. The landing page's Get started lists the spec's records and methods by name,
-each a link to its page, from the same copy (`draftNames` in `src/lib/proposal.ts`), so an
-update to the copy reaches it too.
+of its own under `/spec/lexicons/`. The code, the copy's folder and this file's name say
+proposal, an earlier name for the spec. `/proposal/` and `/proposal/lexicons/` send old links
+on to `/spec/` and `/spec/lexicons/` (`src/app/proposal/`, and `docs/hosting.md`).
+
+With the docs out of the production build ([hosting.md](hosting.md)), the spec and its
+lexicons are the place to read what the standard is, so the running head lists Spec first
+(`MAIN_LINKS` in `src/lib/nav.ts`). The published lexicons sit in the spec's frame too, after
+its own. The landing page's Get started lists the spec's records and methods by name, each a
+link to its page, from the same copy (`draftNames` in `src/lib/proposal.ts`), so an update to
+the copy reaches it too.
 
 The spec is written on tangled, at
-[tangled.org/atmospheregroups.org/spec](https://tangled.org/atmospheregroups.org/spec). It was
-at tangled.org/opensocial.group/proposal, under the standard's earlier name, until it moved
-in November 2026, and the old address is gone. The text (its README and `spec.md`) is
-licensed CC BY 4.0 and its lexicons MIT, so the spec's page and each of its lexicon pages say
-so, with a credit (the spec on tangled and the commit the copy is of) and a note of what the
-site changes. The credit doesn't name the people in the spec's history: it did until
-2026-11-30, when they asked to be left off, which CC BY 4.0 allows (section 3(a)(3)). Don't
-add names back without asking them.
+[tangled.org/atmospheregroups.org/spec](https://tangled.org/atmospheregroups.org/spec). Its
+text (its README and `spec.md`) is licensed CC BY 4.0 and its lexicons MIT, so the spec's page
+and each of its lexicon pages say so, with a credit (the spec on tangled and the commit the
+copy is of) and a note of what the site changes (`Foot` in
+`src/components/proposal/ProposalFrame.tsx`). The credit doesn't name the people in the spec's
+history, who asked to be left off, which CC BY 4.0 allows (section 3(a)(3)). Don't add names
+without asking them.
 
 ## The copy
 
@@ -36,9 +36,10 @@ pnpm proposal check           # whether main has moved on since the copy
 
 `scripts/proposal.mjs` clones the repository into a temporary folder and replaces `proposal/`
 with the new copy. Don't edit anything in `proposal/` by hand. Commit it whole, then run
-`pnpm build`, which stops if the new copy has a link the site can't place (below). Since lex.atgrp.org publishes the spec's
-lexicons, update the published ones too (`pnpm lexicons update`, `docs/lexicons.md`), so the
-two sets match where they should; each lexicon page says whether they do.
+`pnpm build`, which stops if the new copy has a link the site can't place (below) or if the
+README no longer has its "Read the spec" section. lex.atgrp.org publishes the spec's lexicons,
+so update the published ones too (`pnpm lexicons update`, `docs/lexicons.md`), so the two sets
+match where they should; each lexicon page says whether they do.
 
 ## Knowing when the copy is behind
 
@@ -47,14 +48,14 @@ main branch. It exits 0 when they're the same, 1 when main has moved on, with th
 since the copy listed in Markdown, and 2 when it can't tell, as when tangled can't be reached.
 It never changes anything.
 
-`.github/workflows/spec-check.yml` runs it once a day, when someone starts it by hand, and
-when a change to `proposal/source.json` lands on main. It keeps one issue, "The site's copy of
-the spec is behind tangled": opened when the copy falls behind, its list of commits kept
-current while it stays behind, and closed with a comment once the copy catches up. A run that
-can't reach tangled fails, which GitHub shows as a failed run rather than an issue. Two things
-about GitHub's schedules: they only run from the default branch, and in a public repository
-GitHub turns a schedule off after 60 days without activity in the repository, so it may need
-turning back on in the Actions tab.
+`.github/workflows/spec-check.yml` runs it once a day (13:23 UTC), when someone starts it by
+hand, and when a change to `proposal/source.json` lands on main. It keeps one issue, "The
+site's copy of the spec is behind tangled": opened when the copy falls behind, its list of
+commits kept current while it stays behind, and closed with a comment once the copy catches
+up. A run that can't reach tangled fails, which GitHub shows as a failed run rather than an
+issue. Two things about GitHub's schedules: they only run from the default branch, and in a
+public repository GitHub turns a schedule off after 60 days without activity in the
+repository, so it may need turning back on in the Actions tab.
 
 ## What the site does to it
 
@@ -68,17 +69,16 @@ The words are the spec's own, and so are its names (`org.atgrp.*`) and its headi
   for word (if the two ever differ, both show). `spec.md`'s opening paragraphs go under a
   heading of the site's, "The model", taken from their first sentence.
 - The README's first paragraph is the page's lede, under the title, and the page's own facts
-  (where the copy is from, which commit, who it's by, its lexicons, its license) follow it.
-  The README's status note, which comes before that paragraph, opens the rest of the text,
-  after the facts.
+  follow it: where the copy is from, which commit and its date, its lexicons, its license, and
+  a link to Start building. The README's status note, which comes before that paragraph,
+  opens the rest of the text, after the facts (`src/components/proposal/ProposalText.tsx`).
 - The sections are numbered from 1, the parts of a section 13.1 and so on, as a spec numbers
   them. The numbers come from the order of the headings, in the stylesheet
   (`prose.module.css`, under `data-sections`), On this page and the lexicon pages alike.
 - Links between the spec's files go to the same place on this site. A link to an anchor its
-  headings no longer make goes to where the heading is now (`MOVED`, empty since the spec
-  fixed its one stale link), and a link to any other file in its repository, such as its
-  license files, goes to that file on tangled at the same commit. A link to an anchor that's
-  nowhere stops the build.
+  headings no longer make goes to where the heading is now (`MOVED`, empty at present), and a
+  link to any other file in its repository, such as its license files, goes to that file on
+  tangled at the same commit. A link to an anchor that's nowhere stops the build.
 - A lexicon's name in code links to its page: a full name anywhere, and a short one (`about`,
   `mod.submitReport`) in the tables, the way the docs' tables link theirs.
 
@@ -87,28 +87,26 @@ Each of the spec's lexicons has a page made by the same component as the publish
 file on tangled, links to the schema published under the same NSID and says whether the two
 are the same, and links to the reference host's schema of the same short name, if there is
 one. The published schemas' pages link back the same way. The spec's lexicons are listed by
-kind, in the order of its tables at the end. The code still calls them drafts, from before
-anything was published under their names.
+kind, in the order of its tables at the end. The code calls them drafts (`draftLexicons`,
+`getDraft`).
 
-`/llms.txt` and `/llms-full.txt` lead with the spec, numbered as the page numbers it and with
-its links written out in full. `/llms-full.txt` adds the spec's lexicons after the published
-schemas.
+`/llms.txt` and `/llms-full.txt` carry the spec in full after their opening and the list of
+the site's Markdown pages, numbered as the page numbers it and with its links written out in
+full (`proposalForAgents` in `src/lib/llms.ts`). `/llms-full.txt` adds the published schemas,
+then the spec's lexicons.
 
 ## Open questions
 
 - **The docs are behind it.** The docs were last checked against the spec on 2026-11-13
   (`DOCS_CHECKED` in `src/content/docs.ts`), and they describe the reference host's
-  `fyi.opensocial.*` schemas, not `org.atgrp.*`. Since then the spec moved each space's
-  access into a space policy (`org.atgrp.policy`), dropping the `access`, `permissions` and
-  `configure` records and the `createSpace` and `deleteSpace` methods; split its permission
-  sets into tiers (`authManageBasic`, `authManageMembers`, `authModerate`, `authManageAdmin`,
-  `authParticipate`); renamed `profile` to `about`; added `config`; and moved moderation
-  under `org.atgrp.mod.*`, with appeals and a member's own history. The docs are off the
-  launch, so they can wait for a rewrite against the spec.
+  `fyi.opensocial.*` schemas, not `org.atgrp.*`. The current spec differs from what they
+  describe: each space's access is in a space policy (`org.atgrp.policy`), with no `access`,
+  `permissions` or `configure` records and no `createSpace` or `deleteSpace` methods; its
+  permission sets come in tiers (`authManageBasic`, `authManageMembers`, `authModerate`,
+  `authManageAdmin`, `authParticipate`); `profile` is `about`; it adds `config`; and
+  moderation is under `org.atgrp.mod.*`, with appeals and a member's own history. The docs
+  need a rewrite against the spec before they come back.
 - **Two pages for each lexicon.** The spec's copy of each lexicon and the one published under
   its NSID are the same today, so `/spec/lexicons/org-atgrp-about/` and
   `/reference/lexicons/org-atgrp-about/` show the same schema. Whether to fold them into one
-  page is a question for Dame.
-- **Old addresses of the spec's lexicons.** Their pages were at
-  `/spec/lexicons/group-opensocial-*/` until 2026-11-30, and those addresses now 404. The site
-  hadn't launched, so nothing sends them on.
+  page is open.

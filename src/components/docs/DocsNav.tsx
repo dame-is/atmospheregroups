@@ -5,19 +5,17 @@ import { DOC_PAGES, DOCS, findDoc } from "@/content/docs";
 import { ContentsNav, type NavSection } from "./ContentsNav";
 import { DocsSearch } from "./DocsSearch";
 
-// The docs' parts and pages, each with its number (src/content/docs.ts).
+// The docs' parts and pages, numbered the same way as DOC_PAGES.
 const SECTIONS: NavSection[] = DOCS.map((section, i) => ({
   title: section.title,
   number: `${i + 1}`,
   pages: section.pages.map((page, j) => ({ ...page, number: `${i + 1}.${j + 1}` })),
 }));
 
-// The docs' contents, down the left on a wide screen and folded into a bar
-// over the page on a narrow one (ContentsNav.tsx), with the search box at
-// their head.
+// The docs' contents, with the search box first.
 export function DocsNav() {
   const pathname = usePathname();
-  // A lexicon's own page counts as being in the list of them.
+  // Not reached: pages under /reference/lexicons/ render ProposalNav, not this.
   const here =
     findDoc(pathname)?.page ??
     (pathname.startsWith("/reference/lexicons/")

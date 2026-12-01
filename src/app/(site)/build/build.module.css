@@ -1,8 +1,5 @@
-/* Start building (page.tsx). The head as the projects directory has it, the
-   title over most of the width and the lede at the right. Then each part of
-   the brief under a rule across the page: its heading in the first four
-   columns, its words in the rest. The pages it points at are rows like the
-   directory's, smaller, which fill with ink as you point at them. */
+/* Start building. The head and the link rows follow the projects directory
+   (projects.module.css). */
 
 .page {
   display: grid;
@@ -24,7 +21,8 @@
   margin: 0;
   padding-left: 6px;
   font-size: clamp(44px, 7vw, 112px);
-  font-weight: 400;
+  /* Bold, so the fallback face wraps as the real one does and nothing jumps when it loads. */
+  font-weight: 860;
   line-height: 0.92;
   letter-spacing: -0.02em;
   font-variation-settings:
@@ -73,7 +71,7 @@
     "wdth" 110,
     "wght" 720;
   text-wrap: balance;
-  /* Under the running head when the lede's link brings it into view. */
+  /* Clears the running head when a link to the part's id scrolls it into view. */
   scroll-margin-top: calc(var(--head) + 24px);
 }
 
@@ -98,8 +96,7 @@
   overflow-wrap: anywhere;
 }
 
-/* What to know before writing code: a list with the manual's small square
-   for each point, as the docs' lists have. */
+/* The same square marker as the docs' lists. */
 .points {
   max-width: 40rem;
   margin: 0;
@@ -135,9 +132,8 @@
   border-top: 1px solid var(--line);
 }
 
-/* The way's name, what's there, and where it is beside the arrow. The row
-   reaches back over the body's inset, so its name lines up with the words
-   above it and its fill starts at the column's edge. */
+/* The negative margin undoes .body's 6px inset, so the name lines up with the text above and
+   the hover fill starts at the column's edge. */
 .way {
   display: grid;
   grid-template-columns: minmax(0, 14rem) minmax(0, 1fr) auto;
@@ -207,9 +203,8 @@
 
 /* ------------------------------------------------- giving it to an agent */
 
-/* The prompt, as the way to this page looks in the phone menu
-   (.ai in src/components/site/head.module.css): its name over a line, on
-   signal mustard. Once it has copied it turns to ink and says so. */
+/* Styled after .ai in src/components/site/head.module.css. CopyPrompt sets [data-state] to
+   "copied" or "failed" after a click. */
 .copy {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
@@ -271,8 +266,6 @@
   outline-offset: 3px;
 }
 
-/* Under the button, the other ways to hand it over: the page's address,
-   which one tap selects whole, and the plain file. */
 .give .note {
   max-width: 36rem;
   margin: 0;
@@ -287,6 +280,7 @@
   text-underline-offset: 0.18em;
 }
 
+/* One tap selects the whole address. */
 .url {
   color: var(--ink);
   font-variation-settings:
@@ -331,8 +325,8 @@
   }
 }
 
-/* On a phone, where the address beside the arrow would squeeze what's
-   there, the arrow stands alone. */
+/* On a phone the path or host is hidden so it doesn't squeeze the note; the arrow keeps its own
+   font size. */
 @media (max-width: 560px) {
   .where {
     font-size: 0;
@@ -340,9 +334,8 @@
   }
 }
 
-/* On paper, one thing under another, as the directory is printed, and
-   without the part that gives it to an agent, whose buttons do nothing
-   there. */
+/* Print: one column, as the directory prints, without the copy part, whose button does nothing
+   on paper. */
 @media print {
   .page,
   .head,

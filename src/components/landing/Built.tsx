@@ -5,17 +5,9 @@ import { hostOf, landingPlaces } from "@/content/projects";
 import s from "./built.module.css";
 import { BUILT } from "./copy";
 
-// Under Get started, before the foot: a few of the projects that use the
-// standard, each one's picture standing on the horizon. They're the ones
-// marked `landing` in src/content/projects.ts, then the openings there, empty
-// windows that ask the next project in, so the row stays three across. The
-// way to all of them is in the site's foot, under them (Foot.tsx). It has no
-// way down of its own: the foot is right under it.
-//
-// The heading stands alone, a draft for Dame, in BUILT in copy.ts. Until
-// 2026-12-01 a lede of Dame's stood beside it, saying the projects are
-// curated and asking new ones in; it came off in feedback that the end of
-// the page said too much.
+// Built: the projects marked `landing` in src/content/projects.ts, then empty tiles that ask
+// the next project in (OPENINGS there), so the row stays three across. It has no Onward link of
+// its own because the site's foot comes right under it.
 const places = landingPlaces();
 export const SHOWN = places.shown;
 const OPEN = places.open;

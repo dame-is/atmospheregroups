@@ -1,9 +1,5 @@
-/* The projects under the doors: a title like the doors' own, and three
-   pictures across the grid, four columns each. On the deeper paper
-   (--paper-2), so it stands apart from the paper under the doors and from
-   the site's foot after it, which is on ink. It was on ink itself until
-   2026-11-25, when the foot came to the landing page and the two ran
-   together. By night the deeper paper is a lighter night sky. */
+/* Built (Built.tsx): three project tiles across the grid. On --paper-2, so it stands apart from
+   Ways' paper above it and from the site's foot, on ink, below. */
 
 .built {
   --soft: color-mix(in oklab, var(--ink) 66%, transparent);
@@ -129,7 +125,6 @@
   }
 }
 
-/* Still (src/lib/motion.ts). */
 :where(:root[data-motion="reduce"]) .name,
 :where(:root[data-motion="reduce"]) .arrow {
   transition: none;

@@ -2,19 +2,9 @@ import type { ReactNode } from "react";
 import type { ITSELF } from "./copy";
 import l from "./looks.module.css";
 
-// The six groups on the open side of Itself.tsx, each drawn its own way: a
-// library book, a concert poster, a playing card, a race bib, a matchbox and
-// a yard sign. They're flat drawings in the page's six colors (clouds.ts),
-// with a deeper shade of a color only where a thing has a side to it: the
-// book's back board and the edges of its pages, the matchbox and its tray.
-//
-// Each is one SVG, measured in tenths of the unit Itself sizes its drawings
-// by (--u, itself.module.css), so ten across here is one em there. The type
-// is the page's typeface as SVG text, so it keeps its place and its size on
-// the thing it's printed on at any size of drawing.
-//
-// The drawings spell the names out in pieces, so a group renamed in
-// groups.ts is drawn here again.
+// The six groups on Itself's open side, each drawn as an object in one SVG. Units are tenths of
+// Itself's --u (itself.module.css), so 10 here is 1em there. The names are set as SVG text in
+// pieces, so a group renamed in groups.ts has to be redrawn here.
 
 type Key = (typeof ITSELF.groups)[number]["key"];
 
@@ -41,15 +31,15 @@ function Drawn({
   );
 }
 
-// To a hundredth of a unit, which is finer than a screen draws.
+// Rounds to a hundredth of a unit, finer than a screen draws, so nothing visible is lost.
 const round = (n: number) => Math.round(n * 100) / 100;
 
 // A round hole of radius r, to cut out of a filled path (fill-rule evenodd).
 const hole = (x: number, y: number, r: number) =>
   `M${x - r} ${y}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0Z`;
 
-// The lattice on the back of a playing card: lines both ways across a
-// rectangle about the middle, w wide and h tall, a step apart.
+// The lattice on a card's back: diagonals both ways, `step` apart, across a w by h rectangle
+// centered on the origin.
 function lattice(w: number, h: number, step: number) {
   const d: string[] = [];
   const reach = (w + h) / 2;
@@ -85,25 +75,23 @@ function Index() {
 
 const BIB_HOLES = hole(7, 7, 2.1) + hole(99, 7, 2.1);
 
-// The matches in the tray, from the top one down: where each lies, and how
-// far along the tray its stick runs before its head. No two quite line up.
+// The matches in the tray, top to bottom: `y` is where each lies and `to` where its stick ends
+// and its head starts, varied so they don't line up.
 const MATCHES = [95.6, 93.4, 96.6, 94.2, 96, 93.8].map((to, k) => ({
   y: round(6.3 + k * 7.08),
   to,
 }));
 
 export const LOOKS: Record<Key, () => ReactNode> = {
-  // The book club: a library book, bound in mustard with an ink spine, seen a
-  // little from its fore edge so its pages show, with a ribbon to keep the
-  // place and a sticker for when it's due.
+  // The book club: a library book with a ribbon and a due-date sticker.
   book: () => (
     <Drawn w={75} h={98} turn={-4}>
-      {/* The back board, the pages on it and the ribbon out of them. */}
+      {/* The back board, the pages and the ribbon. */}
       <path className={l.goldDeep} d="M66 1 73 6.5V90.5H9L2 85Z" />
       <path className={l.paper} d="M66 3.7 70.5 7.2V88.2H8L3.9 85H66Z" />
       <path className={l.leaves} d="M67.5 4.9V86.1H5.3M69 6V87.2H6.7" />
       <path className={l.pink} d="M49 86.5h6V98l-3-3.2-3 3.2Z" />
-      {/* The front board, and the cloth of the spine. */}
+      {/* The front board and the spine. */}
       <rect className={l.gold} x="2" y="1" width="64" height="84" />
       <rect className={l.ink} x="2" y="1" width="10" height="84" />
       <text className={l.bookTitle} x="17" y="25">
@@ -127,8 +115,7 @@ export const LOOKS: Record<Key, () => ReactNode> = {
     </Drawn>
   ),
 
-  // The choir: a concert poster, lilac on black, with a phrase of music
-  // across the top of it and a corner coming away from the wall.
+  // The choir: a concert poster with a phrase of music and a peeling corner.
   choir: () => (
     <Drawn w={80} h={98} turn={2}>
       <path className={l.ink} d="M0 0H80V87L69 98H0Z" />
@@ -151,8 +138,7 @@ export const LOOKS: Record<Key, () => ReactNode> = {
     </Drawn>
   ),
 
-  // Game night: a playing card face up, on one face down. Its suit is a pink
-  // diamond, and the name stands where the court card's picture would.
+  // Game night: a playing card face up on one face down.
   game: () => (
     <Drawn w={90} h={100}>
       <g transform="translate(40 51.5) rotate(-11)">
@@ -183,8 +169,7 @@ export const LOOKS: Record<Key, () => ReactNode> = {
     </Drawn>
   ),
 
-  // The run club: a race bib, with holes punched at its corners for the
-  // pins, the club's name across the top and a strip to tear off the bottom.
+  // The run club: a race bib with pin holes and a tear-off strip.
   run: () => (
     <Drawn w={106} h={78} turn={-3}>
       <path
@@ -215,11 +200,10 @@ export const LOOKS: Record<Key, () => ReactNode> = {
     </Drawn>
   ),
 
-  // The coffee shop: a matchbox, its tray slid open on a row of matches
-  // lying side by side, and the striker down its side.
+  // The coffee shop: a matchbox with its tray slid open.
   coffee: () => (
     <Drawn w={110} h={68} turn={4}>
-      {/* The tray: its side, its rim, the dark inside it, and the matches. */}
+      {/* The tray: side, rim, inside and matches. */}
       <rect className={l.paperDeep} x="70" y="51" width="40" height="12.5" />
       <rect className={l.paper} x="70" y="3" width="40" height="48" />
       <rect className={l.ink} x="70" y="5.4" width="37.6" height="43.2" />
@@ -240,8 +224,7 @@ export const LOOKS: Record<Key, () => ReactNode> = {
           />
         ))}
       </g>
-      {/* The sleeve: its side with the striker on it, and its top, which
-          is its label. */}
+      {/* The sleeve: the striker side, then the top with the label. */}
       <rect className={l.lilacDeep} x="0" y="54" width="72" height="14" />
       <rect className={l.ink} x="3.4" y="57.2" width="65.2" height="7.6" />
       <rect className={l.lilac} x="0" y="0" width="72" height="54" />
@@ -255,8 +238,7 @@ export const LOOKS: Record<Key, () => ReactNode> = {
     </Drawn>
   ),
 
-  // The tenants: a yard sign on its wire frame, stuck in the grass, with the
-  // street's name across the top of it the way a street sign has it.
+  // The tenants: a yard sign on a wire frame.
   tenants: () => (
     <Drawn w={108} h={98} turn={-2}>
       <path className={l.wire} d="M30 60V98M78 60V98M30 76H78" />

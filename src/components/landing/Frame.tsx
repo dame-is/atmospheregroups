@@ -9,21 +9,11 @@ import { GET_STARTED, MAIN_LINKS } from "@/lib/nav";
 import { site } from "@/lib/site";
 import s from "./frame.module.css";
 
-// The landing page's running head, like a printed manual's, and the frame's
-// tokens (frame.module.css). They began as Breakout's, one of the
-// explorations for the landing page.
-
-// The running head, with the same ways on as every other page's
-// (src/components/site/Head.tsx). `href` is the version's own address;
-// anything passed in sits along its bottom edge. The name has the site's
-// tagline beside it, or under it on a phone. On a narrow screen the links
-// fold into a menu. `toggle` adds the day and night switch. On a narrow
-// screen the switch goes into the menu too, and the menu unrolls from the
-// head's rule as on the other pages. `build` adds the way to Start building
-// to the menu, as on the other pages (StartBuilding.tsx). `start` adds Get
-// started after the links on a
-// wide screen, which scrolls down to the landing page's Get started
-// (GET_STARTED in src/lib/nav.ts).
+// The landing page's running head, with the same links as the other pages' head
+// (src/components/site/Head.tsx). `href` is where the name links to; `children` sit along its
+// bottom edge. On a narrow screen the links fold into a menu. `toggle` adds the theme switch,
+// in the menu too on a narrow screen; `build` adds Start building to the menu; `start` adds a
+// Get started button on a wide screen that scrolls to the landing page's Get started part.
 export function Head({
   href,
   toggle,

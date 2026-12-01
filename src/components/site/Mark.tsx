@@ -1,10 +1,8 @@
 import s from "./mark.module.css";
 
-// The mark: a group drawn the way Liftoff draws them, as a cloud of three
-// sheets of cut paper. The back sheet is the group's members, the middle one
-// its roles, and the front one its account, with the account's dot in sky
-// blue. src/app/icon.svg is the same drawing. Used in the site's running head
-// and foot, and in the landing page's head (src/components/landing/Frame.tsx).
+// The site's mark: a group as a cloud of three sheets (members, roles, and the account with its
+// sky-blue dot). src/app/icon.svg, Mark in share/parts.tsx and MARK in scripts/badge.py copy these
+// paths, so change them together.
 export function Mark() {
   return (
     <svg className={s.mark} viewBox="1 1 22 14" aria-hidden="true">

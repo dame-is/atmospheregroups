@@ -1,12 +1,9 @@
 import s from "./liftoff.module.css";
 
-// The way on from one part of the landing page to the next: the square with
-// an arrow down that the opening has among its controls, and that each part
-// after it has too, most of them in the same bottom corner (.corner in
-// liftoff.module.css). It's a link to the next part's id, so it works without
-// scripts, and the page scrolls there smoothly, or jumps for a reader who has
-// asked for less motion (globals.css). At the end of the page it points up:
-// "top" is the top of the page, as the site's foot has it.
+// The link from one part of the landing page to the next, an arrow in a square (.corner in
+// liftoff.module.css puts most of them in the bottom corner). A plain link to the part's id, so
+// it works without scripts; globals.css scrolls smoothly unless the reader asks for reduced
+// motion. `to="top"` points up: #top is the top of the document in HTML.
 export function Onward({ to, className }: { to: string; className?: string }) {
   const up = to === "top";
   return (

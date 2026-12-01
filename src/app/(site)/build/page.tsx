@@ -16,21 +16,9 @@ export const metadata: Metadata = pageMeta({
   path: PAGES.build.href,
 });
 
-// Start building: the brief in src/content/build.ts, for people to read and
-// for an AI agent to be given. Its title and lede, then first of all the
-// button that copies the same words as Markdown, with a line under it that
-// gives the page's own address, for an agent that can open it, and the plain
-// file. Then each part of the brief as a row of the
-// grid, its heading in the first four columns and its words past them, ruled
-// off like the projects directory. The pages it points at are rows too, each
-// going where it names. The copy button was at the foot until Dame moved it up
-// on 2026-12-01, so the page leads with it. The same day, the address lost
-// its own copy button, which with the prompt's boxed the words in between
-// them; a tap on the address selects all of it. The lede, the part's
-// heading and the button's words are Dame's (2026-12-01); the line under the
-// button and what the button says once it has copied are drafts for Dame.
-// The lede is kept in src/content/pages.ts, since it's the page's
-// description too.
+// Start building: the brief, for people to read and to hand to an AI agent. It leads with the
+// button that copies it as Markdown, then each part of the brief as a row of the grid. The lede
+// is PAGES.build.description, so it doubles as the page's description.
 export default function BuildPage() {
   const { title, sections } = brief();
   const address = fullHref(PAGES.build.href);
@@ -103,9 +91,8 @@ export default function BuildPage() {
   );
 }
 
-// A page the brief points at, as a row: its name, what's there, and where it
-// is, with the arrow every way onward carries. A page off the site opens in a
-// new tab (NewTab.tsx).
+// A page the brief points at, as a row: name, note, and path or host. Off-site links open in a
+// new tab.
 function Way({ link }: { link: BriefLink }) {
   const onSite = link.href.startsWith("/");
   const inner = (
@@ -132,8 +119,7 @@ function Way({ link }: { link: BriefLink }) {
   );
 }
 
-// The brief's words with `code` in backticks, as Markdown writes it, set in
-// the code face.
+// Renders the brief's `backticked` spans as <code>, as Markdown does.
 function inline(text: string): ReactNode {
   return text.split(/`([^`]+)`/).map((part, i) =>
     i % 2 ? (

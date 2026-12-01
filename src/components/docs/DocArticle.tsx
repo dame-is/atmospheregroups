@@ -4,11 +4,9 @@ import { usePathname } from "next/navigation";
 import { type CSSProperties, createContext, type ReactNode, useEffect, useState } from "react";
 import { findDoc } from "@/content/docs";
 
-// What the docs' frame showed last: a page's number, or none for a page that
-// hasn't one, like a lexicon's own page. Kept outside React because the
-// lexicon pages bring their own frame, so moving between them and the docs
-// starts a new one. Forgotten once the frame is gone, so coming back to the
-// docs from another part of the site starts still.
+// The number the docs frame showed last (none for an unnumbered page). Module state, because the
+// spec and lexicon pages mount their own frame on each page. Cleared on unmount, so arriving from
+// elsewhere on the site plays no roll.
 let shown: { number?: string } | undefined;
 
 /** The page the docs' frame showed before this one, if it did. */
@@ -19,19 +17,10 @@ export function lastShown() {
 /** This page's number, and the one its title rolls from. */
 export const DocNumber = createContext<{ number?: string; from?: string }>({});
 
-// The article of a docs page, carrying the page's number (src/content/docs.ts).
-// Its title shows the number (DocTitle.tsx) and the prose styles set it before
-// its sections' headings. A page that isn't in the docs' list, like a
-// lexicon's own page, has none.
-//
-// Moving from one page to another in the docs, the title's number rolls from
-// the last page's, and the rest of the page eases in after the title
-// (data-moved, prose.module.css). Arriving from anywhere else, or loading the
-// page fresh, it's all just there.
-//
-// `numbered` counts the article's own sections from 1 when the page has no
-// number of its own (data-sections, prose.module.css), as the proposal's
-// text does.
+// A page's article, carrying its number from src/content/docs.ts for DocTitle and the section
+// numbers in prose.module.css; pages outside the docs' list have none. data-moved marks arrival
+// from another docs-frame page, so the rest eases in after the title; a fresh load doesn't.
+// `numbered` sets data-sections to count the article's own sections from 1, as the spec's does.
 export function DocArticle({
   className,
   children,
@@ -44,8 +33,8 @@ export function DocArticle({
   const pathname = usePathname();
   const number = findDoc(pathname)?.page.number;
 
-  // What was showing when this page came in. Read as the page changes, before
-  // the effect below sets this page down as the one showing.
+  // What was showing when this page arrived, read during render, before the effect below
+  // records this page.
   const [arrival, setArrival] = useState(() => ({ path: pathname, before: lastShown() }));
   if (arrival.path !== pathname) setArrival({ path: pathname, before: lastShown() });
 

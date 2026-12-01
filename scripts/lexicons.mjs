@@ -1,24 +1,16 @@
 #!/usr/bin/env node
-// Fetch lexicon schemas from the network into lexicons/ and pin them in
-// lexicons.json.
+// Fetches lexicon schemas from the network into lexicons/ and pins them in lexicons.json. Each NSID
+// resolves as the lexicon spec says: `_lexicon` TXT record, DID, PDS, then the schema record keyed
+// by NSID; a prefix ending in `.*` lists the authority's schema records instead. The CID saved is
+// the one the PDS reports; this script doesn't recompute it.
 //
 //   pnpm lexicons add fyi.opensocial.declaration   add one, plus what it refers to
 //   pnpm lexicons add 'fyi.opensocial.*'          add every schema under a prefix
 //   pnpm lexicons update                          re-fetch everything in the manifest
 //
-// lexicons.json uses the same format as `lex install` from @atproto/lex
-// (version 1, as atproto.com uses), so the repo can switch to that tool later.
-// It isn't used today because the stable @atproto/lex rejects the spaces
-// alpha's `space-ref` string format, which the fyi.opensocial schemas use, and the
-// alpha build only installs with a long list of pinned alpha packages.
-//
-// Resolution follows the lexicon spec: the NSID's authority domain has a
-// `_lexicon` TXT record naming a DID, the DID document names a PDS, and the PDS
-// holds the schema as a com.atproto.lexicon.schema record keyed by NSID.
-// A prefix ending in `.*` lists that authority's repo instead.
-//
-// The CID saved for each schema is the one its PDS reports. This script does
-// not recompute it.
+// lexicons.json is in the format of `lex install` from @atproto/lex (version 1), so the repo can
+// switch to that tool. It doesn't use it because the stable @atproto/lex rejects the `space-ref`
+// string format the fyi.opensocial schemas use, and the alpha needs many pinned alpha packages.
 
 import { resolveTxt } from "node:dns/promises";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
@@ -217,8 +209,8 @@ async function main() {
   console.log("Fetching:");
   const failures = await install(roots, resolutions);
 
-  // The manifest lists what was asked for. A prefix is saved as the NSIDs it
-  // matched, since `lex install` doesn't read patterns.
+  // The manifest lists what was asked for. A prefix is saved as the NSIDs it matched, since
+  // `lex install` doesn't read patterns.
   const asked = new Set(manifest.lexicons);
   for (const root of roots) {
     if (root.endsWith(".*")) {

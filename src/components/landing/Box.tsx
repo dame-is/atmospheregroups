@@ -3,38 +3,26 @@ import { BANDS, BOX, POPUPS, SMALL_PRINT, TABS } from "./copy";
 import { Letters } from "./Letters";
 import { CUTS } from "./pressure";
 
-// The hatching on an ad space: lines from top left to bottom right, 5px
-// apart measured across them, over more room than an ad space ever has (at
-// most 15em wide, under 200px, here and in the slider, Itself.tsx). They
-// were a CSS gradient once, blamed for a dark line where two of the strips
-// the window is bent in (pressure.ts) met. The line stayed when they became
-// lines, so the gradient wasn't it (see .ad in box.module.css).
+// The hatching on an ad space: 45° lines, 5px apart measured across them, covering more than
+// an ad space is ever wide (at most 15em, under 200px), here and in Itself's slider.
 export const HATCH = Array.from(
   { length: 56 },
   (_, i) => `M${(i * 5 * Math.SQRT2 - 40).toFixed(2)} 0l40 40`,
 ).join("");
 
-// Liftoff's box: FriendCorp's app, drawn as a window, with the word shut in
-// it and the sky and the field that open out behind it. A bar across the top
-// has the app's name, and under it are the tabs, the group's own first. What
-// FriendCorp adds to the app goes in round the word: bands that come down
-// from under the tabs, pop-ups over the window, and small print that comes up
-// in the bar along the bottom (copy.ts).
+// Liftoff's box: FriendCorp's app drawn as a window with the word shut in it, and the sky and
+// field that open out behind it. pressure.ts animates and bursts it. The wording is in copy.ts,
+// apart from the word itself.
 //
-// The box bursts open (pressure.ts). So its
-// outline is one drawing: it swells as one, cracks, and breaks into the
-// pieces drawn here. Everything in the window bends with it. For that the
-// script keeps copies of the window's inside, cut into upright strips, and
-// leans each strip to the curve where it stands. Until the script is running
-// a plain frame stands in for the window, and without scripts the group is
-// shown already out.
+// The outline is one SVG path so it can swell, crack and break into the shards drawn here. The
+// window's inside can't bend, so pressure.ts shows copies of it cut into upright strips (.warp)
+// and leans each strip to the curve. Until the script runs, a plain frame (.inside) stands in,
+// and without scripts the group is shown already out.
 //
-// Everything pressure.ts moves or measures is marked: with data-box what it
-// finds, with data-row each bar of the window's inside, with data-side what
-// in a bar keeps to the start or the end of it as the side bows, and with
-// data-ad each ad space that pops in on an ad. What
-// a small box has no room for is marked data-roomy (copy.ts). All its
-// wording is in copy.ts, the names in the top bar and the word in BOX.
+// pressure.ts finds what it reads and moves by data attributes: data-box for single elements,
+// data-row for each bar of the inside, data-side for what keeps to a bar's start or end as the
+// side bows, data-ad for each ad space, and data-fit for text it sizes to the window. A small
+// box hides what's marked data-roomy.
 export function Box() {
   return (
     <div className={s.box} data-box="box">
@@ -85,9 +73,7 @@ export function Box() {
               data-roomy={band.roomy ? "" : undefined}
             >
               {band.look === "ad" ? (
-                // The ad spaces that pop in along it, and nothing else: they
-                // say what it is. Each is marked with its band and its
-                // place, for the script.
+                // Only ad spaces. data-ad is "<band> <space>", the key pressure.ts animates.
                 <span className={s.ads} data-side="start" data-fit="">
                   {Array.from({ length: band.spaces }, (_, k) => `${BANDS.indexOf(band)} ${k}`).map(
                     (place) => (
@@ -115,7 +101,7 @@ export function Box() {
             </p>
           ))}
         </div>
-        {/* And so is the first line of small print. */}
+        {/* The first line of small print is the lowest too. */}
         <div className={s.floor} data-row="floor">
           <div className={s.more} data-side="start">
             {[...SMALL_PRINT].reverse().map((line) => (
@@ -126,7 +112,7 @@ export function Box() {
           </div>
         </div>
       </div>
-      {/* The copies of the window's inside that bend, which the script makes. */}
+      {/* pressure.ts fills this with the bent copies of the window's inside. */}
       <div className={s.warp} data-box="warp" aria-hidden="true" />
       <svg className={s.rim} aria-hidden="true">
         <path className={s.whole} data-box="rim" />
@@ -136,7 +122,7 @@ export function Box() {
           ))}
         </g>
       </svg>
-      {/* The cracks are a drawing of their own: they show against whatever is under them. */}
+      {/* A layer of their own, so the cracks can blend against whatever is under them. */}
       <svg className={s.cracks} aria-hidden="true">
         {CUTS.map((cut) => (
           <path key={cut} data-box="crack" />

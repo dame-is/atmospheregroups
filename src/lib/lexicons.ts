@@ -1,31 +1,20 @@
-// Loads the lexicon schemas in lexicons/ (fetched by `pnpm lexicons`, pinned
-// in lexicons.json) for the reference pages. Runs at build time only.
-//
-// Every schema is shown under the name it's published as. Two sets matter
-// here: the standard's own, org.atgrp.*, which lex.atgrp.org publishes, and
-// the reference host's, fyi.opensocial.*, which opensocial.fyi publishes and
-// which follow an earlier draft of the spec. Among the host's, some are
-// extensions beyond the spec that apps use today (HOST_EXTENSIONS). The rest
-// come from other namespaces because these refer to them. Until 2026-11-30,
-// before anything was published under the standard's name, the site showed
-// the host's schemas renamed as org.atmospheregroups.* (docs/lexicons.md).
-//
-// The spec's own copies of its lexicons are a second set, with pages of their
-// own under /spec/lexicons/ (src/lib/proposal.ts). They're read with
-// readSchemas below and take the same shape, with `set` telling the two
-// apart.
+// Loads the lexicon schemas in lexicons/ (fetched by `pnpm lexicons`, pinned in lexicons.json) for
+// the reference pages, at build time only, each under the name it's published as. The spec's own
+// copies (src/lib/proposal.ts) are read with readSchemas too, and `set` tells the two apart.
 
 import { readdirSync, readFileSync } from "node:fs";
 import { join, relative, sep } from "node:path";
 import { STANDARD_PREFIX, site } from "./site";
+import { sentences } from "./text";
 
-// The reference host's schemas.
+// The reference host's schemas, published by opensocial.fyi, which follow an earlier draft of the
+// spec. Other namespaces are here only because these schemas refer to them.
 export const HOST_PREFIX = "fyi.opensocial.";
-// The standard's, set with the site's name and domain.
+// The standard's own, published by lex.atgrp.org, and set in site.ts beside the name and domain.
 export { STANDARD_PREFIX };
 
-// What the reference host serves beyond the spec that apps need today
-// (/docs/reference/extensions/), by their names after HOST_PREFIX.
+// What the reference host serves beyond the spec that apps need (/docs/reference/extensions/), by
+// their names after HOST_PREFIX.
 export const HOST_EXTENSIONS = new Set([
   "listGroups",
   "getGroupAuth",
@@ -58,7 +47,7 @@ export interface Lexicon {
   description?: string;
   /** Where it was fetched from, from lexicons.json. */
   resolution?: { uri: string; cid: string };
-  /** A draft's file in the proposal's repository, at the commit the site shows. */
+  /** A draft's file in the spec's repository, at the commit the site shows. */
   source?: string;
   /** Listed in lexicons.json, rather than pulled in because another schema refers to it. */
   listed: boolean;
@@ -67,9 +56,8 @@ export interface Lexicon {
 const ROOT = process.cwd();
 const DIR = join(ROOT, "lexicons");
 
-// URLs use hyphens, not dots, as atproto.com and docs.bsky.app do. A dot in
-// the last path segment reads as a file extension to Next's dev server and to
-// some static hosts.
+// URLs use hyphens, not dots: a dot in the last path segment reads as a file extension to Next's
+// dev server and to some static hosts.
 export function lexiconHref(id: string): string {
   return `/reference/lexicons/${id.replaceAll(".", "-")}/`;
 }
@@ -108,10 +96,8 @@ const KIND_IN_A_SENTENCE: Record<string, string> = {
 };
 
 /**
- * What a schema is and whose, in a few words: "A record in the spec". Its
- * share picture says it (src/lib/share/cards.ts), and its description for
- * search results and link previews opens with it, as a sentence. A draft
- * for Dame.
+ * What a schema is and whose, in a few words ("A record in the spec") and as a sentence. Its share
+ * picture shows it (src/lib/share/cards.ts), and its description opens with the sentence.
  */
 export function whatItIs(lexicon: Lexicon): { short: string; sentence: string } {
   const kind = KIND_IN_A_SENTENCE[lexicon.kind] ?? "A schema";
@@ -143,11 +129,9 @@ export function whatItIs(lexicon: Lexicon): { short: string; sentence: string } 
 }
 
 /**
- * A schema's page, in a sentence or two, for search results and link
- * previews: what it is and whose, then the schema's own description. The
- * first part tells the spec's copy of a schema from the published one, which
- * share a name and a description, and stands alone for a schema that has no
- * description.
+ * A schema's page in a sentence or two, for search results and link previews: what it is and
+ * whose, then its own description. The first part tells the spec's copy from the published one,
+ * which share a name and a description, and stands alone when there's no description.
  */
 export function describe(lexicon: Lexicon): string {
   const what = whatItIs(lexicon).sentence;
@@ -155,22 +139,21 @@ export function describe(lexicon: Lexicon): string {
 }
 
 /**
- * The opening of a text that may run long, as some schemas' descriptions do:
- * its first sentence, and as many of the next as keep it within `most`
- * characters. Never part of a sentence.
+ * The opening of a text that may run long: its first sentence, and as many of the next as keep it
+ * within `most` characters. Never part of a sentence.
  */
 export function opening(text: string, most: number): string {
-  const sentences = text.match(/[^.!?]+[.!?]+(?=\s|$)|[^.!?]+$/g)?.map((s) => s.trim()) ?? [text];
-  let kept = sentences[0];
-  for (const next of sentences.slice(1)) {
+  const [first, ...rest] = sentences(text);
+  let kept = first;
+  for (const next of rest) {
     if (kept.length + 1 + next.length > most) break;
     kept = `${kept} ${next}`;
   }
   return kept;
 }
 
-// A value with its objects' keys in order, so two schemas compare by what
-// they say rather than how their files are laid out.
+// A value with its objects' keys in order, so two schemas compare by what they say rather than how
+// their files are laid out.
 function sorted(value: unknown): unknown {
   if (Array.isArray(value)) return value.map(sorted);
   if (value && typeof value === "object") {
@@ -197,9 +180,8 @@ function jsonFiles(dir: string): string[] {
 }
 
 /**
- * Every schema in a folder laid out by NSID (com/atproto/repo/strongRef.json),
- * with the path it was read from relative to the folder. Stops the build if a
- * file holds a schema other than the one its path names.
+ * Every schema in a folder laid out by NSID (com/atproto/repo/strongRef.json), with its path
+ * relative to the folder. Stops the build if a file holds a schema other than its path names.
  */
 export function readSchemas(dir: string): { path: string; doc: LexiconDoc }[] {
   return jsonFiles(dir).map((file) => {
@@ -271,9 +253,8 @@ export function refHref(ref: string, fromId: string): string | null {
 }
 
 /**
- * A ref's link target, given how to find a schema's page by NSID: an anchor
- * on this page for one of its own defs, a page and anchor for another
- * schema's, or null if there's no page for it.
+ * A ref's link target, given how to find a schema's page by NSID: an anchor on this page for one of
+ * its own defs, a page and anchor for another schema's, or null if there's no page for it.
  */
 export function refIn(
   ref: string,

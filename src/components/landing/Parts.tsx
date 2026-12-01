@@ -26,52 +26,11 @@ import { Onward } from "./Onward";
 import { outBack } from "./pressure";
 import { STEPS, startShare } from "./start";
 
-// Liftoff's parts after the opening (Liftoff.tsx), one statement to a screen
-// in the page's ordinary flow, scrolled to like any page's sections. Since
-// 2026-11-24 the organizers' "Same group, every app." comes first
-// (EveryApp.tsx), and then the ones here, with others in files of their own
-// between them:
-//
-//   no more starting over, the book club held still with a note on each
-//     thing its account holds
-//   then the slider, the groups in FriendCorp's app and out under the sky
-//     (Itself.tsx)
-//   then surf the web, together, groups of every size seen through apps'
-//     windows (Surf.tsx), which until 2026-12-01 was here: the book club
-//     riding a band of the kinds of groups there are
-//   then the app makers' part (Bring.tsx)
-//   get started, with two ways to do it: read the spec, and start building,
-//     which goes to the page that says what to read and copies the prompt
-//
-// Moving day, change hosts, keep everyone, the book club moving to another
-// host, was the fourth until 2026-11-24. The launch took it off the landing
-// page, and it was lent to the community organizers' page until that page
-// was taken out of the repo on 2026-11-30. It stays here as Move, shown
-// nowhere, kept for later.
-//
-// The two parts for the ways in began on pages of their own: the same group
-// in one app after another, for community organizers (EveryApp.tsx), and the
-// part for app makers (Bring.tsx).
-//
-// Each part with a cloud plays once, when a third of the screen has
-// scrolled to it (start.ts): its type comes in, and the book club comes down into its place on
-// its own canvas (clouds.ts) and acts the statement out. It keeps moving for
-// as long as the part was on screen when the landing page played as a set of
-// stories, then slows to a stop and stays still. Its clock only runs while
-// it's on screen, so it waits for anyone who scrolls away part way through.
-// Held still doesn't stop: the book club hovers in place for as long as it's
-// on screen, and each of the four things its account holds can be picked
-// out, with a card that says what it is.
-// A part that's already on screen or above it when the page loads, as after
-// a reload half way down, is shown played and at rest. With reduced motion
-// every part is shown that way and nothing moves, and asked for while the
-// page is open (src/lib/motion.ts) each part is set up again that way.
-// Without scripts the CSS shows each part played, without the cloud.
-//
-// The wording is in copy.ts, all of it a draft for Dame to rewrite.
+// Landing page parts: Lasting, Ways (Get started) and Move, which isn't rendered on the page.
+// Lasting and Move each draw the book club on a canvas of their own (clouds.ts) and play once
+// as they're scrolled to (start.ts). Below in Liftoff.tsx sets the order.
 
-// What the book club is doing in each part, for screen readers. A draft, like
-// the rest.
+// What the book club is doing in each part, for screen readers.
 const FIGURES = {
   lasting:
     "Overdue Book Club up close, a cloud made of three sheets: the back one is its members, the middle one its roles, and the front one, with a dot on it, its account. A dashed line round the cloud is its rules. Further off, smaller and paler, other groups float round it.",
@@ -127,8 +86,8 @@ interface Spec {
   scene: 2 | 4;
   /** What is behind the cloud. */
   ground: Ground;
-  /** How long its own type takes to play, in ms (in part four, the group's
-   *  trip to its new host as well). */
+  /** How long its own type takes to play, in ms (for Move, the group's trip to its new host
+   *  as well). */
   play: number;
   /** How long it moves for before it slows to a stop, in ms. */
   ms: number;
@@ -137,25 +96,22 @@ interface Spec {
   /** Whether it keeps moving while it's on screen, at full speed, instead of
    *  slowing to a stop once its time is up. */
   idle?: boolean;
-  /** The part's own custom properties, for how far its type has played (`p`)
-   *  and how far through its time it is (`fill`), each 0 to 1. They go on
-   *  its slide, which is where its class gives them their values without
-   *  scripts: written on the part, the slide's own would win. */
+  /** Writes the part's custom properties for how far its type has played (`p`) and how far
+   *  through its time it is (`fill`), each 0 to 1. They go on the slide, because its class sets
+   *  their no-script values there, and those would win over values written on the part. */
   write: (slide: HTMLElement, put: Put, p: number, fill: number) => void;
 }
 
-// Sociable, durable, and portable: a wave of weight through the type, then the notes.
+// Lasting: a wave of weight through the type (--w), then the notes (--note).
 const LASTING: Spec = {
   scene: 2,
   ground: "field",
   play: 2400,
   ms: 8500,
   idle: true,
-  // On a phone, or a tablet held upright, the card on one of the four comes
-  // up over the bottom of the cloud's room, and the cloud makes way for it,
-  // above it. The other groups
-  // float round it under the statement, from the top of the cloud's room
-  // down, clear of the note and the way on.
+  // On a phone or an upright tablet the open card covers the bottom of the cloud's room, so the
+  // cloud shrinks to fit above it. The other groups float from the top of the cloud's room down,
+  // clear of the note and the Onward link.
   place: (root) => {
     const hold = room(root, "hold");
     const under = room(root, "around");
@@ -181,21 +137,17 @@ const LASTING: Spec = {
   },
 };
 
-// Moving day: the notices slapped on the first host's plot one after the
-// other while the group stands there, the first line as it leaves them, and
-// the second as it lands. WHY_AT is when each notice goes on, as a share of
-// the play, and SLAP how long that takes, about as long as FriendCorp's do
-// (pressure.ts).
+// Move: the notices go up on the first host's plot one after the other while the group stands
+// there, the first line comes in as it leaves and the second as it lands. WHY_AT is when each
+// notice goes on, as a share of the play, and SLAP how long that takes, about as long as
+// FriendCorp's notices (pressure.ts).
 const WHY_AT = [0.1, 0.18];
 const SLAP = 0.028;
 
-// Further off, more hosts, each with a group of its own on it: there are more
-// hosts than these two, and more groups on them. They give the room over the
-// two plots some depth. `d` is how near each is, as a share of the size of
-// Host A's and Host B's, so the further one is smaller, paler and higher up.
-// `x` is where its plot starts across the yard and `y` where its ground is
-// down it, in percent. The plots are drawn here, without names, and the
-// groups on them by clouds.ts, which comes to them in the same order.
+// Hosts further off, each with a group on it. `d` is how near each is, as a share of the size of
+// Host A's and Host B's, so a further one is smaller, paler and higher up. `x` is where its plot
+// starts across the yard and `y` where its ground is down it, in percent. The plots are drawn
+// here, without names, and the groups on them by clouds.ts, which takes them in the same order.
 const FAR = [
   { x: 39, y: 61, d: 0.42 },
   { x: 4, y: 56, d: 0.36 },
@@ -243,13 +195,13 @@ interface Hooks {
   drawn?: (clouds: Clouds) => void;
 }
 
-// A part's clocks and its cloud, set up once, and again if the reader asks
-// for more motion or less.
+// Sets up a part's clock and cloud, and again when the reduced motion setting changes. The clock
+// runs only while the part is on screen, so it waits for a reader who scrolls away.
 function usePart(spec: Spec, hooks?: Hooks) {
   const rootRef = useRef<HTMLElement>(null);
   const slideRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  // Null until the page knows (useReducedMotion.ts).
+  // Null until the reduced motion setting is known.
   const still = useReducedMotion();
 
   useEffect(() => {
@@ -270,8 +222,8 @@ function usePart(spec: Spec, hooks?: Hooks) {
     const groundAt = () => ground;
     const done = ms + SLOW + SETTLE;
 
-    // How long it has been playing, in ms, or null until it starts. Played
-    // already, it's at the end.
+    // ms it has been playing, or null until it starts. With reduced motion, or with its top
+    // above the middle of the screen at load (a reload half way down), it starts at the end.
     const ahead = root.getBoundingClientRect().top < window.innerHeight * 0.5;
     let elapsed: number | null = reduced || ahead ? done : null;
     let inView = false;
@@ -319,9 +271,8 @@ function usePart(spec: Spec, hooks?: Hooks) {
       if (running()) raf = requestAnimationFrame(frame);
       else last = 0;
     };
-    // Drawn moving while it plays; otherwise drawn once, straight where it
-    // should be, whenever something changes. Until it plays, the cloud is
-    // left to come down into its place when it does.
+    // While it plays, run the loop. Otherwise draw one frame, with the cloud settled in place
+    // once it has started; before that the cloud stays unsettled so it can come down into place.
     const redraw = () => {
       if (gone) return;
       if (running()) {
@@ -332,9 +283,8 @@ function usePart(spec: Spec, hooks?: Hooks) {
       paint(0);
     };
 
-    // It plays once a third of the screen is taken up by it (start.ts).
-    // The browser can hand over more than one change at a time, oldest first,
-    // so it goes by the last one.
+    // Starts once it covers a third of the screen (startShare). IntersectionObserver may batch
+    // entries, oldest first; the last is current.
     const io = new IntersectionObserver(
       (entries) => {
         const entry = entries[entries.length - 1];
@@ -342,7 +292,8 @@ function usePart(spec: Spec, hooks?: Hooks) {
         if (elapsed === null && entry.intersectionRatio >= startShare(root)) elapsed = 0;
         if (running() && !raf) raf = requestAnimationFrame(frame);
       },
-      { threshold: STEPS },
+      // A part that only touches the viewport's edge, as after an Onward link, isn't in view.
+      { threshold: STEPS, rootMargin: "-1px 0px" },
     );
     io.observe(root);
 
@@ -357,14 +308,13 @@ function usePart(spec: Spec, hooks?: Hooks) {
     };
     document.addEventListener("visibilitychange", onVisibility);
 
-    // Come late, the typeface moves what the cloud is placed by.
+    // Re-measure once the webfont loads: it moves the elements the cloud is placed by.
     document.fonts?.ready.then(() => {
       if (!gone && measure()) redraw();
     });
 
-    // Day or night. The page's colors follow the theme by themselves; the
-    // cloud is drawn, so it's told. --night is set on the root element
-    // (globals.css) by the switch.
+    // Theme: canvas colors don't follow CSS, so on each data-theme change read --night (set on
+    // <html> in globals.css) and pass it to setNight().
     const hour = () => {
       const night = getComputedStyle(document.documentElement).getPropertyValue("--night");
       setNight(night.trim() === "1", root);
@@ -395,12 +345,10 @@ function usePart(spec: Spec, hooks?: Hooks) {
   return { rootRef, slideRef, canvasRef };
 }
 
-// One part: a screen of its own, with the cloud's canvas over it. The part
-// is the container its type and the short-screen rules go by (cqh, @container
-// in liftoff.module.css), so it has no padding of its own: the slide inside it
-// has the padding, as the opening's does, and the container stays a whole
-// screen. The way on to `next`, the part after it, is in the slide's bottom
-// corner, in the slide's colors.
+// One part, a screen tall, with the cloud's canvas over it. The section is the size container
+// its type and short-screen rules use (cqh, @container in liftoff.module.css), so the padding is
+// on the slide inside it and the container stays a whole screen. The Onward link to `next` sits
+// in the slide so it takes the slide's colors.
 function Part({
   id,
   next,
@@ -435,17 +383,12 @@ function Part({
   );
 }
 
-// Part three: no more starting over. The four things the group's account
-// holds are named beside its cloud, and each name is a button. Pointing at a
-// name, or at the part of the cloud it names, picks that part out on the
-// cloud; picking it, or tapping the part, opens a card on it: what it is and
-// how it looks in the book club, with nothing on it that leads off the page
-// (Dame, 2026-12-01). Esc, the card's own button or a tap anywhere else
-// closes it. Other groups float further off
-// round it, smaller and paler (AROUND in clouds.ts).
+// Lasting: the four things the group's account holds are buttons beside its cloud. Pointing at
+// or focusing a button, or pointing at the part of the cloud it names, picks that part out;
+// clicking either opens a card on it. Esc, the card's close button or a click elsewhere closes it.
 //
-// The names are in the order of the cloud, back to front, and then the line
-// round it. Each is its place in MADE, which is the order of the notes.
+// The buttons are in the cloud's order, back to front, then the line round it. Each value is
+// its index in MADE, which is the order of the notes.
 const KEYS = [1, 2, 0, 3] as const;
 
 export function Lasting({ next }: { next: string }) {
@@ -453,9 +396,8 @@ export function Lasting({ next }: { next: string }) {
   const base = useId();
   const keysRef = useRef<HTMLDivElement>(null);
   const cardRef = useRef<HTMLDivElement>(null);
-  // What the cloud goes by, for its handlers: the part under the pointer, the
-  // one whose name has the keyboard and the one whose card is open, in that
-  // order. `show` tells the cloud.
+  // What the cloud picks out, first match wins: the part under the pointer, the button with
+  // keyboard focus, the open card. `show` passes it to the cloud.
   const now = useRef({
     hover: null as number | null,
     keyed: null as number | null,
@@ -485,7 +427,7 @@ export function Lasting({ next }: { next: string }) {
           const p = at(e);
           return clouds.hit(p.x, p.y);
         };
-        // A mouse picks out what it's over, and the sheets lean toward it. A
+        // A mouse picks out what it's over, and the sheets lean toward it. Touch is skipped: a
         // finger isn't over anything until it taps.
         const onMove = (e: PointerEvent) => {
           if (e.pointerType === "touch") return;
@@ -506,9 +448,8 @@ export function Lasting({ next }: { next: string }) {
           root.removeAttribute("data-point");
           state.show();
         };
-        // A click or a tap on the cloud opens that part's card, or closes it
-        // if it's open. Anywhere else, it closes the card. The names and the
-        // card see to their own.
+        // A click or tap on the cloud toggles that part's card; anywhere else closes it. The
+        // buttons, links and the card handle their own clicks.
         const onClick = (e: MouseEvent) => {
           const t = e.target instanceof Element ? e.target : null;
           if (t?.closest("[data-card], [data-key], a, button")) return;
@@ -527,7 +468,7 @@ export function Lasting({ next }: { next: string }) {
           state.show = () => {};
         };
       },
-      // The names go where the cloud puts its notes, and come on with them.
+      // The buttons go where the cloud puts its notes, and appear with them.
       drawn: (clouds) => {
         const keys = keysRef.current;
         if (!keys) return;
@@ -548,16 +489,15 @@ export function Lasting({ next }: { next: string }) {
     };
   });
 
-  // The cloud keeps the open card's part picked out, and on a phone makes way
-  // for the card. The card takes the keyboard as it opens, so its button
-  // comes next.
+  // The cloud keeps the open card's part picked out, and on a phone makes way for the card. The
+  // card takes focus as it opens, so its close button is next in tab order.
   useEffect(() => {
     now.current.open = open;
     now.current.show(true);
     if (open !== null) cardRef.current?.focus({ preventScroll: true });
   }, [open]);
 
-  // Closing from the card, or with Esc, gives the keyboard back to the name.
+  // Closing from the card, or with Esc, returns focus to the part's button.
   const close = useCallback(() => {
     const k = now.current.open;
     setOpen(null);
@@ -724,8 +664,7 @@ function Example({ example }: { example: HoldExample }) {
   return <div className={s.ex}>{body}</div>;
 }
 
-// Moving day. The group moves to another host. Not on the landing page since
-// the launch took it off, and shown nowhere now; kept for later.
+// Move: the book club changes hosts and keeps everyone. Not rendered on the page.
 export function Move({ next }: { next: string }) {
   return (
     <Part id="lo-move" next={next} spec={MOVING} className={s.move} figure={FIGURES.move}>
@@ -789,17 +728,9 @@ function humps(name: string): ReactNode {
   ));
 }
 
-// The last part: get started (WAYS in copy.ts). Start building comes first,
-// as the one card, in signal mustard. Under it, as wide and smaller, the way
-// to the spec, in the paper's warm grey: its name over its line, with an
-// arrow, drawn as the way to Start building is in the phone menu. Dame put
-// Start building first on 2026-12-01; before, the spec was the card and a
-// button under it copied the agent prompt. Until 2026-11-25 building with
-// your agent was a card of its own, the sky's, beside the spec's. Beside
-// them, or under them on a narrower screen, the lexicons the spec defines,
-// `lexicons`, read from the spec's files where the page is built, each a
-// link to its page. The part grows to hold them where the screen is short.
-// The way down to `next` is in the corner.
+// Ways, the Get started part: the Start building card, the spec link under it, and beside them
+// (under them on a narrow screen) the spec's lexicons, read at build time, each linking to its
+// page. The section grows past a screen to hold them where the screen is short (.grows).
 export function Ways({ next, lexicons = [] }: { next: string; lexicons?: DraftNames[] }) {
   const { build, spec } = WAYS;
   const listed = lexicons.filter((k) => k.names.length);
@@ -861,9 +792,8 @@ export function Ways({ next, lexicons = [] }: { next: string; lexicons?: DraftNa
   );
 }
 
-// What's in a way: its name, its line, and what it does, with an arrow
-// beside that. The words are in a span of their own so the underline on
-// hover stays under them and doesn't run into the arrow's box.
+// A card's name, line and call to action. The `go` words get a span of their own so the hover
+// underline stays under them and doesn't run into the arrow.
 function Door({ name, line, go }: { name: string; line: string; go: string }) {
   return (
     <>

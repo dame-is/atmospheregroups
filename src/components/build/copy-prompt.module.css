@@ -1,5 +1,4 @@
-/* What a screen reader hears when the prompt is copied. Nobody sees it: the
-   button itself says so. */
+/* Visually hidden status for screen readers; the button shows the result itself. */
 .status {
   position: absolute;
   width: 1px;
@@ -12,10 +11,8 @@
   border: 0;
 }
 
-/* With keepSize: what the button says before, after and if it fails, in one
-   cell, one on top of the other. The first sets the size. The other two take
-   no width of their own and fill the box it gives them, wrapping to fit. Each
-   lays out its icon and words the way the button around it would. */
+/* keepSize: the three faces share one grid cell and inherit the button's layout. The idle
+   face sets the size; the others take no width of their own and wrap to fill it. */
 .faces {
   display: grid;
   gap: inherit;

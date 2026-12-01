@@ -1,19 +1,12 @@
-# Makes the share pictures' fonts (src/components/share/): fixed instances of
-# Roboto Flex, the site's typeface, set the way the pictures set it. They're
-# drawn at build time by Next's ImageResponse, which can't move a variable
-# font along its axes, so it needs one file for each setting. Alongside them,
-# widths.json holds each character's width in each font, which the pictures
-# use to fit their words to their space, and metrics.json how far each font's
-# letters rise and fall, which they use to stand a line on the horizon.
-#
-# The files it writes are committed, so the build doesn't need this. Run it
-# again only when the picture's type changes, after changing INSTANCES:
+# Makes the share pictures' fonts in assets/share/: one fixed instance of Roboto Flex per setting,
+# because Next's ImageResponse can't set a variable font's axes. Also writes widths.json (character
+# widths, for fitting words) and metrics.json (vertical metrics). Output is committed, so run it
+# only after changing INSTANCES.
 #
 #   pip install fonttools brotli
 #   python3 scripts/share-fonts.py
 #
-# Roboto Flex is under the SIL Open Font License; its notice is in
-# assets/share/OFL.txt.
+# Roboto Flex is under the SIL Open Font License; its notice is in assets/share/OFL.txt.
 
 import io
 import json
@@ -35,10 +28,9 @@ AGENT = (
     "(KHTML, like Gecko) Chrome/120.0 Safari/537.36"
 )
 
-# Each setting the pictures use, as the site sets the same thing: the giant
-# words, the name beside the mark (as in the running head), a sentence, a
-# lexicon's name as a title (lexicon.module.css), and a line that leads (the
-# landing page's headline, liftoff.module.css).
+# Each setting the pictures use, matching where the site sets the same text: the giant words, the
+# name as in the running head, a sentence, a lexicon's name as lexicon.module.css sets it, and the
+# landing page's headline as liftoff.module.css sets it.
 INSTANCES = {
     "display": {"opsz": 144, "wdth": 151, "wght": 1000},
     "brand": {"opsz": 34, "wdth": 151, "wght": 820},
@@ -72,8 +64,7 @@ def main() -> None:
     metrics = {}
     for name, axes in INSTANCES.items():
         font = TTFont(io.BytesIO(source))
-        # Pin every axis: the ones named here where they're set, the rest at
-        # their defaults.
+        # Pin every axis: the ones in INSTANCES where set, the rest at their defaults.
         pins = {a.axisTag: axes.get(a.axisTag, a.defaultValue) for a in font["fvar"].axes}
         fixed = instancer.instantiateVariableFont(font, pins)
         fixed.flavor = None
@@ -85,9 +76,8 @@ def main() -> None:
             for code, glyph in sorted(fixed.getBestCmap().items())
             if code >= 0x20
         }
-        # In em: how far the font's line rises over the baseline and falls
-        # under it (the renderer centers these in the line's height), and how
-        # tall its capitals and its small letters stand.
+        # In em: ascent and descent (the renderer centers these in the line's height), cap height
+        # and x-height.
         metrics[name] = {
             "ascent": round(fixed["hhea"].ascent / upm, 4),
             "descent": round(-fixed["hhea"].descent / upm, 4),

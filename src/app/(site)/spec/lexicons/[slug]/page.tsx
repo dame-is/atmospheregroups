@@ -8,8 +8,7 @@ import { draftLexicons, draftSlug, getDraftBySlug, mentionsOf } from "@/lib/prop
 
 type Props = { params: Promise<{ slug: string }> };
 
-// One page per draft in proposal/lexicons/, built ahead of time, in the
-// spec's frame. Any other name 404s.
+// One page per lexicon in the spec's copy (proposal/lexicons/). Any other slug 404s.
 export const dynamicParams = false;
 
 export function generateStaticParams() {

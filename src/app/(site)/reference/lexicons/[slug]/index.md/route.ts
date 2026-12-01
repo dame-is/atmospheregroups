@@ -1,8 +1,7 @@
 import { allLexicons, getLexiconBySlug, slugOf } from "@/lib/lexicons";
 import { lexiconMarkdown, markdownResponse } from "@/lib/markdown";
 
-// Each published lexicon as Markdown, beside its page (src/lib/markdown.ts).
-// Any other name 404s.
+// Each published lexicon as Markdown, beside its page. Any other slug 404s.
 export const dynamic = "force-static";
 export const dynamicParams = false;
 
