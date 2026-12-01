@@ -25,7 +25,7 @@ div.root.lent {
   --ink: light-dark(#121211, #eeebe3);
   --ink-soft: light-dark(rgb(18 18 17 / 0.62), rgb(238 235 227 / 0.68));
   --sky: light-dark(#2a5cf0, #162d7c);
-  --field: light-dark(#14864a, #0b4c2b);
+  --field: light-dark(#127a43, #0b4c2b);
   --signal: #eeb111;
   --signal-deep: light-dark(#9c6f00, #eeb111);
   --rule: light-dark(rgb(18 18 17 / 0.1), rgb(238 235 227 / 0.07));
@@ -200,6 +200,17 @@ div.root.lent {
   z-index: 4;
   right: var(--m);
   bottom: var(--deck);
+}
+
+/* The site's mustard focus ring disappears on the sky and field, so these take the color of their
+   own text, which contrasts with the ground. The element type outranks .root :focus-visible. */
+.deck :is(a, button):focus-visible {
+  outline-color: var(--fg);
+}
+
+a.corner:focus-visible,
+button.key:focus-visible {
+  outline-color: currentColor;
 }
 
 /* ------------------------------------------- the opening: the box */

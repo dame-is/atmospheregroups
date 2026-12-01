@@ -10,7 +10,7 @@ const SWATCHES = [
   { name: "Ink", color: "#121211" },
   { name: "Paper", color: "#f1eee6" },
   { name: "Sky", color: "#2a5cf0" },
-  { name: "Field", color: "#14864a" },
+  { name: "Field", color: "#127a43" },
   { name: "Signal", color: "#eeb111" },
 ];
 

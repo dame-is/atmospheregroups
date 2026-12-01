@@ -191,7 +191,7 @@ const DAY = {
   ink: "#121211",
   paper: "#f1eee6",
   sky: "#2a5cf0",
-  field: "#14864a",
+  field: "#127a43",
   mark: "#9c6f00",
 };
 const NIGHT = {

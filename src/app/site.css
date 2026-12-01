@@ -17,7 +17,7 @@
   --edge: color-mix(in srgb, var(--ink) 40%, transparent);
 
   --sky: light-dark(#2a5cf0, #162d7c);
-  --field: light-dark(#14864a, #0b4c2b);
+  --field: light-dark(#127a43, #0b4c2b);
   /* The same mustard by night: it's bright enough on the night sky as it is. */
   --signal: #eeb111;
   /* For signal-colored text and small marks on the day paper, where --signal is too light to

@@ -298,10 +298,10 @@
   height: 44px;
   overflow: hidden;
   border-radius: var(--crop, 50%);
-  background: #14864a;
+  background: #127a43;
   /* The made-up apps don't change with the theme, so the cloud's holes are fixed to this green
      rather than following the page's ground (Cloud.tsx). */
-  --cloud-ground: #14864a;
+  --cloud-ground: #127a43;
 }
 
 .avCloud {

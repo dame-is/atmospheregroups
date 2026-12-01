@@ -259,12 +259,12 @@ function Showbill({ people }: { people: People }) {
 // The backgrounds of Pinhole's photos (--t in everyapp.module.css).
 const TABLES = [
   "#2a5cf0",
-  "#14864a",
+  "#127a43",
   "#eeb111",
   "#c9b8ff",
   "#ff8fb1",
   "#5fb2ff",
-  "#14864a",
+  "#127a43",
   "#eeb111",
   "#c9b8ff",
 ];
