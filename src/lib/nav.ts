@@ -14,6 +14,11 @@ export const EXTERNAL = {
   // where the standard is talked over.
   workingGroup: "https://discourse.atmosphere.community/c/wg/community-standards-wg/46",
   atproto: "https://atproto.com",
+  // group-host, an open source group host that implements the spec, under the
+  // MIT or Apache 2.0 license. Start building points at it, and the foot's Get
+  // started. Dame asked for the GitHub address on 2026-12-01; the repository's
+  // own docs name a copy on knotless.dev too.
+  groupHost: "https://github.com/bluesky-social/group-host",
   spaces: "https://github.com/bluesky-social/proposals/tree/main/0016-permissioned-data",
   // The docs Chad Miller wrote for the reference host, which these docs are
   // adapted from.
