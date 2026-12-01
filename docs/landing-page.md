@@ -21,17 +21,22 @@ web, together.", where the cloud keeps bobbing and the dots keep running along i
 only runs while it's on screen, so it waits for anyone who scrolls away part way through, and
 a part that's already on screen or above it when the page loads is shown played. The
 opening's bottom corner, as far up from the bottom as the margin is in from the sides, holds
-two ways in and a way down the page. The ways in are Start building, filled in, and Read the
-spec (`START` in `landing/copy.ts`, and `START_BUILDING` in `components/build/words.ts`), so
-someone who doesn't need the pitch can start without scrolling to Get started. On phones
-narrower than 360px Start building says just Build, so the row fits. Until 2026-12-01 Read
-the spec came first, filled in, and the other was a small button that copied the agent
-prompt, which the page Start building goes to now shows and copies. Until 2026-11-25 the row also
-had Next, which burst the box straight away, after the burst Rewind, which shut the group back
-in and played the opening again, and Pause, which stopped the whole picture. Dame swapped Next
-and Rewind for the ways in, and then took Pause off. So that nothing keeps moving with no way
-to stop it, the clouds come to rest a few seconds after the burst: they rise, drift a little
-and slow to a stop, and the picture stops being drawn (`SETTLE` in `landing/Liftoff.tsx`). A
+Get started, the opening's control and a way down the page. Get started, filled in, goes down
+to the part of that name, as the running head's button does, so someone who doesn't need the
+pitch can skip to Start building and Read the spec. The control is a small square with no
+words (`Control` in `landing/Liftoff.tsx`, its names for screen readers and under the pointer
+in `START` in `landing/copy.ts`): Pause while the opening plays, Play once it's paused, and
+Replay once it has played out, which runs the box back, shuts the group in and plays the
+opening from the start. It moves the opening only: the box, the clouds and the words. The
+parts below and the foot keep their own clocks. With less motion, or without the script,
+nothing plays and the control isn't there. Dame asked for this row on 2026-12-01. Before,
+since 2026-11-25, it held two ways in: Read the spec and a small button that copied the agent
+prompt, and then for a day Start building and Read the spec. Until 2026-11-25 the row had
+Next, which burst the box straight away, after the burst Rewind, which shut the group back in
+and played the opening again, and Pause, which stopped the whole picture, until Dame swapped
+Next and Rewind for the ways in and took Pause off. The clouds still come to rest a few
+seconds after the burst: they rise, drift a little and slow to a stop, and the picture stops
+being drawn (`SETTLE` in `landing/Liftoff.tsx`). That's when the control offers Replay. A
 mouse over the picture still leans their sheets toward it. The box itself is on screen for
 4.8 seconds before it bursts (6.5 until Dame had it cut under 5 on 2026-11-25), with
 everything done to it brought closer together to fit.

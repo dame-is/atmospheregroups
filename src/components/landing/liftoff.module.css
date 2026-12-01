@@ -147,11 +147,11 @@ div.root.lent {
   white-space: nowrap;
 }
 
-/* The two ways in (START in copy.ts). Start building is the one filled in,
-   since 2026-12-01, when it took the lead from Read the spec:
-   with what the controls are drawn in, and its words in what they're drawn
-   on, the paper or a dark ink on the colors. Under .deck, so it wins over
-   the links' own color (.root a in frame.module.css). */
+/* Get started, the one filled in: with what the controls are drawn in, and
+   its words in what they're drawn on, the paper or a dark ink on the
+   colors. Under .deck, so it wins over the links' own color (.root a in
+   frame.module.css). Until 2026-12-01 the row held two ways in, and the
+   first was filled in. */
 .deck .lead {
   border-color: var(--fg);
   background: var(--fg);
@@ -162,27 +162,22 @@ div.root.lent {
     "wght" 640;
 }
 
-/* The row doesn't squeeze its buttons: on phones narrower than 360px Start
-   building says just Build instead. */
+/* The row doesn't squeeze its buttons. */
 .deck > * {
   flex-shrink: 0;
 }
 
-.short {
+/* The opening's control: Pause, Play or Replay (Control in Liftoff.tsx).
+   With less motion, or without the script, nothing plays, so it isn't
+   there; the mark on the root is set before the first paint
+   (src/lib/motion.ts), so the row doesn't move. */
+:where(:root[data-motion="reduce"]) .control {
   display: none;
 }
 
-@media (max-width: 359px) {
-  .deck {
-    gap: 6px;
-  }
-
-  .long {
+@media (scripting: none) {
+  .control {
     display: none;
-  }
-
-  .short {
-    display: inline;
   }
 }
 
@@ -1513,7 +1508,7 @@ div.root.lent {
     left: var(--m);
   }
 
-  /* Pause and the ways in on the left, the way down on the right. */
+  /* Get started and the control on the left, the way down on the right. */
   .deck > :last-child {
     margin-left: auto;
   }

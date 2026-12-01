@@ -74,8 +74,8 @@ parts speak to the two ways in, community organizers and app makers. Behind it:
   paste into whatever AI app they use, with a line under it giving the page's address, for
   an agent that can open links, and `/prompt.txt`, which serves them as a plain file. The words are in
   `src/content/build.ts`, which makes both the page and the Markdown, so they can't drift
-  apart. The landing page leads with it, as Get started's card and first in its opening's
-  row of buttons, the spec's
+  apart. The landing page leads with it as Get started's card, which the opening's Get
+  started goes down to, the spec's
   page has it as the last of the facts about its copy, the foot lists it under Get
   started, and the running head has it in the menu on a phone, on every page
   (`StartBuilding.tsx` in `src/components/build/`). Until 2026-12-01 these were buttons that

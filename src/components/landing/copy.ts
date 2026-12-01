@@ -341,12 +341,15 @@ export const WAYS = {
   },
 } as const;
 
-// The two ways in that sit in the opening's bottom row, so someone who
-// doesn't need the pitch can start without scrolling down to Get started:
-// Start building, whose words are in src/components/build/words.ts, and the
-// spec. Dame asked for them in place of Rewind on 2026-11-25. Until
-// 2026-12-01 the spec came first, and the other was a small button that
-// copied the agent prompt, Copy prompt. A draft for Dame to rewrite.
+// The opening's control (Liftoff.tsx), named by what it does, for screen
+// readers and under the pointer: Pause while the opening plays, Play once
+// it's paused, Replay once it's over. Beside it in the bottom row, Get
+// started goes down to the part of that name, with the running head's words
+// (GET_STARTED in src/lib/nav.ts). Dame asked for the two on 2026-12-01.
+// Before, since 2026-11-25, the row held two ways in: Read the spec and Copy
+// prompt, and then Start building and Read the spec. A draft for Dame.
 export const START = {
-  spec: WAYS.spec.name,
+  pause: "Pause the animation",
+  play: "Play the animation",
+  replay: "Replay the animation",
 } as const;

@@ -1,18 +1,16 @@
 "use client";
 
-import Link from "next/link";
 import { memo, type ReactNode, Suspense, useCallback, useEffect, useRef, useState } from "react";
-import { START_BUILDING } from "@/components/build/words";
 import { useReducedMotion } from "@/components/motion/useReducedMotion";
 import { flex } from "@/lib/fonts";
-import { BUILD_HREF } from "@/lib/nav";
+import { GET_STARTED } from "@/lib/nav";
 import type { DraftNames } from "@/lib/proposal";
 import { site } from "@/lib/site";
 import { Box } from "./Box";
 import { Bring } from "./Bring";
 import { Built, SHOWN } from "./Built";
 import { Clouds, type Ground, setNight } from "./clouds";
-import { EVERY, OPENING, START, WAYS } from "./copy";
+import { EVERY, OPENING, START } from "./copy";
 import { EveryApp } from "./EveryApp";
 import { Head } from "./Frame";
 import bo from "./frame.module.css";
@@ -56,20 +54,24 @@ import { hasSeen, markSeen } from "./seen";
 // seen it burst, every visit after that opens on the sky, with the box
 // already gone and the clouds rising (seen.ts).
 //
-// The bottom row holds two ways in and a way down the page. The ways in are
-// Start building, filled in, and Read the spec (START in copy.ts), there so
-// someone who doesn't need the pitch can start straight away; Get started
-// further down has the same two, in the same order. Until 2026-12-01 Read
-// the spec came first, and the other was a small button that copied the
-// agent prompt; now the prompt is copied on the page Start building goes to. Until 2026-11-25 the row
-// had Next, which burst the box straight away, and after the burst Rewind,
-// which shut the group back in and played the opening again, and Pause,
-// which stopped the whole picture. Dame swapped Next and Rewind for the ways
-// in, and then took Pause off too. So nothing goes on moving with no way to
-// stop it, the clouds come to rest a few seconds after the burst (SETTLE):
-// they rise, drift a little and slow to a stop, and the picture stops being
-// drawn. A mouse over the picture still leans their sheets toward it, which
-// is the reader's own doing. Each part after the
+// The bottom row holds Get started, the control for the opening, and a way
+// down the page. Get started, filled in, goes down to the part of that name
+// (GET_STARTED in src/lib/nav.ts), as the running head's button does, where
+// Start building and Read the spec are. The control is a small square with
+// no words: Pause while the opening plays, Play once it's paused, and Replay
+// once it's over, which shuts the group back in the box and plays the
+// opening from the start. It moves the opening only, the box, the clouds and
+// the words; the parts below keep their own clocks. With less motion, or
+// without the script, nothing plays, and it isn't there. Dame asked for the
+// row as it is on 2026-12-01. Before, since 2026-11-25, it held two ways in,
+// Read the spec and Copy prompt and then Start building and Read the spec,
+// and no control: until 2026-11-25 it had Next, which burst the box straight
+// away, Rewind after the burst, and Pause, until Dame swapped Next and Rewind
+// for the ways in and then took Pause off too. The clouds still come to rest
+// a few seconds after the burst (SETTLE): they rise, drift a little and slow
+// to a stop, and the picture stops being drawn. A mouse over the picture
+// still leans their sheets toward it, which is the reader's own doing. Each
+// part after the
 // opening has its own way down to the one after it (Onward.tsx), the last of
 // them down to the site's foot, which page.tsx hands in as `foot`
 // (src/components/site/Foot.tsx), with its way back up to the top. Until
@@ -110,6 +112,11 @@ const FIGURES = [
 // picture keeps it drawn for `stir` after it stops.
 const SETTLE = { from: 2, to: 4.5, done: 5.5, stir: 1.5 } as const;
 
+// Whether the opening plays or is paused, with the box, the clouds and the
+// words stopped where they are. The control and the picture both go by this,
+// so the control can't say one thing while the picture does another.
+type Mode = "play" | "pause";
+
 export function Liftoff({
   foot,
   lexicons,
@@ -125,6 +132,10 @@ export function Liftoff({
   const deckRef = useRef<HTMLDivElement>(null);
 
   const [part, setPart] = useState(0);
+  const [mode, setModeState] = useState<Mode>("play");
+  // Whether the opening has played out and come to rest, when the control
+  // offers Replay.
+  const [done, setDoneState] = useState(false);
   // Null until the page knows (useReducedMotion.ts).
   const still = useReducedMotion();
   const reduced = still === true;
@@ -135,9 +146,22 @@ export function Liftoff({
   // What the loop reads every frame.
   const partRef = useRef(0);
   const storyRef = useRef(0); // ms the current part has been on screen
+  const modeRef = useRef<Mode>("play");
+  const doneRef = useRef(false);
   const kick = useRef(() => {});
 
-  const playing = !reduced && part < LAST;
+  const playing = !reduced && mode === "play" && part < LAST;
+
+  // The loop reads these as soon as they change, not at the next render.
+  const setMode = useCallback((next: Mode) => {
+    modeRef.current = next;
+    setModeState(next);
+  }, []);
+  const setDone = useCallback((next: boolean) => {
+    if (doneRef.current === next) return;
+    doneRef.current = next;
+    setDoneState(next);
+  }, []);
 
   // Open a part and start its clock from the beginning. Once the box has
   // burst, this browser has seen it.
@@ -149,6 +173,21 @@ export function Liftoff({
     if (next === LAST) markSeen();
     kick.current();
   }, []);
+
+  // The control. Played out, it plays the opening again from the start: the
+  // box runs back and shuts the group in (pressure.ts), and the squeeze
+  // begins again. Otherwise it pauses the opening where it is, or plays it on
+  // from there.
+  const control = () => {
+    if (done) {
+      setDone(false);
+      setMode("play");
+      open(0);
+      return;
+    }
+    setMode(mode === "pause" ? "play" : "pause");
+    kick.current();
+  };
 
   // The picture and the clock, set up once, and again if the reader asks for
   // more motion or less.
@@ -237,14 +276,15 @@ export function Liftoff({
 
     const tick = (dt: number) => {
       const now = partRef.current;
-      // The clocks wait for the typeface.
-      const advancing = ready && !isReduced && now < LAST && half && pageVisible;
+      // The clocks stop for Pause, and wait for the typeface.
+      const held = modeRef.current === "pause";
+      const advancing = ready && !isReduced && !held && now < LAST && half && pageVisible;
       // Back at the start, the first part's time begins once the box is whole again.
       if (advancing && !(now === 0 && pressure.rewinding)) storyRef.current += dt;
 
       // The box: squeezed while the opening is on its first part, burst once
-      // it has moved on.
-      pressure.step(dt, now >= 1, !ready);
+      // it has moved on, and run back to the start for Replay.
+      pressure.step(dt, now >= 1, held || !ready);
       sky = pressure.sky;
 
       // Whether the controls are on a color or on paper.
@@ -254,15 +294,17 @@ export function Liftoff({
 
       const ms = PARTS[now].ms;
       const fill = isReduced || !ms ? 1 : Math.min(1, storyRef.current / ms);
-      // Out of the box, the clouds slow to a stop.
-      if (ready && pressure.released) after += dt / 1000;
+      // Out of the box, the clouds slow to a stop. Shut in again, for Replay,
+      // they'll rise at full pace once more.
+      if (!pressure.released) after = 0;
+      else if (ready && !held) after += dt / 1000;
       const slow = Math.min(1, Math.max(0, (after - SETTLE.from) / (SETTLE.to - SETTLE.from)));
       clouds.step(dt / 1000, {
         scene: now,
         released: pressure.released,
         play: 0,
         story: fill,
-        held: !ready,
+        held: held || !ready,
         pace: 1 - slow * slow * (3 - 2 * slow),
         groundAt,
       });
@@ -272,9 +314,9 @@ export function Liftoff({
     };
 
     // One loop drives everything. With reduced motion it draws a frame when
-    // something changes, and otherwise rests.
-    // Come to rest, it draws only while a mouse moves over it, or something
-    // else changes.
+    // something changes, and otherwise rests. Paused, or played out and come
+    // to rest, it draws only while a mouse moves over it, or something else
+    // changes. Played out, the control offers Replay.
     let raf = 0;
     let last = 0;
     const frame = (t: number) => {
@@ -283,7 +325,9 @@ export function Liftoff({
       last = t;
       tick(dt);
       stirred += dt;
-      const resting = after >= SETTLE.done && stirred >= SETTLE.stir * 1000;
+      const over = partRef.current === LAST && after >= SETTLE.done;
+      if (!isReduced) setDone(over);
+      const resting = modeRef.current === "pause" || (over && stirred >= SETTLE.stir * 1000);
       if (!isReduced && !resting && inView && pageVisible && !gone) {
         raf = requestAnimationFrame(frame);
       } else last = 0;
@@ -433,13 +477,13 @@ export function Liftoff({
           />
 
           <div ref={deckRef} className={s.deck}>
-            <Link href={BUILD_HREF} className={`${s.btn} ${s.wide} ${s.lead}`}>
-              <span className={s.long}>{START_BUILDING.title}</span>
-              <span className={s.short}>{START_BUILDING.short}</span>
-            </Link>
-            <Link href={WAYS.spec.href} className={`${s.btn} ${s.wide}`}>
-              {START.spec}
-            </Link>
+            <a href={`#${GET_STARTED.id}`} className={`${s.btn} ${s.wide} ${s.lead}`}>
+              {GET_STARTED.label}
+            </a>
+            <Control
+              mode={done ? "replay" : mode === "pause" ? "play" : "pause"}
+              onClick={control}
+            />
             <Onward to="lo-every" />
           </div>
 
@@ -500,3 +544,50 @@ const Below = memo(function Below({ lexicons }: { lexicons?: DraftNames[] }) {
 const Later = memo(function Later({ children }: { children: ReactNode }) {
   return <Suspense>{children}</Suspense>;
 });
+
+// The opening's control: Pause, Play or Replay, a sign with no words, named
+// for screen readers and under the pointer (START in copy.ts). It's in the
+// page from the first paint, so nothing in the row moves when the script
+// comes in, and the styles leave it out with less motion and without the
+// script, when nothing plays (.control in liftoff.module.css).
+function Control({ mode, onClick }: { mode: "pause" | "play" | "replay"; onClick: () => void }) {
+  const name = START[mode];
+  return (
+    <button
+      type="button"
+      className={`${s.btn} ${s.control}`}
+      onClick={onClick}
+      aria-label={name}
+      title={name}
+    >
+      <Sign kind={mode} />
+    </button>
+  );
+}
+
+function Sign({ kind }: { kind: "play" | "pause" | "replay" }) {
+  if (kind === "pause") {
+    return (
+      <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+        <path d="M5 3v10M11 3v10" fill="none" stroke="currentColor" strokeWidth="2.2" />
+      </svg>
+    );
+  }
+  if (kind === "play") {
+    return (
+      <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+        <path d="M4.5 2.8v10.4L13 8Z" fill="currentColor" />
+      </svg>
+    );
+  }
+  return (
+    <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+      <path
+        d="M3 8a5 5 0 1 0 1.6-3.7M3 2.5v2.8h2.8"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.4"
+      />
+    </svg>
+  );
+}
