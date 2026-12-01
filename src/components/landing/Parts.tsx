@@ -472,9 +472,10 @@ function Part({
 // Part three: no more starting over. The four things the group's account
 // holds are named beside its cloud, and each name is a button. Pointing at a
 // name, or at the part of the cloud it names, picks that part out on the
-// cloud; picking it, or tapping the part, opens a card on it: what it is, how
-// it looks in the book club and where the spec says more. Esc, the card's own
-// button or a tap anywhere else closes it. Other groups float further off
+// cloud; picking it, or tapping the part, opens a card on it: what it is and
+// how it looks in the book club, with nothing on it that leads off the page
+// (Dame, 2026-12-01). Esc, the card's own button or a tap anywhere else
+// closes it. Other groups float further off
 // round it, smaller and paler (AROUND in clouds.ts).
 //
 // The names are in the order of the cloud, back to front, and then the line
@@ -582,8 +583,8 @@ export function Lasting({ next }: { next: string }) {
   });
 
   // The cloud keeps the open card's part picked out, and on a phone makes way
-  // for the card. The card takes the keyboard as it opens, so its link and
-  // its button come next.
+  // for the card. The card takes the keyboard as it opens, so its button
+  // comes next.
   useEffect(() => {
     now.current.open = open;
     now.current.show(true);
@@ -670,17 +671,6 @@ export function Lasting({ next }: { next: string }) {
             </div>
             <p className={s.cardText}>{hold.text}</p>
             <Example example={hold.example} />
-            <Link href={hold.more.href} className={s.cardMore}>
-              {hold.more.label}
-              <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
-                <path
-                  d="M3 8h10M8.8 3.8 13 8l-4.2 4.2"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.4"
-                />
-              </svg>
-            </Link>
           </div>
         ) : null}
       </div>
