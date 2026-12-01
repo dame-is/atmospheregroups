@@ -25,18 +25,26 @@ Get started, the opening's control and a way down the page. Get started, filled 
 to the part of that name, as the running head's button does, so someone who doesn't need the
 pitch can skip to Start building and Read the spec. The control is a small square with no
 words (`Control` in `landing/Liftoff.tsx`, its names for screen readers and under the pointer
-in `START` in `landing/copy.ts`): Pause while the opening plays, Play once it's paused, and
-Replay once it has played out, which runs the box back, shuts the group in and plays the
-opening from the start. It moves the opening only: the box, the clouds and the words. The
-parts below and the foot keep their own clocks. With less motion, or without the script,
+in `START` in `landing/copy.ts`): Pause while the group is shut in the box, Play once it's
+paused, and Replay from the moment the box bursts, which runs the box back, shuts the group in
+and plays the opening from the start, even while the clouds are still rising. The clouds
+rising out of the burst box can't be paused; they come to rest on their own a few seconds
+later. Until the script comes in, the control shows Replay to a reader who has seen the box
+burst, whose opening starts burst, and Pause to anyone else, so its sign doesn't change as the
+script takes over. Dame suggested Replay come with the burst on 2026-12-01; until then the
+control offered Pause until the clouds had come to rest, and Replay only then. It moves the
+opening only: the box, the clouds and the words. The parts below and the foot keep their own
+clocks. With less motion, or without the script,
 nothing plays and the control isn't there. Dame asked for this row on 2026-12-01. Before,
 since 2026-11-25, it held two ways in: Read the spec and a small button that copied the agent
 prompt, and then for a day Start building and Read the spec. Until 2026-11-25 the row had
 Next, which burst the box straight away, after the burst Rewind, which shut the group back in
 and played the opening again, and Pause, which stopped the whole picture, until Dame swapped
 Next and Rewind for the ways in and took Pause off. The clouds still come to rest a few
-seconds after the burst: they rise, drift a little and slow to a stop, and the picture stops
-being drawn (`SETTLE` in `landing/Liftoff.tsx`). That's when the control offers Replay. A
+seconds after the burst: they rise, drift a little and slow to a stop as the last of the paler
+groups further off comes into the sky, and a moment later, about four seconds in, the picture
+stops being drawn (`SETTLE` in `landing/Liftoff.tsx`, `SKY_IN` in `landing/clouds.ts`). Until
+2026-12-01 it was drawn for two seconds longer, after nothing could be seen moving. A
 mouse over the picture still leans their sheets toward it. The box itself is on screen for
 4.8 seconds before it bursts (6.5 until Dame had it cut under 5 on 2026-11-25), with
 everything done to it brought closer together to fit.
@@ -129,9 +137,9 @@ Dame picked it on 2026-12-01 from six mockups, a blend of two of them; until the
 rode a band there naming kinds of groups, with a mouse drawing it along the band. It's on the
 deeper paper, with the line across the top, on one line where there's room, and under it the
 windows of made-up apps (`src/content/demo-apps.ts`), cut through the paper and standing on the
-grid's columns, all looking out on one sky and its horizon. Each window has its own copy of the
-sky, as big as the wall and moved back by where the window is, so what's in it runs on from one
-window to the next. A small group fits in the window of an app it would meet in: Sam's Game Night
+grid's columns, all looking out on one sky and its horizon. The sky is drawn once, as big as
+the wall, and cut to the windows, and the groups in front are drawn in each window, moved back by
+where the window is, so what's in the sky runs on from one window to the next. A small group fits in the window of an app it would meet in: Sam's Game Night
 in Natter, the run club in Legwork and the book club in Dogear, drawn as they are in the part for
 app makers. The biggest, Kiln Hour, a made-up potter's channel with 24,000 fans, is too big for
 any one window, so it shows in pieces through Showbill, Pinhole and its own site, whose title bar
@@ -149,8 +157,25 @@ groups go to each other's windows, passing behind the wall between, and come bac
 game night and the run club, then the run club and the book club, on a loop of 36 seconds. For
 that, each small group is in every window's copy of the sky, and the small groups' three windows
 are set on the part itself (`--s0c` and the rest in `surf.module.css`), where each group can
-work out where both its windows are. Each group is drawn no bigger than the smallest of the
-windows it goes to lets it be. With reduced motion they're at home and still.
+work out where both its windows are, and so are the biggest group's (`--b0c`, `--stc`), which
+the sky behind the wall is cut to. Each group is drawn no bigger than the smallest of the
+windows it goes to lets it be.
+
+Further off, behind them, smaller and paler groups without names drift slowly across the sky,
+once across the wall in seven minutes (`FAR` in `Surf.tsx`, `--drift`), like the groups further
+off round the opening and the book club held still. A mouse over the part leans the two depths
+apart a little, the groups in front toward it and the ones further off away. Tapping a window,
+or pressing the wall as a button with a keyboard, sends the sky round once over six seconds: the
+groups in front slide behind the wall and turn up in the other apps' windows, Kiln Hour as a
+slice of itself in the small ones, and come round to where they started, while the ones further
+off go about a third as far. They go a wall's width, or, where Kiln Hour runs on past the wall,
+as it does on a phone, far enough for all of it to go by, so its second copy never meets it and
+none of it is left showing when the lap ends. Both depths have a second copy that far to the
+right, which is what comes round into view; the drift runs as a CSS animation, and the
+lap as one from the script. It's an Easter egg, added on 2026-12-01, so nothing on the page
+says it's there; the button's label, for a keyboard and a screen reader, is `SURF.round`, a
+draft. With reduced motion the groups are at home and still, nothing drifts, the sky doesn't go
+round, and the wall isn't a button.
 
 The parts' colors take turns with paper, so no two colors meet: "Same group, every app." on
 paper, the field, paper, the deeper paper with the sky and the field in its windows, the field,

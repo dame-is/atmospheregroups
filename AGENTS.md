@@ -61,7 +61,8 @@ https://discourse.atmosphere.community/t/website-for-opensocial-group/1308
   project, so take them only from something public, like the docs or the project itself.
   Start building's words, which are also the prompt for AI agents, are in
   `src/content/build.ts`; they're public copy too, and every link in them is a page on the
-  site, apart from a few of atproto's own docs that the spec builds on. The apps in the landing page's "Same group,
+  site, apart from a few of atproto's own docs that the spec builds on and the repository of
+  group-host, an open source group host. The apps in the landing page's "Same group,
   every app." are made up, in `src/content/demo-apps.ts`; their names are
   placeholders until someone checks them against real apps.
 - **The spec comes from tangled.** The site shows the spec there, and its lexicons, under

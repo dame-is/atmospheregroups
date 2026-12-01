@@ -68,8 +68,11 @@ parts speak to the two ways in, community organizers and app makers. Behind it:
   "Published lexicons". Each page links to the spec's lexicon of the same name, where there
   is one.
 - **Start building** (`/build/`): what to read before building with the standard, what it
-  builds on, what to know before writing code, and what an AI agent helping someone should
-  do first. It's written for people and for agents, so the same words are the prompt. The
+  builds on, a group host to run and build on, what to know before writing code, and what
+  an AI agent helping someone should do first. The group host is group-host, open source on
+  GitHub, which it points at since 2026-12-01 as code to read, run, or fork as the start of a
+  host of one's own, and which the foot's Get started links to as Run a group host. It's
+  written for people and for agents, so the same words are the prompt. The
   page leads with them: under its title, a button copies them as Markdown, for someone to
   paste into whatever AI app they use, with a line under it giving the page's address, for
   an agent that can open links, and `/prompt.txt`, which serves them as a plain file. The words are in

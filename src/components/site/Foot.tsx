@@ -15,7 +15,9 @@ const SWATCHES = [
 ];
 
 // The first column is the landing page's Get started, with its two ways on:
-// Start building (src/content/build.ts) and reading the spec. Until
+// Start building (src/content/build.ts) and reading the spec, and since
+// 2026-12-01 a third, running a group host, which goes to group-host's
+// repository, the open source host Start building points at. Until
 // 2026-12-01 the first was Build with your agent, which opened the landing
 // page at its Get started, where a button copied the agent prompt. Until
 // 2026-11-24 the foot also went to the docs, which aren't part of the launch
@@ -26,6 +28,7 @@ const COLUMNS = [
     links: [
       { href: BUILD_HREF, label: "Start building" },
       { href: SPEC_HREF, label: "Read the spec" },
+      { href: EXTERNAL.groupHost, label: "Run a group host" },
     ],
   },
   {

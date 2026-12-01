@@ -14,7 +14,9 @@
 //
 // The prompt points the agent at the spec, its lexicons and llms-full.txt,
 // which holds both, and at a few of atproto's own docs for what the spec
-// builds on. Until 2026-11-24 it pointed at the docs, which aren't part of
+// builds on. Since 2026-12-01 it also points at group-host, an open source
+// group host, as code to read, run and build on; Dame asked for it to be
+// promoted that way. Until 2026-11-24 it pointed at the docs, which aren't part of
 // the launch (docs/hosting.md). Until 2026-11-30 it also told the agent about
 // the reference host's own fyi.opensocial.* names; llms-full.txt still opens
 // with that note (NAMES in src/lib/llms.ts).
@@ -23,7 +25,8 @@
 // (proposal/spec.md, The model and Group hosts), as of commit 0885261. The site's own
 // links are built from site.url, so a page that moves means changing it here
 // too. The atproto links are on someone else's site (ATPROTO below, checked
-// on 2026-11-30), so they can move without the site knowing. It names no AI
+// on 2026-11-30), and so are group-host's (GROUP_HOST below), so they can
+// move without the site knowing. It names no AI
 // app, and tells the agent not to ask for a password: how an agent should get
 // an account is still open (docs/building-with-agents.md).
 //
@@ -46,6 +49,15 @@ const ATPROTO = {
   oauth: `${EXTERNAL.atproto}/guides/about-oauth`,
   permissions: `${EXTERNAL.atproto}/guides/permission-requests`,
   docs: `${EXTERNAL.atproto}/docs`,
+};
+
+// group-host's repository and two of its pages, on GitHub. What the brief
+// says about it is from its README as of version 0.8.0 (2026-11-30), and the
+// paths were checked against its main branch on 2026-12-01.
+const GROUP_HOST = {
+  repo: EXTERNAL.groupHost,
+  examples: `${EXTERNAL.groupHost}/tree/main/examples`,
+  api: `${EXTERNAL.groupHost}/blob/main/docs/reference/api.md`,
 };
 
 /** A page the brief points at: on the site, by its path, or anywhere else. */
@@ -137,6 +149,31 @@ export function brief(): Brief {
             name: "atproto's docs",
             href: ATPROTO.docs,
             note: "The rest of the protocol.",
+          },
+        ],
+      },
+      {
+        id: "group-host",
+        heading: "A group host to run and build on",
+        paragraphs: [
+          "group-host is an open source group host that implements the spec, under the MIT or Apache 2.0 license. It's a Rust server over SQLite, with a console where people start and run groups and approve apps, and a command, `atgrp`, that does the same from a terminal. Like the spec, it's in beta.",
+          "Read its code to see how a part of the spec works, run it to host groups, or fork it as the start of a host of your own. To try an app against a group host without real accounts, `just dev` runs one on your own machine, with its own PDS, PLC directory and test accounts.",
+        ],
+        links: [
+          {
+            name: "group-host",
+            href: GROUP_HOST.repo,
+            note: "The source, with how to run it locally and how to deploy it.",
+          },
+          {
+            name: "Its example apps",
+            href: GROUP_HOST.examples,
+            note: "Two small TypeScript apps. One signs in as a group and reads it, the other joins a group for a person.",
+          },
+          {
+            name: "Its API",
+            href: GROUP_HOST.api,
+            note: "Every HTTP route and XRPC method the host answers, and the errors each returns.",
           },
         ],
       },
