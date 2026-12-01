@@ -439,7 +439,7 @@ function Part({
 // holds are named beside its cloud, and each name is a button. Pointing at a
 // name, or at the part of the cloud it names, picks that part out on the
 // cloud; picking it, or tapping the part, opens a card on it: what it is, how
-// it looks in the book club and where the docs say more. Esc, the card's own
+// it looks in the book club and where the spec says more. Esc, the card's own
 // button or a tap anywhere else closes it. Other groups float further off
 // round it, smaller and paler (AROUND in clouds.ts).
 //
@@ -731,12 +731,7 @@ function Example({ example }: { example: HoldExample }) {
       </ol>
     );
   }
-  return (
-    <div className={s.ex}>
-      {body}
-      <p className={s.exNote}>{example.note}</p>
-    </div>
-  );
+  return <div className={s.ex}>{body}</div>;
 }
 
 // Moving day. The group moves to another host. Not on the landing page since

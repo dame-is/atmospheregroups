@@ -33,20 +33,6 @@
     "wght" 520;
 }
 
-.lede {
-  grid-column: 9 / span 4;
-  align-self: end;
-  margin: 0;
-  padding-left: 6px;
-  max-width: 36ch;
-  font-size: 17px;
-  line-height: 1.35;
-  color: var(--soft);
-  font-variation-settings:
-    "wdth" 100,
-    "wght" 440;
-}
-
 .tiles {
   grid-column: 1 / -1;
   display: grid;
@@ -125,8 +111,7 @@
 }
 
 @media (max-width: 960px) {
-  .title,
-  .lede {
+  .title {
     grid-column: 1 / -1;
   }
 

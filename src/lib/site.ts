@@ -47,7 +47,7 @@ export const site = {
   about: "An open spec for groups on atproto.",
   domain,
   description:
-    "Atmosphere Groups gives a group a home of its own on the atmosphere, so it keeps its name, members and roles in every app that supports the standard.",
+    "Atmosphere Groups gives a group a home of its own on the Atmosphere, so it keeps its name, members and roles in every app that supports the standard.",
   url: (
     process.env.SITE_URL ??
     (process.env.VERCEL_PROJECT_PRODUCTION_URL
