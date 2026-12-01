@@ -11,6 +11,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { CopyPrompt } from "@/components/build/CopyPrompt";
 import { Icon } from "@/components/Icon";
 import { useReducedMotion } from "@/components/motion/useReducedMotion";
 import { BOOK_CLUB } from "@/content/groups";
@@ -800,7 +801,22 @@ function humps(name: string): ReactNode {
 // `lexicons`, read from the spec's files where the page is built, each a
 // link to its page. The part grows to hold them where the screen is short.
 // The way down to `next` is in the corner.
-export function Ways({ next, lexicons = [] }: { next: string; lexicons?: DraftNames[] }) {
+//
+// The card has two things to do along its foot: go to the page, and copy it
+// as Markdown, `prompt`, without going there, as the page's own button does.
+// Dame asked for the copy on 2026-12-01. A button can't be inside a link, so
+// the card isn't one link any more: the way to the page reaches over the
+// whole card (.goPage in liftoff.module.css), so a tap anywhere on it still
+// goes there, and the copy sits over that.
+export function Ways({
+  next,
+  lexicons = [],
+  prompt,
+}: {
+  next: string;
+  lexicons?: DraftNames[];
+  prompt?: string;
+}) {
   const { build, spec } = WAYS;
   const listed = lexicons.filter((k) => k.names.length);
   return (
@@ -813,13 +829,42 @@ export function Ways({ next, lexicons = [] }: { next: string; lexicons?: DraftNa
         <div className={s.waysLeft}>
           <ul className={s.doors}>
             <li className={s.signal}>
-              <Link
-                href={build.href}
-                className={s.door}
-                aria-label={`${build.name}. ${build.line}`}
-              >
-                <Door name={build.name} line={build.line} go={build.go} />
-              </Link>
+              <div className={s.door}>
+                <span className={s.doorName}>{build.name}</span>
+                <span className={s.doorLine}>{build.line}</span>
+                <span className={s.doorActs}>
+                  <Link
+                    href={build.href}
+                    className={`${s.go} ${s.goPage}`}
+                    aria-label={`${build.go}: ${build.name}`}
+                  >
+                    <span className={s.goWords}>{build.go}</span>{" "}
+                    <span className={s.arrow} aria-hidden="true">
+                      →
+                    </span>
+                  </Link>
+                  {prompt ? (
+                    <CopyPrompt
+                      text={prompt}
+                      className={`${s.go} ${s.goCopy}`}
+                      keepSize
+                      copied={
+                        <>
+                          <span className={s.goWords}>{build.copied}</span>
+                          <span className={s.arrow} aria-hidden="true">
+                            <Icon name="check" size={16} />
+                          </span>
+                        </>
+                      }
+                    >
+                      <span className={s.goWords}>{build.copy}</span>
+                      <span className={s.arrow} aria-hidden="true">
+                        <Icon name="copy" size={16} />
+                      </span>
+                    </CopyPrompt>
+                  ) : null}
+                </span>
+              </div>
             </li>
           </ul>
           <Link href={spec.href} className={s.waysSpec}>
@@ -858,20 +903,5 @@ export function Ways({ next, lexicons = [] }: { next: string; lexicons?: DraftNa
         <Onward to={next} className={s.corner} />
       </div>
     </section>
-  );
-}
-
-// What's in a way: its name, its line, and what it does, with an arrow
-// beside that. The words are in a span of their own so the underline on
-// hover stays under them and doesn't run into the arrow's box.
-function Door({ name, line, go }: { name: string; line: string; go: string }) {
-  return (
-    <>
-      <span className={s.doorName}>{name}</span>
-      <span className={s.doorLine}>{line}</span>
-      <span className={s.go} aria-hidden="true">
-        <span className={s.goWords}>{go}</span> <span className={s.arrow}>→</span>
-      </span>
-    </>
   );
 }

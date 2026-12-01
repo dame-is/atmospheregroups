@@ -179,7 +179,12 @@ and the picture plays, once. The title and lede are in `BRING` (`landing/copy.ts
 The last part is Get started, on paper (`Ways` in `Parts.tsx`, words in `WAYS` in
 `landing/copy.ts`), headed "Make something for your people." since 2026-12-01, when Dame
 picked it over "Get started.", which said the same as the card under it. Start building leads, a card in signal mustard in half the width, which
-goes to the page that says what to read first and copies the prompt. Under it, as wide and
+goes to the page that says what to read first and copies the prompt. Along its foot, beside
+Open the page, Copy for your agent copies the same Markdown without going there, as the page's
+own button does (`CopyPrompt.tsx`); Dame asked for it on 2026-12-01. A button can't be inside a
+link, so the card isn't one link any more: the way to the page reaches over the whole card, so
+a tap anywhere on it still goes there, and the copy sits over that. The prompt is made where
+the page is built (`src/app/page.tsx`), as the lexicons beside the card are. Under it, as wide and
 smaller, is the way to the spec, drawn as the way to Start building is in the phone menu:
 Read the spec over its line, in the paper's warm grey, with an arrow. Dame put Start building
 first on 2026-12-01. Before, Read the spec was the card, and under it Build with your agent,

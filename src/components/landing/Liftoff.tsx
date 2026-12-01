@@ -123,10 +123,13 @@ type Mode = "play" | "pause";
 export function Liftoff({
   foot,
   lexicons,
+  prompt,
 }: {
   foot?: ReactNode;
   /** The spec's lexicons for Get started, read where the page is built. */
   lexicons?: DraftNames[];
+  /** Start building's prompt, which Get started's card copies, made where the page is built. */
+  prompt?: string;
 }) {
   const stageRef = useRef<HTMLElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -508,7 +511,7 @@ export function Liftoff({
           </p>
         </section>
 
-        <Below lexicons={lexicons} />
+        <Below lexicons={lexicons} prompt={prompt} />
       </main>
       <Later>{foot}</Later>
     </div>
@@ -525,7 +528,13 @@ export function Liftoff({
 // Both are memo so the opening's own changes, as its script takes over and
 // as the box bursts, don't reach the boundaries: React would get a boundary
 // going there and then to take a change.
-const Below = memo(function Below({ lexicons }: { lexicons?: DraftNames[] }) {
+const Below = memo(function Below({
+  lexicons,
+  prompt,
+}: {
+  lexicons?: DraftNames[];
+  prompt?: string;
+}) {
   return (
     <>
       <Suspense>
@@ -546,7 +555,7 @@ const Below = memo(function Below({ lexicons }: { lexicons?: DraftNames[] }) {
         <Bring next="lo-ways" />
       </Suspense>
       <Suspense>
-        <Ways next={SHOWN.length ? "lo-built" : "foot"} lexicons={lexicons} />
+        <Ways next={SHOWN.length ? "lo-built" : "foot"} lexicons={lexicons} prompt={prompt} />
       </Suspense>
       <Suspense>
         <Built />

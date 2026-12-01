@@ -1035,6 +1035,7 @@ div.root.lent {
    warm grey, and the field's before 2026-11-29, when the part before it took
    the field (Bring.tsx). */
 .signal {
+  position: relative;
   background: var(--signal);
   color: #121211;
 }
@@ -1049,7 +1050,21 @@ div.root.lent {
     color 0.3s ease;
 }
 
-.doors .door:focus-visible {
+/* The way to the page reaches over the whole card, so a tap anywhere on it
+   goes there, and its focus ring goes round the card. The copy beside it
+   sits over that (Ways in Parts.tsx). */
+.goPage::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+/* Under .doors, to outweigh the site's own ring (.site :focus-visible). */
+.doors .goPage:focus-visible {
+  outline: none;
+}
+
+.doors .goPage:focus-visible::after {
   outline: 3px solid currentColor;
   outline-offset: -9px;
 }
@@ -1248,17 +1263,53 @@ div.root.lent {
   outline-offset: -2px;
 }
 
-.go {
+/* Along the card's foot: the way to the page, and the copy beside it, each
+   its words and a square. On a phone the copy goes under the way. */
+.doorActs {
   align-self: end;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 32px;
+  margin-top: 24px;
+}
+
+.go {
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  margin-top: 24px;
   font-size: 15px;
   line-height: 1;
   font-variation-settings:
     "wdth" 100,
     "wght" 560;
+}
+
+.goCopy {
+  position: relative;
+  z-index: 1;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-family: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.doors .goCopy:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 4px;
+}
+
+/* Once it has copied, its square fills with the ink. */
+.goCopy[data-state="copied"] .arrow {
+  background: currentColor;
+}
+
+.goCopy[data-state="copied"] .arrow svg {
+  color: var(--signal);
 }
 
 .arrow {
@@ -1271,12 +1322,15 @@ div.root.lent {
   transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
+/* Over the card, the way to the page answers, since it reaches over it all;
+   over the copy, the copy does. */
 @media (hover: hover) {
-  .doors li:hover .arrow {
+  .goPage:hover .arrow {
     transform: translateX(4px);
   }
 
-  .doors li:hover .goWords {
+  .goPage:hover .goWords,
+  .goCopy:hover .goWords {
     text-decoration: underline;
     text-underline-offset: 4px;
   }

@@ -3,9 +3,11 @@
 import { type MouseEvent, type ReactNode, useEffect, useRef, useState } from "react";
 import s from "./copy-prompt.module.css";
 
-// A button that copies a prompt for someone's AI app in one tap: on Start
-// building (src/app/(site)/build/page.tsx), the page's own words as
-// Markdown (src/content/build.ts). What it says is up to where it sits:
+// A button that copies a prompt for someone's AI app in one tap: Start
+// building's own words as Markdown (src/content/build.ts), on that page
+// (src/app/(site)/build/page.tsx) and on Get started's card on the landing
+// page (Ways in src/components/landing/Parts.tsx), so what a screen reader
+// hears names the page. What it says is up to where it sits:
 // `children` before, and `copied` for a few seconds after. Where the words
 // leave the copying to the icon, `label` names the button for screen readers
 // until it has copied. The button carries data-state ("copied" or "failed")
@@ -25,7 +27,7 @@ type State = "idle" | "copied" | "failed";
 
 const SAYS: Record<State, string> = {
   idle: "",
-  copied: "Page copied as Markdown. Paste it into your AI app.",
+  copied: "Copied the Start building page as Markdown. Paste it into your AI app.",
   failed: "Your browser didn't let the page be copied.",
 };
 

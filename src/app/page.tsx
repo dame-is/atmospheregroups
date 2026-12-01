@@ -1,6 +1,7 @@
 import { DESCRIPTION, WAYS } from "@/components/landing/copy";
 import { Liftoff } from "@/components/landing/Liftoff";
 import { Foot } from "@/components/site/Foot";
+import { buildPrompt } from "@/content/build";
 import { pageMeta } from "@/lib/meta";
 import { draftNames } from "@/lib/proposal";
 import { site } from "@/lib/site";
@@ -21,7 +22,14 @@ export const metadata = pageMeta({
 // here so it stays a server component.
 //
 // The spec's lexicons for Get started are read here, at build time, since
-// they come from the spec's files.
+// they come from the spec's files, and so is Start building's prompt, which
+// Get started's card copies, since it's made from them and the site's address.
 export default async function Home() {
-  return <Liftoff foot={<Foot />} lexicons={await draftNames(WAYS.lexicons.kinds)} />;
+  return (
+    <Liftoff
+      foot={<Foot />}
+      lexicons={await draftNames(WAYS.lexicons.kinds)}
+      prompt={buildPrompt()}
+    />
+  );
 }
