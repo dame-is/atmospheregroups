@@ -18,8 +18,9 @@ export interface Project {
   /** Shown on the landing page, in this order. */
   landing?: boolean;
   /**
-   * The picture of it: `image`, a screenshot in public/ by its path (like "/projects/grain.png"),
-   * or else a drawn window with the host in its bar and `group` inside (projects/Screen.tsx).
+   * The picture of it: `image`, a screenshot or the project's own picture in public/ by its path
+   * (like "/projects/grain.webp"), or else a drawn window with the host in its bar and `group`
+   * inside (projects/Screen.tsx).
    */
   screen: {
     image?: { src: string; alt: string; width: number; height: number };
@@ -41,7 +42,17 @@ export const PROJECTS: Project[] = [
     kind: "App",
     summary: `Photo sharing on the Atmosphere, with ${site.name}.`,
     landing: true,
-    screen: { sketch: "photos", group: BOOK_CLUB },
+    screen: {
+      // Grain's own picture, so the alt text quotes its words as drawn, whatever the site's name.
+      image: {
+        src: "/projects/grain.webp",
+        alt: 'Grain\'s picture for groups: a row of people holding cameras up, drawn in blue, black and white, with one in orange. Under it, Grain\'s name with "Groups are here. Built on Atmosphere Groups, an open spec.", then three numbered steps: "Start a group.", "Invite your people." and "Share galleries."',
+        width: 1600,
+        height: 900,
+      },
+      sketch: "photos",
+      group: BOOK_CLUB,
+    },
     // From Adding groups to an existing app (/docs/build/existing-app/), which uses Grain as its
     // example.
     uses: [

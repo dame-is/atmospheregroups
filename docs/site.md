@@ -93,9 +93,11 @@ and the foot close the page. Behind it:
   rule under it and its name in the softer ink. The same list shows in two other places: up to
   three of the projects marked `landing` on the landing page under Get started, each a picture
   standing on the horizon, under a heading of its own; and on each lexicon's page, the projects that
-  use that schema and what each does with it, with a card down the right. A project without a
-  screenshot (`screen.image`) gets a drawn picture (`src/components/projects/Screen.tsx`). What
-  Grain does with each schema is taken from the docs (Adding groups to an existing app).
+  use that schema and what each does with it, with a card down the right. A project's picture is a
+  file in `public/projects/` (`screen.image`): a screenshot, or a picture of its own, like Grain's
+  picture for its groups. One without either gets a drawn picture
+  (`src/components/projects/Screen.tsx`). What Grain does with each schema is taken from the docs
+  (Adding groups to an existing app).
 - **`/llms.txt` and `/llms-full.txt`**: the spec and the docs as one Markdown file, and the same
   with every schema, published and the spec's own, generated from the same sources as the pages
   (`src/lib/llms.ts`). While the docs aren't shown, both leave them out. Both list the pages' own
@@ -231,7 +233,7 @@ src/components/
   proposal/                    the spec's text, its contents and its frame
   landing/                     the landing page, Liftoff, and everything only it uses
   motion/                      titles, the horizon between pages, rolling numbers, the grid's light
-  projects/                    a project's picture: its screenshot, or a drawing until there is one
+  projects/                    a project's picture: its own, or a drawing until there is one
   cloud/                       a group drawn as Liftoff's cloud, standing still, in SVG
   share/                       the share pictures' designs, and what they're drawn with
   LexiconDoc.tsx               one schema as a reference page, published or the spec's
