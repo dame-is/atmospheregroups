@@ -161,13 +161,14 @@ export const ITSELF = {
 // The biggest is too big for any one window, so it shows through three at
 // once, its own site among them. Dame picked it from mockups on 2026-12-01,
 // with a creator's fans as the biggest group, where the mockup had a
-// neighborhood. Until then the book club rode a band naming kinds of groups.
+// neighborhood, and the note's "a whole fandom" to match (Dame's words).
+// Until then the book club rode a band naming kinds of groups.
 // Which group is in which window is here; how big each is drawn and in what
 // color is in Surf.tsx. The site's name is made up, on the .example domain
 // like the book club's handle. A draft, like the rest.
 export const SURF = {
   line: "Surf the web, together.",
-  note: `From a few friends to a whole neighborhood, ${site.name} will let you and your community stay connected and social across every platform… even your own.`,
+  note: `From a few friends to a whole fandom, ${site.name} will let you and your community stay connected and social across every platform… even your own.`,
   small: [
     { group: GAME_NIGHT, app: "natter" },
     { group: RUN_CLUB, app: "legwork" },

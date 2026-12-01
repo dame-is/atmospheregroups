@@ -3,7 +3,7 @@
 import { type CSSProperties, useEffect, useRef, useState } from "react";
 import { Cloud, cloudBox } from "@/components/cloud/Cloud";
 import { DEMO_APPS, type DemoApp, type DemoAppKey } from "@/content/demo-apps";
-import { BOOK_CLUB, type ExampleGroup, GAME_NIGHT, RUN_CLUB } from "@/content/groups";
+import { BOOK_CLUB, GAME_NIGHT, RUN_CLUB } from "@/content/groups";
 import { SURF } from "./copy";
 import lo from "./liftoff.module.css";
 import { Onward } from "./Onward";
@@ -24,18 +24,22 @@ import s from "./surf.module.css";
 // would meet in. The biggest group doesn't fit in any: it shows in pieces
 // through three windows at once, two apps and its own site. Which group is
 // in which window is in copy.ts (SURF); where the windows stand, for each
-// width, is in surf.module.css.
+// width, is in surf.module.css, and so are the small groups' trips to each
+// other's windows. Each small group is in every window's copy of the sky,
+// so wherever it goes, the window it's in shows it, and between windows the
+// wall hides it.
 //
 // The groups are clouds in their own colors (Cloud.tsx), the way Liftoff
 // draws them once they're out under the sky, and the three small ones are
 // drawn as they are in the part after this one (Squad.tsx), where the same
 // three come into Nia's app. They rise into the sky, smallest first, once a
 // third of the screen has scrolled to the part (start.ts), as the parts
-// before it play, and then drift a little for as long as it's on screen,
-// the biggest one together in every window it shows in. A part that's
-// already on screen or above it when the page loads plays straight away.
-// With reduced motion they're in place and still, and without scripts they
-// rise as the page opens (surf.module.css).
+// before it play. Then, for as long as it's on screen, they surf: the
+// biggest drifts to and fro behind its windows, and every so often two of
+// the small ones go to each other's windows and back. A part that's already
+// on screen or above it when the page loads plays straight away. With
+// reduced motion they're at home and still, and without scripts they rise
+// as the page opens (surf.module.css).
 
 interface Look {
   tint: string;
@@ -60,18 +64,15 @@ interface Pane {
   slot: string;
   name: string;
   kind: string;
-  /** The small group in it, if there is one. */
-  group?: ExampleGroup;
   /** The biggest group's own site. */
   own?: boolean;
 }
 
 const PANES: Pane[] = [
-  ...SURF.small.map(({ group, app }, i) => ({
+  ...SURF.small.map(({ app }, i) => ({
     slot: `small-${i}`,
     name: APPS[app].name,
     kind: APPS[app].short,
-    group,
   })),
   ...SURF.big.apps.map((app, i) => ({
     slot: `big-${i}`,
@@ -97,6 +98,12 @@ const FIGURE = [
 ].join(" ");
 
 const LINE = SURF.line.replace(/\.$/, "");
+
+// The small groups, smallest first, each with how it's drawn.
+const SMALL = SURF.small.map(({ group }) => {
+  const look = LOOKS.get(group.name) ?? PLAIN;
+  return { group, look, aspect: cloudBox(look.members, look.seed).aspect };
+});
 
 export function Surf({ next }: { next: string }) {
   const rootRef = useRef<HTMLElement>(null);
@@ -141,28 +148,25 @@ export function Surf({ next }: { next: string }) {
 
       <div className={s.wall} role="img" aria-label={FIGURE}>
         <div className={s.room}>
-          {PANES.map((pane) => {
-            const look = pane.group ? (LOOKS.get(pane.group.name) ?? PLAIN) : null;
-            return (
-              <div
-                key={pane.slot}
-                className={s.pane}
-                data-slot={pane.slot}
-                data-own={pane.own || undefined}
-              >
-                <div className={s.view}>
-                  <div className={s.field} />
-                  <div className={s.big}>
-                    <div className={s.rise} style={{ "--i": 3 } as CSSProperties}>
-                      <div className={s.sway}>
-                        <Cloud
-                          members={BIG.members}
-                          seed={BIG.seed}
-                          on="sky"
-                          tint={BIG.tint}
-                          id={`surf-big-${pane.slot}`}
-                        />
-                      </div>
+          {PANES.map((pane) => (
+            <div
+              key={pane.slot}
+              className={s.pane}
+              data-slot={pane.slot}
+              data-own={pane.own || undefined}
+            >
+              <div className={s.view}>
+                <div className={s.field} />
+                <div className={s.big}>
+                  <div className={s.rise} style={{ "--i": SMALL.length } as CSSProperties}>
+                    <div className={s.sway}>
+                      <Cloud
+                        members={BIG.members}
+                        seed={BIG.seed}
+                        on="sky"
+                        tint={BIG.tint}
+                        id={`surf-${pane.slot}-big`}
+                      />
                       <p className={s.bigName}>
                         <b>{SURF.big.group.name}</b>
                         <span>{SURF.big.group.detail}</span>
@@ -170,46 +174,43 @@ export function Surf({ next }: { next: string }) {
                     </div>
                   </div>
                 </div>
-
-                {pane.group && look ? (
-                  <div className={s.group}>
-                    <div
-                      className={s.rise}
-                      style={
-                        {
-                          "--i": Number(pane.slot.slice(-1)),
-                          "--aspect": cloudBox(look.members, look.seed).aspect,
-                        } as CSSProperties
-                      }
-                    >
+                {SMALL.map(({ group, look, aspect }, i) => (
+                  <div
+                    key={group.name}
+                    className={s.traveler}
+                    data-g={i}
+                    style={{ "--aspect": aspect } as CSSProperties}
+                  >
+                    <div className={s.rise} style={{ "--i": i } as CSSProperties}>
                       <div className={s.bob}>
                         <Cloud
                           members={look.members}
                           seed={look.seed}
                           on="sky"
                           tint={look.tint}
-                          id={`surf-${pane.slot}`}
-                          className={s.small}
+                          id={`surf-${pane.slot}-${i}`}
                         />
                       </div>
-                      <b>{pane.group.name}</b>
-                      <span>{pane.group.detail}</span>
+                      <p className={s.name}>
+                        <b>{group.name}</b>
+                        <span>{group.detail}</span>
+                      </p>
                     </div>
                   </div>
-                ) : null}
-
-                <div className={s.bar}>
-                  <b>{pane.name}</b>
-                  <span className={s.kind}>{pane.kind}</span>
-                  <span className={s.controls}>
-                    <i />
-                    <i />
-                    <i />
-                  </span>
-                </div>
+                ))}
               </div>
-            );
-          })}
+
+              <div className={s.bar}>
+                <b>{pane.name}</b>
+                <span className={s.kind}>{pane.kind}</span>
+                <span className={s.controls}>
+                  <i />
+                  <i />
+                  <i />
+                </span>
+              </div>
+            </div>
+          ))}
         </div>
       </div>
 

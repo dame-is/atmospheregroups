@@ -135,8 +135,14 @@ clear of the note in the corner. Narrower, the small ones stand down the left an
 shows through two windows at the right, one app and its own site, with the note under them. The
 part is at least a screen tall and grows where the windows need the room, as on a short phone.
 The groups rise into the sky, smallest first, once a third of the screen has scrolled to the
-part, and then drift a little while it's on screen. With reduced motion they're in place and
-still.
+part. Then, while it's on screen, they go about the web. Kiln Hour drifts slowly to and fro
+behind its windows, so all of them show it moving at once. Every so often two of the small
+groups go to each other's windows, passing behind the wall between, and come back: first the
+game night and the run club, then the run club and the book club, on a loop of 36 seconds. For
+that, each small group is in every window's copy of the sky, and the small groups' three windows
+are set on the part itself (`--s0c` and the rest in `surf.module.css`), where each group can
+work out where both its windows are. Each group is drawn no bigger than the smallest of the
+windows it goes to lets it be. With reduced motion they're at home and still.
 
 The parts' colors take turns with paper, so no two colors meet: "Same group, every app." on
 paper, the field, paper, the deeper paper with the sky and the field in its windows, the field,
