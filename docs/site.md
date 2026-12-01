@@ -76,7 +76,7 @@ parts speak to the two ways in, community organizers and app makers. Behind it:
   reads. The prompts are in `src/content/prompts.ts`; what's still open is in
   [building-with-agents.md](building-with-agents.md).
 - **The running head** has Spec, Projects and Discuss, which goes to the community
-  standards working group's category on the atmosphere community forum. The foot links
+  standards working group's category on the Atmosphere community forum. The foot links
   there too. After them, on a wide screen, come Get started and the day and night switch.
   All of them are buttons of one height, the same distance apart: Get started filled with
   signal mustard, the only thing in the head in it, and the rest ruled in a muted ink that
