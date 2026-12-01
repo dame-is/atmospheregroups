@@ -38,6 +38,12 @@ export const PUBLISHED_HREF = "/reference/lexicons/";
 // browser can link to it.
 export const BUILD_HREF = "/build/";
 
+// Where a page's Markdown copy is (src/lib/markdown.ts): its path, which ends
+// in a slash, with index.md after it, so /spec/ is also at /spec/index.md.
+export function markdownHref(path: string): string {
+  return `${path.endsWith("/") ? path : `${path}/`}index.md`;
+}
+
 // The spec comes first: it and its lexicons are the place to read what the
 // standard is. Its lexicons, and the reference of the published ones, are
 // reached through it, as its frame lists them. The docs aren't linked for the

@@ -341,6 +341,13 @@ export const WAYS = {
   },
 } as const;
 
+// Under Get started, a few of the projects that use the standard (Built.tsx).
+// The lede is Dame's (2026-11-25); the heading is still a draft for Dame.
+export const BUILT = {
+  title: `Already working with ${site.name}.`,
+  lede: `Curated apps and experiences that are using the standard. Integrate ${site.name} into your project for a chance to be included in the spotlight.`,
+} as const;
+
 // The opening's control (Liftoff.tsx), named by what it does, for screen
 // readers and under the pointer: Pause while the opening plays, Play once
 // it's paused, Replay once it's over. Beside it in the bottom row, Get

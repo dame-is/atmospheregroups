@@ -105,7 +105,19 @@ parts speak to the two ways in, community organizers and app makers. Behind it:
   schema is taken from the docs.
 - **`/llms.txt` and `/llms-full.txt`**: the spec and the docs as one Markdown file, and
   with every schema, published and the spec's own, generated from the same sources as the pages
-  (`src/lib/llms.ts`).
+  (`src/lib/llms.ts`). Both list the pages' own copies in Markdown, below, and every page
+  names `/llms.txt` in its head (`rel="describedby"`, in the root layout).
+- **Each page in Markdown**, since 2026-12-01: the landing page, Start building, the spec,
+  both lists of lexicons and each lexicon, and the directory, each at its address with
+  `index.md` after it (`/spec/index.md`), as llms.txt suggests for an address ending in a
+  slash. Each page names its copy in its head as an alternate of type `text/markdown`
+  (`pageMeta` in `src/lib/meta.ts`). The HTML already has every page's words in it, but most
+  of each file is Next's own copy of the page for the script, and the landing page's words
+  sit among its drawings' made-up ones, so an agent or a crawler fetching a page gets a
+  dense file. The copies are the words alone, made from the same sources as the pages
+  (`src/lib/markdown.ts`), and written as plain files at build time by a route in an
+  `index.md` folder beside each page. A lexicon's copy gives its schema whole rather than in
+  tables. The docs have none yet, since they aren't part of the launch.
 - **Search** over the docs, the lexicon reference and the proposal's pages, at the head of
   the docs' contents.
   [Pagefind](https://pagefind.app) builds the index from the finished pages after
@@ -215,6 +227,7 @@ src/app/                    routes
     reference/lexicons/     the lexicon reference, generated from lexicons/
     proposal/                 the spec's old addresses, sending people on
   llms.txt/, llms-full.txt/ the proposal and the docs as plain Markdown, for agents
+  index.md/                 the landing page as Markdown; each page under (site)/ has its own
   prompt.txt/               Start building's prompt as a plain file
   share.png/, share/        the share pictures: the landing page's, and every other page's
   not-found.tsx, robots.ts, sitemap.ts
@@ -231,11 +244,12 @@ src/components/
 src/content/                the docs' order, projects, example groups, the made-up apps,
                             Start building's words (build.ts), and what the spec's page,
                             the lists and the directory are called (pages.ts)
-src/lib/site.ts             site name, URL, and whether search engines may index it
+src/lib/site.ts             site name, URL (the www address), and whether search engines may index it
 src/lib/fonts.ts            Roboto Flex and Roboto Mono
 src/lib/lexicons.ts         loads the schemas for the reference pages
 src/lib/proposal.ts         reads the spec's copy: its text, as one page, and its lexicons
 src/lib/llms.ts             makes llms.txt and llms-full.txt from the proposal and the docs
+src/lib/markdown.ts         each page as Markdown, for its copy at index.md
 src/lib/meta.ts             a page's title, description and share picture, as metadata
 src/lib/share/              what each page's share picture says, and how its words fit
 src/lib/badge.ts            the works-with badge's files and the HTML to show one

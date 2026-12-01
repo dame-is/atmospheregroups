@@ -9,6 +9,7 @@
 // there. So a page that wants a picture of its own takes the lot from here.
 
 import type { Metadata } from "next";
+import { markdownHref } from "@/lib/nav";
 import { pictureOf } from "@/lib/share/cards";
 import { site } from "@/lib/site";
 
@@ -46,8 +47,11 @@ export function pageMeta({ title, shareTitle, description, path, moved }: PageWo
   return {
     ...(title ? { title } : {}),
     description,
-    // "./" is the page's own address, whatever it was reached by.
-    alternates: moved ? {} : { canonical: "./" },
+    // "./" is the page's own address, whatever it was reached by. Every page
+    // with an address of its own also has a copy in Markdown, beside it
+    // (src/lib/markdown.ts), named here as an alternate of that type, which
+    // is how an agent finds it.
+    alternates: moved ? {} : { canonical: "./", types: { "text/markdown": markdownHref(path) } },
     openGraph: {
       ...SHARED,
       // Left unset, the tab's title is used, with the site's name after it.

@@ -10,10 +10,11 @@ import { join } from "node:path";
 import { DOC_PAGES, DOCS_SHOWN } from "@/content/docs";
 import { badgeHtml, badges } from "./badge";
 import { allLexicons, HOST_PREFIX, STANDARD_PREFIX } from "./lexicons";
-import { BUILD_HREF, EXTERNAL } from "./nav";
+import { BUILD_HREF, EXTERNAL, markdownHref, PUBLISHED_HREF } from "./nav";
 import {
   draftLexicons,
   PROPOSAL_HREF,
+  PROPOSAL_LEXICONS_HREF,
   proposalHref,
   proposalMarkdown,
   proposalSections,
@@ -80,9 +81,11 @@ function toMarkdown(mdx: string, number: string): string {
 }
 
 // The proposal as its page shows it (src/lib/proposal.ts): each heading
-// pushed down under the proposal's own and numbered as the page numbers it,
-// and each link written out in full.
-async function proposalForAgents(): Promise<string> {
+// numbered as the page numbers it, and each link written out in full. Here
+// each heading is pushed down a level, under "## The spec"; the spec's page
+// as Markdown (src/lib/markdown.ts) leaves them where they are, under its
+// own title, with `down` at 0.
+export async function proposalForAgents(down = 1): Promise<string> {
   const sections = await proposalSections();
   const anchors = new Set(sections.map((s) => s.id));
   let fenced = false;
@@ -94,7 +97,7 @@ async function proposalForAgents(): Promise<string> {
       const heading = !fenced && line.match(/^(#{2,3}) (.*)$/);
       if (!heading) return line;
       const section = sections[i++];
-      return `#${heading[1]} ${section?.number ?? ""} ${heading[2]}`;
+      return `${"#".repeat(down)}${heading[1]} ${section?.number ?? ""} ${heading[2]}`;
     });
   if (i !== sections.length) {
     throw new Error(
@@ -112,6 +115,20 @@ async function proposalForAgents(): Promise<string> {
 }
 
 const NAMES = `The standard's lexicons are \`${STANDARD_PREFIX}*\`, as the spec names them and as they're published on the network. The reference host (https://opensocial.fyi) publishes its own versions as \`${HOST_PREFIX}*\`, which differ in places, along with extensions of its own. Check which names a host serves before you call it: method NSIDs, space types, record \`$type\`s and OAuth scopes.`;
+
+// Each of the site's own pages as Markdown (src/lib/markdown.ts): at its
+// address with index.md after it. Drafts for Dame.
+const at = (path: string) => `${site.url}${markdownHref(path)}`;
+const PAGES_MD = `## The pages as Markdown
+
+Every page on the site has a copy in Markdown at its address with \`index.md\` after it, and names it in its head as an alternate of type \`text/markdown\`.
+
+- [The landing page](${at("/")})
+- [Start building](${at(BUILD_HREF)}): what to read first, and the prompt for an agent
+- [The spec](${at(PROPOSAL_HREF)})
+- [The spec's lexicons](${at(PROPOSAL_LEXICONS_HREF)}), and one for each of them, as ${at(`${PROPOSAL_LEXICONS_HREF}org-atgrp-space/`)}
+- [Published lexicons](${at(PUBLISHED_HREF)}), and one for each of them
+- [Projects](${at("/projects/")})`;
 
 // Start building (src/content/build.ts), for an agent that came here first.
 const BUILD = `What to read before building with ${site.name}, and what an AI agent helping someone should do first: ${site.url}${BUILD_HREF}`;
@@ -147,6 +164,7 @@ export async function llmsText({ full }: { full: boolean }): Promise<string> {
       `Everything below plus every lexicon schema, published and in the spec: ${site.url}/llms-full.txt`,
     );
   }
+  parts.push(PAGES_MD);
 
   const { commit } = proposalSource();
   parts.push(
