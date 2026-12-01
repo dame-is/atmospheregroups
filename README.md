@@ -41,10 +41,11 @@ Pagefind only when the docs are in the build. The production build (`SITE_INDEXA
 the docs out, so it has no search, and `pnpm dev` never has search.
 [docs/hosting.md](docs/hosting.md) covers this and the environment variables.
 
-To see whether the copy of the spec is behind tangled, run `pnpm proposal check`, and to bring
-it up to date, `pnpm proposal update`. A GitHub Action runs the check daily and opens an issue
-when it's behind. To add a published schema to the lexicon reference, run
-`pnpm lexicons add <nsid>`, and to re-fetch every pinned schema, `pnpm lexicons update`.
+To bring the copy of the spec and the published lexicons up to date, run `pnpm sync`. A GitHub
+Action runs it daily and opens a pull request when something changed
+([docs/proposal.md](docs/proposal.md)). `pnpm proposal check` says whether the copy of the spec
+is behind tangled. To add a published schema to the lexicon reference, run
+`pnpm lexicons add <nsid>`.
 
 ## Where things are
 

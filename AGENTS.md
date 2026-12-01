@@ -68,13 +68,14 @@ https://discourse.atmosphere.community/t/website-for-opensocial-group/1308
   landing page's "Same group, every app." are made up, in `src/content/demo-apps.ts`; their
   names are placeholders until someone checks them against real apps.
 - **The spec comes from tangled.** The site shows the spec there, and its lexicons, under
-  `/spec/`, from a copy in `proposal/`. The code and that folder say proposal, an earlier
-  name for the spec. Don't edit the copy by hand; use `pnpm proposal update`, and
-  `pnpm proposal check` to see whether it's behind (a daily GitHub Action opens an issue when
-  it is). It's someone else's document, so its words, names and headings stay as written,
-  and what the site does to it is listed in `src/lib/proposal.ts`. See `docs/proposal.md`.
-- **Lexicons come from the network.** Don't edit `lexicons/` or `lexicons.json` by hand.
-  Use `pnpm lexicons add <nsid>` or `pnpm lexicons update`. Show every schema under the name
+  `/spec/`, from a copy in `proposal/`. The code and that folder say proposal, an earlier name
+  for the spec. Don't edit the copy by hand; use `pnpm sync`, which takes in the spec and the
+  published lexicons together (a daily GitHub Action runs it and opens a pull request when
+  something changed). It's someone else's document, so its words, names and headings stay as
+  written, and what the site does to it is listed in `src/lib/proposal.ts`. See
+  `docs/proposal.md`.
+- **Lexicons come from the network.** Don't edit `lexicons/` or `lexicons.json` by hand. Use
+  `pnpm lexicons add <nsid>`, or `pnpm sync` to update them. Show every schema under the name
   it's published as: the standard's are `org.atgrp.*`, the reference host's
   `fyi.opensocial.*`. See `docs/lexicons.md`.
 - **The name.** The site's name and domain are each set once, in `src/lib/site.ts`, because

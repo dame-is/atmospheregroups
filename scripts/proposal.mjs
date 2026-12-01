@@ -9,7 +9,7 @@
 //
 // The repository is cloned whole, since tangled serves it over plain git and it's small. `check`
 // exits 0 when the copy is current, 1 when main has moved on, and 2 when it can't tell. It prints
-// Markdown, so .github/workflows/spec-check.yml can put the report in an issue as it is.
+// Markdown, and scripts/sync.mjs reuses `update` and `report` for the pull requests it feeds.
 
 import { execFileSync } from "node:child_process";
 import {
@@ -23,6 +23,7 @@ import {
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 
 const REPO = "https://tangled.org/atmospheregroups.org/spec";
 const BRANCH = "main";
@@ -46,7 +47,8 @@ function clone(into, ...flags) {
   });
 }
 
-function update(rev) {
+/** Replaces proposal/ with the spec at `rev`, or at the head of main, and says which commit. */
+export function update(rev) {
   const work = mkdtempSync(join(tmpdir(), "proposal-"));
   try {
     clone(work);
@@ -70,15 +72,14 @@ function update(rev) {
 
     const source = { repo: REPO, commit, date };
     writeFileSync(join(OUT, "source.json"), `${JSON.stringify(source, null, 2)}\n`);
-
-    console.log(`Copied ${REPO} at ${commit.slice(0, 7)} (${date}) into proposal/`);
+    return source;
   } finally {
     rmSync(work, { recursive: true, force: true });
   }
 }
 
 // 2026-11-27T12:22:47-06:00 -> 27 November 2026, the day where the author was.
-function day(iso) {
+export function day(iso) {
   return new Date(`${iso.slice(0, 10)}T00:00:00Z`).toLocaleDateString("en-GB", {
     day: "numeric",
     month: "long",
@@ -87,12 +88,16 @@ function day(iso) {
   });
 }
 
-const commitLink = (hash) => `[\`${hash.slice(0, 7)}\`](${REPO}/commit/${hash})`;
+export const commitLink = (hash) => `[\`${hash.slice(0, 7)}\`](${REPO}/commit/${hash})`;
 
 // A commit's subject in a code span, so nothing in it turns into a mention or a link in an issue.
 const quoted = (text) => `\`${text.replaceAll("`", "'")}\``;
 
-function check() {
+/**
+ * Compares the copy with the head of main. `lines` is Markdown: the commits since the copy, or a
+ * note that main was rewritten. Empty when the copy is current.
+ */
+export function report() {
   const copy = JSON.parse(readFileSync(join(OUT, "source.json"), "utf8"));
   const heads = execFileSync("git", ["ls-remote", REPO, `refs/heads/${BRANCH}`], {
     encoding: "utf8",
@@ -101,20 +106,13 @@ function check() {
   const head = heads.split(/\s/)[0];
   if (!head) throw new Error(`${REPO} has no ${BRANCH} branch`);
 
-  if (head === copy.commit) {
-    console.log(
-      `The site's copy of the spec is up to date: ${copy.commit.slice(0, 7)}, the latest commit on ${BRANCH} at ${REPO}.`,
-    );
-    return 0;
-  }
+  if (head === copy.commit) return { copy, head, lines: [] };
 
   const work = mkdtempSync(join(tmpdir(), "proposal-check-"));
   try {
     clone(work, "--bare");
     const headDate = git(work, "log", "-1", "--format=%aI", head);
     const lines = [
-      "The site's copy of the spec is behind its repository on tangled.",
-      "",
       `- The copy: ${commitLink(copy.commit)}, ${day(copy.date)}`,
       `- ${BRANCH} on tangled: ${commitLink(head)}, ${day(headDate)}`,
       "",
@@ -146,28 +144,48 @@ function check() {
       );
     }
 
-    lines.push(
-      "",
-      "To take them in, run `pnpm proposal update`, then `pnpm build`, which stops if the new copy has a link the site can't place. `docs/proposal.md` says what else to check.",
-    );
-    console.log(lines.join("\n"));
-    return 1;
+    return { copy, head, lines };
   } finally {
     rmSync(work, { recursive: true, force: true });
   }
 }
 
-const [command, rev] = process.argv.slice(2);
-try {
-  if (command === "update") {
-    update(rev);
-  } else if (command === "check" && !rev) {
-    process.exitCode = check();
-  } else {
-    console.error("Usage: pnpm proposal update [rev] | pnpm proposal check");
+function check() {
+  const { copy, lines } = report();
+  if (lines.length === 0) {
+    console.log(
+      `The site's copy of the spec is up to date: ${copy.commit.slice(0, 7)}, the latest commit on ${BRANCH} at ${REPO}.`,
+    );
+    return 0;
+  }
+  console.log(
+    [
+      "The site's copy of the spec is behind its repository on tangled.",
+      "",
+      ...lines,
+      "",
+      "To take them in, run `pnpm sync`, then `pnpm build`, which stops if the new copy has a link the site can't place. `docs/proposal.md` says what else to check.",
+    ].join("\n"),
+  );
+  return 1;
+}
+
+export const gitError = (err) => err.stderr?.toString().trim() || err.message;
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  const [command, rev] = process.argv.slice(2);
+  try {
+    if (command === "update") {
+      const { commit, date } = update(rev);
+      console.log(`Copied ${REPO} at ${commit.slice(0, 7)} (${date}) into proposal/`);
+    } else if (command === "check" && !rev) {
+      process.exitCode = check();
+    } else {
+      console.error("Usage: pnpm proposal update [rev] | pnpm proposal check");
+      process.exitCode = 2;
+    }
+  } catch (err) {
+    console.error(gitError(err));
     process.exitCode = 2;
   }
-} catch (err) {
-  console.error(err.stderr?.toString().trim() || err.message);
-  process.exitCode = 2;
 }

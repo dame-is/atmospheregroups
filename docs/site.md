@@ -262,9 +262,11 @@ lexicons.json, lexicons/       pinned lexicon schemas (see docs/lexicons.md)
 scripts/lexicons.mjs           fetches them from the network
 proposal/                      a copy of the spec's repository at one commit (see docs/proposal.md)
 scripts/proposal.mjs           copies it from tangled, and checks whether the copy is behind
+scripts/sync.mjs               pnpm sync: the spec and the published lexicons in one go
+scripts/sync-pr.sh             opens the spec sync's pull request (run by the workflow)
 scripts/postbuild.mjs          after next build: takes the docs out of the production build, and
                                builds search when they're in
-.github/workflows/             the daily check, which opens an issue when the copy is behind
+.github/workflows/             the daily spec sync, which opens a pull request when something changed
 assets/share/                  the share pictures' fonts (scripts/share-fonts.py makes them)
 public/badge/                  the works-with badge (scripts/badge.py draws it)
 public/night-stars.svg         the stars in the night sky (scripts/stars.mjs draws them)

@@ -22,7 +22,7 @@ Every schema is shown under the name it's published as. Three sets are published
 - **The standard's**, `org.atgrp.*`, as the spec names them. They're published by the
   account `lex.atgrp.org` (`did:plc:4pt2cnpyvfgn5b7uxwn2shwv`, on the PDS at
   `https://eurosky.social`), which both `_lexicon.atgrp.org` and `_lexicon.mod.atgrp.org`
-  point to. On 2026-11-30 all 32 were the same as the spec's at commit `0885261`.
+  point to. On 2026-12-01 all 32 were the same as the spec's at commit `6bb0f3a`.
 - **The reference host's**, `fyi.opensocial.*`, published by `lexicons.opensocial.fyi`
   (`did:plc:2gqnilpksz2e7faj3bwvo6qc`, on the PDS at `https://opensocial.fyi`). They come
   from an earlier draft of the spec and differ from `org.atgrp.*` in places, names among
@@ -49,9 +49,14 @@ of a URL looks like a file extension to Next's dev server and to some static ser
 pnpm lexicons add org.atgrp.invite           # one schema, plus anything it refers to
 pnpm lexicons add 'org.atgrp.*'              # everything published under a prefix
 pnpm lexicons update                         # re-fetch everything already pinned
+pnpm sync                                    # update, add new org.atgrp ones, take in the spec
 ```
 
-Commit `lexicons.json` and `lexicons/` together. Every schema in `lexicons/` gets a page.
+Commit `lexicons.json` and `lexicons/` together. `pnpm sync`, which the spec sync workflow
+runs daily, re-fetches every pinned schema and adds any published under the standard's prefix
+since, so the standard's set stays whole. It only re-fetches the reference host's, since the
+site shows a chosen subset of those (below). `docs/proposal.md` covers the sync. Every schema
+in `lexicons/` gets a page.
 
 `scripts/lexicons.mjs` resolves each NSID the way the lexicon spec describes: a `_lexicon`
 TXT record on the authority domain names a DID, the DID document names a PDS, and the PDS
@@ -76,7 +81,7 @@ Once a stable `@atproto/lex` accepts `space-ref`, `lex install` can replace the 
 
 ## What's here
 
-88 schemas, last re-fetched on 2026-11-30:
+88 schemas, last re-fetched on 2026-12-01:
 
 - All 32 of the standard's, `org.atgrp.*`, including the seven under `org.atgrp.mod.*`.
 - 47 of the reference host's: its version of the standard's records, spaces and methods
