@@ -9,7 +9,7 @@
   overflow: hidden;
   background: linear-gradient(
     var(--sky, #2a5cf0) 0 var(--horizon),
-    var(--field, #14864a) var(--horizon) 100%
+    var(--field, #127a43) var(--horizon) 100%
   );
 }
 
@@ -61,7 +61,7 @@
 }
 
 .frame [data-tone="field"] {
-  background: color-mix(in oklab, var(--field, #14864a) 65%, var(--paper, #f1eee6));
+  background: color-mix(in oklab, var(--field, #127a43) 65%, var(--paper, #f1eee6));
 }
 
 .frame [data-tone="signal"] {
@@ -210,7 +210,7 @@
   flex-direction: column;
   gap: 1em;
   padding: 1em 1.2em;
-  background: color-mix(in oklab, var(--field, #14864a) 85%, var(--paper, #f1eee6));
+  background: color-mix(in oklab, var(--field, #127a43) 85%, var(--paper, #f1eee6));
   color: var(--paper, #f1eee6);
 }
 

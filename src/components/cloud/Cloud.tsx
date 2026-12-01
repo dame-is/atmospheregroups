@@ -24,7 +24,7 @@ const SIGNAL = "#eeb111";
 const GROUND: Record<Ground, string> = {
   paper: "var(--paper, #f1eee6)",
   sky: "var(--sky, #2a5cf0)",
-  field: "var(--field, #14864a)",
+  field: "var(--field, #127a43)",
   signal: "var(--signal, #eeb111)",
 };
 

@@ -32,19 +32,42 @@ export function Menu({ className, children }: { className: string; children: Rea
   }, [pathname, close]);
 
   // The summary closes it the same way; Enter and Space on a <summary> arrive as clicks too. A tap
-  // while it's closing keeps it open.
+  // while it's closing keeps it open. A link closes it too, since one to the current page doesn't
+  // change the route.
   useEffect(() => {
     const menu = ref.current;
     if (!menu) return;
+    const summary = () => menu.querySelector<HTMLElement>(":scope > summary");
     const onClick = (event: MouseEvent) => {
-      const summary = (event.target as Element).closest("summary");
-      if (!menu.open || summary?.parentElement !== menu) return;
+      const target = event.target as Element;
+      if (!menu.open) return;
+      if (target.closest("a[href]")) {
+        close();
+        return;
+      }
+      if (target.closest("summary")?.parentElement !== menu) return;
       event.preventDefault();
       if ("closing" in menu.dataset) delete menu.dataset.closing;
       else close();
     };
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== "Escape" || !menu.open) return;
+      close();
+      summary()?.focus();
+    };
+    // Focus moving past the last item would otherwise land on the page hidden behind the sheet.
+    const onFocusOut = (event: FocusEvent) => {
+      const next = event.relatedTarget as Node | null;
+      if (menu.open && next && !menu.contains(next)) close();
+    };
     menu.addEventListener("click", onClick);
-    return () => menu.removeEventListener("click", onClick);
+    menu.addEventListener("focusout", onFocusOut);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      menu.removeEventListener("click", onClick);
+      menu.removeEventListener("focusout", onFocusOut);
+      document.removeEventListener("keydown", onKey);
+    };
   }, [close]);
 
   return (

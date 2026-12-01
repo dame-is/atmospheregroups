@@ -20,7 +20,7 @@ export const DAY = {
   paper: "#f1eee6",
   ink: "#121211",
   sky: "#2a5cf0",
-  field: "#14864a",
+  field: "#127a43",
   signal: "#eeb111",
 };
 

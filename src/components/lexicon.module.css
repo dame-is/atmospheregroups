@@ -55,6 +55,11 @@ h2 .muted {
     "wght" 480;
 }
 
+/* A <div>, not a <p>: TypeLabel can hold a list, which a paragraph can't. */
+.typeLine {
+  margin: 0 0 16px;
+}
+
 ul.muted {
   margin: 6px 0 0;
   padding-left: 16px;

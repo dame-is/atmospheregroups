@@ -309,14 +309,6 @@ foot.
 The site's foot (`src/components/site/Foot.tsx`), the same as on every other page, on ink, with its
 way back to the top.
 
-## Code that isn't on the page
-
-`Move` in `Parts.tsx` is a part where the book club moves from one made-up host to another and keeps
-everyone. Nothing renders it. Its words are `MOVE` and `MOVE_LINE` in `copy.ts`, its styles are the
-moving day section of `liftoff.module.css`, and `clouds.ts` keeps its scene (scene 4, `TRAVEL`, and
-the groups on the hosts further off). The `.lent` rules in `liftoff.module.css` give the page's
-tokens to a part shown on another page; no page uses them.
-
 ## Clouds and canvases
 
 Two parts draw groups on a canvas with `clouds.ts`: the opening, with all of them, and "Sociable,
