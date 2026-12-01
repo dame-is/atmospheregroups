@@ -303,10 +303,14 @@ export const LASTING_WORDS = {
 } as const;
 
 // Then, just before Get started, the part for app makers: its title and
-// lede, and the picture beside them (Squad.tsx).
+// lede, and the picture beside them (Squad.tsx). The lede is Daniel's
+// (2026-12-01), in place of one that read as corporate, with "their groups"
+// so that "millions" counts only the accounts: Bluesky alone reported nearly
+// 46 million registered accounts in August 2026, and groups under the
+// standard are new.
 export const BRING = {
   title: "Let your users bring their squad with them.",
-  lede: `By implementing the ${site.name} standard into your app, you'll widen your potential user base and become a digital third space for anyone who spends time online with their friends.`,
+  lede: `When your app implements the ${site.name} standard, it becomes usable by millions of existing Atmosphere accounts and their groups.`,
 };
 
 // The last part: get started (Ways in Parts.tsx). Reading the spec is the
