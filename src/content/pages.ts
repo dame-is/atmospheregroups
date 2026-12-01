@@ -57,7 +57,7 @@ export const PAGES = {
   build: {
     href: BUILD_HREF,
     title: "Start building",
-    description: `What to read before building with ${site.name}, and the same words as a prompt for an AI agent.`,
+    description: `Paste one prompt into your AI app to have it read the ${site.name} spec before it writes any code.`,
   },
   // The page for an address with nothing at it (src/app/not-found.tsx).
   missing: {

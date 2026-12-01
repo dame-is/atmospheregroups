@@ -308,21 +308,23 @@ export const BRING = {
 // so the page wouldn't read as an AI product. Until 2026-11-24 there were two
 // doors the height of the screen, with "Agent quick start" and "Read the
 // proposal" in giant type, and then until 2026-11-25 two cards side by side,
-// building with your agent as the sky's. The spec's line follows what the
-// spec's page says it holds, and its share picture says it too
-// (src/lib/share/cards.ts). A draft for Dame to rewrite.
+// building with your agent as the sky's. The spec's line says what its page
+// is, and its share picture says it too (src/lib/share/cards.ts). The lines
+// were rewritten on 2026-12-01, when Dame found the old ones read as
+// machine-made: both were lists that opened on "What". A draft for Dame to
+// rewrite.
 export const WAYS = {
   title: "Get started",
   build: {
     href: BUILD_HREF,
     name: "Start building",
-    line: "What to read before writing code, and the same words as a prompt to paste into your AI app.",
+    line: "Paste one prompt into your AI app to have it read the spec before it writes any code.",
     go: "Get the prompt",
   },
   spec: {
     href: SPEC_HREF,
     name: "Read the spec",
-    line: "What a group is on atproto, how apps and group hosts work with one, and the lexicons they share.",
+    line: "The whole spec on one page. Every lexicon it names links to its schema.",
   },
   // Beside the two ways, the lexicons the spec defines, of the kinds named here
   // (their titles on the spec's lexicons page, draftGroups in

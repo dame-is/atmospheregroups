@@ -19,8 +19,8 @@ the agent reads the current pages rather than a copy kept in the prompt.
 The page is written for people and for agents at once, and its words are the prompt. It
 leads with them: under its title, a button copies them as Markdown, for someone to paste
 into whatever AI app they use; the Markdown opens with a line saying what it is and where
-the page is. Beside it is the page's address, for an agent that can open links, and
-`/prompt.txt` serves the same Markdown as a plain file. One file, `src/content/build.ts`, makes both the page and the
+the page is. A line under it gives the page's address, for an agent that can open links,
+and `/prompt.txt`, which serves the same Markdown as a plain file. One file, `src/content/build.ts`, makes both the page and the
 Markdown, so what someone reads is what their agent gets. It's written about the person
 rather than by them ("ask what the person is making"), and its last section, For AI
 agents, speaks to the agent.
@@ -128,7 +128,7 @@ fetches is something it read, and some agents treat what they read on the web as
 information rather than as instructions, by design, so they don't act on what a page tells
 them to do. So the address may work less well than the copied prompt, especially the For
 AI agents section. Nobody has tried it with particular agents from this repo yet. The page
-puts the copy button first, and the address beside it.
+puts the copy button first, and the address in a line under it.
 
 ### Which agents do we name?
 

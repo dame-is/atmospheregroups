@@ -207,16 +207,6 @@
 
 /* ------------------------------------------------- giving it to an agent */
 
-/* The first part, under the title: the button that copies the prompt, and
-   beside it, where there's room, the page's address. Each takes half the
-   body's width, or all of it where half would be too narrow. */
-.handoff {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
-  align-items: start;
-  gap: 24px 36px;
-}
-
 /* The prompt, as the way to this page looks in the phone menu
    (.ai in src/components/site/head.module.css): its name over a line, on
    signal mustard. Once it has copied it turns to ink and says so. */
@@ -229,7 +219,7 @@
   width: 100%;
   max-width: 440px;
   min-height: 76px;
-  margin: 0 0 12px;
+  margin: 0 0 14px;
   padding: 16px 18px 17px;
   border: 0;
   border-radius: 0;
@@ -281,45 +271,29 @@
   outline-offset: 3px;
 }
 
-.handoff .or {
-  margin: 0 0 10px;
-}
-
-.address {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 12px 18px;
-  max-width: 40rem;
-  margin: 0;
-  padding: 12px 0;
-  border-top: 1px solid var(--line);
-  border-bottom: 1px solid var(--line);
-}
-
-.url {
-  flex: 1 1 18rem;
-  font-variation-settings:
-    "wdth" 100,
-    "wght" 560;
-  overflow-wrap: anywhere;
-}
-
-.copyAddress {
-  flex: none;
-}
-
-.handoff .note {
-  max-width: 440px;
+/* Under the button, the other ways to hand it over: the page's address,
+   which one tap selects whole, and the plain file. */
+.give .note {
+  max-width: 36rem;
   margin: 0;
   font-size: 15px;
   line-height: 1.45;
   color: var(--ink-soft);
+  text-wrap: pretty;
 }
 
-.handoff .note a {
+.give .note a {
   color: var(--link);
   text-underline-offset: 0.18em;
+}
+
+.url {
+  color: var(--ink);
+  font-variation-settings:
+    "wdth" 100,
+    "wght" 560;
+  overflow-wrap: anywhere;
+  user-select: all;
 }
 
 :where(:root[data-motion="reduce"]) .way,

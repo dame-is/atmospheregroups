@@ -3,15 +3,14 @@
 import { type MouseEvent, type ReactNode, useEffect, useRef, useState } from "react";
 import s from "./copy-prompt.module.css";
 
-// A button that copies some text in one tap: on Start building
-// (src/app/(site)/build/page.tsx), the prompt for someone's AI app
-// (src/content/build.ts) and the page's address. What it says is up to where
-// it sits: `children` before, and `copied` for a few seconds after. Where the
-// words leave the copying to the icon, `label` names the button for screen
-// readers until it has copied. The button carries data-state ("copied" or
-// "failed") while it shows the result, for the place's own styles. A screen
-// reader hears the result either way, in `says`, which tells it what was
-// copied.
+// A button that copies a prompt for someone's AI app in one tap: on Start
+// building (src/app/(site)/build/page.tsx), the page's own words as
+// Markdown (src/content/build.ts). What it says is up to where it sits:
+// `children` before, and `copied` for a few seconds after. Where the words
+// leave the copying to the icon, `label` names the button for screen readers
+// until it has copied. The button carries data-state ("copied" or "failed")
+// while it shows the result, for the place's own styles. A screen reader
+// hears the result either way.
 //
 // With `keepSize`, the button stays the size its first words give it: the
 // result is laid out in the same box, wrapping to fit, so the button and the
@@ -24,13 +23,8 @@ import s from "./copy-prompt.module.css";
 
 type State = "idle" | "copied" | "failed";
 
-/** What a screen reader hears once the button has copied, or couldn't. */
-export interface Says {
-  copied: string;
-  failed: string;
-}
-
-const PROMPT_SAYS: Says = {
+const SAYS: Record<State, string> = {
+  idle: "",
   copied: "Prompt copied. Paste it into your AI app.",
   failed: "Your browser didn't let the prompt be copied.",
 };
@@ -45,7 +39,6 @@ export function CopyPrompt({
   copied,
   failed = "Couldn't copy it",
   label,
-  says = PROMPT_SAYS,
   keepSize = false,
 }: {
   text: string;
@@ -54,7 +47,6 @@ export function CopyPrompt({
   copied: ReactNode;
   failed?: ReactNode;
   label?: string;
-  says?: Says;
   keepSize?: boolean;
 }) {
   const [state, setState] = useState<State>("idle");
@@ -110,7 +102,7 @@ export function CopyPrompt({
         )}
       </button>
       <span role="status" className={s.status}>
-        {state === "idle" ? "" : says[state]}
+        {SAYS[state]}
       </span>
     </>
   );

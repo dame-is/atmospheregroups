@@ -71,8 +71,8 @@ parts speak to the two ways in, community organizers and app makers. Behind it:
   builds on, what to know before writing code, and what an AI agent helping someone should
   do first. It's written for people and for agents, so the same words are the prompt. The
   page leads with them: under its title, a button copies them as Markdown, for someone to
-  paste into whatever AI app they use, with the page's address beside it for an agent that
-  can open links, and `/prompt.txt` serves them as a plain file. The words are in
+  paste into whatever AI app they use, with a line under it giving the page's address, for
+  an agent that can open links, and `/prompt.txt`, which serves them as a plain file. The words are in
   `src/content/build.ts`, which makes both the page and the Markdown, so they can't drift
   apart. The landing page leads with it, as Get started's card and first in its opening's
   row of buttons, the spec's
