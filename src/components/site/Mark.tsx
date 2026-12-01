@@ -1,7 +1,8 @@
 import s from "./mark.module.css";
 
 // The site's mark: a group as a cloud of three sheets (members, roles, and the account with its
-// sky-blue dot). src/app/icon.svg and Mark in share/parts.tsx draw the same paths.
+// sky-blue dot). src/app/icon.svg, Mark in share/parts.tsx and MARK in scripts/badge.py copy these
+// paths, so change them together.
 export function Mark() {
   return (
     <svg className={s.mark} viewBox="1 1 22 14" aria-hidden="true">

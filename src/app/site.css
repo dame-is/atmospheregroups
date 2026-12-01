@@ -1,19 +1,6 @@
-/*
-  The site's own pages: everything but the landing page, which brings its
-  own. Liftoff's look carried through: paper and ink, the
-  sky and the field as flat colors, signal mustard for the one thing that
-  matters on a screen, the twelve-column grid drawn as thin rules, and one
-  typeface, Roboto Flex, set by moving along its width and weight.
-
-  The tokens live on .site rather than :root, because globals.css sets some
-  of the same names on :root as fallbacks. The landing page sets the same
-  values (liftoff.module.css) over its frame's (frame.module.css).
-
-  By night the paper turns to the night sky and the ink to paper. The sky and
-  the field stay their colors, darker, as they'd be at night, and the signal
-  stays as it is. Until 2026-11-29 they were only a little deeper (#2550d8,
-  #127a43); Dame picked these from mockups of four depths.
-*/
+/* Tokens and shared rules for every page but the landing page. The tokens are on .site, not :root,
+   because globals.css sets some of the same names on :root as fallbacks. liftoff.module.css sets
+   the same values for the landing page, so change both together. */
 
 .site {
   --paper: light-dark(#f1eee6, #0c1020);
@@ -22,23 +9,21 @@
   --ink: light-dark(#121211, #eeebe3);
   --ink-soft: light-dark(rgb(18 18 17 / 0.66), rgb(238 235 227 / 0.68));
   --ink-faint: light-dark(rgb(18 18 17 / 0.45), rgb(238 235 227 / 0.45));
-  /* A rule you read past, and the grid's own lines. */
+  /* --line: a light rule. --rule: the grid's column lines. */
   --line: light-dark(rgb(18 18 17 / 0.16), rgb(238 235 227 / 0.16));
   --rule: light-dark(rgb(18 18 17 / 0.07), rgb(238 235 227 / 0.06));
-  /* A line that divides things, under the head, between rows, over a
-     section: the ink at 40%, so it reads as a line without the hard edge,
-     and by night doesn't glow on the navy. Controls and drawings keep the
-     ink itself (Dame's ask, 2026-11-30). */
+  /* Dividing rules (under the head, between rows): ink at 40%, so it doesn't glow on the night
+     paper. Controls and drawings use --ink. */
   --edge: color-mix(in srgb, var(--ink) 40%, transparent);
 
   --sky: light-dark(#2a5cf0, #162d7c);
   --field: light-dark(#14864a, #0b4c2b);
   /* The same mustard by night: it's bright enough on the night sky as it is. */
   --signal: #eeb111;
-  /* The signal as type, or as a small mark straight on the day paper, where
-     the mustard itself is too light to read. By night they're the same. */
+  /* For signal-colored text and small marks on the day paper, where --signal is too light to
+     read. */
   --signal-deep: light-dark(#9c6f00, #eeb111);
-  /* What's written on the sky and the field. */
+  /* Text on --sky and --field. */
   --on-color: #f1eee6;
   --link: light-dark(#1f4fe0, #93adff);
 
@@ -77,7 +62,7 @@
   }
 }
 
-/* Under the page, past its ends, the same paper. */
+/* Overscroll past the page's ends shows the same paper. Matches --paper above. */
 :root:has(.site) body {
   background: light-dark(#f1eee6, #0c1020);
 }
@@ -93,8 +78,7 @@
   border-radius: 0;
 }
 
-/* Links take their color from where they are, unless a page says
-   otherwise. :where() keeps this from outranking any page's own styles. */
+/* Links inherit their color; :where() keeps this from outranking a page's own styles. */
 :where(.site) a {
   color: inherit;
 }
@@ -105,11 +89,9 @@
   z-index: 1;
 }
 
-/* The grid: the twelve columns, drawn as thin rules behind everything. It can
-   stand fixed on the screen because the head, the page and the foot all sit
-   above it. Safari on iOS 26 colors its bars from whatever fixed layer is on
-   top at the screen's edge, and for one the size of the screen it keeps the
-   first color it found, so this one must never be on top there. */
+/* The grid's column rules, fixed behind the head, page and foot. Safari on iOS 26 tints its bars
+   from the topmost fixed layer at the screen's edge and keeps the first color of a full-screen
+   one, so this layer must never be on top there. */
 .site-grid {
   position: fixed;
   inset: 0;
@@ -120,9 +102,9 @@
   padding: 0 var(--m);
 }
 
-/* --gx is where the pointer is, counted in columns (GridLight.tsx), and --d
-   how many columns a rule stands from it. The nearest rules darken a little.
-   With no pointer --gx is far off the sheet, and every rule is at rest. */
+/* GridLight.tsx sets --gx (the pointer's position in columns) and each rule's --i. --d is a
+   rule's distance from the pointer, and the nearest rules darken. Without a pointer --gx falls
+   back to -99, so none does. */
 .site-grid span {
   --d: max(var(--i, 0) - var(--gx, -99), var(--gx, -99) - var(--i, 0));
   border-left: 1px solid
@@ -163,9 +145,7 @@
 
 /* ------------------------------------------------------------------ type */
 
-/* Everything in the site is one face. These are the settings it moves
-   between: a giant set at its widest and heaviest, a title, a lede, and the
-   small print of the head and the notes. */
+/* Type styles: one face, Roboto Flex, at different widths and weights. */
 
 .t-giant {
   font-weight: 400;
@@ -210,7 +190,7 @@
 
 /* --------------------------------------------------------------- buttons */
 
-/* Square, ruled and as tall as a fingertip, like Liftoff's controls. */
+/* 44px tall for a touch target, with square corners like the landing page's controls. */
 .site .btn {
   display: inline-flex;
   align-items: center;
@@ -250,7 +230,7 @@
   }
 }
 
-/* The arrow in a box that every way onward carries. */
+/* The boxed arrow on links that lead onward. */
 .site .arrow {
   display: inline-grid;
   place-items: center;
@@ -290,10 +270,9 @@
 
 /* ---------------------------------------------------------------- motion */
 
-/* A title lets its breath out (src/components/motion/Breath.tsx): each word
-   arrives narrow and light and opens to the title's own width and weight.
-   The copy in ::before, at rest and with no height, holds the word's place,
-   so no line moves. */
+/* Breath (src/components/motion/Breath.tsx): each word of a title animates from narrow and light
+   to its own width and weight. A hidden, zero-height ::before copy at rest holds the word's final
+   width, so lines don't reflow. */
 .breath {
   display: inline-block;
   white-space: nowrap;
@@ -320,19 +299,15 @@
   }
 }
 
-/* Still (src/lib/motion.ts). */
+/* Reduced motion. */
 :where(:root[data-motion="reduce"]) .breath-live {
   animation: none;
 }
 
-/* ----------------------------------------------------------------- paper */
+/* ----------------------------------------------------------------- print */
 
-/* Printed or saved as a PDF: ink on white, whatever the screen was set to,
-   with no grid behind it and nothing to press. Each part's own print rules
-   say what else drops out (the head's links, the docs' contents and the
-   pages around them, the foot), and the docs write each link's address
-   after it (prose.module.css). The browser numbers the sheets where it can
-   draw in the margin. */
+/* Print: ink on white in either theme, without the grid. Each component's own print rules hide
+   the rest. */
 @media print {
   :root[data-theme="dark"] {
     color-scheme: light;
@@ -352,6 +327,7 @@
   }
 }
 
+/* Page numbers, in browsers that draw page-margin boxes. */
 @page {
   margin: 16mm 15mm 18mm;
 

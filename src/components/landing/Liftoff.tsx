@@ -52,6 +52,7 @@ const SETTLE = { from: 1.5, to: SKY_IN, done: SKY_IN + 0.3, stir: 1.5 } as const
 
 // Whether the opening plays or is paused. The control and the loop both read it, so they can't
 // disagree. Only the squeeze can be paused: once the box has burst the control offers Replay.
+// It holds the opening only; the parts below run their own clocks.
 type Mode = "play" | "pause";
 
 export function Liftoff({
@@ -59,7 +60,7 @@ export function Liftoff({
   lexicons,
 }: {
   foot?: ReactNode;
-  /** The spec's lexicons for Get started, read where the page is built. */
+  /** The spec's lexicons for Ways, read at build time. */
   lexicons?: DraftNames[];
 }) {
   const stageRef = useRef<HTMLElement>(null);
@@ -279,7 +280,7 @@ export function Liftoff({
         half = entry.intersectionRatio >= 0.5;
         start();
       },
-      // Only touching the viewport's edge isn't in view.
+      // A stage that only touches the viewport's edge isn't in view.
       { threshold: [0, 0.5], rootMargin: "-1px 0px" },
     );
     io.observe(stage);

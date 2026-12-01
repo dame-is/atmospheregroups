@@ -8,16 +8,15 @@ import { prefersReducedMotion } from "@/lib/motion";
 import { lastShown } from "./DocArticle";
 import s from "./docs.module.css";
 
-// How far in from the column's top and foot a link has to be to count as in
-// sight: past the fades there (docs.module.css, under "the side columns' own
-// scroll"), with a little to spare.
+// Pixels a link must sit inside the column's top and bottom to count as visible: the edge fades
+// in docs.module.css (--fade-top, --fade-bottom) plus a little margin.
 const CLEAR_TOP = 48;
 const CLEAR_BOTTOM = 112;
 
 export interface NavPage {
   title: string;
   href: string;
-  /** Its number, as the docs number their pages (src/content/docs.ts). */
+  /** The page's number in the docs, like "2.1". */
   number?: string;
 }
 
@@ -27,15 +26,9 @@ export interface NavSection {
   pages: NavPage[];
 }
 
-// A list of pages down the left of the docs' frame: the docs' contents
-// (DocsNav.tsx), or the proposal and its lexicons (ProposalNav.tsx). On a
-// narrow screen it folds into a bar over the page that says where you are
-// and opens the list, its number rolling to the next page's as the title's
-// does (DocTitle.tsx). The list unrolls from the bar and rolls back up into
-// it, as the phone menu does from the head (Menu.tsx), and rolls up after a
-// link in it takes you to another page. `lead` comes first in both, as the
-// docs' search box does. Parts and pages show their numbers where they have
-// them.
+// The page list down the left of the docs frame, for DocsNav and ProposalNav. On a narrow screen
+// it folds into a bar (Menu) that names the current page, its number rolling like DocTitle's.
+// `lead`, such as the docs' search box, comes first in both.
 export function ContentsNav({
   sections,
   here,
@@ -49,14 +42,11 @@ export function ContentsNav({
   label: string;
   lead?: ReactNode;
 }) {
-  // The number the bar showed before, when this frame took over from another
-  // (DocArticle.tsx). After that, the bar's number keeps track of its own.
+  // The previous frame's number, for the bar's first roll when this frame replaces another.
   const [from] = useState(() => lastShown()?.number);
 
-  // The page you're on, in sight in the column. A page far down the list
-  // opens with the column scrolled to the top, so if its link is out of
-  // sight, or under the fade at either edge, the column brings it to the
-  // middle: at once when the page loads, smoothly when you move to another.
+  // Scrolls the current page's link to the column's middle when it's hidden or under a fade:
+  // instantly on first load or with reduced motion, smoothly on later page changes.
   const nav = useRef<HTMLDivElement>(null);
   const loaded = useRef(false);
   // biome-ignore lint/correctness/useExhaustiveDependencies: runs when the page changes

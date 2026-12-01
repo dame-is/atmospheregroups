@@ -5,10 +5,9 @@ import { usePathname } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
 import s from "./docs.module.css";
 
-// Search over the docs and the lexicon reference. The index is built from the
-// finished pages by Pagefind after `next build` (scripts/postbuild.mjs) and
-// read in the browser, so there's no server behind it. It's fetched the first
-// time the box is used. Under `next dev` there's no index, and the box says so.
+// Pagefind search over the pages in the docs frame. scripts/postbuild.mjs builds the static index
+// after `next build`, and it loads on the box's first focus. Under `next dev` there's no index,
+// and the box says so.
 
 interface Hit {
   url: string;

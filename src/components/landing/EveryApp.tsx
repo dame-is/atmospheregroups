@@ -8,41 +8,12 @@ import type { ExampleGroup } from "@/content/groups";
 import { Faces, MARKS, SCREENS, TILES } from "./apps";
 import s from "./everyapp.module.css";
 
-// "Same group, every app.", the landing page's part after "Surf the web,
-// together.": a phone, with one made-up app after another wiping across its screen
-// behind a line of the signal mustard (apps.tsx draws them). Each app has its
-// own name, mark, colors and way of laying things out. The group's row, its
-// picture, name and regulars, is drawn in the same place in every one, so as
-// the line passes it changes color and doesn't move. The rest of the app
-// slides a little as the next one comes over it.
-//
-// Beside the phone, on a wide screen, one label points at the group's row,
-// which stays, and one at the app, and says which app it is. Given a line for
-// the app (`apps.app`, as the landing page is), that label says the line
-// instead and holds still. On a phone both are at its left, and only the
-// top of the phone shows, so the part is about a screen tall. Under 350px
-// across they go under it.
-//
-// It plays on its own while most of it is on screen, an app every few
-// seconds, round and round, with a bar under each app's name that fills as it
-// plays. Picking an app puts it up and it goes on from there. With reduced
-// motion it doesn't play by itself and nothing slides, from the moment it's
-// asked for (src/lib/motion.ts). Without scripts the first app stands alone.
-//
-// It's a screen at least, on paper, with the words and the row of apps at the
-// left on a wide screen and the phone sized to fit the screen's height
-// (everyapp.module.css). It began on the community organizers' page, which
-// was taken out of the repo on 2026-11-30, where it stood on the field; the
-// rules for that are still in everyapp.module.css, and `.part` is the
-// landing page's. The landing page puts its way on to the next part in it
-// (`children`).
-//
-// The apps and everything in them are made up (src/content/demo-apps.ts), and
-// a line under the row of apps says so, small. The words here are a draft
-// for Dame to rewrite.
+// EveryApp, "Same group, every app." (Below in Liftoff.tsx sets its place): made-up apps
+// (apps.tsx) wipe one after another across a phone's screen while the group's row stays put. It
+// cycles while half the picture is in view; with reduced motion it changes only when one is picked.
 
-// How long each app stays up while it plays, and how long the wipe takes, in
-// ms. everyapp.module.css has the same wipe.
+// How long each app stays up while it cycles, and how long the wipe takes, in ms. WIPE matches
+// the 0.95s transitions on .layer, .move and .wipe in everyapp.module.css.
 const DWELL = 3800;
 const WIPE = 950;
 
@@ -55,19 +26,21 @@ export function EveryApp({
   id,
   children,
 }: {
+  /** `app`, when set, is a fixed line in the app's label in place of the current app's name. */
   apps: { title: string; lede: string; stays: string; app?: string };
   group: ExampleGroup;
   /** The group's cloud: how big it is, and which shape. */
   cloud: { members: number; seed: number };
   id?: string;
+  /** The way on to the next part. */
   children?: ReactNode;
 }) {
   const atRef = useRef(0);
   const pictureRef = useRef<HTMLDivElement>(null);
 
   const [at, setAt] = useState(0);
-  // The app wiping in over the last one, and where the wipe is: set at the
-  // right edge, then running to the left.
+  // The app wiping in over the last one: `enter` sets it clipped at the right edge, `in` runs the
+  // clip to the left.
   const [wipe, setWipe] = useState<{ from: number; step: Step } | null>(null);
   // The run of the bar under the app that's up, so it starts again each time.
   const [run, setRun] = useState(0);
@@ -91,13 +64,12 @@ export function EveryApp({
     [reduced],
   );
 
-  // Set up once: whether it's in view.
   useEffect(() => {
     const picture = pictureRef.current;
     if (!picture) return;
     setLive(true);
-    // It plays only while most of it is on screen and the page is showing.
-    // Given more than one change at a time, the last is the latest.
+    // Cycles only while half the picture is in view and the tab is visible. IntersectionObserver
+    // can batch entries; the last one is current.
     let inView = false;
     const update = () => setSeen(inView && document.visibilityState === "visible");
     const io = new IntersectionObserver(
@@ -116,9 +88,8 @@ export function EveryApp({
     };
   }, []);
 
-  // The wipe: the new app is laid over the last one, cut off at the right
-  // edge. Once that's been drawn the cut runs to the left; once it's there,
-  // the last app goes.
+  // Two frames after `enter`, so the clipped start is painted and the transition runs, the wipe
+  // moves to `in`; once the transition has had time to end, the last app is dropped.
   useEffect(() => {
     if (!wipe) return;
     if (wipe.step === "enter") {
@@ -253,8 +224,8 @@ export function EveryApp({
       </fieldset>
       <p className={s.note}>{DEMO_APPS_NOTE}</p>
 
-      {/* Says which app is up when it doesn't play by itself, so it isn't
-          heard every few seconds. */}
+      {/* Announces the app only when it doesn't cycle on its own, so screen readers aren't
+          interrupted every few seconds. */}
       <p className={s.sr} aria-live="polite">
         {moving ? "" : app.says}
       </p>

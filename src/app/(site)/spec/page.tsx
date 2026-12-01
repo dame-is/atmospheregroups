@@ -21,7 +21,7 @@ import {
   specLede,
 } from "@/lib/proposal";
 
-// Its description is its own lede: the spec's first sentence, as written.
+// The description is the spec's first sentence, as written.
 export async function generateMetadata(): Promise<Metadata> {
   return pageMeta({
     title: PAGES.spec.title,
@@ -30,14 +30,8 @@ export async function generateMetadata(): Promise<Metadata> {
   });
 }
 
-// The spec, read from the copy in proposal/ (src/lib/proposal.ts). The
-// title, the spec's own first paragraph as the lede, what this copy is, then
-// the rest of its text with its sections numbered. The facts end on the way
-// to Start building (src/content/build.ts), for someone who wants to build
-// with it, with an AI agent or without. Until 2026-12-01 that was a block in
-// signal mustard between the facts and the text, which copied the agent
-// prompt; it was the loudest thing on the page but the title, and the page
-// is the spec's. The facts' words are a draft for Dame.
+// The spec, from the copy in proposal/: its first paragraph as the lede, facts about this copy,
+// then the rest of the text with numbered sections.
 export default async function ProposalPage() {
   const { repo, commit } = proposalSource();
   const count = draftLexicons().length;

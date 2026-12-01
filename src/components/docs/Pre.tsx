@@ -3,8 +3,7 @@
 import { type ComponentProps, useEffect, useRef, useState } from "react";
 import s from "./prose.module.css";
 
-// A code block with a way to copy it. The button sits in the block's top
-// right corner and says so for a moment once the text is on the clipboard.
+// A code block with a copy button, which reads "Copied" for a moment after copying.
 export function Pre(props: ComponentProps<"pre">) {
   const pre = useRef<HTMLPreElement>(null);
   const [copied, setCopied] = useState(false);

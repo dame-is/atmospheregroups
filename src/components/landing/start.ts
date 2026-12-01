@@ -1,7 +1,7 @@
 // When a part of the landing page starts to play as it's scrolled to: once it covers a third of
 // the screen, or a third of itself if it's shorter than the screen.
 
-// Well under a half: at 0.6 a part on a phone sits blank while it already fills half the screen.
+// A third: at 0.6, a part on a phone would sit blank while already filling half the screen.
 export const START = 1 / 3;
 
 // IntersectionObserver reports the visible share of the part, not of the screen, so a part

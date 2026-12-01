@@ -292,7 +292,7 @@ function usePart(spec: Spec, hooks?: Hooks) {
         if (elapsed === null && entry.intersectionRatio >= startShare(root)) elapsed = 0;
         if (running() && !raf) raf = requestAnimationFrame(frame);
       },
-      // Only touching the viewport's edge, as after an Onward link, isn't in view.
+      // A part that only touches the viewport's edge, as after an Onward link, isn't in view.
       { threshold: STEPS, rootMargin: "-1px 0px" },
     );
     io.observe(root);

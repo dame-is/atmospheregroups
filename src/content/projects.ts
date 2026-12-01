@@ -1,12 +1,6 @@
-// The curated directory. The team, and later the stewards, decide what goes
-// here. Only confirmed projects belong in it; so far that's Grain. Mark one
-// `draft` if it's here before it's confirmed, and the page says so.
-//
-// Besides the directory, the landing page shows the ones marked `landing`,
-// then fills the row of three with OPENINGS, places that ask the next project
-// in. The directory ends with the openings too, all of them, after its
-// projects. The foot lists the projects by name, and each lexicon's page lists
-// the projects whose `uses` name it.
+// The curated directory, which the team (later the stewards) decides. Only confirmed projects
+// belong in it; mark one `draft` if it's here before it's confirmed, and the page says so. Each
+// lexicon's page lists the projects whose `uses` name it.
 
 import { GET_STARTED } from "@/lib/nav";
 import { site } from "@/lib/site";
@@ -24,10 +18,8 @@ export interface Project {
   /** Shown on the landing page, in this order. */
   landing?: boolean;
   /**
-   * The picture of it. Until the team adds a screenshot (a file in public/,
-   * named by its path from there, like "/projects/grain.png"), it's drawn: a
-   * window with the host in its bar and one of the made-up groups inside
-   * (src/components/projects/Screen.tsx).
+   * The picture of it: `image`, a screenshot in public/ by its path (like "/projects/grain.png"),
+   * or else a drawn window with the host in its bar and `group` inside (projects/Screen.tsx).
    */
   screen: {
     image?: { src: string; alt: string; width: number; height: number };
@@ -35,9 +27,9 @@ export interface Project {
     group: ExampleGroup;
   };
   /**
-   * The schemas it uses, by the name they're published under (fyi.opensocial.*,
-   * the name a real app calls), with what it does with each, in a line. Only
-   * what's written down somewhere public: the docs, or the project itself.
+   * The schemas it uses, by the name they're published under (fyi.opensocial.*, the name a real app
+   * calls), with a line on what it does with each. Only what's written down somewhere public: the
+   * docs, or the project itself.
    */
   uses?: { nsid: string; how: Use; note: string }[];
 }
@@ -50,8 +42,8 @@ export const PROJECTS: Project[] = [
     summary: `Photo sharing on the Atmosphere, with ${site.name}.`,
     landing: true,
     screen: { sketch: "photos", group: BOOK_CLUB },
-    // From Adding groups to an existing app (/docs/build/existing-app/),
-    // which uses Grain as its example.
+    // From Adding groups to an existing app (/docs/build/existing-app/), which uses Grain as its
+    // example.
     uses: [
       {
         nsid: "fyi.opensocial.declaration",
@@ -96,15 +88,9 @@ export const PROJECTS: Project[] = [
 export const LANDING_PLACES = 3;
 
 /**
- * The empty places on the landing page, after the projects marked `landing`,
- * in this order, as many as it takes to fill LANDING_PLACES, and at the end of
- * the directory, where all of them show. Each asks the next project in. `to`
- * names where it goes, and the directory shows it beside the arrow, where a
- * project's row has its address. A draft for Dame to rewrite. "Your app here"
- * went to the docs' guide for an app that's already running until 2026-11-24;
- * with the docs off the site it goes to the landing page's Get started. "Your
- * project here" went to the forum thread until 2026-11-30, when Dame asked for
- * it to go to Get started too.
+ * An empty place that asks the next project in: on the landing page after the projects marked
+ * `landing`, in this order, as many as fill LANDING_PLACES, and all of them at the end of the
+ * directory. `to` names where it goes, shown where a project's row has its address.
  */
 export interface Opening {
   name: string;

@@ -87,8 +87,7 @@
   max-width: 40ch;
 }
 
-/* The address sits against the arrow and reads as its label: where the row
-   takes you. */
+/* Right-aligned against the arrow, as its label. */
 .host {
   grid-column: 10 / span 2;
   padding: 0 14px 0 6px;
@@ -105,11 +104,8 @@
   height: 44px;
 }
 
-/* A place no project has taken yet. The landing page draws one as a window
-   outlined in dashes; here the rule under it is dashed and its name is in
-   the softer ink, so it reads as a row still to be filled. It has no kind,
-   so its name runs on into that column, with room to widen on one line, and
-   its line starts where a project's summary does. */
+/* An opening (OPENINGS): a dashed rule and softer ink. It has no kind, so its name spans that
+   column too, with room to widen on hover, and its line starts where a project's summary does. */
 .list .open {
   border-bottom-style: dashed;
 }
@@ -192,7 +188,7 @@
     grid-row: 1 / span 4;
   }
 
-  /* One line fewer than a project's row, without its kind. */
+  /* An opening has no kind, so it's one grid row shorter than a project's. */
   .open .name,
   .open .summary {
     grid-column: 1;
@@ -203,10 +199,8 @@
   }
 }
 
-/* On paper the page is laid out plainly, one thing under another, since
-   Chrome won't break a sheet inside the page's grid and pushes the whole
-   directory onto a second sheet, leaving the first one blank. Each row's
-   arrow is for the screen; the row already names where it goes. */
+/* Print: block layout, since Chrome won't break a page inside the grid and pushes the whole list
+   onto a second sheet, leaving the first blank. The arrows are hidden; each row names its host. */
 @media print {
   .page,
   .head {

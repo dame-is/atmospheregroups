@@ -1,14 +1,6 @@
-# Draws the works-with badge (/docs/build/badge/) as SVG files in
-# public/badge/: the long one, with the standard's name, and the short one,
-# each in a day and a night version. The words are drawn as outlines in Roboto
-# Flex, so the badge looks the same on any site, whatever fonts it has.
-#
-# The outlines come from the share picture's fixed instances of Roboto Flex
-# (assets/share/, made by scripts/share-fonts.py): "brand" is the name as the
-# running head sets it, and "text" is the small line above it. The name is
-# read from src/lib/site.ts. The files it writes are committed, so the build
-# doesn't need this. Run it again when the name changes; the badge page stops
-# the build until you do (src/lib/badge.ts):
+# Draws the works-with badge (/docs/build/badge/) as SVG files in public/badge/, long and short, for
+# day and night. The name comes from src/lib/site.ts and the words are Roboto Flex outlines, so they
+# look the same on any site. Output is committed; src/lib/badge.ts fails the build on an old name.
 #
 #   pip install fonttools uharfbuzz
 #   python3 scripts/badge.py
@@ -25,13 +17,13 @@ ROOT = Path(__file__).resolve().parent.parent
 FONTS = ROOT / "assets" / "share"
 OUT = ROOT / "public" / "badge"
 
-# The day's paper and ink, and the sky for the mark's dot (src/app/site.css).
+# The day's paper and ink, and the sky for the mark's dot, as in src/app/site.css.
 PAPER = (0xF1, 0xEE, 0xE6)
 INK = (0x12, 0x12, 0x11)
 SKY = "#2a5cf0"
 
-# The mark (src/components/site/Mark.tsx): three sheets of cut paper, in the
-# same 22 by 14 box. The back two are the front's color mixed into the ground.
+# A copy of the mark in src/components/site/Mark.tsx, in its 22 by 14 box. Each layer's number is
+# how much of the front's color it mixes into the ground.
 MARK = {
     "back": (0.42, '<circle cx="5" cy="11" r="4"/><circle cx="11" cy="7" r="6"/>'
              '<circle cx="18" cy="10" r="5"/><rect x="5" y="11" width="13" height="4"/>'),
@@ -113,8 +105,7 @@ def svg(width: float, height: float, title: str, fg, bg, body: str) -> str:
 
 
 def long_badge(name: str, brand: Face, text: Face, fg, bg) -> str:
-    # 44 high: the mark, then "Works with" over the name, as tall above the
-    # first line's capitals as below the name's baseline.
+    # 44 high, with the same padding above the first line's capitals as below the name's baseline.
     height, pad = 44, 9.7
     x = 12 + 30 + 11
     first = pad + text.cap * 12.5
@@ -144,6 +135,8 @@ def short_badge(brand: Face, fg, bg) -> str:
 def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     name = site_name()
+    # Instances from scripts/share-fonts.py: "brand" sets the name as the running head does, and
+    # "text" the small line above it.
     brand, text = Face("brand"), Face("text")
     files = {
         "badge.svg": long_badge(name, brand, text, INK, PAPER),

@@ -2,8 +2,7 @@ import { badgeHtml, badges } from "@/lib/badge";
 import { Pre } from "./Pre";
 import s from "./prose.module.css";
 
-// The works-with badges on /docs/build/badge/, each on its own ground with a
-// link to the file. MDX pages use it as <Badges />.
+// The works-with badges on /docs/build/badge/, each with a link to its SVG. MDX: <Badges />.
 export function Badges() {
   return (
     <ul className={s.badges}>
@@ -25,8 +24,7 @@ export function Badges() {
   );
 }
 
-// The HTML to paste into an app's site, for the first badge, with a button
-// that copies it. MDX pages use it as <BadgeHtml />.
+// The first badge's HTML for an app's site, in a copyable block. MDX: <BadgeHtml />.
 export function BadgeHtml() {
   return (
     <Pre>

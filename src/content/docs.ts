@@ -1,21 +1,17 @@
-// The docs, in reading order. The sidebar, the links at the foot of each
-// page and llms.txt all read this list, so a page added under
-// src/app/(site)/docs/ goes in here too.
+// The docs, in reading order. The sidebar, the links at each page's foot and llms.txt read this
+// list, so a page added under src/app/(site)/docs/ goes in here too.
 //
-// `from` is the page on docs.opensocial.fyi it was adapted from. Those pages
-// were written by Chad Miller, and each one credits him at its foot. A page
-// without `from` is new to this site.
-//
-// The docs are numbered the way a spec numbers its sections, from this order:
-// the part, then the page, so Spaces, the first page of the second part, is
-// 2.1. A page's own sections carry on from its number (2.1.1, 2.1.2), counted
-// from its headings (the prose styles and OnThisPage.tsx). Adding or moving a
-// page renumbers the ones after it, which is fine while the docs are a draft.
+// Pages are numbered from this order, part then page (Spaces, first in the second part, is 2.1),
+// and a page's headings carry on from its number (2.1.1), in the prose styles and OnThisPage.tsx.
+// Adding or moving a page renumbers the ones after it.
 
 export interface DocPage {
   title: string;
   href: string;
-  /** The page on docs.opensocial.fyi it was adapted from. */
+  /**
+   * The page on docs.opensocial.fyi it was adapted from. Chad Miller wrote those pages, and each
+   * adapted page credits him at its foot. A page without `from` is new to this site.
+   */
   from?: string;
 }
 
@@ -26,17 +22,13 @@ export interface DocSection {
 
 const OLD = "https://docs.opensocial.fyi/docs";
 
-// Whether the docs are part of the site. They aren't for the launch
-// (2026-11-24): the site points people at the spec and its lexicons instead.
-// While this is false, nothing links to the docs, they're marked noindex and
-// left out of the sitemap and llms.txt, and the launch build takes them out
-// (scripts/postbuild.mjs). They stay in the repo, and in every preview build,
-// for when they come back (docs/hosting.md).
+// Whether the docs are part of the site. While false, the site points people at the spec instead:
+// nothing links to the docs, they're noindex and left out of the sitemap and llms.txt, and the
+// launch build removes them (scripts/postbuild.mjs). Preview builds keep them.
 export const DOCS_SHOWN = false;
 
-// The day the docs were last read against the proposal and the published
-// schemas. Each page says so at its foot. Change it when they're checked
-// again, not when a page's wording changes.
+// The day the docs were last checked against the spec and the published schemas, shown at each
+// page's foot. Change it after such a check, not when a page's wording changes.
 export const DOCS_CHECKED = "2026-11-13";
 
 export const DOCS: DocSection[] = [

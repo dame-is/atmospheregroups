@@ -8,8 +8,7 @@ import { addresslessMeta } from "@/lib/meta";
 import { SPEC_HREF } from "@/lib/nav";
 import s from "./not-found.module.css";
 
-// The one file stands in for every address with nothing at it, so it names
-// no address of its own.
+// Serves every missing address, so it sets no canonical URL of its own.
 export const metadata = addresslessMeta(PAGES.missing);
 
 export default function NotFound() {
@@ -17,8 +16,7 @@ export default function NotFound() {
     <SiteFrame>
       <Head />
       <main id="content" className={s.page}>
-        {/* FriendCorp's box with its lid up and nothing in it, and the group out
-            over it. Drawn in not-found.module.css. */}
+        {/* The empty FriendCorp box, with the group (a cloud) out over it. */}
         <div className={s.figure} aria-hidden="true">
           <div className={s.crate}>
             <span className={s.lid}>FriendCorp</span>

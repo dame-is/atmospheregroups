@@ -1,9 +1,8 @@
 import { picture } from "@/components/share/picture";
 import { cards, fileOf } from "@/lib/share/cards";
 
-// Every page's share picture but the landing page's, which is at /share.png:
-// one PNG a page, named after the page's path (fileOf in
-// src/lib/share/cards.ts), drawn at build time. Any other name 404s.
+// Every page's share picture except the landing page's (/share.png): one PNG per page, named by
+// fileOf from the page's path. Any other name 404s.
 
 export const dynamic = "force-static";
 export const dynamicParams = false;

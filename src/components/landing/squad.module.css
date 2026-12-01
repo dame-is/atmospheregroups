@@ -1,12 +1,6 @@
-/* The picture at the top of the app makers' page (Squad.tsx): Nia's groups
-   come into an app the first time she signs in. Everything in it is measured
-   in units, 440 to the picture's width, so it scales as one. The units in
-   Squad.tsx are the same.
-
-   It plays once as the page opens, or, held, once it comes into view. Each
-   part's own styles are where it ends up, and its animation starts it from
-   where it was, holding that until its turn, so with reduced motion, and on
-   paper, it's the end: her groups in the app. */
+/* Bring's picture (Squad.tsx). Sizes are in --u, 440 to the picture's width, as in Squad.tsx.
+   Each element's own styles are its end state and its animation fills backwards from the start,
+   so with reduced motion or in print it shows the end: her groups in the app. */
 
 .squad {
   container-type: inline-size;
@@ -23,8 +17,7 @@
   line-height: 1.2;
 }
 
-/* ------------------------------------------------------- the sky, and its
-   clouds, which rise into it as the page opens. */
+/* ------------------------------------------------------- the sky and its clouds */
 
 .sky {
   position: relative;
@@ -55,8 +48,6 @@
 
 /* ------------------------------------------------------------ the app */
 
-/* Drawn as Liftoff draws FriendCorp's: a title bar with its name and three
-   square controls, ink on paper. */
 .window {
   position: relative;
   background: var(--paper);
@@ -113,7 +104,7 @@
     "wght" 760;
 }
 
-/* Who's signed in: a button to sign in, and then Nia, in the same place. */
+/* Sign in and Nia share one grid cell; one fades out as the other comes in. */
 .who {
   display: grid;
   justify-items: end;
@@ -156,7 +147,7 @@
   position: relative;
 }
 
-/* Her groups, a card each, every one straight under its cloud. */
+/* Padding and gap match SIDE, GAP and BETWEEN in Squad.tsx, so each card sits under its cloud. */
 .cards {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -178,7 +169,7 @@
   animation-delay: calc(2.3s + var(--i) * 0.45s);
 }
 
-/* The group's picture: its cloud on a patch of sky. */
+/* On --sky, which the avatar's Cloud (on="sky" in Squad.tsx) is drawn for. */
 .av {
   display: grid;
   place-items: center;
@@ -211,7 +202,7 @@
   color: var(--app-soft);
 }
 
-/* A few of its people, overlapping, ringed in the card's paper. */
+/* The ring matches the card's background, so overlapping faces stay apart. */
 .faces {
   display: flex;
   margin-top: calc(var(--u) * 9);
@@ -236,8 +227,7 @@
     "wght" 560;
 }
 
-/* What the app says before she signs in, over the place her groups will
-   take. */
+/* The empty state, over the cards until it fades out. */
 .empty {
   position: absolute;
   inset: 0;
@@ -277,8 +267,7 @@
 
 /* --------------------------------------------------------- the lines */
 
-/* From each cloud's account down to the group's picture in the app. Each
-   comes down as its group arrives, then the signal runs along it. */
+/* Each line draws in as its card arrives, then beads run down it on a loop. */
 .lines {
   position: absolute;
   top: 0;
@@ -371,20 +360,18 @@
     "wght" 600;
 }
 
-/* Held at its start, further down a page, until it comes into view
-   (Squad.tsx). Only with scripts, which let it go. */
+/* `held` pauses it only when scripts can release it; without scripts it plays on load. */
 @media (scripting: enabled) {
   .squad[data-held] .picture * {
     animation-play-state: paused;
   }
 }
 
-/* Off screen, the signal stops running (Squad.tsx). */
+/* `away`: the looping beads pause off screen. */
 .squad[data-away] .beads {
   animation-play-state: paused;
 }
 
-/* Still (src/lib/motion.ts). */
 :where(:root[data-motion="reduce"]) .picture *,
 :where(:root[data-motion="reduce"]) .picture *::before {
   animation: none !important;

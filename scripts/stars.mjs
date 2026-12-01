@@ -1,12 +1,6 @@
-// Writes public/night-stars.svg: the stars in the night sky, one tile that
-// repeats under the sky by night (--night-stars in src/app/globals.css).
-// Paper-white dots, most of them small and faint and a few bigger and
-// clearer, and a handful brighter still with a soft ring round them. Dame
-// picked this density from mockups on 2026-11-30 ("a clearer night"); they
-// hold still.
-//
-// The same seed always gives the same tile, so the file only changes when
-// the numbers here do. Run it with `node scripts/stars.mjs`.
+// Writes public/night-stars.svg, the tile of stars that repeats in the night sky (--night-stars in
+// src/app/globals.css). The seed is fixed, so the file changes only when the numbers here do.
+// Run it with `node scripts/stars.mjs`.
 
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -33,12 +27,13 @@ let dots = "";
 for (let i = 0; i < STARS; i++) {
   const x = n(next() * W);
   const y = n(next() * H);
-  // Most stars small and faint: skewed toward the low end.
+  // Skewed toward the low end, so most stars are small and faint.
   const k = next() ** 2.2;
   const r = n(RADIUS[0] + (RADIUS[1] - RADIUS[0]) * k);
   const a = n(ALPHA[0] + (ALPHA[1] - ALPHA[0]) * (0.3 * next() + 0.7 * k));
   dots += `<circle cx="${x}" cy="${y}" r="${r}" fill-opacity="${a}"/>`;
 }
+// A few brighter stars, each with a soft ring round it.
 for (let i = 0; i < BRIGHT; i++) {
   const x = n(next() * W);
   const y = n(next() * H);

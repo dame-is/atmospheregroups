@@ -11,51 +11,9 @@ import { Onward } from "./Onward";
 import { STEPS, startShare } from "./start";
 import s from "./surf.module.css";
 
-// The landing page's fifth part: surf the web, together. Picked by Dame on
-// 2026-12-01 from mockups, a blend of two of them: apps' windows cut through
-// the paper onto one open sky, and groups of every size out in that sky.
-// Until then the book club rode a band naming kinds of groups.
-//
-// The paper is the deeper paper, so it steps away from the paper part above,
-// and the windows stand on the grid's columns. Each window is an app, made
-// up like the apps in "Same group, every app." (demo-apps.ts), and looks out
-// on the same sky: it's drawn once behind the wall and cut to the windows,
-// and the groups in front are drawn in each window, moved by where the
-// window is in the wall, so the sky, its horizon and what's in it run on
-// from one window to the next. A small group fits in one app's window, the one it
-// would meet in. The biggest group shows in pieces through three windows at
-// once, two apps and its own site. The windows only show the sky: nobody
-// has to fit in one. Which group is in which window is in copy.ts (SURF);
-// where the windows stand, for each width, is in surf.module.css, and so are
-// the small groups' trips to each other's windows. Each small group is in
-// every window's copy of the sky, so wherever it goes, the window it's in
-// shows it, and between windows the wall hides it.
-//
-// The groups are clouds in their own colors (Cloud.tsx), the way Liftoff
-// draws them once they're out under the sky, and the three small ones are
-// drawn as they are in the part after this one (Squad.tsx), where the same
-// three come into Nia's app. They rise into the sky, smallest first, once a
-// third of the screen has scrolled to the part (start.ts), as the parts
-// before it play. Then, for as long as it's on screen, they surf: the
-// biggest drifts to and fro behind its windows, and every so often two of
-// the small ones go to each other's windows and back. A part that's already
-// on screen or above it when the page loads plays straight away.
-//
-// Further off, behind them, smaller and paler groups drift slowly across the
-// sky the whole time the part is on screen, like the groups further off
-// round the opening and the book club held still (clouds.ts). Over the
-// picture, a mouse leans the two apart a little: the groups in front toward
-// it and the ones further off away, the way the faraway ones round the book
-// club shift. And tapping a window sends the sky round once (LAP): every
-// group in front slides on behind the wall, turns up in the other apps'
-// windows, the biggest as a slice of itself in the small ones, and comes
-// round to where it started, while the ones further off go only a little
-// way, being further off. The whole wall is one button, so it's one stop for
-// a keyboard, but a pointer sets it off only on a window.
-//
-// With reduced motion they're at home and still, nothing drifts, and the sky
-// doesn't go round. Without scripts they rise as the page opens
-// (surf.module.css), and nothing else moves.
+// Surf: app windows cut through the paper onto one sky, with groups of every size in it. Which
+// group is in which window is SURF in copy.ts; where the windows stand, and the small groups'
+// trips between them, are in surf.module.css.
 
 interface Look {
   tint: string;
@@ -63,8 +21,8 @@ interface Look {
   seed: number;
 }
 
-// The small groups as Squad.tsx draws them, and the biggest in the pink of
-// Liftoff's groups out under the sky (clouds.ts).
+// The small groups match ARRIVALS in Squad.tsx; the biggest takes the pink from COLORS in
+// clouds.ts. PLAIN is for a group without a look of its own.
 const LOOKS = new Map<string, Look>([
   [GAME_NIGHT.name, { tint: "#c9b8ff", members: 14, seed: 12 }],
   [RUN_CLUB.name, { tint: "#93e6bb", members: 24, seed: 74 }],
@@ -73,11 +31,8 @@ const LOOKS = new Map<string, Look>([
 const BIG: Look = { tint: "#ffa3c9", members: 36, seed: 74 };
 const PLAIN: Look = { tint: "#f1eee6", members: 24, seed: 3 };
 
-// The groups further off, nameless shapes of their own (`members`, `seed`)
-// in paper white, as the groups further off are drawn on the sky of a part.
-// `u` is where the middle of each is across the wall and `v` where its base
-// is down it, 0 to 1; `w` how wide it is, as a share of the wall's width;
-// and `o` how much of it shows, as pale as it is far.
+// The groups further off, unnamed, in paper white. `u` and `v` place the middle of each one's base
+// across and down the wall, 0 to 1; `w` is its width as a share of the wall's; `o` its opacity.
 const FAR = [
   { members: 22, seed: 7, u: 0.03, v: 0.3, w: 0.06, o: 0.34 },
   { members: 18, seed: 29, u: 0.1, v: 0.62, w: 0.05, o: 0.28 },
@@ -95,26 +50,26 @@ const FAR = [
   { members: 16, seed: 13, u: 0.95, v: 0.56, w: 0.046, o: 0.28 },
 ];
 
-// How the sky moves: how long a lap after a tap takes, in ms, with its
-// easing; how far the groups further off go in a lap, as a share of how far
-// the groups in front go; and how far a mouse at the edge of the part leans
-// each, in px, the groups in front toward it and the ones further off away.
-// How fast the ones further off drift is in surf.module.css (--drift).
+// How long a lap takes, in ms, and its easing.
 const LAP = 6000;
 const LAP_EASE = "cubic-bezier(0.65, 0, 0.35, 1)";
-// How far the biggest group sways to either side, as a share of its width
-// (the sway keyframes in surf.module.css).
+// How far the biggest group sways to either side, as a share of its width. Matches the sway
+// keyframes in surf.module.css.
 const SWAY = 0.04;
+// How far the groups further off go in a lap, as a share of the groups in front's distance. Their
+// own drift speed is --drift in surf.module.css.
 const FAR_LAP = 0.3;
+// How far a mouse at the part's edge leans each layer, in px: the groups in front toward it, the
+// ones further off away.
 const LEAN = { near: 8, far: -12 };
 
-// LAP_EASE, for the groups further off, which a script moves on frame by frame.
+// LAP_EASE as a function, for the far groups, which the lap moves on frame by frame.
 const easeInOut = (u: number) => (u < 0.5 ? 4 * u * u * u : 1 - (-2 * u + 2) ** 3 / 2);
 
 const APPS = Object.fromEntries(DEMO_APPS.map((a) => [a.key, a])) as Record<DemoAppKey, DemoApp>;
 
 interface Pane {
-  /** Where it stands in the wall, for surf.module.css. */
+  /** Its data-slot, which surf.module.css places in the wall. */
   slot: string;
   name: string;
   kind: string;
@@ -140,8 +95,7 @@ const lower = (text: string) => text.charAt(0).toLowerCase() + text.slice(1);
 const list = (items: string[]) =>
   items.length > 1 ? `${items.slice(0, -1).join(", ")} and ${items[items.length - 1]}` : items[0];
 
-// What the picture shows, for anyone who can't see it. A draft, like the
-// rest of the words.
+// The picture, described for screen readers.
 const FIGURE = [
   "Apps' windows cut through the paper, all looking out on the same open sky, with smaller, paler groups drifting further off.",
   ...SURF.small.map(
@@ -159,9 +113,8 @@ const SMALL = SURF.small.map(({ group }) => {
   return { group, look, aspect: cloudBox(look.members, look.seed).aspect };
 });
 
-// The groups in front, in one window's copy of the sky: the biggest and the
-// three small ones. `copy` names the second of them, a wall's width to the
-// right, which comes round into its place as the sky goes round.
+// The groups in front, in one window's copy of the sky: the biggest and the small ones. `copy` 1
+// is the second set, which .again puts --round to the right so it comes into place during a lap.
 function Near({ slot, copy }: { slot: string; copy: number }) {
   return (
     <>
@@ -234,32 +187,32 @@ export function Surf({ next }: { next: string }) {
   const roomRef = useRef<HTMLButtonElement>(null);
   const [play, setPlay] = useState(false);
   const [away, setAway] = useState(true);
-  // Null until the page knows (useReducedMotion.ts).
+  // Null until the reduced motion setting is known.
   const still = useReducedMotion();
-  // The sky going round, while it is.
+  // The lap in progress, if any.
   const lapRef = useRef<Lap | null>(null);
 
   useEffect(() => {
     const root = rootRef.current;
     if (!root) return;
+    // A part whose top is already above the middle of the screen at load plays at once.
     if (root.getBoundingClientRect().top < window.innerHeight * 0.5) setPlay(true);
 
-    // It plays once a third of the screen is taken up by it (start.ts), and
-    // moves only while some of it is on screen. The browser can hand over
-    // more than one change at a time, oldest first, so it goes by the last.
+    // Otherwise it plays once startShare is on screen, and moves only while some of it is in view.
+    // IntersectionObserver can batch entries; the last one is current.
     const io = new IntersectionObserver(
       (entries) => {
         const entry = entries[entries.length - 1];
         setAway(!entry.isIntersecting);
         if (entry.intersectionRatio >= startShare(root)) setPlay(true);
       },
-      // Touching the viewport's edge, as after the next part's link, isn't in view.
+      // A part that only touches the viewport's edge, as after an Onward link, isn't in view.
       { threshold: STEPS, rootMargin: "-1px 0px" },
     );
     io.observe(root);
     if (still !== false) return () => io.disconnect();
 
-    // A mouse leans the sky, not a finger. Each lean eases in (.near, .far).
+    // A mouse leans the layers, not touch. The transition on .near and .far eases each lean.
     const nears = Array.from(root.querySelectorAll<HTMLElement>(`.${s.near}`));
     const fars = Array.from(root.querySelectorAll<HTMLElement>(`.${s.far}`));
     let toward = 0;
@@ -298,17 +251,12 @@ export function Surf({ next }: { next: string }) {
     };
   }, [still]);
 
-  // A tap on a window, or the key that presses the button, sends the sky
-  // round, unless it's going round already. The groups in front go a whole
-  // wall's width, and the second copy of them comes into the first's place
-  // (.again in surf.module.css), so when the lap ends they're back where
-  // they were. Where the biggest runs on past the wall, as it does on a
-  // phone, they go further, until all of it has gone by, swaying included,
-  // so the copy coming in never meets it and none of it is still showing
-  // when the lap ends. The second copy stands that far to the right
-  // (--round). The ones further off are drifting already (--drift), so
-  // their drift is moved on, a little at a time, as far as FAR_LAP takes
-  // them.
+  // A lap: a click on a window, or a key press on the button, moves the groups in front left by
+  // --round while their second copy (.again) comes into place, so they end where they began.
+  // --round is the wall's width, or more where the biggest group, swaying included, runs past it,
+  // so none of it shows when the lap ends. The far groups' drift animations are pushed ahead by
+  // FAR_LAP of that frame by frame. The wall is one button, so one tab stop; a key press
+  // (e.detail 0) works anywhere on it, a pointer only on a window.
   const surf = (e: MouseEvent<HTMLButtonElement>) => {
     const root = rootRef.current;
     const room = roomRef.current;
@@ -372,8 +320,8 @@ export function Surf({ next }: { next: string }) {
 
       <div className={s.wall}>
         <p className="visually-hidden">{FIGURE}</p>
-        {/* With reduced motion the button does nothing, so it's out of the
-            way of a keyboard and a screen reader. */}
+        {/* With reduced motion the button does nothing, so it's disabled and hidden from screen
+            readers. */}
         <button
           ref={roomRef}
           type="button"

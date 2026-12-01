@@ -1,4 +1,5 @@
-/* The bits of a lexicon page the docs' prose styles don't cover. */
+/* What a lexicon page (LexiconDoc.tsx) adds to prose.module.css. The [data-doc] in a selector
+   is there to outrank the prose styles. */
 
 /* An NSID as a title: the site's face, not the code face, broken at its dots. */
 [data-doc] h1.title {
@@ -78,9 +79,7 @@ ul.muted {
 
 /* ------------------------------------------------ projects that use this */
 
-/* One ruled row a project: its name and what it does with the schema, how
-   it uses it, and the arrow. The row turns to ink as you point at it, like
-   the directory's. */
+/* One row per project: name and note, how it uses the schema, and the arrow. */
 [data-doc] ul.uses {
   margin: 0;
   padding: 0;
@@ -191,7 +190,7 @@ ul.muted {
   }
 }
 
-/* The card down the right, under the page's sections. */
+/* UsedByCard, in the right column under the page's sections. */
 .card {
   display: grid;
   gap: 8px;
@@ -233,16 +232,16 @@ ul.muted {
   }
 }
 
-/* On paper the lede under the title is closer (prose.module.css), so the
-   facts don't pull up into it. */
+/* In print prose.module.css closes up the lede's margin, so the facts drop their negative
+   margin rather than overlap it. */
 @media print {
   .facts {
     margin-top: 0;
   }
 }
 
-/* The sections of the proposal that name a draft, each with its number.
-   Not a bulleted list, so it outranks the prose styles' lists. */
+/* The spec's sections that name this lexicon (DraftFacts), each with its number. The selector
+   outranks the prose styles' bulleted lists. */
 .facts ul.named {
   margin: 0;
   padding: 0;

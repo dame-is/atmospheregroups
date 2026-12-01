@@ -1,33 +1,9 @@
-/* The landing page's fifth part, surf the web, together (Surf.tsx): apps'
-   windows cut through the deeper paper, all looking out on one open sky,
-   with groups of every size out in it. The line over them is one line where
-   there's room for it, as Breakout set it, and the note is the parts' note.
+/* Surf (Surf.tsx): app windows cut through the paper onto one sky. The sky is drawn once behind
+   the wall (.sky) and clipped to the windows; the groups in front are drawn in each window, in a
+   wall-sized layer offset by the window's position (.view), so they line up across windows. */
 
-   The windows stand on the grid's columns. Each says where it stands with
-   --c, the column it starts at, and --s, how many it spans; --t, how far
-   down the wall its top is, as a share of the wall; and --bf and --bp, how
-   far up from the bottom of the wall its bottom is, as a share of the wall
-   and a length, for a window that has to stay clear of the note or the way
-   on in the corner. --gl moves a window in from its column's line, where it
-   would touch its neighbor. The part says where each window stands, as
-   --s0c, --s0s, --s0t and so on: s0 to s2 the small groups' three, smallest
-   first, b0 and b1 the biggest group's two apps, and st its own site. A
-   small group goes to another's window and back, so it has to know where
-   both are, and the sky behind the wall has to know where all of them are.
-
-   The sky is drawn once, as big as the wall, with the field and the groups
-   further off in it (.sky), and shows only through the windows. The groups
-   in front are drawn in each window, in a copy of the wall's sky moved back
-   by where the window is (.view), so they run on from one window to the
-   next, and a group can go from one to another behind the wall. The groups
-   further off and the groups in front each have a second copy of what's in
-   them a wall's width to the right (.again), which comes round into view as
-   the ones further off drift and as the sky goes round after a tap
-   (Surf.tsx). */
-
-/* The wall's size, worked out once where the wall is the container (.room)
-   and handed down as lengths to each window, which is a container of its
-   own. */
+/* Registered as lengths so 100cqw and 100cqh resolve once at .room, against the wall, and
+   inherit as lengths into each window, which is a size container of its own. */
 @property --wall-w {
   syntax: "<length>";
   inherits: true;
@@ -41,13 +17,15 @@
 }
 
 .surf {
-  /* The windows' title bars; the room a small group's name and size take
-     under its cloud, and the room under them. */
+  /* Title bar height; the room for a small group's name and detail under its cloud; the padding
+     under that. */
   --bar: 30px;
   --names: 64px;
   --pad: 12px;
-  /* The small groups' windows on a wide screen, at the left, smallest
-     first. The third stays clear of the note under it. */
+  /* Each window's place: --*c its first column, --*s its span, --*t its top as a share of the
+     wall, --*bf and --*bp its bottom's distance up from the wall's bottom as a share and a length,
+     and --*gl an inset from its column line. s0 to s2 are the small groups' windows, smallest
+     first, at the left on a wide screen; s2 stays clear of the note. */
   --s0c: 0;
   --s0s: 1;
   --s0t: 0.056;
@@ -66,8 +44,8 @@
   --s2bf: 0;
   --s2bp: 172px;
   --s2gl: 0px;
-  /* The biggest group's two apps and its own site, at the right. The site
-     stays clear of the way on in the corner. */
+  /* b0 and b1 are the biggest group's two apps and st its own site, at the right. The site stays
+     clear of the Onward link in the corner. */
   --b0c: 5;
   --b0s: 2;
   --b0t: 0.197;
@@ -86,18 +64,16 @@
   --stbf: 0;
   --stbp: 64px;
   --stgl: 0px;
-  /* The biggest group's cloud: where its middle is across the wall and how
-     wide it is, as shares of the wall's width; how far up the wall its base
-     is; and where its name starts under it, as a share of the cloud's width.
-     Then how far up the wall the horizon is. */
+  /* The biggest group's cloud: its center and width as shares of the wall's width, its base's
+     height above the wall's bottom, and where its name starts as a share of the cloud's width.
+     Then the horizon's height. */
   --big-x: 0.726;
   --big-w: 0.569;
   --big-b: 178px;
   --big-name: 0.62;
   --horizon: 172px;
-  /* How wide the groups further off are beside their own width (FAR in
-     Surf.tsx), bigger on a narrower wall so they don't go to specks, and
-     how long they take to drift once across it. */
+  /* A scale for the far groups' widths (FAR in Surf.tsx), larger on a narrow wall so they don't
+     shrink to specks, and how long they take to drift once across the wall. */
   --far-k: 0.85;
   --drift: 420s;
   position: relative;
@@ -116,8 +92,7 @@
   color: var(--ink);
 }
 
-/* "Surf the web, together." on one line, across the columns. It's 15.45em
-   wide at full stretch. */
+/* One line across the columns: at this width and weight the line is 15.45em wide. */
 .title {
   margin: 0;
   font-size: calc(100cqw / 15.45);
@@ -142,11 +117,9 @@
   container-type: size;
 }
 
-/* Where the wall's size is known, the windows worked out in it. For the
-   small groups' three, each one's width, where its bottom is, the height
-   under its title bar, where its middle is across, and where a group's
-   cloud stands in it, over its name. For all six, where each one's sides
-   are, for the sky behind the wall (.sky). */
+/* The windows' geometry as lengths. For the small groups' windows: width (w), bottom (b), height
+   under the bar (h), center (x) and where a cloud's base stands (y). For all six: sides (l, r),
+   top and bottom, for the clip-path on .sky. */
 .room {
   --wall-w: 100cqw;
   --wall-h: 100cqh;
@@ -214,7 +187,7 @@
   container-type: size;
 }
 
-/* Where each window stands, as the part says. */
+/* Each slot reads its window's variables from .surf. */
 .pane[data-slot="small-0"] {
   --c: var(--s0c);
   --s: var(--s0s);
@@ -269,16 +242,14 @@
   --gl: var(--stgl);
 }
 
-/* The wall is a button that sends the sky round (Surf.tsx), and a pointer
-   sets it off on a window. */
+/* The wall is one button; a pointer starts a lap only on a window (Surf.tsx). */
 .room:not(:disabled) .pane {
   cursor: pointer;
 }
 
-/* The sky behind the wall, as big as it, with the grid's rules on it as on
-   the rest of the page, and the stars by night (--night-stars,
-   globals.css). It shows only through the windows: it's cut to them, each
-   traced round from the corner of the wall and back. */
+/* The sky behind the wall, with the grid's rules and the night stars (--night-stars,
+   globals.css). The clip-path traces each window from the wall's corner and back, so only the
+   windows show it. */
 .sky {
   position: absolute;
   inset: 0;
@@ -331,8 +302,7 @@
   background-repeat: repeat, repeat-x;
 }
 
-/* In each window, a copy of the wall's sky for the groups in front, moved
-   back by where the window is. */
+/* The wall-sized layer in each window, shifted back by the window's position. */
 .view {
   position: absolute;
   left: calc(var(--c) / var(--cols) * var(--wall-w) * -1 - var(--gl, 0px));
@@ -351,10 +321,10 @@
   background-repeat: repeat-x;
 }
 
-/* The sky's two depths, the groups further off and the groups in front,
-   each as big as the wall. A mouse leans them apart (Surf.tsx), and each
-   lean eases in. Inside each, what drifts (.drift) and what goes round
-   after a tap (.lap), and the second copy of what's in them (.again). */
+/* The two depths, each wall-sized: .far for the groups further off and .near for the groups in
+   front. Surf.tsx leans them apart under the mouse, and the transition eases each lean. Inside
+   them, .drift drifts, .lap moves during a lap, and .again is a second copy one wall to the
+   right, which comes into view as its layer moves left. */
 .far,
 .near,
 .drift,
@@ -373,22 +343,19 @@
   translate: var(--wall-w) 0;
 }
 
-/* The second copy of the groups in front stands as far to the right as
-   they go when the sky goes round (--round, Surf.tsx), which is a wall's
-   width or, where the biggest runs on past the wall, more. */
+/* The second copy of the groups in front stands --round to the right, the distance a lap covers
+   (Surf.tsx): the wall's width, or more where the biggest group runs past the wall. */
 .lap > .again {
   translate: var(--round, var(--wall-w)) 0;
 }
 
-/* The second copy of the groups in front shows only while the sky goes
-   round, which is when it comes into view. */
+/* Hidden outside a lap, the only time it can come into view. */
 .surf:not([data-lap]) .lap > .again {
   visibility: hidden;
 }
 
-/* A group further off: the middle of its base at --u across the wall and
-   --v down it, --fw of the wall's width wide, and --o of it showing, so the
-   sky shows through, as pale as it is far. */
+/* --u and --v place the middle of its base, --fw is its width as a share of the wall's, and --o
+   its opacity (FAR in Surf.tsx). */
 .farCloud {
   position: absolute;
   left: calc(var(--u) * 100%);
@@ -404,14 +371,14 @@
   height: auto;
 }
 
-/* A group rising into the sky, once the part plays (motion, below). */
+/* Rises once the part plays (motion, below). */
 .rise {
   display: block;
   animation: rise 1.2s cubic-bezier(0.2, 0.8, 0.2, 1) both;
   animation-delay: calc(var(--i, 0) * 0.22s);
 }
 
-/* The biggest group, too big for any one window. */
+/* The biggest group, shown in pieces through its windows. */
 .big {
   position: absolute;
   left: calc((var(--big-x) - var(--big-w) / 2) * var(--wall-w));
@@ -445,13 +412,10 @@
   white-space: nowrap;
 }
 
-/* A small group, out in the sky. Its cloud's base stands at --x0 and --y0,
-   the middle of the bottom of its own window, over its name, and it's as big
-   as it's drawn in the part after this one, as far as the windows it goes
-   to let it be (.traveler[data-g], below). Its name goes with it. --fit0 to
-   --fit2 are how wide its cloud can be in each of the three windows, under
-   the title bar with room to bob and over the name, by the shape of the
-   cloud (--aspect). */
+/* A small group. Its cloud's base stands at --x0, --y0, the bottom middle of its own window over
+   its name. --fit0 to --fit2 are the widest its cloud can be in each small window, below the bar
+   with room to bob and above the name, given its --aspect; each group's --w (below) takes the
+   smallest that the windows on its trips allow. */
 .traveler {
   --fit0: calc((var(--s0h) - var(--names) - var(--pad) - 6px) * var(--aspect));
   --fit1: calc((var(--s1h) - var(--names) - var(--pad) - 6px) * var(--aspect));
@@ -489,7 +453,7 @@
   text-wrap: balance;
 }
 
-/* Sam's Game Night, from its own window to the run club's and back. */
+/* Game night: swaps windows with the run club and back. */
 .traveler[data-g="0"] {
   --x0: var(--s0x);
   --y0: var(--s0y);
@@ -500,8 +464,7 @@
   animation-name: trip-0;
 }
 
-/* The run club, to the game night's window as the game night comes to
-   its own, and later to the book club's as the book club comes to it. */
+/* Run club: swaps windows with the game night, and later with the book club. */
 .traveler[data-g="1"] {
   --x0: var(--s1x);
   --y0: var(--s1y);
@@ -514,7 +477,7 @@
   animation-name: trip-1;
 }
 
-/* The book club, to the run club's window and back. */
+/* Book club: swaps windows with the run club and back. */
 .traveler[data-g="2"] {
   --x0: var(--s2x);
   --y0: var(--s2y);
@@ -545,9 +508,6 @@
     "wght" 460;
 }
 
-/* The window's title bar, as Liftoff draws FriendCorp's and the app in the
-   part after this one: the app's name and three square controls, ink on
-   paper. The biggest group's own site has it in the signal mustard. */
 .bar {
   position: absolute;
   inset: 0 0 auto;
@@ -590,7 +550,8 @@
   border: 1px solid currentColor;
 }
 
-/* Mustard by night too, so ink on it. */
+/* The biggest group's own site. --signal stays mustard by night, so the text is fixed dark ink
+   rather than var(--ink). */
 .pane[data-own] .bar {
   background: var(--signal);
   color: #121211;
@@ -610,8 +571,7 @@
 
 /* --------------------------------------------------------------- the note */
 
-/* The parts' note, at the bottom left over the wall, which the windows
-   there stay clear of. */
+/* At the bottom left, over the wall; the windows there leave room for it (--s2bp). */
 .surf .note {
   position: absolute;
   z-index: 2;
@@ -622,16 +582,9 @@
 
 /* ----------------------------------------------------------------- motion */
 
-/* The groups rise into the sky (.rise, above), smallest first and the
-   biggest last and slowest, once the part plays (Surf.tsx). Then, while the
-   part is on screen, they go about the web. The biggest drifts slowly to
-   and fro behind its three windows, so all of them show it moving at once.
-   The small ones bob, and every so often two of them go to each other's
-   windows, passing behind the wall between, and back: first the game night
-   and the run club, then the run club and the book club. Each part's own
-   place is where it ends up, so with reduced motion, and on paper, they're
-   all at home and still. Further off, the paler groups drift across the
-   sky, once in --drift, and round again. */
+/* The groups rise once the part plays, smallest first. While it's in view the biggest sways, the
+   small ones bob and swap windows in pairs, and the far groups drift. Each element's own styles
+   are its resting place, so with reduced motion and in print everything is at home and still. */
 
 .big .sway {
   animation: sway 26s ease-in-out infinite alternate;
@@ -669,7 +622,7 @@
   }
 }
 
-/* A trip takes two seconds of the 36 each way, and a stay six or seven. */
+/* Percentages of the 36s loop: each trip takes 2s each way, and each stay 6 or 7s. */
 @keyframes trip-0 {
   0%,
   8.33%,
@@ -727,8 +680,7 @@
   }
 }
 
-/* Held at the start until the part plays. Only with scripts, which let it
-   go. */
+/* Paused at the start until Surf.tsx sets data-play; only with scripts, which can set it. */
 @media (scripting: enabled) {
   .surf:not([data-play]) .rise,
   .surf:not([data-play]) .traveler {
@@ -743,7 +695,6 @@
   animation-play-state: paused;
 }
 
-/* Still (src/lib/motion.ts). */
 :where(:root[data-motion="reduce"]) .wall * {
   animation: none !important;
 }
@@ -756,9 +707,9 @@
 
 /* ------------------------------------------------------ narrower screens */
 
-/* Six columns. The line takes two, the note goes under the wall, and the
-   small groups' windows stand down the left, the biggest group's two at the
-   right: one app and its own site. */
+/* Six columns: the line wraps to two lines, the note goes under the wall, the small groups'
+   windows stand down the left, and at the right are one of the biggest group's apps (b1 is
+   hidden) and its own site. */
 @media (max-width: 960px) {
   .surf {
     --big-x: 1;
@@ -811,9 +762,8 @@
   }
 }
 
-/* Four columns, on a phone. The line takes three, narrower, and the
-   windows two columns each side, the right two moved in off the line they'd
-   share with the left. */
+/* Four columns, on a phone: the line takes three lines, and the windows two columns each side,
+   the right-hand ones inset (--b0gl, --stgl) off the column line they'd share with the left. */
 @media (max-width: 560px) {
   .surf {
     --bar: 26px;

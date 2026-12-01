@@ -19,10 +19,8 @@ import { site } from "@/lib/site";
 import { ProposalNav } from "./ProposalNav";
 
 /**
- * The spec's pages in reading order: its text, the list of its lexicons, then
- * each one by kind, and last the published schemas, the standard's and the
- * reference host's, which are read with it while the docs aren't part of the
- * site.
+ * The spec's pages in reading order: its text, the list of its lexicons, each lexicon by kind,
+ * then the list of published schemas.
  */
 export async function proposalContents(): Promise<NavSection[]> {
   const groups = await draftGroups();
@@ -45,14 +43,9 @@ export async function proposalContents(): Promise<NavSection[]> {
   ];
 }
 
-// The spec's pages, in the docs' frame: its contents down the left
-// (ProposalNav.tsx), the page, and its sections down the right, with anything
-// in `rail` under them. Under each of the spec's own pages, where it came from
-// and the pages either side, as the docs have. The published schemas' pages
-// (src/app/(site)/reference/lexicons/) sit in the same frame with `published`,
-// which leaves that foot off, since they don't come from the spec. They were
-// in the docs' frame until the docs were taken out of the site for the launch
-// (docs/hosting.md).
+// The spec's pages in DocsFrame, with ProposalNav down the left. The spec's own pages get Foot;
+// the published schemas' pages under /reference/lexicons/ pass `published` to leave it off, since
+// they don't come from the spec.
 export async function ProposalFrame({
   href,
   children,
@@ -64,7 +57,7 @@ export async function ProposalFrame({
   href: string;
   children: ReactNode;
   rail?: ReactNode;
-  /** Number the page's sections, as the proposal's text does. */
+  /** Number the page's sections, as the spec's text does. */
   numbered?: boolean;
   /** One of the published schemas' pages, which has no foot. */
   published?: boolean;
@@ -84,10 +77,8 @@ export async function ProposalFrame({
   );
 }
 
-// Where the page came from, which commit of the spec and under what license,
-// as CC BY asks. It doesn't name the people in the spec's history, who asked
-// to be left off (docs/proposal.md). On paper, the page's own address instead
-// of the pages around it. The words are a draft for Dame.
+// Source, commit and license, as CC BY asks. It doesn't name the people in the spec's history,
+// who asked to be left off (docs/proposal.md). In print the page's address replaces the pager.
 function Foot({ href, prev, next }: { href: string; prev?: NavPage; next?: NavPage }) {
   const { repo, commit } = proposalSource();
   return (

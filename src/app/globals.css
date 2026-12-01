@@ -1,15 +1,9 @@
-/*
-  What every page shares: the base rules, and the few tokens they and the
-  rest read from :root. The site's own tokens are in site.css, on .site, and
-  the landing page's are in its own styles (src/components/landing/), so most
-  of these are only fallbacks under them.
+/* Base rules for every page and the :root tokens they read. site.css and the landing page's
+   styles set their own tokens over these, so most of these are fallbacks. */
 
-  light-dark() picks the day or night value from the current color-scheme.
-  Day is the default, whatever the system is set to; night is when the theme
-  switch has set data-theme="dark" on <html>. --night is 0 by day and 1 by
-  night, for things that fade rather than change color.
-*/
-
+/* light-dark() follows color-scheme: day by default whatever the system setting, night when the
+   theme switch sets data-theme="dark" on <html>. --night is 0 by day and 1 by night, for things
+   that fade rather than change color. */
 :root {
   color-scheme: light;
   --night: 0;
@@ -27,12 +21,8 @@
 :root[data-theme="dark"] {
   color-scheme: dark;
   --night: 1;
-  /* By night the sky has stars: one tile of them, made by
-     scripts/stars.mjs, laid under the sky wherever it's drawn (the
-     landing page's opening, the windows of "Surf the web, together.", and
-     the foot).
-     Only the sky's blue, not the night paper. Still, so nothing moves for
-     them. By day it's none. */
+  /* A tile of stars from scripts/stars.mjs, laid over the sky's blue (not the paper) by
+     box.module.css and surf.module.css. Static, so reduced motion needs no rule for it. */
   --night-stars: url("/night-stars.svg");
 }
 
@@ -42,26 +32,23 @@
   box-sizing: border-box;
 }
 
-/* Safari on iOS lays a grey box over whatever you tap that opens or goes
-   somewhere, the size of the whole element. On the docs' contents bar that's
-   the whole bar, a <summary>, so it flashed dark. Inherited, so this covers
-   every link, button and summary on the site. */
+/* Safari on iOS draws a grey tap highlight over the whole tapped element, which flashed the docs'
+   contents bar (a <summary>) dark. The property inherits, so this covers every link, button and
+   summary. */
 html {
   -webkit-text-size-adjust: 100%;
   -webkit-tap-highlight-color: transparent;
   scroll-behavior: smooth;
 }
 
-/* Less motion. The script in <head> marks <html> with data-motion, "reduce"
-   or "full", from the reader's browser's setting, and the styles go by the
-   mark (src/lib/motion.ts). Still, the page jumps instead of gliding. */
+/* Reduced motion: motionScript (src/lib/motion.ts) sets data-motion to "reduce" or "full" on
+   <html> before first paint. With "reduce", in-page links jump instead of scrolling smoothly. */
 html:where([data-motion="reduce"]) {
   scroll-behavior: auto;
 }
 
-/* Without scripts there's no mark, and the browser's setting is all there
-   is. Then nothing plays at all, which is how each part's own rules for
-   still leave it, near enough. */
+/* Without scripts there's no data-motion, so fall back to the media query and stop all motion,
+   close to what each component's reduced motion rules do. */
 @media (prefers-reduced-motion: reduce) {
   html:not([data-motion]),
   html:not([data-motion]) *,
@@ -142,9 +129,8 @@ p {
   color: var(--ink);
 }
 
-/* Day turns to night from the switch (ThemeToggle.tsx): the new theme opens
-   out in a circle from the button, drawn by the script. These keep the
-   browser's own cross-fade out of it while that plays. */
+/* ThemeToggle.tsx reveals the new theme in a circle from the button with a view transition;
+   these turn off the browser's default cross-fade while it plays. */
 .theme-turning::view-transition-old(root),
 .theme-turning::view-transition-new(root) {
   animation: none;

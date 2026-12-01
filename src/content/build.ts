@@ -1,38 +1,6 @@
-// Start building (/build/, src/app/(site)/build/page.tsx): what to read
-// before building with the standard, what it builds on, what to know before
-// writing code, and what an AI agent helping someone should do first. One
-// text for two readers. The page shows it to people, and buildPrompt() writes
-// the same words as Markdown, which the page's button copies for someone to
-// paste into whatever AI app they use, and /prompt.txt serves as a plain
-// file. An agent that can open links can read the page itself instead.
-//
-// Since 2026-12-01. Before, the site's ways in were buttons that copied a
-// prompt nobody saw on the page, written as the person talking to their
-// agent ("I want to build with..."). Now the words are on a page anyone can
-// read or hand to an agent by its address, and they're written about the
-// person rather than by them. The section for agents speaks to the agent.
-//
-// The prompt points the agent at the spec, its lexicons and llms-full.txt,
-// which holds both, and at a few of atproto's own docs for what the spec
-// builds on. Since 2026-12-01 it also points at group-host, an open source
-// group host, as code to read, run and build on; Dame asked for it to be
-// promoted that way. Until 2026-11-24 it pointed at the docs, which aren't part of
-// the launch (docs/hosting.md). Until 2026-11-30 it also told the agent about
-// the reference host's own fyi.opensocial.* names; llms-full.txt still opens
-// with that note (NAMES in src/lib/llms.ts).
-//
-// A draft for Dame to rewrite. Its facts about groups are from the spec
-// (proposal/spec.md, The model and Group hosts), as of commit 0885261. The site's own
-// links are built from site.url, so a page that moves means changing it here
-// too. The atproto links are on someone else's site (ATPROTO below, checked
-// on 2026-11-30), and so are group-host's (GROUP_HOST below), so they can
-// move without the site knowing. It names no AI
-// app, and tells the agent not to ask for a password: how an agent should get
-// an account is still open (docs/building-with-agents.md).
-//
-// Built from site.url and the spec's files, which are read at build time, so
-// this file is for server components only. They pass the finished words to
-// the page and the copy button.
+// Start building (/build/): what to read and know before building with the standard, and what an
+// AI agent should do first. The page shows brief(); buildPrompt() writes the same words as Markdown
+// for its copy button and /prompt.txt. Reads the spec at build time, so server components only.
 
 import { BUILD_HREF, EXTERNAL } from "@/lib/nav";
 import { draftLexicons, PROPOSAL_HREF, PROPOSAL_LEXICONS_HREF } from "@/lib/proposal";
@@ -41,18 +9,14 @@ import { STANDARD_PREFIX, site } from "@/lib/site";
 // The prompt as a plain text file (src/app/prompt.txt/route.ts).
 export const PROMPT_FILE = "/prompt.txt";
 
-// atproto's docs the brief points at. about-oauth lists the OAuth client
-// libraries for each language, with example apps; permission-requests is how
-// an app asks for permissions in the OAuth flow, which is how the spec has an
-// app ask for access to a group account.
+// atproto's docs the brief points at. The paths were last checked on 2026-11-30.
 const ATPROTO = {
   oauth: `${EXTERNAL.atproto}/guides/about-oauth`,
   permissions: `${EXTERNAL.atproto}/guides/permission-requests`,
   docs: `${EXTERNAL.atproto}/docs`,
 };
 
-// group-host's repository and two of its pages, on GitHub. What the brief
-// says about it is from its README as of version 0.8.0 (2026-11-30), and the
+// group-host on GitHub. The brief's words about it follow its README at version 0.8.0, and the
 // paths were checked against its main branch on 2026-12-01.
 const GROUP_HOST = {
   repo: EXTERNAL.groupHost,
@@ -89,7 +53,12 @@ export interface Brief {
 
 let made: Brief | undefined;
 
-/** The brief's words, which the page and the prompt share. */
+/**
+ * The brief's words, which the page and the prompt share. Facts about groups are from the spec
+ * (proposal/spec.md, The model and Group hosts) as of commit 0885261. It names no AI app, and tells
+ * the agent not to ask for a password, since how an agent gets an account is still open
+ * (docs/building-with-agents.md).
+ */
 export function brief(): Brief {
   made ??= {
     title: "Start building",

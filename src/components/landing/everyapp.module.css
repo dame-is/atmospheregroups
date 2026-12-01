@@ -1,18 +1,11 @@
-/* "Same group, every app." (EveryApp.tsx): a phone with one app after
-   another wiping across its screen. It began on the community organizers'
-   page, on the field, which is no longer in the repo; .part is the landing
-   page's, on paper, and overrides some of what comes before it.
-
-   The phone is drawn in its own pixels, 316 by 612, and zoomed to size by
-   --k, so everything in it, and the five apps in apps.tsx, scale as one. The
-   labels beside it are the page's own size, and find the phone's parts by
-   --k too. */
+/* "Same group, every app." (EveryApp.tsx). The base rules set the picture on the field; .part,
+   which EveryApp always adds, overrides them for the landing page. The phone is drawn at 316 by
+   612 px and zoomed by --k, so the apps scale with it; the labels stay at page size. */
 
 .every {
   display: grid;
   grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
   row-gap: 22px;
-  /* Padded under the apps' names too, as the parts round it are. */
   padding: clamp(56px, 7.5vw, 112px) var(--m);
 }
 
@@ -44,7 +37,6 @@
 
 /* ------------------------------------------------------------ the picture */
 
-/* The field, with the phone in the middle and a label either side. */
 .picture {
   --k: 1;
   --gap: clamp(16px, 3vw, 56px);
@@ -90,14 +82,14 @@
   text-wrap: balance;
 }
 
-/* The group's label, level with its row on the screen, 123 down. */
+/* Level with the group's row, 123px down the unzoomed phone. */
 .forGroup {
   grid-column: 3;
   justify-self: start;
   margin-top: calc(var(--k) * 123px - 10px);
 }
 
-/* The app's, level with what the app shows, and which app it is. */
+/* Level with the app's content, 330px down the unzoomed phone. */
 .forApp {
   grid-column: 1;
   justify-self: end;
@@ -151,8 +143,6 @@
   border-radius: 10px;
 }
 
-/* A line from each label to what it's about, ending on a dot of the signal
-   on the phone's screen. */
 .lead {
   position: absolute;
   top: 10px;
@@ -217,11 +207,8 @@
     "wght" 440;
 }
 
-/* One app. The one that's up fills the screen. The next comes over it from
-   the right, cut off at the line, while what's in it slides in a little and
-   what's in the last slides off a little. The group's row in each doesn't
-   slide, so it stays where it is. The rest wait out of sight. The timing is
-   WIPE's in EveryApp.tsx. */
+/* One app, by data-s: here, out (leaving), enter and in (the wipe), or off. The group's row
+   sits outside .move, so it doesn't slide. The 0.95s timing matches WIPE in EveryApp.tsx. */
 .layer {
   position: absolute;
   inset: 0;
@@ -290,7 +277,6 @@
   transition: left 0.95s cubic-bezier(0.65, 0, 0.35, 1);
 }
 
-/* The group's row: the same in every app, in the same place. */
 .group {
   position: absolute;
   z-index: 2;
@@ -313,8 +299,8 @@
   overflow: hidden;
   border-radius: var(--crop, 50%);
   background: #14864a;
-  /* The group's own green, inside a made-up app that doesn't turn with the
-     hour, so its cloud's holes don't either (Cloud.tsx). */
+  /* The made-up apps don't change with the theme, so the cloud's holes are fixed to this green
+     rather than following the page's ground (Cloud.tsx). */
   --cloud-ground: #14864a;
 }
 
@@ -372,8 +358,7 @@
   --face: var(--g-bg);
 }
 
-/* ------------------------------------------- what every app has: the
-   status bar, a head under it, and the app's body under the group. */
+/* ------------------------------------------- shared by every app: status bar, head, body */
 
 .status {
   position: absolute;
@@ -464,8 +449,7 @@
   gap: 6px;
 }
 
-/* ------------------------------------------------ Showbill: events. Round,
-   blue, wide and heavy, with a tab bar. */
+/* ------------------------------------------------ Showbill: events */
 
 .layer[data-app="showbill"] {
   --a-bg: #fbfaf6;
@@ -645,8 +629,7 @@
   color: var(--a-acc);
 }
 
-/* ---------------------------------------------- Pinhole: photos. White,
-   square, light and wide, with the photos to the edge. */
+/* ---------------------------------------------- Pinhole: photos */
 
 .layer[data-app="pinhole"] {
   --a-bg: #ffffff;
@@ -719,7 +702,7 @@
   gap: 2px;
 }
 
-/* A latte from above, on a table. */
+/* A latte seen from above. */
 .phGrid i {
   position: relative;
   display: block;
@@ -765,8 +748,7 @@
   color: #ffffff;
 }
 
-/* ------------------------------------------------ Dogear: books. Cream
-   paper and brick red, set narrow, with a bookplate round the group. */
+/* ------------------------------------------------ Dogear: books */
 
 .layer[data-app="dogear"] {
   --a-bg: #f5efe3;
@@ -793,7 +775,7 @@
   color: var(--a-acc);
 }
 
-/* A bookplate: two rules round the group's row. */
+/* A bookplate framing the group's row, which .group puts 92px down. */
 .dgPlate {
   position: absolute;
   top: 84px;
@@ -920,8 +902,7 @@
   padding-bottom: 4px;
 }
 
-/* -------------------------------------------------- Natter: chat. Dark,
-   round and mustard. */
+/* -------------------------------------------------- Natter: chat */
 
 .layer[data-app="natter"] {
   --a-bg: #151a2c;
@@ -1055,8 +1036,7 @@
   stroke-width: 2.4;
 }
 
-/* ---------------------------------------------- Legwork: fitness. Orange
-   and black, with narrow, heavy numbers. */
+/* ---------------------------------------------- Legwork: fitness */
 
 .layer[data-app="legwork"] {
   --a-bg: #ff5b24;
@@ -1233,16 +1213,13 @@
     "wght" 900;
 }
 
-/* --------------------------------------------- set after the rest, so
-   they win over the plainer rules for the same elements above. */
+/* --------------------------------------------- after the rules above, so these win */
 
-/* A mark beside the phone, filling its tile. */
 .tile .mark {
   width: 100%;
   height: 100%;
 }
 
-/* Showbill's later event, smaller than the next one. */
 .sbLater .sbDate b {
   font-size: 20px;
 }
@@ -1253,8 +1230,8 @@
 
 /* ---------------------------------------------------- the row of apps */
 
-/* Each app's name over a bar that fills while it's up, as Liftoff's
-   sections do. */
+/* The bar under each app's name fills over DWELL (EveryApp.tsx); its animationend shows the
+   next app. */
 .switch {
   grid-column: 1 / -1;
   display: grid;
@@ -1346,9 +1323,7 @@
   }
 }
 
-/* Under the row, a line saying the apps are made up (demo-apps.ts): small,
-   in the soft ink, as a caption sits under a picture in a book. It stays
-   without scripts, where the first app stands alone. */
+/* DEMO_APPS_NOTE, which stays without scripts. */
 .note {
   grid-column: 1 / -1;
   margin: -10px 0 0;
@@ -1376,8 +1351,6 @@
   }
 }
 
-/* A phone: the phone alone, a little smaller, and the two labels side by side
-   under it, without their lines. */
 @media (max-width: 720px) {
   .picture {
     --k: 0.9;
@@ -1426,14 +1399,13 @@
   }
 }
 
-/* Without scripts the first app stands alone, with nothing to pick. */
+/* Without scripts nothing can be picked, so only the first app shows. */
 @media (scripting: none) {
   .switch {
     display: none;
   }
 }
 
-/* Still (src/lib/motion.ts). */
 :where(:root[data-motion="reduce"]) .layer,
 :where(:root[data-motion="reduce"]) .move,
 :where(:root[data-motion="reduce"]) .wipe {
@@ -1444,8 +1416,7 @@
   animation: none;
 }
 
-/* On paper the field and the apps' colors don't print, so the picture and
-   the row under it are for the screen. */
+/* Print: background colors don't print, so the picture, the row of apps and its note are hidden. */
 @media print {
   .picture,
   .switch,
@@ -1456,22 +1427,11 @@
 
 /* ------------------------------------------------- on the landing page */
 
-/* On the landing page it's a part of its own (Liftoff.tsx), between "Surf
-   the web, together." and the part for app makers: a screen at least, on
-   paper, without the field behind the phone, so it stands between the sky
-   of the parts either side of it and no two colors meet. On a wide screen the title, the lede and the row of apps, standing
-   as a list with the note under it, are at the left, and the phone is at the right between its
-   labels, as tall as the screen has room for. On a narrower one the words
-   go over the phone and the part grows to hold them, and the phone is as
-   tall as the screen has room for on its own. On a phone only the phone's
-   top shows, with the labels at its left. The way on to the next part
-   is in the bottom corner, as in the other parts (Onward.tsx).
-
-   --k is worked out from the screen's size. tan(atan2(a, b)) is a over b as
-   a plain number, which zoom needs, where a and b are lengths: --tall is
-   how much of the phone's 612 the screen's height leaves room for, and
-   --wide how much of its 316 is left across once its labels have theirs.
-   Where a browser can't work it out, the phone is at its own size. */
+/* The landing page's part (Below in Liftoff.tsx sets its place): at least a screen tall, on
+   paper. --k comes from the viewport: tan(atan2(a, b)) turns the length ratio a / b into
+   the unitless number zoom needs. --tall fits the phone's 612px to the viewport height, --wide
+   its 316px to the width left beside the labels. Where a browser can't compute it, the phone
+   is at its own size. */
 .part {
   position: relative;
   box-sizing: border-box;
@@ -1519,19 +1479,15 @@
   margin: 0;
   padding: 0;
   background: none;
-  /* The labels and their lines, which are written on the field elsewhere,
-     are in ink on the paper. The apps have colors of their own. */
+  /* On paper, so the labels and their leads take ink rather than the field's --on-color. */
   --on-color: var(--ink);
 }
 
-/* The phone's frame is ink, so by night, on the night sky, a fine line
-   round it keeps its edge. By day the line is lost in the frame. */
+/* A faint outline so the dark frame keeps its edge on the night theme's dark paper. */
 .part .phone {
   box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--ink) 30%, transparent);
 }
 
-/* The row of apps as a list at the bottom of the words, each app's name
-   and what it is on one line, over its bar. */
 .part .switch {
   grid-column: 1 / span 4;
   grid-row: 4;
@@ -1556,7 +1512,6 @@
   margin-bottom: 8px;
 }
 
-/* The note under the list, closer to it than the gap between rows. */
 .part .note {
   grid-column: 1 / span 4;
   grid-row: 5;
@@ -1564,12 +1519,8 @@
   margin-top: -12px;
 }
 
-/* Narrower, or taller than it is wide, as a tablet held upright: the words
-   over the phone, the row of apps across under it, and room at the bottom
-   for the way on. The phone fits the screen's height on its own, and on a
-   big tablet it can be a little bigger than its own size. Until 2026-11-29 a
-   tablet wider than 960px had the phone beside the words, at a third of
-   the screen's width. */
+/* Narrow or portrait, as on a tablet held upright: the words over the phone, the row of apps
+   under it, and bottom padding for the Onward link. */
 @media (max-width: 960px), (orientation: portrait) {
   .part {
     grid-template-rows: auto;
@@ -1611,15 +1562,9 @@
   }
 }
 
-/* A phone: only the top of the phone, standing on a line across the part,
-   so the part is about a screen tall. The group's row is near the top, so
-   it's all there; each app is cut off under its first few things, and its
-   tabs and buttons at the bottom are out of sight. Natter's chat sits at the
-   bottom of its screen, so here it starts at the top. Until 2026-11-30 the
-   whole phone stood here with the labels under it, and the part was a screen
-   and a half tall. Under 350px across there isn't room for the labels beside
-   the phone, so they go under it, side by side and without their lines, and
-   the phone has the width to itself. */
+/* Phones: only the top 450px of the phone shows, so the part stays about a screen tall. Natter's
+   chat is pinned to the top so it isn't cut off. Under 350px the labels go under the phone
+   (the base rules for 720px); from 350px the next block puts them beside it. */
 @media (max-width: 720px) {
   .part .picture {
     --wide: tan(atan2(100vw - 2 * var(--m) - 24px, 316px));
@@ -1633,8 +1578,7 @@
     border-radius: 46px 46px 0 0;
   }
 
-  /* The screen as tall as in the whole phone, so every app is laid out as it
-     always is, and the phone cuts it off. */
+  /* Full height, so each app lays out as usual and the phone clips it. */
   .part .screen {
     height: 594px;
     border-radius: 37px 37px 0 0;
@@ -1665,13 +1609,9 @@
   }
 }
 
-/* A phone 350px across or more: the labels stand at the left of the phone,
-   each with its line to what it's about, as they do either side of it on a
-   wide screen. The phone is at 0.68 of its size, smaller where that would
-   leave the labels less than 112px across, down to 0.6, and bigger where it
-   would leave them more than 200px; and no taller than the screen has room
-   for, as on a phone on its side. The app's label points a little higher
-   than on a wide screen, so its words end over the line. */
+/* Phones 350px and up: both labels at the phone's left. --fit is 0.68, lowered to keep the labels
+   at least 112px wide and raised to keep them at most 200px; --short keeps the cut phone within
+   the viewport height, as on a phone held sideways. */
 @media (min-width: 350px) and (max-width: 720px) {
   .part .picture {
     --gap: 16px;
@@ -1689,11 +1629,7 @@
     justify-self: end;
   }
 
-  /* As wide as the room beside the phone, up to their width on a wide
-     screen, and against the phone. Each line starts a little after its
-     label's name, on the same row, however wide the label is. Until
-     2026-12-01 they started at the label's right edge, which on a phone
-     upright left them well short of the words. */
+  /* Each lead sits in the label's first row, just after its name, whatever the label's width. */
   .part .label {
     grid-column: 1;
     grid-row: 1;
@@ -1723,8 +1659,7 @@
     margin-top: calc(var(--k) * 310px - 10px);
   }
 
-  /* In the row beside the name, and on past the label's edge to the screen
-     by as much as it used to be long. */
+  /* The negative right margins carry each lead past the label's edge onto the screen. */
   .part .forGroup .lead,
   .part .forApp .lead {
     display: block;

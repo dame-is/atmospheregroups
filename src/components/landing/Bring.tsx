@@ -32,7 +32,7 @@ export function Bring({ next }: { next: string }) {
         setAway(!entry.isIntersecting);
         if (entry.intersectionRatio >= startShare(root)) setPlay(true);
       },
-      // Only touching the viewport's edge, as after its own Onward link, isn't in view.
+      // A part that only touches the viewport's edge, as after its Onward link, isn't in view.
       { threshold: STEPS, rootMargin: "-1px 0px" },
     );
     io.observe(root);

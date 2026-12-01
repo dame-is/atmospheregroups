@@ -1,38 +1,24 @@
-/* Liftoff, the landing page: Breakout's poster, opening like one of Orbit's
-   stories (two explorations no longer in the repo). The tokens and the
-   running head are the frame's (frame.module.css).
-   This file lays out the opening, one screen with the box and what it opens
-   onto, the clouds on a canvas over it and the controls in the bottom corner,
-   and then the parts the page scrolls on to, a screen each (Parts.tsx). */
+/* The landing page (Liftoff.tsx): the opening, one screen with the box, the clouds' canvas and
+   the controls, then the parts in Parts.tsx (Lasting, Move, Ways). div.root.home outranks .root in
+   frame.module.css, so the tokens here override the frame's. */
 
-/* By night the paper turns to the night sky and the ink to paper, as on the
-   rest of the site (src/app/site.css). The sky and the field stay their
-   colors, darker, as they'd be at night, and what's written on them stays
-   paper white. clouds.ts reads these tokens and draws in the same colors. A
-   part lent to another page brings the same tokens on a div of its own
-   (.lent), as moving day did on the organizers' page until 2026-11-30. */
-/* The grid's rules, drawn on the page like lines on paper: on each part's
-   own color, under everything in it, so the words, the pictures and the
-   cards sit on top of them (Dame's ask, 2026-11-25). Until then the rules
-   were one layer over the whole page, crossing
-   the type. Each fill that's a part's background takes them as its
-   background image: --lines, a rule at the left of a column, repeated across
-   at a column's width from the margin, so they land where the grid's
-   columns are (--cols, --m). The colors of a card, a button or the foot stay
-   clear of them. */
+/* The grid's rules as a background image: a 1px rule at the left of each column, repeated at a
+   column's width from the margin (--cols, --m). Each part's background takes --lines, so the rules
+   sit under its content; cards, buttons and the foot keep plain fills. */
 div.root.home {
   --lines: linear-gradient(to right, var(--rule) 0 1px, transparent 1px);
   --lines-size: calc((100% - 2 * var(--m)) / var(--cols)) 100%;
 }
 
+/* light-dark() gives each token its night value: the paper turns to the night sky and the ink to
+   paper, as in src/app/site.css, and the sky and field darken. clouds.ts reads these tokens.
+   .lent gives a part shown on another page the same tokens; no component sets it. */
 div.root.home,
 div.root.lent {
-  /* Where the controls sit, up from the bottom, and where the parts after
-     the opening leave room under their words: as far as the margin at the
-     sides, and never closer than 24px. */
+  /* How far the controls sit from the bottom, and the room the parts leave under their words:
+     the margin, but at least 24px. */
   --deck: max(var(--m), 24px);
-  /* The room a note leaves at its right for the way on to the next part,
-     where they share a part's bottom corner (Onward.tsx). */
+  /* The room a note leaves at its right for the Onward link where they share a bottom corner. */
   --clear: 64px;
   --paper: light-dark(#f1eee6, #0c1020);
   --paper-2: light-dark(#dcdad3, #1f2539);
@@ -43,17 +29,16 @@ div.root.lent {
   --signal: #eeb111;
   --signal-deep: light-dark(#9c6f00, #eeb111);
   --rule: light-dark(rgb(18 18 17 / 0.1), rgb(238 235 227 / 0.07));
-  /* A line that divides things, as on the rest of the site (site.css). */
+  /* A dividing line, as in site.css. */
   --edge: color-mix(in srgb, var(--ink) 40%, transparent);
   --on-color: #f1eee6;
 }
 
 /* ---------------------------------------------------------------- the stage */
 
-/* The opening: one screen. Its own height is what the type and the
-   short-screen rules below go by (cqh): a phone browser's bars come and go,
-   and a very short window gets a stage taller than itself. --on is how far
-   the controls are on a color, which the script writes. */
+/* The opening: one screen, and a size container, so the type and the short-screen rules go by
+   its height (cqh) rather than the window's: a phone browser's bars come and go, and a very short
+   window gets a stage taller than itself. Liftoff.tsx writes --on (see .deck). */
 .stage {
   --on: 0;
   position: relative;
@@ -67,10 +52,8 @@ div.root.lent {
   background-repeat: repeat-x;
 }
 
-/* Each part after the opening is a screen of its own too, in the page's
-   ordinary flow, and its type goes by its own height in the same way. Like
-   the stage, it has no padding, since cqh and the short-screen rules measure
-   inside it: the slide in it has the padding. */
+/* A part after the opening: a screen tall and a size container, like the stage. No padding, since
+   cqh and the short-screen rules measure inside it; .slide has the padding. */
 .part {
   position: relative;
   height: max(100svh, 560px);
@@ -78,8 +61,7 @@ div.root.lent {
   container-type: size;
 }
 
-/* What fills a part: its statement and its picture, laid out by its own
-   class (.lasting, .move, .ways). */
+/* A part's content, laid out by its own class (.lasting, .move, .ways). */
 .slide {
   position: absolute;
   inset: 0;
@@ -87,8 +69,7 @@ div.root.lent {
   overflow: clip;
 }
 
-/* The clouds' canvas, over the opening and over each of the parts with a
-   cloud in it. */
+/* The clouds' canvas, over the opening and over each part with a cloud. */
 .clouds {
   position: absolute;
   z-index: 3;
@@ -101,8 +82,7 @@ div.root.lent {
 /* ------------------------------------------------------------ the controls */
 
 .deck {
-  /* What the controls are drawn in: ink on the paper, and on the sky and the
-     field their light. */
+  /* Ink on paper, blending to --on-color as --on goes from 0 to 1 over the sky and field. */
   --fg: color-mix(in oklab, var(--ink), var(--on-color) calc(var(--on) * 100%));
   position: absolute;
   z-index: 6;
@@ -147,11 +127,8 @@ div.root.lent {
   white-space: nowrap;
 }
 
-/* Get started, the one filled in: with what the controls are drawn in, and
-   its words in what they're drawn on, the paper or a dark ink on the
-   colors. Under .deck, so it wins over the links' own color (.root a in
-   frame.module.css). Until 2026-12-01 the row held two ways in, and the
-   first was filled in. */
+/* Get started, filled with --fg and lettered in paper, or dark ink over a color. Scoped under
+   .deck so it beats .root a in frame.module.css. */
 .deck .lead {
   border-color: var(--fg);
   background: var(--fg);
@@ -162,15 +139,13 @@ div.root.lent {
     "wght" 640;
 }
 
-/* The row doesn't squeeze its buttons. */
 .deck > * {
   flex-shrink: 0;
 }
 
-/* The opening's control: Pause, Play or Replay (Control in Liftoff.tsx).
-   With less motion, or without the script, nothing plays, so it isn't
-   there; the mark on the root is set before the first paint
-   (src/lib/motion.ts), so the row doesn't move. */
+/* The opening's control: Pause, Play or Replay (Control in Liftoff.tsx). With reduced motion or
+   without scripts nothing plays, so it's hidden. data-motion is on <html> before the first paint
+   (src/lib/motion.ts), so the row doesn't shift. */
 :where(:root[data-motion="reduce"]) .control {
   display: none;
 }
@@ -181,10 +156,9 @@ div.root.lent {
   }
 }
 
-/* Until the script comes in, Replay for a reader who has seen the box burst,
-   whose opening starts burst, and Pause for anyone else: the mark on the
-   root is set before the first paint (seen.ts), so the sign is the one the
-   script will show. */
+/* Before hydration, the control shows the sign the script will: Replay for a reader who has seen
+   the box burst, since their opening starts burst, and Pause otherwise. seen.ts sets
+   data-liftoff-seen before the first paint. */
 .signSeen,
 :where(:root[data-liftoff-seen]) .signShut {
   display: none;
@@ -199,8 +173,8 @@ div.root.lent {
   cursor: default;
 }
 
-/* Only where a pointer can hover: on a touch screen the hover would stay lit
-   after a tap. A press shows either way. */
+/* Hover only where a pointer can hover: on a touch screen it stays lit after a tap. :active
+   shows either way. */
 @media (hover: hover) {
   .btn:not(:disabled):hover {
     background: color-mix(in oklab, currentColor 14%, transparent);
@@ -219,10 +193,8 @@ div.root.lent {
   background: color-mix(in oklab, var(--fg) 72%, transparent);
 }
 
-/* The way on to the next part (Onward.tsx), in the part's bottom corner,
-   where the opening has its own among its controls, and at the end of the
-   page the way back to the top. It's over the clouds but under an open card
-   in part three. */
+/* The Onward link in a part's bottom corner (the opening has its own among the controls). Over
+   the clouds (z-index 3), under Lasting's card (5). */
 .corner {
   position: absolute;
   z-index: 4;
@@ -230,14 +202,12 @@ div.root.lent {
   bottom: var(--deck);
 }
 
-/* ------------------------------------------- parts one and two: the box */
+/* ------------------------------------------- the opening: the box */
 
-/* The box is Liftoff's own (Box.tsx, box.module.css): FriendCorp's app, as a
-   window. These are the sizes it reads: how thick its outline is, how tall
-   its top bar and its tabs are, the padding round the word, the room over
-   the word and at its sides while the window is at rest, how wide the word
-   ends up, and the word's width at full stretch, in em. The script writes how far
-   along it is: the squeeze, and then the burst (pressure.ts). */
+/* Sizes the box reads (Box.tsx, box.module.css): --T its outline, --L its top bar, --B its tabs,
+   --P the padding round the word, --PT and --PX the room above and beside the word at rest, --wEnd
+   the word's final width axis, and --em the word's width at full stretch, in em. pressure.ts
+   writes how far the squeeze and the burst have run (--stretch, --open, --cap and others). */
 .open {
   --stretch: 0;
   --press: 0;
@@ -256,8 +226,8 @@ div.root.lent {
   --fs: min(calc((100cqw - 2 * var(--m)) / var(--em)), 34cqh);
   --dsc: calc(var(--fs) * 0.23);
 
-  /* The sky takes what room is left over the box. The words go under it, in
-     the ordinary flow, so the box always stands clear of them. */
+  /* The sky takes the room left over the box; the words go under it in normal flow, so the box
+     always clears them. */
   position: absolute;
   inset: 0;
   box-sizing: border-box;
@@ -271,16 +241,13 @@ div.root.lent {
   background-size: var(--lines-size, auto);
   background-position: var(--m) 0;
   background-repeat: repeat-x;
-  /* A rule along its bottom, like the head's along its top. While the box is
-     shut the opening is paper, and so is "Same group, every app." under it,
-     so for anyone who scrolls on before the box bursts the rule is where one
-     ends and the other begins. It's drawn under the sky and the field, so the
-     field covers it as it opens out, and it's gone with the box. */
+  /* A rule along the bottom, like the head's along its top: while the box is shut the opening and
+     EveryApp under it are both paper, so the rule marks where one ends. It's drawn under the sky
+     and field, so the field covers it as the box opens. */
   box-shadow: inset 0 -1px var(--edge);
 }
 
-/* On a wide screen the window's bars are a little taller, for the bigger
-   type in them (box.module.css). */
+/* Wide screens: taller bars for the bigger type in them (box.module.css). */
 @media (min-width: 1280px) {
   .open {
     --L: 28px;
@@ -288,11 +255,9 @@ div.root.lent {
   }
 }
 
-/* For a reader who has seen the box burst before (seen.ts), or who has
-   asked for less motion (src/lib/motion.ts), the opening shows the sky and
-   the field with the box already gone, and the words under the word, from
-   the first paint. It doesn't wait for the script, which on a phone can take
-   a second or two to get going; only the clouds do. */
+/* A reader who has seen the box burst (seen.ts), or who has reduced motion on, gets the burst
+   state from the first paint. It doesn't wait for the script, which on a phone can take a second
+   or two; only the clouds do. */
 :global(html[data-liftoff-seen]) .open,
 :global(html[data-motion="reduce"]) .open {
   --stretch: 1;
@@ -308,9 +273,8 @@ div.root.lent {
   --on: 1;
 }
 
-/* Shut, the box stands in the middle of the room between the head and the
-   words, --lift up from where the word will stand (the script measures it). As it bursts it
-   comes down with the sky opening, and the word lands on the horizon. */
+/* Shut, the box stands --lift above where the word will land (Liftoff.tsx measures it), centered
+   between the head and the words. As it bursts it comes down, and the word lands on the horizon. */
 .crate {
   grid-row: 2;
   display: flex;
@@ -321,16 +285,16 @@ div.root.lent {
   grid-row: 3;
   justify-self: stretch;
   display: grid;
-  /* The p of Groups and the bottom of the window hang below the word. */
+  /* Room for the descender of the p in Groups and the window's bottom edge below the word. */
   margin-top: calc(var(--dsc) + var(--T) + 62px);
   padding: 0 var(--m);
-  /* Over the sky and the field, which are inside the crate. */
+  /* Above the sky and field, which are inside the crate. */
   position: relative;
   z-index: 2;
 }
 
-/* The two parts' words share one place: the first leaves as the box gives,
-   the second arrives once the group is out. */
+/* The words of the opening's two parts (.before, .after) share one grid cell: the first leave as
+   the box gives, the second arrive once the group is out. */
 .say {
   grid-area: 1 / 1;
   align-self: end;
@@ -378,9 +342,8 @@ div.root.lent {
   text-wrap: pretty;
 }
 
-/* The network named under the second line goes to atproto.com. The page's
-   links lose their underline (frame.module.css), so this one gets it back,
-   in the color of the words around it. */
+/* The link to atproto.com. frame.module.css removes link underlines, so this one gets its
+   underline back, in the color of the words around it. */
 .sub .network {
   color: inherit;
   text-decoration: underline;
@@ -394,11 +357,9 @@ div.root.lent {
   }
 }
 
-/* Seen before, and moving, those words come up as the page opens. It's on
-   the words in .after and not on .after itself, which the script keeps clear
-   on the visit where the box bursts: seen.ts marks <html> as it bursts, so
-   this plays then too, unseen, and is over long before the script brings the
-   words on. */
+/* Seen before, with motion: the words rise as the page opens. The animation is on .after's
+   children, not on .after, which the script keeps hidden on the visit where the box bursts:
+   seen.ts marks <html> as it bursts, so this plays then too, unseen, and ends before they show. */
 :where(:root[data-liftoff-seen]:not([data-motion="reduce"])) .after > * {
   animation: say-up 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) 0.1s backwards;
 }
@@ -428,13 +389,11 @@ div.root.lent {
   text-wrap: pretty;
 }
 
-/* --------------------------------- part three: no more starting over */
+/* --------------------------------- Lasting */
 
-/* A wave of weight, as in Breakout: every letter starts as a hairline sketch
-   and fills in as the wave passes. Under it, the group that lasts. It stands
-   on the field, as moving day does, so it doesn't run on from the paper of
-   the part before it (EveryApp.tsx): the type is paper, and the cloud is drawn
-   as on a color (clouds.ts). */
+/* Lasting (Parts.tsx): a wave of weight runs through the statement, each letter filling in from a
+   hairline as it passes (--w, --i), and the group's cloud stands under it. On the field, so the
+   type is --on-color and clouds.ts draws the cloud as on a color. */
 .lasting {
   --w: 1;
   --note: 1;
@@ -451,7 +410,7 @@ div.root.lent {
 }
 
 .lastingType {
-  /* "Sociable, durable," is the wide line, about 9.45em at its heaviest. */
+  /* "Sociable, durable," is the widest line, about 9.45em at its heaviest. */
   --fs: min(calc((100cqw - 2 * var(--m)) / 9.6), 20cqh);
   margin: 0;
   display: grid;
@@ -485,7 +444,7 @@ div.root.lent {
   color: color-mix(in oklab, var(--signal) calc(32% + 68% * var(--t)), transparent);
 }
 
-/* The note on the left, the group and what its account holds beside it. */
+/* The note at the left, and the group with what its account holds beside it. */
 .under {
   display: grid;
   grid-template-columns: repeat(var(--cols), 1fr);
@@ -500,20 +459,18 @@ div.root.lent {
 
 .hold {
   grid-column: 5 / span 5;
-  /* Clear of the g of starting, which hangs under the line. */
+  /* Clear of the p of portable, which hangs below the line. */
   margin-top: calc(var(--fs, 0px) * 0.1 + 8px);
 }
 
-/* Over the cloud, a pointer means something can be picked. */
+/* Parts.tsx sets data-point while the pointer is over something on the cloud that can be picked. */
 .part[data-point] {
   cursor: pointer;
 }
 
-/* The names of the four things the account holds, as buttons over the
-   canvas, each where the cloud puts its note (--x, --y, in px). They come on
-   with the notes (--on). The one picked out (--lit) is set heavier, and the
-   others fade back while it is (--dim). The mark starts where the leader
-   ends, and the name 12px after it. */
+/* The four things the account holds, as buttons over the canvas where the cloud puts each note
+   (--x, --y, in px). The script sets --on as the notes come on, --lit on the picked one (heavier)
+   and --dim on the others. The mark starts where the leader ends, and the name 12px after it. */
 .keys {
   --fs: 14.5;
   position: absolute;
@@ -554,8 +511,7 @@ div.root.lent {
   pointer-events: auto;
 }
 
-/* The mustard on the field, as where the group lands on moving day; on the
-   card's paper it's the deeper one (.cardTitle .keyMark). */
+/* --signal on the field; on the card's paper it's --signal-deep (.cardTitle .keyMark). */
 .keyMark {
   flex: none;
   width: 8px;
@@ -564,11 +520,9 @@ div.root.lent {
   scale: calc(1 + 0.4 * var(--lit, 0));
 }
 
-/* The card on one of the four: what it is, how it looks in the book club and
-   where the spec says more. On a wide screen it stands in the last three
-   columns, beside the names, on the line the note stands on. Where the room
-   is short it goes up past the room, over the statement, rather than be cut
-   off. */
+/* The card for one of the four: what it is and how it looks in the book club. On a wide screen it
+   stands in the last three columns, beside the names, level with the note's bottom. Where the
+   room is short it rises over the statement rather than be cut off. */
 .under {
   position: relative;
 }
@@ -659,7 +613,7 @@ div.root.lent {
   text-wrap: pretty;
 }
 
-/* The book club's own, under a rule. */
+/* The book club's example, under a rule. */
 .ex {
   display: flex;
   flex-direction: column;
@@ -778,17 +732,11 @@ div.root.lent {
   }
 }
 
-/* --------------------------- moving day, lent to the organizers' page */
+/* --------------------------- Move (Parts.tsx), not rendered on the page */
 
-/* The group moves to another host. Two hosts' plots of ground stand on one
-   line, with the room over them for the cloud's trip (clouds.ts), and in
-   that room more hosts further off, each with a group on it. The
-   statement comes in a line at a time, widening along its width and weight
-   as Breakout's numbers did: the first as the group leaves, the second as it
-   lands. Before it leaves, notices go up on the old host's plot. The script
-   writes how far along each is. It's on paper, between the field of the
-   part before it and the sky of the part after it, and the cloud is drawn
-   in ink (clouds.ts). */
+/* The group's cloud travels from one host's plot to another's (clouds.ts), with more hosts further
+   off. Notices go up on the old plot first; the statement's lines widen in width and weight, the
+   first as the group leaves (--t1), the second as it lands (--t2). Parts.tsx writes these. */
 .move {
   --t1: 1;
   --t2: 1;
@@ -811,7 +759,7 @@ div.root.lent {
 }
 
 .yard {
-  /* How wide Host A's and Host B's plots are, for the hosts further off. */
+  /* The width of Host A's and Host B's plots, which the hosts further off scale from. */
   --near: calc(100% * 4 / 12);
   position: relative;
   grid-column: 1 / -1;
@@ -822,10 +770,9 @@ div.root.lent {
   align-items: end;
 }
 
-/* The hosts further off, behind the two (FAR in Parts.tsx): each plot as
-   wide and as deep as Host A's would be that far away, and as pale as the
-   group the canvas draws on it (HAZE in clouds.ts). --x and --y are where
-   it is in the yard, and --d how near it is. */
+/* The hosts further off (FAR in Parts.tsx): each plot as wide and deep as Host A's would be at
+   that distance, and as pale as the group the canvas draws on it (HAZE in clouds.ts). --x and --y
+   place it in the yard, and --d is how near it is. */
 .far {
   position: absolute;
   inset: 0;
@@ -867,8 +814,7 @@ div.root.lent {
   background: var(--paper-2);
 }
 
-/* Where the group lands, a line of the signal mustard, the deeper one, as
-   it's a small mark on the paper. */
+/* Where the group lands: a line of --signal-deep, since it's a small mark on paper. */
 .host:last-of-type .plot::before {
   content: "";
   position: absolute;
@@ -880,11 +826,9 @@ div.root.lent {
   transform: scaleX(var(--land));
 }
 
-/* Why the group leaves, stuck up on the old host's plot like FriendCorp's
-   notices on its box, the second under the first. They take the near end of
-   the plot, the cloud stands at the far end (clouds.ts), and they stay when
-   it goes. Where the plot is narrow, as on a phone, they're in front of the
-   foot of its cloud, and still clear of its account's dot. */
+/* Why the group leaves: notices on the old host's plot, the second under the first. They take the
+   plot's near end and the cloud its far end (clouds.ts), and they stay when it goes. On a narrow
+   plot, as on a phone, they overlap the foot of the cloud but stay clear of its account's dot. */
 .why {
   position: absolute;
   z-index: 4;
@@ -895,7 +839,7 @@ div.root.lent {
   align-items: flex-start;
 }
 
-/* --on and --slap are this notice's own (Parts.tsx). */
+/* --on and --slap are set per notice (Parts.tsx). */
 .whyNote {
   opacity: var(--on);
   scale: var(--slap);
@@ -971,23 +915,16 @@ div.root.lent {
   align-self: start;
   max-width: 30ch;
   margin-top: clamp(14px, 3cqh, 30px);
-  /* Clear of the way on, in the corner beside it. */
+  /* Clear of the Onward link in the corner beside it. */
   margin-right: var(--clear);
 }
 
-/* ------------------------------------------------ part five: get started */
+/* ------------------------------------------------ Ways: get started */
 
-/* Get started, and under it the way to the spec, a card in half the width,
-   and under that, as wide, the way to Start building
-   (src/components/build/StartBuilding.tsx), as in the phone menu. Until
-   2026-12-01 that copied the agent prompt. A statement like the
-   other parts', on paper, with the way the size of a card, not of the
-   screen. Until 2026-11-24 there were two doors the height of the screen,
-   the sky over the field, with their names in giant type, and until
-   2026-11-25 two cards side by side, the sky's copying the quick start. */
+/* Ways (Parts.tsx): the title, then the Start building card with the spec link under it in the
+   left half, and the spec's lexicons beside them. */
 .ways {
-  /* The inset of what's in the way to the spec, and Start building's from
-     their sides, so their words start on the same line. */
+  /* The inset inside the Start building card and the spec link, so their words line up. */
   --door-pad: clamp(18px, 2.4cqw, 32px);
   display: grid;
   grid-template-columns: repeat(var(--cols), 1fr);
@@ -1033,6 +970,7 @@ div.root.lent {
   min-height: clamp(200px, 34cqh, 340px);
 }
 
+/* .sky and .field: not used on the page. */
 .sky {
   background: var(--sky);
   color: var(--on-color);
@@ -1043,10 +981,7 @@ div.root.lent {
   color: var(--on-color);
 }
 
-/* Start building, the way in, in signal mustard with the dark ink on it, by
-   day and by night. Until 2026-12-01 the card was the spec's, in the paper's
-   warm grey, and the field's before 2026-11-29, when the part before it took
-   the field (Bring.tsx). */
+/* Start building's card: signal mustard with dark ink in both themes. */
 .signal {
   background: var(--signal);
   color: #121211;
@@ -1088,11 +1023,8 @@ div.root.lent {
   text-wrap: pretty;
 }
 
-/* The way to the spec, under Start building and as wide as it: its name over
-   its line, with an arrow, as the way to Start building is drawn in the phone
-   menu (.ai in frame.module.css), in the warm grey of the paper's second tone.
-   Its words are inset from its sides as far as the card's, so the two names
-   start on the same line. */
+/* The spec link, under the Start building card and as wide: its name over its line, with an
+   arrow, laid out like .ai in frame.module.css. Inset by --door-pad, like the card. */
 .waysSpec {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
@@ -1145,8 +1077,7 @@ div.root.lent {
   outline-offset: -9px;
 }
 
-/* The card and the way to the spec stand in the left half, and the lexicons
-   the spec defines in the columns past it (Ways in Parts.tsx). */
+/* The card and the spec link in the left half; the lexicons in the columns past it. */
 .waysLeft {
   grid-column: 1 / span 6;
   grid-row: 2;
@@ -1158,10 +1089,9 @@ div.root.lent {
   grid-template-columns: minmax(0, 1fr);
 }
 
-/* A part that grows to hold what's in it where the screen is short, instead
-   of a screen exactly: the lexicons under the card on a narrow screen. Its
-   height is no longer the screen's, so it's measured only across, and its
-   type goes by the screen's height (cqh falls back to svh). */
+/* A part that grows past a screen to hold its content where the screen is short, as Ways does
+   with the lexicons under the card. Its height isn't fixed, so it's an inline-size container
+   only, and cqh in it falls back to svh. */
 .grows {
   height: auto;
   min-height: max(100svh, 560px);
@@ -1339,8 +1269,7 @@ div.root.lent {
     margin-top: 0;
   }
 
-  /* Get started: the card and Start building in four of the six columns,
-     and the lexicons under them. */
+  /* Ways: the card and the spec link in four of the six columns, the lexicons under them. */
   .waysLeft {
     grid-column: 1 / span 4;
   }
@@ -1352,9 +1281,8 @@ div.root.lent {
   }
 }
 
-/* Between a tablet and a laptop the opening's words are stacked too, as on
-   narrower screens: side by side, the sentence ran under the controls in
-   the corner, which need more than the three columns there. */
+/* Between tablet and laptop the opening's words stack too: side by side, the sentence runs under
+   the controls in the corner, which need more than the three columns there. */
 @media (960px < width < 1200px) {
   .title {
     grid-column: 1 / -1;
@@ -1366,9 +1294,8 @@ div.root.lent {
     margin-top: 12px;
   }
 
-  /* Part three: the cloud's room takes six columns beside the note's three,
-     so on a tablet on its side the cloud isn't small (clouds.ts). Held
-     upright, the part is stacked instead (below). */
+  /* Lasting: the cloud's room takes six columns beside the note's three, so on a landscape tablet
+     the cloud isn't small (clouds.ts). In portrait the part stacks instead (below). */
   .lasting .note {
     grid-column: 1 / span 3;
   }
@@ -1378,8 +1305,7 @@ div.root.lent {
   }
 }
 
-/* Phones. The opening's controls take the bottom row, from edge to edge,
-   and its words sit above them. */
+/* Phones: the opening's controls take the bottom row, edge to edge, with its words above. */
 @media (max-width: 560px) {
   .stage {
     /* The row of controls and the gap over it. */
@@ -1390,13 +1316,13 @@ div.root.lent {
     left: var(--m);
   }
 
-  /* Get started and the control on the left, the way down on the right. */
+  /* Get started and the control on the left, the Onward link on the right. */
   .deck > :last-child {
     margin-left: auto;
   }
 
-  /* The window is small on a phone, so it has more room round the word in
-     proportion, for the bars to be read in. */
+  /* The window is small on a phone, so it gets more room round the word in proportion, for the
+     bars to stay readable. */
   .open {
     --T: 2px;
     --L: 24px;
@@ -1436,9 +1362,8 @@ div.root.lent {
     --fs: min(calc((100cqw - 2 * var(--m)) / 4.92), 10cqh);
   }
 
-  /* Each line takes two here, one word to a line, set as close as the
-     lines are to each other. Each breaks after its first word whatever the
-     weight, so the statement can't jump as the letters fill out. */
+  /* Each line breaks after its first word whatever the weight, so the statement can't jump as the
+     letters fill out, and the two halves sit as close as the lines do. */
   .lastingType .line {
     white-space: normal;
     line-height: 0.66;
@@ -1449,16 +1374,14 @@ div.root.lent {
     white-space: pre;
   }
 
-  /* The card is a little tighter on a phone. Part three is stacked here,
-     as on any screen taller than it is wide (below). */
+  /* A tighter card on a phone. Lasting stacks here, as on any portrait part (below). */
   .card {
     gap: 12px;
     padding: 14px 14px 14px 16px;
     font-size: 15px;
   }
 
-  /* On a short phone the card is tighter, without the line under the
-     example. */
+  /* Tighter still on a short phone. */
   @container (max-height: 720px) {
     .card {
       gap: 10px;
@@ -1527,7 +1450,7 @@ div.root.lent {
     font-size: 16px;
   }
 
-  /* Start building takes the width, and the way to the spec under it. */
+  /* One column, with the Start building card only as tall as its content. */
   .doors {
     grid-template-columns: 1fr;
   }
@@ -1541,9 +1464,8 @@ div.root.lent {
     grid-column: 1 / -1;
   }
 
-  /* Short phones, where a browser's bars leave little height: the sentence
-     under each statement gives way, so the picture keeps its room, and the
-     doors are down to their names. */
+  /* Short phones, where the browser's bars leave little height: the sentences under the
+     statements go, so the pictures keep their room, and the Start building card drops its line. */
   @container (max-height: 640px) {
     .sub,
     .note,
@@ -1554,11 +1476,8 @@ div.root.lent {
   }
 }
 
-/* A part taller than it is wide, as on a phone or a tablet held upright:
-   part three is stacked, the cloud's room across the width, where the cloud
-   has the room to be big (clouds.ts), and the note under it. Until
-   2026-11-29 only phones were; a tablet had the cloud in a narrow column
-   beside the note. */
+/* A portrait part, as on a phone or a tablet held upright: Lasting stacks, with the cloud's room
+   across the width, where the cloud can be big (clouds.ts), and the note under it. */
 @container (orientation: portrait) {
   .under {
     grid-template-columns: minmax(0, 1fr);
@@ -1566,8 +1485,7 @@ div.root.lent {
     row-gap: 12px;
   }
 
-  /* The note can run the width, so it keeps clear of the way on, in the
-     corner beside it. */
+  /* The note can run the width, so it keeps clear of the Onward link in the corner. */
   .lasting .note {
     grid-column: 1;
     grid-row: 2;
@@ -1579,9 +1497,8 @@ div.root.lent {
     grid-row: 1;
   }
 
-  /* The card comes up along the bottom of the cloud's room, over the note,
-     no wider than reads well, and leaves the cloud at least a third of the
-     room above it. */
+  /* The card rises from the bottom of the cloud's room, over the note, at a readable width, and
+     leaves the cloud at least a third of the room above it. */
   .card {
     grid-column: 1;
     grid-row: 1 / -1;
@@ -1594,9 +1511,8 @@ div.root.lent {
 
 /* --------------------------------------------- without scripts or motion */
 
-/* Without scripts the box can't burst, so the opening shows the group
-   already out, and the parts after it show their type played, without the
-   cloud. */
+/* Without scripts the box can't burst, so the opening shows the group already out, and the parts
+   after it show their type in its final state, without the cloud. */
 @media (scripting: none) {
   .open {
     --stretch: 1;
@@ -1606,7 +1522,7 @@ div.root.lent {
     --cap: 1;
   }
 
-  /* The row of controls is on the field. */
+  /* The row of controls is over the field. */
   .stage {
     --on: 1;
   }
@@ -1617,7 +1533,6 @@ div.root.lent {
   }
 }
 
-/* Still (src/lib/motion.ts). */
 :where(:root[data-motion="reduce"]) .btn,
 :where(:root[data-motion="reduce"]) .door,
 :where(:root[data-motion="reduce"]) .waysSpec,

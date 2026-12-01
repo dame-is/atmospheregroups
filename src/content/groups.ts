@@ -9,9 +9,8 @@ export interface ExampleGroup {
   people: { initial: string; color: string }[];
 }
 
-// The book club is the group the landing page follows. To rename it, change
-// it here and wherever the landing page spells it out (search for the name in
-// src/components/landing/), and redraw its picture in Looks.tsx there.
+// The group the landing page follows. To rename it, change it here and wherever the landing page
+// spells it out (search src/components/landing/ for the name), and redraw its picture in Looks.tsx.
 export const BOOK_CLUB: ExampleGroup = {
   name: "Overdue Book Club",
   detail: "214 members",
@@ -62,9 +61,7 @@ export const GAME_NIGHT: ExampleGroup = {
   ],
 };
 
-// A potter's channel and the fans around it: the biggest group in "Surf the
-// web, together." on the landing page (Surf.tsx), too big for any one app's
-// window. Made up, like the rest, and not yet checked against real channels.
+// A potter's channel and its fans: the biggest group in Surf, seen through several windows at once.
 export const KILN_HOUR: ExampleGroup = {
   name: "Kiln Hour",
   detail: "24,000 fans",

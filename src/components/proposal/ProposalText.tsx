@@ -8,11 +8,9 @@ import { HoverPrefetchLink } from "@/components/HoverPrefetchLink";
 import { newTab } from "@/components/site/NewTab";
 import { proposalTree } from "@/lib/proposal";
 
-// The proposal's text (src/lib/proposal.ts), drawn with the same pieces as
-// the docs' MDX (src/mdx-components.tsx): tables in a scroller and code
-// blocks with a way to copy them. Links to the site's own pages, which are
-// most of the lexicons' names, move within the site without loading a page,
-// and links off the site open in a new tab.
+// The spec's text, drawn with the same pieces as the docs' MDX (src/mdx-components.tsx):
+// scrolling tables, copyable code, client-side links to the site's own pages (most are lexicon
+// names), and a new tab for links off the site.
 const components: Partial<Components> = {
   table: (props: ComponentProps<"table">) => (
     <div className={prose.table}>
@@ -32,10 +30,9 @@ function draw(root: Root) {
   return toJsxRuntime(root, { Fragment, jsx, jsxs, components });
 }
 
-// `part` splits off the text's first paragraph, which the page sets as its
-// lede under the title, from the rest, which follows the page's own facts.
-// Anything before that paragraph, as the README's status note is, stays at
-// the head of the rest. A heading before any paragraph means there's no lede.
+// `part` picks the text's first paragraph, which the page sets as its lede, or the rest. Anything
+// before that paragraph, such as the README's status note, stays at the head of the rest. A
+// heading before any paragraph means there's no lede.
 export async function ProposalText({ part }: { part: "lede" | "rest" }) {
   const root = await proposalTree();
   const first = root.children.findIndex(

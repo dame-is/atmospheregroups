@@ -1,17 +1,6 @@
-/* The six groups' drawings (Looks.tsx). Each is an SVG ten units to the em
-   of the place it's drawn in, so the sizes of its type here are in those
-   units: a title 24 high is 2.4em of the drawing.
-
-   The colors are the page's six, the ones the groups have as clouds
-   (clouds.ts), and the drawings keep them day or night. A deeper shade of a
-   color is only for the side of a thing that has one, and the edges of the
-   book's pages.
-
-   The type sets its optical size itself rather than following the size it's
-   drawn at, so a word is the same shape in a small drawing as in a big one
-   and what fits on a computer fits on a phone. The names are heavy, but
-   they stop short of the heaviest and the narrowest the typeface goes,
-   where the letters close up and stop reading. */
+/* The group drawings (Looks.tsx). Font sizes are SVG units, ten to the drawing's em. Colors are
+   fixed in both themes. "opsz" is set by hand so a word keeps its shape at any drawing size, and
+   weight and width stop short of the extremes, where the letters close up. */
 
 .look {
   --k: #121211;

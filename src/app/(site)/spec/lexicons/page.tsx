@@ -18,8 +18,7 @@ export const metadata: Metadata = pageMeta({
   path: PAGES.specLexicons.href,
 });
 
-// The spec's lexicons by kind, in the order its tables give them
-// (draftGroups in src/lib/proposal.ts). The words are a draft for Dame.
+// The spec's lexicons by kind, in the order the spec's own tables list them.
 export default async function ProposalLexicons() {
   const groups = await draftGroups();
   return (

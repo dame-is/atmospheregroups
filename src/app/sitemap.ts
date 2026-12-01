@@ -7,8 +7,7 @@ import { site } from "@/lib/site";
 
 export const dynamic = "force-static";
 
-// The site's own pages. The docs are left out, as they're marked noindex,
-// since they aren't part of the launch (docs/hosting.md).
+// Every indexable page. The docs are listed only when DOCS_SHOWN, since they're noindex otherwise.
 export default function sitemap(): MetadataRoute.Sitemap {
   const paths = [
     "/",

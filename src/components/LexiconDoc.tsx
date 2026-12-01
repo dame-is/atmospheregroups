@@ -1,13 +1,6 @@
-// Renders one lexicon schema as a reference page: each def in turn, with
-// tables for fields and parameters. It sits in the docs' frame and takes the
-// docs' prose styles; the bits only it has are in lexicon.module.css.
-//
-// It renders both sets: the schemas on the network, under
-// /reference/lexicons/, and the spec's own copies, under /spec/lexicons/
-// (src/lib/proposal.ts). Each links its refs within its own set, says where
-// it comes from, and points to its counterparts: the spec's copy and the
-// published schema of the same NSID, which say whether they match, and the
-// reference host's schema of the same short name.
+// One lexicon schema as a reference page, each def with tables for its fields and parameters.
+// Renders both sets, the published schemas under /reference/lexicons/ and the spec's copies under
+// /spec/lexicons/, and links refs within the page's own set.
 
 import Link from "next/link";
 import type { ReactNode } from "react";
@@ -86,9 +79,8 @@ export function LexiconDoc({
   );
 }
 
-// What one of the spec's lexicons is, where its file is, where the spec names
-// it, whether what's published under its NSID matches it, and the reference
-// host's schema of the same name, which may differ.
+// Facts for one of the spec's lexicons: kind, file, the spec's sections that name it, whether the
+// schema published under its NSID matches, and the reference host's schema of the same name.
 function DraftFacts({ lexicon, mentions }: { lexicon: Lexicon; mentions: ProposalSection[] }) {
   const published = publishedAs(lexicon);
   const host = onHost(lexicon);
@@ -162,8 +154,8 @@ function DraftFacts({ lexicon, mentions }: { lexicon: Lexicon; mentions: Proposa
   );
 }
 
-// What a published schema is, whose it is, its record, and the spec's own
-// copy of it, if the spec has one.
+// Facts for a published schema: kind, which part it belongs to, its record, and the spec's copy
+// if there is one.
 function Facts({ lexicon }: { lexicon: Lexicon }) {
   const draft = inProposal(lexicon);
   const part = isStandard(lexicon)
@@ -221,7 +213,7 @@ const HOW: Record<Use, string> = {
   serves: "Serves it",
 };
 
-// What a schema is, in a word, for the card down the right.
+// A schema's kind as a noun, for UsedByCard.
 const NOUN: Record<string, string> = {
   record: "record",
   space: "space type",
@@ -229,9 +221,7 @@ const NOUN: Record<string, string> = {
   procedure: "method",
 };
 
-// The projects in the directory that use this schema, and what each does
-// with it, from src/content/projects.ts. Only on the pages of schemas some
-// project uses.
+// The directory's projects that use this schema, and how. Renders nothing when none do.
 function UsedBy({ lexicon }: { lexicon: Lexicon }) {
   const uses = projectsUsing(lexicon.id);
   if (uses.length === 0) return null;
@@ -261,8 +251,8 @@ function UsedBy({ lexicon }: { lexicon: Lexicon }) {
   );
 }
 
-// The same, as a card down the right under the page's sections: the first
-// project's picture and a way to the rest.
+// The same as a card for the right column (ProposalFrame's `rail`): the first project's picture
+// and a link to the rest.
 export function UsedByCard({ lexicon }: { lexicon: Lexicon }) {
   const uses = projectsUsing(lexicon.id);
   if (uses.length === 0) return null;
@@ -351,8 +341,8 @@ function Def({ name, def, ctx }: { name: string; def: LexDef; ctx: Ctx }) {
   );
 }
 
-// The schema a def belongs to, and where a ref from it links: within the
-// same set, published or the spec's.
+// The schema a def belongs to, and where a ref from it links: within the same set, published or
+// the spec's.
 type Ctx = { fromId: string; href: (ref: string) => string | null };
 
 function Body({ title, body, ctx }: { title: string; body: LexDef; ctx: Ctx }) {
@@ -428,7 +418,7 @@ function Ref({ refName, ctx }: { refName: string; ctx: Ctx }) {
   return href ? <HoverPrefetchLink href={href}>{label}</HoverPrefetchLink> : label;
 }
 
-// prefix labels the constraints when they belong to an array's items, not the field itself.
+// `prefix` labels the constraints when they belong to an array's items, not the field itself.
 function TypeLabel({
   schema,
   ctx,

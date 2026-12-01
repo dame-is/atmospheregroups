@@ -1,6 +1,6 @@
 import { arcsOf, type Lobe, lobesFor, sheetsFor } from "@/components/landing/clouds";
 
-// A group drawn as a still cloud: three sheets on one base (members, roles, and the account's
+// A group drawn as a static cloud: three sheets on one base (members, roles, and the account's
 // ringed dot on the front one). The shape comes from clouds.ts, so the same size and seed give
 // the same cloud as on the landing page.
 

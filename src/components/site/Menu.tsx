@@ -4,9 +4,10 @@ import { usePathname } from "next/navigation";
 import { type ReactNode, useCallback, useEffect, useRef } from "react";
 
 // The phone menu for both running heads (Head, landing/Frame.tsx) and the folded contents list
-// (ContentsNav.tsx): a <details>, animated by the caller's stylesheet. A <details> shuts at once,
-// so closing sets data-closing, waits for the animations that starts, then shuts; with reduced
-// motion nothing plays and it shuts at once. It also closes on a route change.
+// (ContentsNav.tsx): a <details>, so it opens and shuts without scripts, animated by the caller's
+// stylesheet. A <details> shuts at once, so closing sets data-closing, waits for the animations
+// that starts, then shuts; with reduced motion nothing plays and it shuts at once. It also closes
+// on a route change.
 export function Menu({ className, children }: { className: string; children: ReactNode }) {
   const pathname = usePathname();
   const ref = useRef<HTMLDetailsElement>(null);

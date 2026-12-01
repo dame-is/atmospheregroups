@@ -3,33 +3,12 @@ import { Cloud, cloudBox } from "@/components/cloud/Cloud";
 import { BOOK_CLUB, type ExampleGroup, GAME_NIGHT, RUN_CLUB } from "@/content/groups";
 import s from "./squad.module.css";
 
-// The picture in the landing page's part for app makers (Bring.tsx), which
-// began at the top of their own page: someone brings their groups
-// into an app the first time they sign in. The app is drawn as a window, the
-// way Liftoff draws FriendCorp's, and it opens empty, with the line every app
-// maker knows: no groups yet, invite your friends. Then Nia signs in. Her
-// groups are clouds in the sky over the app, drawn in their own colors the
-// way Liftoff's are once they're out, and one at a time a line comes down
-// from each cloud's account and the group shows up in the app, with its
-// people and the role she holds in it. The clouds stay in the sky: the group
-// lives on its own account, and the app shows it.
-//
-// It plays once, by CSS alone, as the page opens (squad.module.css). With
-// reduced motion, on paper and before the styles load, it's the end of it:
-// her groups in the app. Further down a page, as on the landing page, it can
-// be `held` at its start, the app empty and
-// the sky clear, until the page lets it go as it comes into view. Without
-// scripts nothing would let it go, so there it plays as the page opens.
-//
-// Its sky is whatever it stands on (`on`): the field on the landing page,
-// where the makers' page had the sky. The clouds there are drawn for it (Cloud.tsx). The
-// groups' pictures in the app stay on their own patch of sky.
-//
-// Nia, her groups and their roles are made up, like the rest of
-// src/content/groups.ts, and the words in the app are a draft for Dame.
+// Bring's picture: an app's groups page, empty until Nia signs in, then her groups arrive one by
+// one, each joined by a line to its cloud in the sky above. It plays by CSS (squad.module.css);
+// `held` pauses it at the start, and reduced motion and print show the end state.
 
-// Everything is measured in units, 440 to the picture's width (--u in
-// squad.module.css), so it scales as one and the lines meet what they join.
+// Units, 440 to the picture's width. --u in squad.module.css uses the same scale, so the SVG lines
+// meet the HTML they join.
 const W = 440;
 const SKY = 136; // the sky over the app
 const BAR = 26; // the window's title bar
@@ -53,8 +32,7 @@ interface Arrival {
   role: string;
 }
 
-// Liftoff's colors for the groups out under the sky (clouds.ts): the book
-// club in the signal mustard, the others paler.
+// Tints from the clouds' palette (COLORS in clouds.ts).
 const ARRIVALS: Arrival[] = [
   {
     group: RUN_CLUB,
@@ -86,8 +64,8 @@ const NIA = "#ff6f61";
 
 const n = (v: number) => Number(v.toFixed(2));
 
-// Where each cloud goes, so that its account sits straight over the group's
-// picture in its card, and where its line starts.
+// Places each cloud so its account sits straight over the group's picture in its card; `from` is
+// where its line starts.
 const PLACED = ARRIVALS.map((a, i) => {
   const box = cloudBox(a.cloud.members, a.cloud.seed);
   const h = a.width / box.aspect;
@@ -111,10 +89,11 @@ export function Squad({
   on = "sky",
 }: {
   className?: string;
+  /** Pauses it at the start until the part comes into view. Only applies with scripts. */
   held?: boolean;
-  /** Off screen, so the moves that never end can rest. */
+  /** Off screen: pauses the looping beads on the lines. */
   away?: boolean;
-  /** What the picture stands on, which its clouds are drawn for. */
+  /** The background the picture stands on, which its clouds are drawn for (Cloud.tsx). */
   on?: "sky" | "field";
 }) {
   return (
@@ -192,7 +171,7 @@ export function Squad({
 
         <svg className={s.lines} viewBox={`0 0 ${W} ${END}`} aria-hidden="true">
           <defs>
-            {/* Paper on the sky, ink once it's over the app. */}
+            {/* --on-color over the sky, ink over the app, split at SKY. */}
             <linearGradient
               id="squad-thread"
               gradientUnits="userSpaceOnUse"

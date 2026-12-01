@@ -1,9 +1,7 @@
 import { buildPrompt } from "@/content/build";
 
-// Start building's prompt as a plain text file (src/content/build.ts): the
-// page's words as Markdown, which its button copies. The page links to it,
-// for a browser that won't copy and for anyone who'd rather fetch it. Built
-// once, with the rest of the static site.
+// Start building's prompt as plain text, the same Markdown its copy button copies. The page links
+// to it for browsers that won't copy and for anyone who'd rather fetch it.
 export const dynamic = "force-static";
 
 export function GET() {

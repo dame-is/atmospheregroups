@@ -1,8 +1,7 @@
 import { lexiconMarkdown, markdownResponse } from "@/lib/markdown";
 import { draftLexicons, draftSlug, getDraftBySlug } from "@/lib/proposal";
 
-// Each of the spec's lexicons as Markdown, beside its page
-// (src/lib/markdown.ts). Any other name 404s.
+// Each of the spec's lexicons as Markdown, beside its page. Any other slug 404s.
 export const dynamic = "force-static";
 export const dynamicParams = false;
 

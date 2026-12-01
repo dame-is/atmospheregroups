@@ -247,9 +247,9 @@ export const HOLDS: Record<string, { text: string; example: HoldExample }> = {
   },
 };
 
-// EveryApp, the first part after the opening: Matchbox Coffee Shop in one app after another, on
-// a phone (EveryApp.tsx; the apps are in src/content/demo-apps.ts). `stays` and `app` are the
-// lines beside the phone, under "The group" and "The app".
+// EveryApp: Matchbox Coffee Shop in one app after another, on a phone (EveryApp.tsx; the apps
+// are in src/content/demo-apps.ts). `stays` and `app` are the lines beside the phone, under
+// "The group" and "The app".
 export const EVERY = {
   apps: {
     title: "Same group, every app.",

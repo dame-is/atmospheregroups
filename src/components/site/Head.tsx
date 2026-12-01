@@ -13,8 +13,9 @@ import { newTab } from "./NewTab";
 import { ThemeSwitch, ThemeToggle } from "./ThemeToggle";
 
 // The running head on every page but the landing page: brand, tagline and stage chip, the main
-// links, Get started (to the landing page's Ways) and the theme toggle, in a Menu on a phone.
-// The landing page's head in landing/Frame.tsx is a near copy, so keep the two in step.
+// links, Get started (to the landing page's Ways) and the theme toggle. On a phone the links and
+// the toggle go in a Menu with Start building. landing/Frame.tsx is a near copy, so keep the two
+// in step.
 export function Head() {
   const pathname = usePathname();
 

@@ -1,8 +1,6 @@
 import { llmsText } from "@/lib/llms";
 
-// The spec, the docs when they're part of the site, and every lexicon schema
-// as one Markdown file, for agents (src/lib/llms.ts). Built once, with the
-// rest of the static site.
+// llms.txt plus every lexicon schema, published and in the spec, as one Markdown file for agents.
 export const dynamic = "force-static";
 
 export async function GET() {

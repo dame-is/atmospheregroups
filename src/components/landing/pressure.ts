@@ -619,11 +619,10 @@ export class Pressure {
 
   // ------------------------------------------------------------ the clock
 
-  // For a reader who has seen the box burst before (seen.ts): the clock set
-  // to after the burst, with the box gone, the sky and the field open, the
-  // words under the word on, and the clouds free to leave. It's where the
-  // styles have had the opening since the first paint (liftoff.module.css),
-  // so the script takes over without changing anything.
+  // For a reader who has seen the box burst (seen.ts) or has reduced motion on: the clock set
+  // to after the burst, with the box gone, the sky and the field open, the words under the word
+  // on, and the clouds free to leave. It's where the styles have had the opening since the first
+  // paint (liftoff.module.css), so the script takes over without changing anything.
   skip() {
     this.at = this.opts.shut + END;
     this.over = 0;
@@ -631,8 +630,8 @@ export class Pressure {
     this.drawn = "";
   }
 
-  // Back to the very start at once: the box whole and shut, nothing in it yet. Nothing calls it
-  // at present.
+  // Back to the very start at once: the box whole and shut, nothing in it yet. Not called
+  // anywhere.
   reset() {
     this.at = 0;
     this.over = 0;

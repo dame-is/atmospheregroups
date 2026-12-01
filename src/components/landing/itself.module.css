@@ -1,20 +1,9 @@
-/* The same six groups twice, with a line to drag between them (Itself.tsx).
-   A screen of its own, like the parts round it (on a phone a little more,
-   so the groups have room; see the bottom): the statement at the top in
-   two halves, one over each side of the picture, the picture under it, and
-   the note and the way on along the bottom. The statement's halves are the
-   point in small: one typeface, set plain and grey for FriendCorp, and as
-   wide and heavy as it goes for out here.
+/* Itself (Itself.tsx): the six groups in FriendCorp's window and on the open side, split by a
+   line to drag. FriendCorp's side uses the page's paper and ink, so it follows the theme; the
+   groups on the open side keep their own colors in both themes. */
 
-   FriendCorp's side is the opening's window (box.module.css): ink bars, its
-   tabs, an ad, small print along the bottom, and the paper and greys of the
-   page, so it turns over with them by night. The open side is sky over
-   field, and the groups on it keep their own colors, day or night, as the
-   clouds do (clouds.ts). */
-
-/* The picture's measures are set here, on the part, rather than on the
-   picture, so that on a phone the part can give the picture's row a least
-   height made from them (at the bottom). The picture takes them from here. */
+/* The picture's measures are set on the part, not the picture, so the phone rules at the bottom
+   can build the picture row's min-height from them. */
 .itself {
   --T: 3px;
   --lid: 28px;
@@ -73,10 +62,8 @@
 
 /* ------------------------------------------------------------ the picture */
 
-/* Both sides are laid out alike, so each group stands in the same place on
-   both: the bars of FriendCorp's window take the same room on the open side
-   too, where it's sky. Their measures are the part's (.itself). --x is where
-   the line is, which the script writes. */
+/* Both sides share .cells, so each group stands in the same place on both, and the window's bars
+   take the same room on the open side. --x, the line's position, is set by Itself.tsx. */
 .frame {
   position: relative;
   min-height: 0;
@@ -129,7 +116,7 @@
   clip-path: inset(0 calc(100% - var(--x)) 0 0);
 }
 
-/* The outline, over everything in the window. */
+/* The outline, drawn over everything in the window. */
 .corp::after {
   content: "";
   position: absolute;
@@ -198,8 +185,7 @@
     "wght" 680;
 }
 
-/* The ad, as the opening's first band: ad spaces still to fill, from end to
-   end, and nothing written on it. */
+/* Empty ad spaces across the band, as in the opening's first band (box.module.css). */
 .band {
   top: calc(var(--lid) + var(--tabs));
   height: var(--band);
@@ -223,8 +209,7 @@
   overflow: clip;
 }
 
-/* A few wide ones, as in the opening (box.module.css), sharing the band,
-   and hatched the same way, with lines (Box.tsx). */
+/* Hatched with Box.tsx's HATCH, as in the opening. */
 .ad {
   position: relative;
   flex: 1 1 7.5em;
@@ -264,8 +249,6 @@
   color: color-mix(in srgb, var(--paper) 86%, transparent);
 }
 
-/* One card for every group: a grey picture, a grey face, the name cut to
-   fit and the same button. */
 .card {
   flex: 1;
   min-width: 0;
@@ -328,9 +311,8 @@
     "wght" 440;
 }
 
-/* A narrow card, as with six in a row on a smaller screen, has no room for
-   the grey face beside the name and the count. FriendCorp cuts the name
-   short on purpose (squeeze in Itself.tsx), but the count should read. */
+/* A narrow card, as with six in a row on a smaller screen, drops the avatar so the member count
+   still fits. The name is truncated on purpose (squeeze in Itself.tsx). */
 @container card (width < 180px) {
   .avatar {
     display: none;
@@ -347,20 +329,15 @@
 
 /* ------------------------------------------------------- the open side */
 
-/* Sky over field, the horizon between the rows. */
+/* Sky over field, with the horizon between the rows. */
 .open {
   --horizon: calc(var(--top) + (100% - var(--top) - var(--floor)) / 2);
   background: linear-gradient(var(--sky) 0 var(--horizon), var(--field) var(--horizon) 100%);
 }
 
-/* Each group, drawn as big as its place allows, and under it where it is.
-   The drawings (Looks.tsx) are measured in em, and --u is the em they get:
-   a tenth of the height a drawing has, or as much as lets the widest of
-   them, a little over eleven across, into its place. --say is the room the
-   place under it takes, with the gap over it, and --tall how many units of
-   the rest the drawing is sized to: under its ten, as here, it may run a
-   little over its place, which the wide gaps between the groups on a
-   computer leave room for. */
+/* The drawings (Looks.tsx) are 10em tall and up to about 11.6em wide, and --u is their em: as
+   big as the cell allows. --say is the room for the place name and its gap, and --tall the units
+   of the rest a drawing is sized to; under 10 it overflows a little into the gaps between cells. */
 .out {
   --say: 28px;
   --tall: 9.4;
@@ -392,9 +369,8 @@
 
 /* ------------------------------------------------------------ the line */
 
-/* The line runs where the cut is, all the way to either edge. The knob on it
-   stays inside the picture, so it can always be taken hold of. Only the knob
-   takes a finger, so the page still scrolls under one. */
+/* The line runs edge to edge at --x; the knob is clamped inside the picture so it can always be
+   grabbed. Only the knob takes pointer events, so touch still scrolls the page. */
 .handle {
   --k: 44px;
   position: absolute;
@@ -481,11 +457,9 @@
 
 /* ------------------------------------------- other shapes of picture */
 
-/* Narrow and tall, as on a phone or a tablet stood up: two across and three
-   down, the bottom row on the field. Three rows are short, so each drawing
-   is sized to its ten units and one more, half a unit clear over it and
-   half under its place. Otherwise one row's place runs into the drawing
-   under it. */
+/* Narrow and tall, as on a phone or a portrait tablet: two across, three down. The rows are
+   short, so --tall is 11 (half a unit clear above, half below) to keep each place name from
+   running into the drawing under it. */
 @container frame (aspect-ratio < 1.2) {
   .cells {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -501,9 +475,8 @@
   }
 }
 
-/* Wide and low, as on most computer screens: all six in a row, on the
-   horizon. Over about twice as wide as it's tall, that gives each group more
-   room than two rows would. */
+/* Wide and low, as on most desktop screens: all six in one row. Past about 2:1, that gives each
+   group more room than two rows. */
 @container frame (aspect-ratio > 2.1) {
   .cells {
     grid-template-columns: repeat(6, minmax(0, 1fr));
@@ -526,13 +499,9 @@
   }
 }
 
-/* On a phone the statement and the note take up much of the screen, and
-   what's left of it gave the three rows too little room. So the picture's
-   row keeps rows of at least --row, a share of the width, and the part runs
-   a little past one screen where it has to rather than shrink the groups.
-   The least height goes on the row, not the picture: set on the picture,
-   Chrome sizes the picture's insides as if it were wide and low, and puts
-   all six groups in a row. */
+/* Phones: the picture's grid row gets a min-height of three --row rows, so the part can run
+   past one screen rather than shrink the groups. The min-height goes on the grid row, not on
+   .frame: on .frame, Chrome sizes the size container as wide and low and puts all six in a row. */
 @media (max-width: 560px) {
   .itself {
     --T: 2px;
@@ -559,9 +528,8 @@
     font-size: 12px;
   }
 
-  /* The window's bars take the same room on the open side, where it's only
-     sky, and over three rows on a phone that's a lot of it. So the window
-     goes without its tabs here: its name and the ads say enough. */
+  /* The bars take the same room on the open side, which on a phone is too much, so the tabs go
+     (--tabs is 0 above). */
   .tabs {
     display: none;
   }
@@ -614,8 +582,7 @@
   }
 }
 
-/* Without scripts the line can't be moved, so it stands at the middle with
-   no knob on it. */
+/* Without scripts the line can't move, so it stays at the middle with no knob. */
 @media (scripting: none) {
   .knob {
     display: none;
@@ -626,7 +593,6 @@
   }
 }
 
-/* Still (src/lib/motion.ts). */
 :where(:root[data-motion="reduce"]) .knob {
   transition: none;
 }
