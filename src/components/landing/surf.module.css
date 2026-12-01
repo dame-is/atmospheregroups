@@ -58,7 +58,7 @@
   --s2s: 3;
   --s2t: 0.46;
   --s2bf: 0;
-  --s2bp: 160px;
+  --s2bp: 172px;
   --s2gl: 0px;
   /* The biggest group's cloud: where its middle is across the wall and how
      wide it is, as shares of the wall's width; how far up the wall its base
@@ -438,7 +438,7 @@
   z-index: 2;
   left: var(--m);
   bottom: var(--deck);
-  max-width: min(30ch, 100cqw - 2 * var(--m));
+  max-width: min(36ch, 100cqw - 2 * var(--m));
 }
 
 /* ----------------------------------------------------------------- motion */
