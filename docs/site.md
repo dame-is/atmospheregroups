@@ -108,8 +108,10 @@ parts speak to the two ways in, community organizers and app makers. Behind it:
   launch sets its own through `pageMeta` (`src/lib/meta.ts`), from the words the page goes
   by, so they can't fall out of step with it:
   - The landing page's title is the site's name and the line under it in the foot
-    (`site.about`), and a shared link calls it by the name alone. Its description is what
-    the page says once the group is set free (`OPENING` in `src/components/landing/copy.ts`).
+    (`site.about`), and a shared link calls it by the name alone. Its description is the
+    sentence kept with the line the page says once the group is set free (`OPENING` in
+    `src/components/landing/copy.ts`). The page said it there until 2026-12-01, and now
+    says only "Built on atproto", with a link to atproto.com.
   - The spec's page, the two lists of lexicons and the projects directory have their names
     and descriptions in `src/content/pages.ts`, which their own top lines read too. The
     spec's description is its own lede, the spec's first sentence as written (`specLede` in

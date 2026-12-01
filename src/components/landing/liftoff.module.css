@@ -376,6 +376,22 @@ div.root.lent {
   text-wrap: pretty;
 }
 
+/* The network named under the second line goes to atproto.com. The page's
+   links lose their underline (frame.module.css), so this one gets it back,
+   in the color of the words around it. */
+.sub .network {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+}
+
+@media (hover: hover) {
+  .sub .network:hover {
+    text-decoration-thickness: 2px;
+  }
+}
+
 /* Seen before, and moving, those words come up as the page opens. It's on
    the words in .after and not on .after itself, which the script keeps clear
    on the visit where the box bursts: seen.ts marks <html> as it bursts, so

@@ -8,11 +8,11 @@ import { site } from "@/lib/site";
 
 // No title of its own, so the root layout's default is its title: the site's
 // name and the line under it in the foot. A shared link calls it by the name
-// alone, since its picture says the rest. The description is what the page
-// says once the group is set free.
+// alone, since its picture says the rest. The description is the sentence
+// kept with the line the page says once the group is set free.
 export const metadata = pageMeta({
   shareTitle: site.name,
-  description: OPENING[1].body,
+  description: OPENING[1].description,
   path: "/",
 });
 

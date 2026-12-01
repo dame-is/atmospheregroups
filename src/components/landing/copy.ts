@@ -1,5 +1,5 @@
 import { COFFEE_SHOP } from "@/content/groups";
-import { SPEC_HREF } from "@/lib/nav";
+import { EXTERNAL, SPEC_HREF } from "@/lib/nav";
 import { site } from "@/lib/site";
 
 // The landing page's words, all of them drafts for Dame to rewrite. Some
@@ -11,9 +11,15 @@ import { site } from "@/lib/site";
 // The opening, which plays on its own (Liftoff.tsx): the group shut in the
 // box, and then set free. Each view has a line and a sentence under it. The
 // second line is also the share picture's headline (src/lib/share/cards.ts). The
-// lines are Orbit's first two chapters. The second sentence is the landing
-// page's own (Dame's words, 2026-11-25); it names atproto, so the page says
-// what the network is where the group is first set free.
+// lines are Orbit's first two chapters.
+//
+// Under the second line, where the group is first set free, the page names
+// the network it's set free onto, with a link to atproto.com: Daniel's
+// suggestion (2026-12-01). Until then it said what `description` says, which
+// was long and said what the parts after it say better. That sentence is
+// Dame's (2026-11-25), and it stays as the landing page's description in
+// search results and link previews (src/app/page.tsx), where there's no page
+// around it to say the rest.
 export const OPENING = [
   {
     // A draft for Dame. It says what a group is up against without naming
@@ -23,7 +29,9 @@ export const OPENING = [
   },
   {
     title: "Owned by people, not by apps.",
-    body: `With ${site.name}, a community gets its own account on the AT Protocol, so it works in any app that supports the standard.`,
+    body: "Built on",
+    link: { text: "atproto", href: EXTERNAL.atproto },
+    description: `With ${site.name}, a community gets its own account on the AT Protocol, so it works in any app that supports the standard.`,
   },
 ] as const;
 

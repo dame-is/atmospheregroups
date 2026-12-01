@@ -24,15 +24,16 @@ import "./site.css";
 // they're off the site.
 //
 // The title is the site's name and the line under it in the foot, and the
-// description is what the landing page says once the group is set free
-// (OPENING in its copy.ts), so both follow the page's own words.
+// description is the sentence kept with the line the landing page says once
+// the group is set free (OPENING in its copy.ts), so both follow the page's
+// own words.
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
   title: {
     default: `${site.name} · ${site.about.replace(/\.$/, "")}`,
     template: `%s · ${site.name}`,
   },
-  description: OPENING[1].body,
+  description: OPENING[1].description,
   // Each page's own address, so a link shared with a query string or from
   // another host's copy still names one page.
   alternates: { canonical: "./" },
