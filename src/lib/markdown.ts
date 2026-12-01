@@ -81,7 +81,9 @@ export function homeMarkdown(): string {
     from("/"),
     ...OPENING.flatMap((o) => [
       `## ${o.title}`,
-      "link" in o ? `${o.body} [${o.link.text}](${o.link.href}).` : o.body,
+      "link" in o
+        ? `${o.body.trimEnd()} [${o.link.text}](${o.link.href})${"after" in o ? o.after : "."}`
+        : o.body,
     ]),
     `## ${EVERY.apps.title}`,
     `${EVERY.apps.lede} The page shows one group, a coffee shop, in app after app. The apps are made up for the picture.`,
