@@ -35,8 +35,11 @@ prompt, and then for a day Start building and Read the spec. Until 2026-11-25 th
 Next, which burst the box straight away, after the burst Rewind, which shut the group back in
 and played the opening again, and Pause, which stopped the whole picture, until Dame swapped
 Next and Rewind for the ways in and took Pause off. The clouds still come to rest a few
-seconds after the burst: they rise, drift a little and slow to a stop, and the picture stops
-being drawn (`SETTLE` in `landing/Liftoff.tsx`). That's when the control offers Replay. A
+seconds after the burst: they rise, drift a little and slow to a stop as the last of the paler
+groups further off comes into the sky, and a moment later the picture stops being drawn
+(`SETTLE` in `landing/Liftoff.tsx`, `SKY_IN` in `landing/clouds.ts`). That's when the control
+offers Replay, about four seconds after the burst. Until 2026-12-01 it came two seconds later,
+so it offered Pause when nothing could be seen moving. A
 mouse over the picture still leans their sheets toward it. The box itself is on screen for
 4.8 seconds before it bursts (6.5 until Dame had it cut under 5 on 2026-11-25), with
 everything done to it brought closer together to fit.

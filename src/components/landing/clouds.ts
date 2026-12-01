@@ -355,6 +355,14 @@ const SPREAD: Record<number, readonly number[]> = {
 const STAGGER = 0.092;
 const LIFT = 1.4;
 const NAMED = 1.7;
+// The groups further off in the opening's sky come on with the names, one
+// after another this far apart, each taking this long. SKY_IN is when the
+// last of them is in (a little sooner on a phone, where fewer come), the
+// last thing to come into the sky: the page offers Replay just after it
+// (SETTLE in Liftoff.tsx).
+const AROUND_STEP = 0.15;
+const AROUND_IN = 0.9;
+export const SKY_IN = NAMED + AROUND_STEP * (AROUND.sky.length - 1) + AROUND_IN;
 
 // The two sheets in front of the back one: how big each is beside it, and
 // how far across it stands, as a share of the cloud's width, if the cloud
@@ -1406,7 +1414,7 @@ export class Clouds {
         kind === "sky"
           ? snap
             ? 1
-            : easeOut(clamp((this.since - NAMED - k * 0.15) / 0.9))
+            : easeOut(clamp((this.since - NAMED - k * AROUND_STEP) / AROUND_IN))
           : easeOut(clamp((b.play - 0.06 - k * 0.05) / 0.22));
       g.a = this.aroundOn[k] * entry * seen;
       if (!at) return;

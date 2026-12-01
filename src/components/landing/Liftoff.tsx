@@ -10,7 +10,7 @@ import { site } from "@/lib/site";
 import { Box } from "./Box";
 import { Bring } from "./Bring";
 import { Built, SHOWN } from "./Built";
-import { Clouds, type Ground, setNight } from "./clouds";
+import { Clouds, type Ground, SKY_IN, setNight } from "./clouds";
 import { EVERY, OPENING, START } from "./copy";
 import { EveryApp } from "./EveryApp";
 import { Head } from "./Frame";
@@ -110,10 +110,15 @@ const FIGURES = [
 ] as const;
 
 // After the burst the clouds rise, drift a little and come to rest, in
-// seconds: they keep their full pace until `from`, slow to a stop by `to`,
-// and the picture stops being drawn at `done`. A mouse moving over the
-// picture keeps it drawn for `stir` after it stops.
-const SETTLE = { from: 2, to: 4.5, done: 5.5, stir: 1.5 } as const;
+// seconds since they left the box: they keep their full pace until `from`
+// and slow to a stop by `to`, as the last of the groups further off comes
+// into the sky (SKY_IN in clouds.ts), the last thing that can be seen
+// moving. A moment later, at `done`, the picture stops being drawn and the
+// control offers Replay. Until 2026-12-01 they slowed from 2 s to 4.5 s and
+// Replay came at 5.5 s, so the control offered Pause for about two seconds
+// after anything could be seen moving. A mouse moving over the picture
+// keeps it drawn for `stir` after it stops.
+const SETTLE = { from: 1.5, to: SKY_IN, done: SKY_IN + 0.3, stir: 1.5 } as const;
 
 // Whether the opening plays or is paused, with the box, the clouds and the
 // words stopped where they are. The control and the picture both go by this,
