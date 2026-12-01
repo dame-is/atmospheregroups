@@ -1,4 +1,12 @@
-import { COFFEE_SHOP } from "@/content/groups";
+import type { DemoAppKey } from "@/content/demo-apps";
+import {
+  BOOK_CLUB,
+  COFFEE_SHOP,
+  type ExampleGroup,
+  GAME_NIGHT,
+  KILN_HOUR,
+  RUN_CLUB,
+} from "@/content/groups";
 import { SPEC_HREF } from "@/lib/nav";
 import { site } from "@/lib/site";
 
@@ -146,31 +154,45 @@ export const ITSELF = {
   ],
 } as const;
 
-// The fifth part: surf the web, together. The line is Breakout's, set in the
-// three pieces it plays in, but where Breakout's band named kinds of apps,
-// this one names kinds of groups: the part after it, "Same group,
-// every app." (EVERY, below), already shows one group in app after app. The
-// band shows only a few at a time as it drifts, so the first ones are the
-// ones most people see, and they're mixed: close, local, by interest, around
-// a creator, around work. The note under the line says the same in a
-// sentence.
-export const SURF = { lead: "Surf", rest: "the web,", last: "together." };
-export const SURF_LINE = `${SURF.lead} ${SURF.rest} ${SURF.last}`;
-export const SURF_KINDS = [
-  "Friends",
-  "Neighborhoods",
-  "Book clubs",
-  "Fandoms",
-  "Run clubs",
-  "Open source projects",
-  "Families",
-  "Creator communities",
-  "Co-ops",
-  "Community gardens",
-  "Study groups",
-  "Choirs",
-];
-export const SURF_KINDS_NOTE = `From a few friends to a whole neighborhood, ${site.name} will let you and your community stay connected and social across every platform… even your own.`;
+// The fifth part: surf the web, together (Surf.tsx). The line is Breakout's.
+// Under it, apps' windows cut through the paper look out on one open sky,
+// with groups of every size out in it. Each small group fits in the window of
+// an app it would meet in, made up like the apps themselves (demo-apps.ts).
+// The biggest is too big for any one window, so it shows through three at
+// once, its own site among them. Dame picked it from mockups on 2026-12-01,
+// with a creator's fans as the biggest group, where the mockup had a
+// neighborhood. Until then the book club rode a band naming kinds of groups.
+// Which group is in which window is here; how big each is drawn and in what
+// color is in Surf.tsx. The site's name is made up, on the .example domain
+// like the book club's handle. A draft, like the rest.
+export const SURF = {
+  line: "Surf the web, together.",
+  note: `From a few friends to a whole neighborhood, ${site.name} will let you and your community stay connected and social across every platform… even your own.`,
+  small: [
+    { group: GAME_NIGHT, app: "natter" },
+    { group: RUN_CLUB, app: "legwork" },
+    { group: BOOK_CLUB, app: "dogear" },
+  ],
+  big: {
+    group: KILN_HOUR,
+    // A potter's channel, for anyone who can't see the picture.
+    what: "a potter's channel",
+    apps: ["showbill", "pinhole"],
+    site: "kilnhour.example",
+    place: "Its own site",
+  },
+} as const satisfies {
+  line: string;
+  note: string;
+  small: readonly { group: ExampleGroup; app: DemoAppKey }[];
+  big: {
+    group: ExampleGroup;
+    what: string;
+    apps: readonly DemoAppKey[];
+    site: string;
+    place: string;
+  };
+};
 
 // Moving day: change hosts, keep everyone. The group lifts off one host's plot and lands
 // on another's. The statement is set a line at a time, without its full

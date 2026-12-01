@@ -14,9 +14,10 @@ import { STEPS, startShare } from "./start";
 // Its title and lede are that page's (BRING in copy.ts), and so is the
 // picture beside them, an app that opens empty until Nia signs in and her
 // groups come into it (Squad.tsx). On the field, where its page has it on
-// the sky: the part before it is the sky of "Surf the web, together.", so
-// the two stand as sky over field, and the part after it is the paper of Get
-// started. Until 2026-11-29 it was on ink, which by day was too dark and hid
+// the sky: the part before it, "Surf the web, together.", is the deeper
+// paper with the sky and the field in its windows, and the part after it is
+// the paper of Get started. The same three groups are in that part's
+// windows, drawn the same way (Surf.tsx). Until 2026-11-29 it was on ink, which by day was too dark and hid
 // the grid's rules; Dame picked the field from mockups of the field, a light
 // grey and a softer charcoal. The field stays the field by night, a little
 // deeper, as in part three, and the picture's clouds are drawn for it.

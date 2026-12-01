@@ -20,8 +20,9 @@ import bo from "./frame.module.css";
 import { Itself } from "./Itself";
 import s from "./liftoff.module.css";
 import { Onward } from "./Onward";
-import { Lasting, makeWriter, Surf, Ways } from "./Parts";
+import { Lasting, makeWriter, Ways } from "./Parts";
 import { Pressure } from "./pressure";
+import { Surf } from "./Surf";
 import { hasSeen, markSeen } from "./seen";
 
 // Liftoff, the landing page. It joined two of the explorations for the
@@ -46,7 +47,8 @@ import { hasSeen, markSeen } from "./seen";
 // Parts.tsx), then
 // the same groups twice, in FriendCorp's app and out under the sky, with a
 // line between them to drag (Itself.tsx), then "Surf the web, together.",
-// and just before Get started one person's groups coming into one app, for
+// groups of every size seen through apps' windows (Surf.tsx), and just
+// before Get started one person's groups coming into one app, for
 // app makers (Bring.tsx). Dame put the organizers' part first on 2026-11-24,
 // with "No more starting over." after it. Moving day, where the group changes
 // hosts and keeps everyone, was a part here until the launch took it off

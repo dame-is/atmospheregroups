@@ -61,3 +61,18 @@ export const GAME_NIGHT: ExampleGroup = {
     { initial: "R", color: "#ff6b81" },
   ],
 };
+
+// A potter's channel and the fans around it: the biggest group in "Surf the
+// web, together." on the landing page (Surf.tsx), too big for any one app's
+// window. Made up, like the rest, and not yet checked against real channels.
+export const KILN_HOUR: ExampleGroup = {
+  name: "Kiln Hour",
+  detail: "24,000 fans",
+  icon: "people",
+  people: [
+    { initial: "I", color: "#ff8fb1" },
+    { initial: "T", color: "#ffc94a" },
+    { initial: "B", color: "#7aa8ff" },
+    { initial: "O", color: "#62c067" },
+  ],
+};

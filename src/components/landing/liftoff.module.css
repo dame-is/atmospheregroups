@@ -79,7 +79,7 @@ div.root.lent {
 }
 
 /* What fills a part: its statement and its picture, laid out by its own
-   class (.lasting, .surf, .move, .ways). */
+   class (.lasting, .move, .ways). */
 .slide {
   position: absolute;
   inset: 0;
@@ -797,116 +797,6 @@ div.root.lent {
   }
 }
 
-/* ------------------------------ part four: surf the web, together */
-
-/* The two halves of the line come in from either side, as in Breakout's
-   playing version. Between them the group rides along a band naming kinds of
-   groups. */
-.surf {
-  --a: 1;
-  --a2: 1;
-  --b: 1;
-  display: grid;
-  grid-template-rows: minmax(0, 1fr);
-  /* Room under "together." for the note. */
-  padding: calc(var(--head) + 52px) 0 calc(var(--deck) + 64px);
-  background: var(--sky);
-  /* The stars by night (--night-stars, globals.css) under the grid's lines. */
-  background-image: var(--night-stars, none), var(--lines, none);
-  background-size: auto, var(--lines-size, auto);
-  background-position:
-    0 0,
-    var(--m) 0;
-  background-repeat: repeat, repeat-x;
-  color: var(--on-color);
-}
-
-.surfType {
-  /* "Surf the web," is 8.91em wide at full stretch, and sets the size. */
-  --fs: min(calc((100cqw - 2 * var(--m)) / 9), 16cqh);
-  margin: 0;
-  /* Room for the g of together, which hangs below the line. */
-  padding-bottom: 0.2em;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: auto minmax(0, 1fr) auto auto;
-  font-size: var(--fs);
-  font-weight: 400;
-  line-height: 1;
-}
-
-.surfLine {
-  display: block;
-  padding: 0 var(--m);
-  white-space: nowrap;
-  text-box: trim-both cap alphabetic;
-  font-variation-settings:
-    "wdth" 151,
-    "wght" 1000;
-}
-
-.surfWord {
-  white-space: nowrap;
-}
-
-.surfFirst {
-  transform: translateX(calc((var(--a) - 1) * 100cqw));
-}
-
-.surfLast {
-  margin-top: clamp(14px, 3cqh, 30px);
-  text-align: right;
-  transform: translateX(calc((1 - var(--a2)) * 100cqw));
-}
-
-/* Where the group rides: all the room between the first line and the band. */
-.ride {
-  display: block;
-  margin: 0 var(--m);
-  min-height: 64px;
-}
-
-.band {
-  display: block;
-  overflow: clip;
-  white-space: nowrap;
-  padding: 0.55em 0;
-  background: var(--ink);
-  color: var(--paper);
-  font-size: clamp(18px, 2.1cqw, 30px);
-  line-height: 1;
-  font-variation-settings:
-    "wdth" 125,
-    "wght" 620;
-}
-
-.drift {
-  display: flex;
-  width: max-content;
-  transform: translateX(calc(-4cqw - var(--b) * 22cqw));
-}
-
-.item {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.7em;
-  padding-right: 0.7em;
-}
-
-.sep {
-  display: inline-block;
-  width: 0.34em;
-  height: 0.34em;
-  background: var(--signal);
-}
-
-.surf .note {
-  position: absolute;
-  left: var(--m);
-  bottom: var(--deck);
-  max-width: min(30ch, 100cqw - 2 * var(--m));
-}
-
 /* --------------------------- moving day, lent to the organizers' page */
 
 /* The group moves to another host. Two hosts' plots of ground stand on one
@@ -1576,42 +1466,6 @@ div.root.lent {
     }
   }
 
-  .surf {
-    padding-top: calc(var(--head) + 30px);
-    padding-bottom: var(--deck);
-    grid-template-rows: minmax(0, 1fr) auto;
-    row-gap: 18px;
-  }
-
-  /* Not as wide here, and "Surf the web," takes two rows, so the type can
-     be bigger: "together." is the widest, 4.87em. */
-  .surfType {
-    --fs: min(calc((100cqw - 2 * var(--m)) / 4.95), 10.5cqh);
-  }
-
-  .surfLine {
-    font-variation-settings:
-      "wdth" 100,
-      "wght" 1000;
-  }
-
-  .surfFirst {
-    white-space: normal;
-    line-height: 0.92;
-  }
-
-  .surfWord:first-child::after {
-    content: "\a";
-    white-space: pre;
-  }
-
-  .surf .note {
-    position: static;
-    margin-right: calc(var(--m) + var(--clear));
-    padding-left: calc(var(--m) + 6px);
-    max-width: min(34ch, 100cqw - var(--m));
-  }
-
   .move {
     padding-top: calc(var(--head) + 24px);
     row-gap: 14px;
@@ -1682,12 +1536,6 @@ div.root.lent {
     .move .note,
     .doorLine {
       display: none;
-    }
-
-    /* Without the note, "together." is the last thing, and stays over the
-       way on. */
-    .surf {
-      padding-bottom: calc(var(--deck) + 32px);
     }
   }
 }
