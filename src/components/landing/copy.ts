@@ -239,9 +239,10 @@ export const MADE = ["Account", "Members", "Roles", "Rules"] as const;
 
 // What each of them is, for the card that opens when one of them is picked on
 // the book club's cloud (Parts.tsx). Keyed by the names in MADE. Each says
-// what it is in a sentence or two, shows it in the book club, which is made
-// up like everything in it, and links to where the spec says more, by its
-// sections' anchors on /spec/.
+// what it is in a sentence or two and shows it in the book club, which is
+// made up like everything in it. That's all a card holds: until 2026-12-01
+// each ended on a link to where the spec says more, and Dame took the links
+// out so the cards stay brief and don't lead off the page.
 //
 // Rewritten on 2026-12-01 after Daniel said the cards were in the weeds and
 // read as machine-made: they had said how each works in records, and a note
@@ -249,7 +250,7 @@ export const MADE = ["Account", "Members", "Roles", "Rules"] as const;
 // are gone, and the words are a draft for Dame. The claims were checked
 // against the spec that day. Rules had moved since the cards were first
 // written: they're kept in the members space now, not with the group's
-// profile, and a report can cite one, so the card links to Moderation. The
+// profile, and a report can cite one. The
 // roles are the spec's conventions: hosts make `admin` and `member` for a new
 // group, and `moderator` is one a group may add.
 export type HoldExample =
@@ -258,19 +259,14 @@ export type HoldExample =
   | { kind: "roles"; rows: readonly (readonly [string, number])[] }
   | { kind: "rules"; rows: readonly string[] };
 
-export const HOLDS: Record<
-  string,
-  { text: string; example: HoldExample; more: { href: string; label: string } }
-> = {
+export const HOLDS: Record<string, { text: string; example: HoldExample }> = {
   Account: {
     text: "The group has its own account on atproto, with a handle like a person's.",
     example: { kind: "handle", handle: "@overduebooks.example" },
-    more: { href: `${SPEC_HREF}#the-model`, label: "What a group is" },
   },
   Members: {
     text: "Someone is a member once the group lets them in and they confirm it.",
     example: { kind: "people", count: 214 },
-    more: { href: `${SPEC_HREF}#roles--access`, label: "How membership works" },
   },
   Roles: {
     text: "Who can do what. New groups start with admins and members, and can add roles of their own, like moderators.",
@@ -282,7 +278,6 @@ export const HOLDS: Record<
         ["Member", 214],
       ],
     },
-    more: { href: `${SPEC_HREF}#roles--access`, label: "How roles work" },
   },
   Rules: {
     text: "The group writes its own rules. Someone reporting a post can say which rule it breaks.",
@@ -294,7 +289,6 @@ export const HOLDS: Record<
         "You don't have to finish the book to come.",
       ],
     },
-    more: { href: `${SPEC_HREF}#moderation`, label: "How moderation works" },
   },
 };
 
@@ -375,11 +369,12 @@ export const WAYS = {
   // (their titles on the spec's lexicons page, draftGroups in
   // src/lib/proposal.ts), each a link to its page, and a link to all of them.
   // Dame picked it on 2026-11-29 from five mockups for the room beside the
-  // card. The words are a draft for Dame.
+  // card. The heading and the link's words are Dame's (2026-12-01), in place of
+  // "The lexicons it defines" and "All its lexicons".
   lexicons: {
-    title: "The lexicons it defines",
+    title: "Lexicons for Groups",
     kinds: ["Records", "Methods"],
-    all: "All its lexicons",
+    all: "View all lexicons",
   },
 } as const;
 

@@ -1690,16 +1690,29 @@
   }
 
   /* As wide as the room beside the phone, up to their width on a wide
-     screen, and against the phone, so on a phone on its side their lines
-     start by their words. */
+     screen, and against the phone. Each line starts a little after its
+     label's name, on the same row, however wide the label is. Until
+     2026-12-01 they started at the label's right edge, which on a phone
+     upright left them well short of the words. */
   .part .label {
     grid-column: 1;
     grid-row: 1;
     justify-self: end;
     justify-items: start;
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: 10px;
     width: min(100%, 24ch);
     max-width: none;
     text-align: left;
+  }
+
+  .part .label > b {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .part .label > span {
+    grid-column: 1 / -1;
   }
 
   .part .forGroup {
@@ -1710,19 +1723,28 @@
     margin-top: calc(var(--k) * 310px - 10px);
   }
 
+  /* In the row beside the name, and on past the label's edge to the screen
+     by as much as it used to be long. */
   .part .forGroup .lead,
   .part .forApp .lead {
     display: block;
-    left: 100%;
+    position: relative;
+    top: auto;
+    left: auto;
     right: auto;
+    width: auto;
+    grid-column: 2;
+    grid-row: 1;
+    align-self: center;
+    justify-self: stretch;
   }
 
   .part .forGroup .lead {
-    width: calc(var(--gap) + var(--k) * 52px);
+    margin-right: calc(-1 * (var(--gap) + var(--k) * 52px));
   }
 
   .part .forApp .lead {
-    width: calc(var(--gap) + var(--k) * 30px);
+    margin-right: calc(-1 * (var(--gap) + var(--k) * 30px));
   }
 
   .part .forGroup .lead::after,
