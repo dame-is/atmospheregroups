@@ -1,26 +1,26 @@
 # Atmosphere Groups
 
-> **Status: beta.** The spec may still change. We'll try to avoid backwards-incompatible changes but don't promise to; any such change is at the discretion of the working group and implementers. Atmosphere Groups also builds on [atproto spaces](https://github.com/bluesky-social/proposals/tree/main/0016-permissioned-data), which is also in beta.
+> **Status: beta.** The spec may still change. We'll try to avoid backwards-incompatible changes but don't promise to; any such change is at the discretion of the working group and implementers. Atmosphere Groups builds on [atproto spaces](https://github.com/bluesky-social/proposals/tree/main/0016-permissioned-data), which is also in beta.
 
-Atmosphere Groups is a specification for groups that share the same identity, presence, and data across multiple applications and modalities. Groups may also have a web presence of their own.
+Atmosphere Groups is a specification for groups whose identity, presence, and data carry across multiple applications and modalities. Groups may also have a web presence of their own.
 
-Because an Atmosphere group spans applications, those applications need a shared understanding of what a group is and how to interact with it. Atmosphere Groups provides that interface as a suite of lexicons, under the `org.atgrp` namespace, describing space types, record types, and methods.
+Because an Atmosphere group spans applications, those applications need a shared understanding of what a group is and how to interact with it. The Atmosphere Groups spec defines that shared understanding as a suite of lexicons under the `org.atgrp` namespace, describing space types, record types, and methods.
 
 The spec builds on [atproto spaces](https://github.com/bluesky-social/proposals/tree/main/0016-permissioned-data). The underlying protocol deliberately does not define application semantics. This spec adds the concepts needed to model groups, including membership, roles, group presence, and moderation.
 
 The spec focuses on three areas:
 
-- roles and access
+- membership, roles, and access
 - presence and discoverability
 - moderation
 
 ## Design Posture
 
-The standard defines the **interface between the group and the application**. In the same way that the atproto spaces protocol avoids describing application semantics, the group standard should avoid describing both group governance and application semantics. This is not to underrate their importance; if anything, it is to acknowledge just how important they are. By not standardizing them, we leave the freedom of implementation up to group stewards.
+The specification defines the **interface between the group and the application**. In the same way that the atproto spaces protocol avoids describing application semantics, the group spec should avoid describing both group governance and application semantics. This is not to underrate their importance; if anything, it is to acknowledge just how important they are. By keeping them out of the spec, we leave those choices to group stewards.
 
-The standard should be as **minimal as possible**. Standards like this are hard to change. By making this as minimal as possible (but no more minimal), we give the best chance for experimentation, growth, and applicability across many different groups.
+The specification should be as **minimal as possible**. Specs like this are hard to change once adopted. Keeping it small, while still covering what groups actually need, leaves the most room for experimentation and growth and lets it fit many different kinds of groups.
 
-The standard should **target the 90% case.** Every group is different, and some have bespoke or idiosyncratic needs. Reflecting all of those needs in the standard will increase complexity for all implementers. Instead, we target the 90% case. *Most* groups should be able to be modeled directly on Atmosphere Groups. If a group needs something more complicated, it can still do whatever it wants, and then project its backend state onto the group standard.
+The specification should **target the 90% case.** Every group is different, and some have bespoke or idiosyncratic needs. Accommodating all of those needs would make the spec more complex for every implementer. Targeting the 90% case means *most* groups can be modeled directly on Atmosphere Groups. If a group needs something more complicated, it can implement that however it likes and project its backend state onto the specified lexicons.
 
 ## Read the spec
 
