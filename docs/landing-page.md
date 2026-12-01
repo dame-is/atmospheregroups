@@ -17,7 +17,7 @@ sections in the page's ordinary flow, a screen each (`Parts.tsx`). Each of the f
 plays once when most of it has scrolled into view, keeps moving for as long as the part was
 on screen when the whole page played as a set of stories, then slows to a stop (except
 "Sociable, durable, and portable.", whose cloud keeps hovering in place while it's on screen, and "Surf the
-web, together.", where the cloud keeps bobbing and the dots keep running along its lines). Its clock
+web, together.", whose groups keep drifting a little while it's on screen). Its clock
 only runs while it's on screen, so it waits for anyone who scrolls away part way through, and
 a part that's already on screen or above it when the page loads is shown played. The
 opening's bottom corner, as far up from the bottom as the margin is in from the sides, holds
@@ -118,19 +118,43 @@ notices stay behind. Further off, in the room over the two, are six more hosts' 
 names, each with another of the opening's groups on it, smaller, paler and higher up the
 further away it is (`FAR` in `Parts.tsx` and in `clouds.ts`). They come up out of the paper
 as the part begins, and the book club flies in front of them. The statement comes in a line at a time, the first as the group leaves
-and the second as it lands. In the fifth it rides along the band of app names in "Surf the
-web, together." Once the ride is over, a mouse over the part draws the cloud along the band
-until it's under the mouse, where it stays when the mouse goes; on a phone it stays at the
-end of its ride. A sheet swells a little as its note
+and the second as it lands. A sheet swells a little as its note
 comes on, and all three as the cloud lands. A cloud is drawn by what's behind it: ink on
 paper, its group's color on the opening's sky, and paper on the sky and the field of the
-later parts. The controls in the opening go from ink to paper as the sky and the field open
+later parts, except in "Surf the web, together." (below). The controls in the opening go from ink to paper as the sky and the field open
 out under them.
 
-The order of those parts goes from the group to the apps: what its account holds, that it can
-change hosts, and that it shows up in every app. Their colors take turns with paper and ink,
-so no two colors meet: the field, paper, the sky, paper, ink, and then Get started's paper and
-field. Then come two parts for the two ways in, each of which began on a page of its own.
+"Surf the web, together." (`Surf.tsx`, `surf.module.css`) doesn't follow the book club.
+Dame picked it on 2026-12-01 from six mockups, a blend of two of them; until then the book club
+rode a band there naming kinds of groups, with a mouse drawing it along the band. It's on the
+deeper paper, with the line across the top, on one line where there's room, and under it the
+windows of made-up apps (`src/content/demo-apps.ts`), cut through the paper and standing on the
+grid's columns, all looking out on one sky and its horizon. Each window has its own copy of the
+sky, as big as the wall and moved back by where the window is, so what's in it runs on from one
+window to the next. A small group fits in the window of an app it would meet in: Sam's Game Night
+in Natter, the run club in Legwork and the book club in Dogear, drawn as they are in the part for
+app makers. The biggest, Kiln Hour, a made-up potter's channel with 24,000 fans, is too big for
+any one window, so it shows in pieces through Showbill, Pinhole and its own site, whose title bar
+is mustard. Its name hasn't been checked against real channels yet. The groups are in their own
+colors here, as they are once they're out in the opening's sky. Which group is in which window is
+`SURF` in `landing/copy.ts`; where the windows stand, for each width, is in `surf.module.css`. On a
+wide screen the small groups' windows are at the left and the biggest group's three at the right,
+clear of the note in the corner. Narrower, the small ones stand down the left and the biggest
+shows through two windows at the right, one app and its own site, with the note under them. The
+part is at least a screen tall and grows where the windows need the room, as on a short phone.
+The groups rise into the sky, smallest first, once a third of the screen has scrolled to the
+part. Then, while it's on screen, they go about the web. Kiln Hour drifts slowly to and fro
+behind its windows, so all of them show it moving at once. Every so often two of the small
+groups go to each other's windows, passing behind the wall between, and come back: first the
+game night and the run club, then the run club and the book club, on a loop of 36 seconds. For
+that, each small group is in every window's copy of the sky, and the small groups' three windows
+are set on the part itself (`--s0c` and the rest in `surf.module.css`), where each group can
+work out where both its windows are. Each group is drawn no bigger than the smallest of the
+windows it goes to lets it be. With reduced motion they're at home and still.
+
+The parts' colors take turns with paper, so no two colors meet: "Same group, every app." on
+paper, the field, paper, the deeper paper with the sky and the field in its windows, the field,
+and then Get started's paper and the projects' deeper paper. Then come two parts for the two ways in, each of which began on a page of its own.
 They're a pair: one group in every app, and then one person's groups coming into one app.
 First, after "Surf the web, together.", which it shows, "Same group, every app."
 (`EveryApp.tsx`), for community organizers, on paper, without the field behind the phone: on a wide screen the title, the lede

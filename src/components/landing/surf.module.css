@@ -1,0 +1,663 @@
+/* The landing page's fifth part, surf the web, together (Surf.tsx): apps'
+   windows cut through the deeper paper, all looking out on one open sky,
+   with groups of every size out in it. The line over them is one line where
+   there's room for it, as Breakout set it, and the note is the parts' note.
+
+   The windows stand on the grid's columns. Each says where it stands with
+   --c, the column it starts at, and --s, how many it spans; --t, how far
+   down the wall its top is, as a share of the wall; and --bf and --bp, how
+   far up from the bottom of the wall its bottom is, as a share of the wall
+   and a length, for a window that has to stay clear of the note or the way
+   on in the corner. --gl moves a window in from its column's line, where it
+   would touch its neighbor. Each window has its own copy of the sky (.view),
+   as big as the whole wall and moved back by where the window is, so what's
+   in the sky runs on from one window to the next, and a group can go from
+   one to another behind the wall.
+
+   The small groups' three windows say where they stand on the part itself,
+   as --s0c, --s0s, --s0t and so on (s0 the smallest group's, s2 the biggest
+   of the three), since each of those groups goes to another's window and
+   back, and has to know where both are. */
+
+/* The wall's size, worked out once where the wall is the container (.room)
+   and handed down as lengths to each window, which is a container of its
+   own. */
+@property --wall-w {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
+
+@property --wall-h {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
+
+.surf {
+  /* The windows' title bars; the room a small group's name and size take
+     under its cloud, and the room under them. */
+  --bar: 30px;
+  --names: 64px;
+  --pad: 12px;
+  /* The small groups' windows on a wide screen, at the left, smallest
+     first. The third stays clear of the note under it. */
+  --s0c: 0;
+  --s0s: 1;
+  --s0t: 0.056;
+  --s0bf: 0.638;
+  --s0bp: 0px;
+  --s0gl: 0px;
+  --s1c: 2;
+  --s1s: 2;
+  --s1t: 0.116;
+  --s1bf: 0.58;
+  --s1bp: 0px;
+  --s1gl: 0px;
+  --s2c: 0;
+  --s2s: 3;
+  --s2t: 0.46;
+  --s2bf: 0;
+  --s2bp: 172px;
+  --s2gl: 0px;
+  /* The biggest group's cloud: where its middle is across the wall and how
+     wide it is, as shares of the wall's width; how far up the wall its base
+     is; and where its name starts under it, as a share of the cloud's width.
+     Then how far up the wall the horizon is. */
+  --big-x: 0.726;
+  --big-w: 0.569;
+  --big-b: 178px;
+  --big-name: 0.62;
+  --horizon: 172px;
+  position: relative;
+  box-sizing: border-box;
+  min-height: max(100svh, 760px);
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  row-gap: clamp(28px, 3vw, 40px);
+  padding: calc(var(--head) + 52px) var(--m) var(--deck);
+  container-type: inline-size;
+  background: var(--paper-2);
+  background-image: var(--lines, none);
+  background-size: var(--lines-size, auto);
+  background-position: var(--m) 0;
+  background-repeat: repeat-x;
+  color: var(--ink);
+}
+
+/* "Surf the web, together." on one line, across the columns. It's 15.45em
+   wide at full stretch. */
+.title {
+  margin: 0;
+  font-size: calc(100cqw / 15.45);
+  font-weight: 400;
+  line-height: 1;
+  white-space: nowrap;
+  text-box: trim-both cap alphabetic;
+  font-variation-settings:
+    "wdth" 151,
+    "wght" 1000;
+}
+
+.stop {
+  color: var(--signal);
+}
+
+/* ------------------------------------------------------------- the wall */
+
+.wall {
+  position: relative;
+  min-height: 0;
+  container-type: size;
+}
+
+/* Where the wall's size is known, the small groups' windows worked out in
+   it: each one's width, where its bottom is, the height under its title
+   bar, where its middle is across, and where a group's cloud stands in it,
+   over its name. */
+.room {
+  --wall-w: 100cqw;
+  --wall-h: 100cqh;
+  --s0w: calc(var(--s0s) / var(--cols) * var(--wall-w) - var(--s0gl));
+  --s0b: calc(var(--wall-h) * (1 - var(--s0bf)) - var(--s0bp));
+  --s0h: calc(var(--s0b) - var(--wall-h) * var(--s0t) - var(--bar));
+  --s0x: calc(var(--s0c) / var(--cols) * var(--wall-w) + var(--s0gl) + var(--s0w) / 2);
+  --s0y: calc(var(--s0b) - var(--pad) - var(--names));
+  --s1w: calc(var(--s1s) / var(--cols) * var(--wall-w) - var(--s1gl));
+  --s1b: calc(var(--wall-h) * (1 - var(--s1bf)) - var(--s1bp));
+  --s1h: calc(var(--s1b) - var(--wall-h) * var(--s1t) - var(--bar));
+  --s1x: calc(var(--s1c) / var(--cols) * var(--wall-w) + var(--s1gl) + var(--s1w) / 2);
+  --s1y: calc(var(--s1b) - var(--pad) - var(--names));
+  --s2w: calc(var(--s2s) / var(--cols) * var(--wall-w) - var(--s2gl));
+  --s2b: calc(var(--wall-h) * (1 - var(--s2bf)) - var(--s2bp));
+  --s2h: calc(var(--s2b) - var(--wall-h) * var(--s2t) - var(--bar));
+  --s2x: calc(var(--s2c) / var(--cols) * var(--wall-w) + var(--s2gl) + var(--s2w) / 2);
+  --s2y: calc(var(--s2b) - var(--pad) - var(--names));
+  position: absolute;
+  inset: 0;
+}
+
+.pane {
+  position: absolute;
+  left: calc(var(--c) / var(--cols) * 100% + var(--gl, 0px));
+  width: calc(var(--s) / var(--cols) * 100% - var(--gl, 0px));
+  top: calc(var(--t) * 100%);
+  bottom: calc(var(--bf, 0) * 100% + var(--bp, 0px));
+  overflow: hidden;
+  outline: 1px solid var(--ink);
+  container-type: size;
+}
+
+/* Where each window stands. The small groups' three as the part says, and
+   on a wide screen the biggest group's two apps and its own site at the
+   right. */
+.pane[data-slot="small-0"] {
+  --c: var(--s0c);
+  --s: var(--s0s);
+  --t: var(--s0t);
+  --bf: var(--s0bf);
+  --bp: var(--s0bp);
+  --gl: var(--s0gl);
+}
+
+.pane[data-slot="small-1"] {
+  --c: var(--s1c);
+  --s: var(--s1s);
+  --t: var(--s1t);
+  --bf: var(--s1bf);
+  --bp: var(--s1bp);
+  --gl: var(--s1gl);
+}
+
+.pane[data-slot="small-2"] {
+  --c: var(--s2c);
+  --s: var(--s2s);
+  --t: var(--s2t);
+  --bf: var(--s2bf);
+  --bp: var(--s2bp);
+  --gl: var(--s2gl);
+}
+
+.pane[data-slot="big-0"] {
+  --c: 5;
+  --s: 2;
+  --t: 0.197;
+  --bf: 0.368;
+}
+
+.pane[data-slot="big-1"] {
+  --c: 8;
+  --s: 2;
+  --t: 0.056;
+  --bf: 0.593;
+}
+
+/* Clear of the way on in the corner. */
+.pane[data-slot="site"] {
+  --c: 9;
+  --s: 3;
+  --t: 0.452;
+  --bp: 64px;
+}
+
+/* The sky, as big as the wall, with the grid's rules on it as on the rest of
+   the page, and the stars by night (--night-stars, globals.css). */
+.view {
+  position: absolute;
+  left: calc(var(--c) / var(--cols) * var(--wall-w) * -1 - var(--gl, 0px));
+  top: calc(var(--t) * var(--wall-h) * -1);
+  width: var(--wall-w);
+  height: var(--wall-h);
+  background-color: var(--sky);
+  background-image:
+    var(--night-stars, none), linear-gradient(to right, var(--rule) 0 1px, transparent 1px);
+  background-size:
+    auto,
+    calc(var(--wall-w) / var(--cols)) 100%;
+  background-repeat: repeat, repeat-x;
+}
+
+.field {
+  position: absolute;
+  inset: auto 0 0;
+  height: var(--horizon);
+  background-color: var(--field);
+  background-image: linear-gradient(to right, var(--rule) 0 1px, transparent 1px);
+  background-size: calc(var(--wall-w) / var(--cols)) 100%;
+  background-repeat: repeat-x;
+}
+
+/* A group rising into the sky, once the part plays (motion, below). */
+.rise {
+  animation: rise 1.2s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation-delay: calc(var(--i, 0) * 0.22s);
+}
+
+/* The biggest group, too big for any one window. */
+.big {
+  position: absolute;
+  left: calc((var(--big-x) - var(--big-w) / 2) * var(--wall-w));
+  bottom: var(--big-b);
+  width: calc(var(--big-w) * var(--wall-w));
+}
+
+.big .rise {
+  animation-duration: 2s;
+}
+
+.big .sway {
+  position: relative;
+}
+
+.big svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.bigName {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: calc(var(--big-name) * 100%);
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  color: var(--on-color);
+  white-space: nowrap;
+}
+
+/* A small group, out in the sky. Its cloud's base stands at --x0 and --y0,
+   the middle of the bottom of its own window, over its name, and it's as big
+   as it's drawn in the part after this one, as far as the windows it goes
+   to let it be (.traveler[data-g], below). Its name goes with it. --fit0 to
+   --fit2 are how wide its cloud can be in each of the three windows, under
+   the title bar with room to bob and over the name, by the shape of the
+   cloud (--aspect). */
+.traveler {
+  --fit0: calc((var(--s0h) - var(--names) - var(--pad) - 6px) * var(--aspect));
+  --fit1: calc((var(--s1h) - var(--names) - var(--pad) - 6px) * var(--aspect));
+  --fit2: calc((var(--s2h) - var(--names) - var(--pad) - 6px) * var(--aspect));
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--w);
+  margin-top: calc(var(--w) / var(--aspect) * -1);
+  margin-left: calc(var(--w) / -2);
+  translate: var(--x0) var(--y0);
+  color: var(--on-color);
+}
+
+.traveler .rise {
+  position: relative;
+}
+
+.traveler svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.name {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 50%;
+  display: grid;
+  gap: 2px;
+  width: var(--label-w);
+  margin: 0;
+  translate: -50% 0;
+  text-align: center;
+  text-wrap: balance;
+}
+
+/* Sam's Game Night, from its own window to the run club's and back. */
+.traveler[data-g="0"] {
+  --x0: var(--s0x);
+  --y0: var(--s0y);
+  --x1: var(--s1x);
+  --y1: var(--s1y);
+  --w: min(0.5 * var(--s0w), var(--fit0), 0.5 * var(--s1w), var(--fit1));
+  --label-w: calc(min(var(--s0w), var(--s1w)) - 12px);
+  animation-name: trip-0;
+}
+
+/* The run club, to the game night's window as the game night comes to
+   its own, and later to the book club's as the book club comes to it. */
+.traveler[data-g="1"] {
+  --x0: var(--s1x);
+  --y0: var(--s1y);
+  --x1: var(--s0x);
+  --y1: var(--s0y);
+  --x2: var(--s2x);
+  --y2: var(--s2y);
+  --w: min(0.38 * var(--s1w), var(--fit1), 0.8 * var(--s0w), var(--fit0), var(--fit2));
+  --label-w: calc(min(var(--s0w), var(--s1w), var(--s2w)) - 12px);
+  animation-name: trip-1;
+}
+
+/* The book club, to the run club's window and back. */
+.traveler[data-g="2"] {
+  --x0: var(--s2x);
+  --y0: var(--s2y);
+  --x1: var(--s1x);
+  --y1: var(--s1y);
+  --w: min(0.5 * var(--s2w), var(--fit2), 0.8 * var(--s1w), var(--fit1));
+  --label-w: calc(min(var(--s1w), var(--s2w)) - 12px);
+  animation-name: trip-2;
+}
+
+.name b,
+.bigName b {
+  font-size: clamp(12.5px, 1.05vw, 15px);
+  font-weight: 400;
+  line-height: 1.15;
+  font-variation-settings:
+    "wdth" 100,
+    "wght" 640;
+}
+
+.name span,
+.bigName span {
+  font-size: clamp(11px, 0.9vw, 13px);
+  line-height: 1.2;
+  opacity: 0.82;
+  font-variation-settings:
+    "wdth" 100,
+    "wght" 460;
+}
+
+/* The window's title bar, as Liftoff draws FriendCorp's and the app in the
+   part after this one: the app's name and three square controls, ink on
+   paper. The biggest group's own site has it in the signal mustard. */
+.bar {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 1;
+  box-sizing: border-box;
+  height: var(--bar);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 10px;
+  border-bottom: 1px solid var(--ink);
+  background: color-mix(in oklab, var(--ink) 7%, var(--paper));
+  color: var(--ink);
+  font-size: 13.5px;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.bar b {
+  font-weight: 400;
+  font-variation-settings:
+    "wdth" 100,
+    "wght" 620;
+}
+
+.kind {
+  color: var(--ink-soft);
+}
+
+.controls {
+  display: flex;
+  gap: 3px;
+  margin-left: auto;
+}
+
+.controls i {
+  box-sizing: border-box;
+  width: 7px;
+  height: 7px;
+  border: 1px solid currentColor;
+}
+
+/* Mustard by night too, so ink on it. */
+.pane[data-own] .bar {
+  background: var(--signal);
+  color: #121211;
+}
+
+.pane[data-own] .kind {
+  color: rgb(18 18 17 / 0.7);
+}
+
+/* A window too narrow for all of it keeps just the app's name. */
+@container (width < 200px) {
+  .kind,
+  .controls {
+    display: none;
+  }
+}
+
+/* --------------------------------------------------------------- the note */
+
+/* The parts' note, at the bottom left over the wall, which the windows
+   there stay clear of. */
+.surf .note {
+  position: absolute;
+  z-index: 2;
+  left: var(--m);
+  bottom: var(--deck);
+  max-width: min(36ch, 100cqw - 2 * var(--m));
+}
+
+/* ----------------------------------------------------------------- motion */
+
+/* The groups rise into the sky (.rise, above), smallest first and the
+   biggest last and slowest, once the part plays (Surf.tsx). Then, while the
+   part is on screen, they go about the web. The biggest drifts slowly to
+   and fro behind its three windows, so all of them show it moving at once.
+   The small ones bob, and every so often two of them go to each other's
+   windows, passing behind the wall between, and back: first the game night
+   and the run club, then the run club and the book club. Each part's own
+   place is where it ends up, so with reduced motion, and on paper, they're
+   all at home and still. */
+
+.big .sway {
+  animation: sway 26s ease-in-out infinite alternate;
+}
+
+.traveler {
+  animation-duration: 36s;
+  animation-timing-function: cubic-bezier(0.45, 0, 0.35, 1);
+  animation-delay: 2.6s;
+  animation-iteration-count: infinite;
+}
+
+.bob {
+  animation: bob 7s ease-in-out infinite;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(48px);
+  }
+}
+
+@keyframes sway {
+  from {
+    transform: translateX(-4%);
+  }
+  to {
+    transform: translateX(4%);
+  }
+}
+
+/* A trip takes two seconds of the 36 each way, and a stay six or seven. */
+@keyframes trip-0 {
+  0%,
+  8.33%,
+  38.89%,
+  100% {
+    translate: var(--x0) var(--y0);
+  }
+  13.89%,
+  33.33% {
+    translate: var(--x1) var(--y1);
+  }
+}
+
+@keyframes trip-1 {
+  0%,
+  8.33%,
+  38.89%,
+  55.56%,
+  86.11%,
+  100% {
+    translate: var(--x0) var(--y0);
+  }
+  13.89%,
+  33.33% {
+    translate: var(--x1) var(--y1);
+  }
+  61.11%,
+  80.56% {
+    translate: var(--x2) var(--y2);
+  }
+}
+
+@keyframes trip-2 {
+  0%,
+  55.56%,
+  86.11%,
+  100% {
+    translate: var(--x0) var(--y0);
+  }
+  61.11%,
+  80.56% {
+    translate: var(--x1) var(--y1);
+  }
+}
+
+@keyframes bob {
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+/* Held at the start until the part plays. Only with scripts, which let it
+   go. */
+@media (scripting: enabled) {
+  .surf:not([data-play]) .rise,
+  .surf:not([data-play]) .traveler {
+    animation-play-state: paused;
+  }
+}
+
+.surf[data-away] .sway,
+.surf[data-away] .bob,
+.surf[data-away] .traveler {
+  animation-play-state: paused;
+}
+
+/* Still (src/lib/motion.ts). */
+:where(:root[data-motion="reduce"]) .wall * {
+  animation: none !important;
+}
+
+@media print {
+  .wall * {
+    animation: none !important;
+  }
+}
+
+/* ------------------------------------------------------ narrower screens */
+
+/* Six columns. The line takes two, the note goes under the wall, and the
+   small groups' windows stand down the left, the biggest group's two at the
+   right: one app and its own site. */
+@media (max-width: 960px) {
+  .surf {
+    --big-x: 1;
+    --big-w: 0.95;
+    --big-b: 90px;
+    --big-name: 0.22;
+    --horizon: 20px;
+    --s0c: 0;
+    --s0s: 1;
+    --s0t: 0;
+    --s0bf: 0.7;
+    --s1c: 0;
+    --s1s: 2;
+    --s1t: 0.327;
+    --s1bf: 0.355;
+    --s2c: 0;
+    --s2s: 3;
+    --s2t: 0.673;
+    --s2bf: 0;
+    --s2bp: 0px;
+    min-height: max(100svh, 800px);
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    row-gap: 36px;
+  }
+
+  .title {
+    font-size: calc(100cqw / 9.1);
+    line-height: 0.92;
+    white-space: normal;
+  }
+
+  .surf .note {
+    position: static;
+    margin-right: var(--clear);
+  }
+
+  .pane[data-slot="big-0"] {
+    --c: 4;
+    --s: 2;
+    --t: 0;
+    --bf: 0.56;
+  }
+
+  .pane[data-slot="big-1"] {
+    display: none;
+  }
+
+  .pane[data-slot="site"] {
+    --c: 4;
+    --s: 2;
+    --t: 0.477;
+    --bf: 0;
+    --bp: 0px;
+  }
+}
+
+/* Four columns, on a phone. The line takes three, narrower, and the
+   windows two columns each side, the right two moved in off the line they'd
+   share with the left. */
+@media (max-width: 560px) {
+  .surf {
+    --bar: 26px;
+    --names: 46px;
+    --big-x: 1.156;
+    --big-w: 1.229;
+    --big-b: 88px;
+    --big-name: 0.09;
+    --horizon: 10px;
+    --s2s: 2;
+    min-height: max(100svh, 800px);
+    padding-top: calc(var(--head) + 30px);
+    row-gap: 22px;
+  }
+
+  .title {
+    font-size: calc(100cqw / 5.6);
+    font-variation-settings:
+      "wdth" 100,
+      "wght" 1000;
+  }
+
+  .bar {
+    gap: 6px;
+    padding: 0 8px;
+    font-size: 12px;
+  }
+
+  .pane[data-slot="big-0"],
+  .pane[data-slot="site"] {
+    --c: 2;
+    --s: 2;
+    --gl: 16px;
+  }
+}

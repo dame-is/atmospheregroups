@@ -18,19 +18,7 @@ import { prefersReducedMotion } from "@/lib/motion";
 import { SPEC_LEXICONS_HREF } from "@/lib/nav";
 import type { DraftNames } from "@/lib/proposal";
 import { Clouds, type Ground, type Places, type Rect, setNight, TRAVEL } from "./clouds";
-import {
-  HOLDS,
-  type HoldExample,
-  LASTING_WORDS,
-  MADE,
-  MOVE,
-  MOVE_LINE,
-  SURF,
-  SURF_KINDS,
-  SURF_KINDS_NOTE,
-  SURF_LINE,
-  WAYS,
-} from "./copy";
+import { HOLDS, type HoldExample, LASTING_WORDS, MADE, MOVE, MOVE_LINE, WAYS } from "./copy";
 import { easeOut, span } from "./ease";
 import { Letters } from "./Letters";
 import s from "./liftoff.module.css";
@@ -48,8 +36,9 @@ import { STEPS, startShare } from "./start";
 //     thing its account holds
 //   then the slider, the groups in FriendCorp's app and out under the sky
 //     (Itself.tsx)
-//   surf the web, together, the book club riding a band of the kinds of
-//     groups there are
+//   then surf the web, together, groups of every size seen through apps'
+//     windows (Surf.tsx), which until 2026-12-01 was here: the book club
+//     riding a band of the kinds of groups there are
 //   then the app makers' part (Bring.tsx)
 //   get started, with two ways to do it: read the spec, and start building,
 //     which goes to the page that says what to read and copies the prompt
@@ -64,17 +53,15 @@ import { STEPS, startShare } from "./start";
 // in one app after another, for community organizers (EveryApp.tsx), and the
 // part for app makers (Bring.tsx).
 //
-// Each of the first three plays once, when a third of the screen has
+// Each part with a cloud plays once, when a third of the screen has
 // scrolled to it (start.ts): its type comes in, and the book club comes down into its place on
 // its own canvas (clouds.ts) and acts the statement out. It keeps moving for
 // as long as the part was on screen when the landing page played as a set of
 // stories, then slows to a stop and stays still. Its clock only runs while
 // it's on screen, so it waits for anyone who scrolls away part way through.
-// Parts three and five don't stop. Held still, the book club hovers in place
-// for as long as it's on screen, and each of the four things its account
-// holds can be picked out, with a card that says what it is. Riding the band,
-// it bobs and the dots keep running along its lines for as long as it's on
-// screen, and once the ride is over a mouse draws it along the band.
+// Held still doesn't stop: the book club hovers in place for as long as it's
+// on screen, and each of the four things its account holds can be picked
+// out, with a card that says what it is.
 // A part that's already on screen or above it when the page loads, as after
 // a reload half way down, is shown played and at rest. With reduced motion
 // every part is shown that way and nothing moves, and asked for while the
@@ -88,7 +75,6 @@ import { STEPS, startShare } from "./start";
 const FIGURES = {
   lasting:
     "Overdue Book Club up close, a cloud made of three sheets: the back one is its members, the middle one its roles, and the front one, with a dot on it, its account. A dashed line round the cloud is its rules. Further off, smaller and paler, other groups float round it.",
-  surf: "Overdue Book Club's cloud rides along a band naming kinds of groups: friends, neighborhoods, book clubs, fandoms, run clubs and more. Two lines run down from it to the band, with dots going down one and up the other. Further off, smaller and paler, other groups float in the sky.",
   move: "Overdue Book Club's cloud stands on Host A's plot of ground, and two notices go up on the plot: prices going up, and closing in March. The cloud lifts off, leaves them there, and lands on Host B's plot. Further off, smaller and paler, other groups stand on other hosts' plots.",
 } as const;
 
@@ -98,7 +84,6 @@ const SLOW = 1400;
 const SETTLE = 1000;
 
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
-const smooth = (t: number) => t * t * (3 - 2 * t);
 
 // Where an element is within its part. Unlike its box on screen, this doesn't
 // move while the page scrolls.
@@ -139,7 +124,7 @@ export function makeWriter(): Put {
 
 interface Spec {
   /** Which of the clouds' scenes the part is (clouds.ts). */
-  scene: 2 | 3 | 4;
+  scene: 2 | 4;
   /** What is behind the cloud. */
   ground: Ground;
   /** How long its own type takes to play, in ms (in part four, the group's
@@ -193,25 +178,6 @@ const LASTING: Spec = {
   write: (slide, put, p) => {
     put(slide, "--w", span(p, 0.08, 0.78));
     put(slide, "--note", easeOut(span(p, 0.7, 0.9)));
-  },
-};
-
-// Surf the web, together: the two halves of the line from either side. The
-// band coasts in, then drifts under the group riding it, and comes to a stop
-// as the ride ends. The group doesn't: it bobs, and the dots keep running
-// down and up its lines, for as long as it's on screen. On a computer it
-// then drifts along the band toward the mouse (RIDING, below).
-const SURFING: Spec = {
-  scene: 3,
-  ground: "sky",
-  play: 2600,
-  ms: 9500,
-  idle: true,
-  place: (root) => ({ ride: room(root, "ride") }),
-  write: (slide, put, p, fill) => {
-    put(slide, "--a", easeOut(span(p, 0, 0.55)));
-    put(slide, "--a2", easeOut(span(p, 0.2, 0.8)));
-    put(slide, "--b", easeOut(p) + smooth(fill) * 0.5);
   },
 };
 
@@ -756,67 +722,6 @@ function Example({ example }: { example: HoldExample }) {
     );
   }
   return <div className={s.ex}>{body}</div>;
-}
-
-// Part four: surf the web, together, over a band of the kinds of groups there
-// are (SURF_KINDS in copy.ts). Once the book club has ridden the band,
-// a mouse over the part draws it along the band to under the mouse, and when
-// the mouse goes it stays where it got to (Clouds.follow). Most people get
-// here scrolling with the mouse standing still, which moves no pointer, so a
-// scroll with a wheel or a trackpad over the part says where the mouse is
-// too. A finger doesn't draw it: on a phone it stays at the end of its ride.
-// Nor does anything with reduced motion, where the cloud stays in the middle.
-const RIDING: Hooks = {
-  start: (clouds, root) => {
-    if (prefersReducedMotion()) return () => {};
-    const at = (e: MouseEvent) => clouds.follow(e.clientX - root.getBoundingClientRect().left);
-    const onMove = (e: PointerEvent) => {
-      if (e.pointerType !== "touch") at(e);
-    };
-    root.addEventListener("pointermove", onMove);
-    root.addEventListener("wheel", at, { passive: true });
-    return () => {
-      root.removeEventListener("pointermove", onMove);
-      root.removeEventListener("wheel", at);
-    };
-  },
-};
-
-export function Surf({ next }: { next: string }) {
-  return (
-    <Part
-      id="lo-surf"
-      next={next}
-      spec={SURFING}
-      className={s.surf}
-      figure={FIGURES.surf}
-      hooks={RIDING}
-    >
-      <h2 id="lo-surf-h" className={s.surfType} aria-label={SURF_LINE}>
-        <span className={`${s.surfLine} ${s.surfFirst}`} aria-hidden="true">
-          <span className={s.surfWord}>{SURF.lead}</span>{" "}
-          <span className={s.surfWord}>{SURF.rest}</span>
-        </span>
-        <span className={s.ride} data-room="ride" aria-hidden="true" />
-        <span className={s.band} aria-hidden="true">
-          <span className={s.drift}>
-            {["a", "b", "c", "d"].flatMap((copy) =>
-              SURF_KINDS.map((item) => (
-                <span key={copy + item} className={s.item}>
-                  {item}
-                  <i className={s.sep} />
-                </span>
-              )),
-            )}
-          </span>
-        </span>
-        <span className={`${s.surfLine} ${s.surfLast}`} aria-hidden="true">
-          {SURF.last}
-        </span>
-      </h2>
-      <p className={s.note}>{SURF_KINDS_NOTE}</p>
-    </Part>
-  );
 }
 
 // Moving day. The group moves to another host. Not on the landing page since

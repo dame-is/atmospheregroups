@@ -7,9 +7,10 @@
 // the opening, all of them on one canvas, they rise out of the box when it
 // bursts, one after another, and float in the sky. In each of the parts the
 // page scrolls on to (Parts.tsx) the book club is on its own canvas, alone:
-// it holds still, rides along the band of kinds of groups, and moves from one host's
-// plot of ground to another's, with other groups standing on hosts further
-// off behind it.
+// it holds still, and, in a part kept for later, moves from one host's plot
+// of ground to another's, with other groups standing on hosts further off
+// behind it. Until 2026-12-01 it also rode along a band of kinds of groups,
+// in "Surf the web, together.", which is now a picture of its own (Surf.tsx).
 //
 // The sheets are not stuck together. The two in front sway a little on their
 // own, trail behind when the cloud moves, and lean toward a mouse over the
@@ -23,7 +24,7 @@
 //
 // Behind the groups a picture is about, other groups float further off,
 // smaller and paler (AROUND): in the opening's sky once the groups are out,
-// round the book club held still, and over the band it rides along. They
+// and round the book club held still. They
 // give the sky some depth, and the groups in front stand out among them.
 //
 // No libraries. The page runs the clock and calls step(); this only knows
@@ -51,8 +52,6 @@ export interface Places {
   /** Round it there: the room the other groups float in further off, and
    *  what they keep clear of besides the book club and its notes. */
   around?: { room: Rect; clear: Rect[] };
-  /** The room over the band of kinds of groups, which the book club rides along. */
-  ride?: Rect;
   /** Moving day: the room the book club travels through, and the two hosts'
    *  plots it stands on, the one it leaves and the one it lands on. `far`
    *  are the hosts further off, with how near each is (`d`). */
@@ -73,8 +72,9 @@ export const TRAVEL = { start: 0.3, length: 0.43, hop: 0.078 } as const;
 export type Ground = "paper" | "open" | "sky" | "field" | "none";
 
 export interface Beat {
-  /** The scene: 0 and 1 are the opening, shut and set free, and 2 to 4 the
-   *  parts after it, the book club held still, riding the band, and moving. */
+  /** The scene: 0 and 1 are the opening, shut and set free, and 2 and 4 the
+   *  parts after it, the book club held still and moving. 3 was riding the
+   *  band, until 2026-12-01. */
   scene: number;
   /** Whether the box has burst and the clouds are out. */
   released: boolean;
@@ -292,15 +292,15 @@ const FAR = [1, 3, 5, 2, 6, 4];
 const HAZE = 0.75;
 // Groups further off, behind the ones a picture is about, smaller and paler
 // the further off they are, so those stand out among them: in the opening's
-// sky, behind the groups that rose out of the box (`sky`); round the book
-// club held still (`hold`); and over the band it rides along (`ride`). Each
+// sky, behind the groups that rose out of the box (`sky`); and round the
+// book club held still (`hold`). Each
 // is one of the groups in groups.ts (`pick`), or in the sky, where all of those are
 // already out and named, a shape of its own (`dots`, `seed`). `u` and `v` are
 // where in the room it would be if nothing were in the way, across and down,
 // 0 to 1, and `d` how near it is, where 1 is as near as the groups in front.
 // Each finds the nearest place to its own that keeps clear of what's in front
-// (the groups and their names in the sky, the book club and its notes, the
-// lines under the book club riding), of what the page says to keep clear of,
+// (the groups and their names in the sky, the book club and its notes), of
+// what the page says to keep clear of,
 // and of the ones placed before it. One with no room near its place, even a
 // little smaller, isn't drawn. On a phone only the first four come.
 interface Far {
@@ -311,7 +311,7 @@ interface Far {
   v: number;
   d: number;
 }
-type AroundKind = "sky" | "hold" | "ride";
+type AroundKind = "sky" | "hold";
 const AROUND: Record<AroundKind, readonly Far[]> = {
   sky: [
     { dots: 22, seed: 7, u: 0.28, v: 0.5, d: 0.5 },
@@ -327,13 +327,6 @@ const AROUND: Record<AroundKind, readonly Far[]> = {
     { pick: 4, u: 0.5, v: 0.93, d: 0.45 },
     { pick: 6, u: 0.6, v: 0.06, d: 0.38 },
     { pick: 2, u: 0.3, v: 0.62, d: 0.55 },
-  ],
-  ride: [
-    { pick: 4, u: 0.16, v: 0.3, d: 0.5 },
-    { pick: 2, u: 0.84, v: 0.18, d: 0.42 },
-    { pick: 6, u: 0.56, v: 0.06, d: 0.34 },
-    { pick: 3, u: 0.38, v: 0.62, d: 0.6 },
-    { pick: 1, u: 0.7, v: 0.6, d: 0.48 },
   ],
 };
 // How far toward what's behind them one as near as the groups in front would
@@ -394,24 +387,6 @@ const DEEPEN = 0.6;
 const LIFT_OUT = 0.55;
 // Nothing picked out.
 const NONE = [0, 0, 0, 0];
-// Riding the band: how far the book club bobs up and down, in px, and how
-// long under it the lines down to the band are, on a phone and wider: as
-// long as the room over the band allows, between the shortest and longest.
-const BOB = 4;
-const TETHER = [
-  [18, 84],
-  [30, 112],
-] as const;
-// The dots on those lines: how big they are, how far apart, on a phone and
-// wider, and how fast they run, in px a second.
-const BEAD = 2.6;
-const SPACING = [30, 38] as const;
-const RUN = 30;
-// Once it has ridden the band, the book club drifts along it toward a mouse:
-// how quickly it's drawn there (the higher, the quicker it gets going and
-// the sooner it arrives), and how fast it can go, in px a second.
-const DRAW = 1.5;
-const DRIFT = 320;
 
 const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
@@ -794,8 +769,8 @@ export class Clouds {
   // Seconds since the clouds started to leave the box.
   private since = 0;
   // How much of each scene's own drawing shows: the names in the sky, the
-  // notes on the account, the lines down to the band, the shadow on the ground.
-  private v = { sky: 0, hold: 0, ride: 0, move: 0 };
+  // notes on the account, the shadow on the ground.
+  private v = { sky: 0, hold: 0, move: 0 };
   // How far each sheet of the book club's cloud is swollen: the back one for
   // its members, the middle one for its roles, the front one for its account.
   private swell = [0, 0, 0];
@@ -812,13 +787,6 @@ export class Clouds {
   // Where the book club rests, held still, before it hovers: the notes stay
   // put by it while the cloud hovers.
   private rest = Number.NaN;
-  // Riding the band: where along it a mouse has drawn the book club to, as a
-  // share of the picture's width (NaN until a mouse has been over it), and
-  // where along the band the cloud has got to, 0 to 1, and how fast it's
-  // going, in px a second.
-  private drawn = Number.NaN;
-  private along = Number.NaN;
-  private speed = 0;
   // Where the notes go, how big their names are, and what can be pointed at,
   // as last drawn.
   private noteAt: Note[] = [];
@@ -861,13 +829,6 @@ export class Clouds {
   // left edge, 0.5 at the right. The sheets lean toward it.
   point(x: number) {
     this.pointer = clamp(x, -0.5, 0.5);
-  }
-
-  // Where a mouse is across the picture, in px from its left edge. Once the
-  // book club has ridden the band, it drifts along the band until it's under
-  // there, and stays where it last was drawn to when the mouse goes.
-  follow(x: number) {
-    if (this.W) this.drawn = clamp(x / this.W);
   }
 
   // The next step puts every cloud straight where it should be, with no
@@ -1099,20 +1060,6 @@ export class Clouds {
     };
   }
 
-  // How big the book club is drawn riding the band, and how long the lines
-  // under it are. The cloud is sized with the shortest lines, and the lines
-  // take what room is left over it, up to the longest. On a tablet held
-  // upright there's sky to spare over the band, so the cloud can take more of
-  // the width and be bigger.
-  private rideScale(g: Group, ride: Rect) {
-    const [least, most] = TETHER[this.small ? 0 : 1];
-    const upright = !this.small && this.H > this.W;
-    const high = (ride.h - least - 12) / (g.hh * 2);
-    const wide = (ride.w * (upright ? 0.56 : 0.44)) / (g.hw * 2);
-    const s = clamp(Math.min(wide, high), 0.5, upright ? 3 : 2.1);
-    return { s, tether: clamp(ride.h - 12 - g.hh * 2 * s, least, most) };
-  }
-
   // How big the names of the notes are set, beside the book club held still
   // at a scale: bigger on a wide screen, and beside a cloud drawn bigger than
   // usual, as on a tablet held upright.
@@ -1124,9 +1071,7 @@ export class Clouds {
   // in front are drawn, and the room they're placed in, for the picture this
   // canvas shows, or null if it has none. Held still, the book club's figure
   // is the cloud, the line round it and its notes out to the end of their
-  // names, as high and low as it hovers. Riding, it's the lines under the
-  // cloud down to the band, all along it: the cloud itself rides across in
-  // front of the groups further off. In the sky, it's each group and its
+  // names, as high and low as it hovers. In the sky, it's each group and its
   // name.
   private infront(): { kind: AroundKind; room: Rect; taken: Rect[]; s: number } | null {
     const P = this.P;
@@ -1144,12 +1089,6 @@ export class Clouds {
       const high = main.hh * held.s * (1 + HOVER) + pad;
       const figure = { x: left, y: held.y - high, w: lx + label - left, h: high * 2 };
       return { kind: "hold", room: P.around.room, taken: [...clear, figure], s: held.s };
-    }
-    if (P.ride) {
-      const { s, tether } = this.rideScale(main, P.ride);
-      const foot = P.ride.y + P.ride.h - tether - BOB;
-      const lines = { x: P.ride.x, y: foot, w: P.ride.w, h: P.ride.y + P.ride.h - foot };
-      return { kind: "ride", room: P.ride, taken: [...clear, lines], s };
     }
     if (P.sky && !this.opts.single) {
       const label = this.small ? 15 : 20;
@@ -1227,17 +1166,6 @@ export class Clouds {
     });
   }
 
-  // Where the account is on a cloud: in the middle of its front sheet,
-  // wherever that has leaned to.
-  private account(g: Group) {
-    const front = g.shape.sheets[1];
-    const swell = g === this.groups[0] ? this.swell : REST;
-    return {
-      x: g.x + lerp(front.dx, front.swelled, swell[2]) * g.hw * 2 * g.s + g.lean,
-      y: g.y + g.hh * g.s * (1 - front.k) + g.sink,
-    };
-  }
-
   // How big the ring round the account is. On a small cloud it's no bigger
   // than the front sheet has room for.
   private ring(g: Group) {
@@ -1246,38 +1174,6 @@ export class Clouds {
   }
 
   // ----------------------------------------------------------------- update
-
-  // Where along the band the book club has got to, 0 to 1.
-  private rideAt(story: number) {
-    return lerp(0.1, 0.9, smooth(0, 1, story));
-  }
-
-  // Where along the band the book club is, 0 to 1, given where the cloud's
-  // middle can go along it, in px. It rides from one end toward the other as
-  // its story runs. Once it has, and a mouse has been over the picture, it
-  // drifts toward the mouse, like a weight on a spring that doesn't bounce:
-  // it gets going, then slows as it gets there. Settled, it's there at once.
-  private alongBand(story: number, left: number, right: number, snap: boolean, dt: number) {
-    const ride = this.rideAt(story);
-    const span = right - left;
-    if (story < 1 || !Number.isFinite(this.drawn) || span < 1) {
-      this.along = ride;
-      this.speed = 0;
-      return ride;
-    }
-    const to = clamp((this.drawn * this.W - left) / span);
-    if (snap) {
-      this.along = to;
-      this.speed = 0;
-      return to;
-    }
-    if (!Number.isFinite(this.along)) this.along = ride;
-    const gap = (to - this.along) * span;
-    const pull = DRAW * DRAW * gap - 2 * DRAW * this.speed;
-    this.speed = clamp(this.speed + pull * dt, -DRIFT, DRIFT);
-    this.along = clamp(this.along + (this.speed * dt) / span);
-    return this.along;
-  }
 
   // How far along its trip to the new host the book club is, 0 to 1, and how
   // far through the hop it gives as it lands.
@@ -1321,7 +1217,6 @@ export class Clouds {
     v.sky = ease(v.sky, scene === 1 && (snap || this.since > NAMED) ? 1 : 0, 3);
     this.toward = ease(this.toward, this.pointer, 3.5);
     v.hold = ease(v.hold, scene === 2 ? 1 : 0, 4);
-    v.ride = ease(v.ride, scene === 3 ? 1 : 0, 4);
     v.move = ease(v.move, scene === 4 ? 1 : 0, 4);
 
     // Held still, one of the four things the account holds can be picked
@@ -1360,19 +1255,6 @@ export class Clouds {
           // where it rests moves, the notes glide there along with it.
           this.rest = snap || !Number.isFinite(this.rest) ? ty : approach(this.rest, ty, 2.8, dt);
           if (!still) ty += Math.sin(this.t * HOVER_RATE + 0.6) * g.hh * s * HOVER;
-        } else if (scene === 3 && P.ride) {
-          // Over the band, with room under it for the lines down to the apps.
-          // The cloud is sized with the shortest lines, and the lines take
-          // what room is left over it, up to the longest.
-          const riding = this.rideScale(g, P.ride);
-          s = riding.s;
-          const tether = riding.tether;
-          const left = P.ride.x + g.hw * s + 6;
-          const right = P.ride.x + P.ride.w - g.hw * s - 6;
-          const u = still ? 0.5 : this.alongBand(b.story, left, right, snap, dt);
-          const bob = still ? 0 : Math.sin(this.t * 1.7) * BOB;
-          tx = lerp(left, right, u);
-          ty = P.ride.y + P.ride.h - tether - g.hh * s + bob;
         } else if (scene === 4 && P.move) {
           // Moving day: standing at the far end of the first host's plot,
           // the near end left to the notices stuck up there (Parts.tsx), then
@@ -1463,7 +1345,7 @@ export class Clouds {
       } else {
         // On its trip to the new host it keeps close to its path.
         const trip = scene === 4 && b.play > TRAVEL.start;
-        const rate = scene === 3 ? 5 : trip ? 9 : 2.8;
+        const rate = trip ? 9 : 2.8;
         g.age = LIFT;
         g.x = approach(g.x, tx, rate, dt);
         g.y = approach(g.y, ty, rate, dt);
@@ -1514,9 +1396,8 @@ export class Clouds {
     // when a card opens on a phone, they glide to their new places, and one
     // with no room there fades out.
     const kind = this.aroundKind;
-    const showing =
-      kind === "hold" ? scene === 2 : kind === "ride" ? scene === 3 : kind === "sky" && scene === 1;
-    const seen = kind === "hold" ? v.hold : kind === "ride" ? v.ride : v.sky;
+    const showing = kind === "hold" ? scene === 2 : kind === "sky" && scene === 1;
+    const seen = kind === "hold" ? v.hold : v.sky;
     this.around.forEach((g, k) => {
       const at = this.aroundAt[k];
       const on = showing && !!at?.on;
@@ -1576,7 +1457,6 @@ export class Clouds {
     // account goes in next, so it comes out from behind the cloud, and the
     // shadow goes under it.
     this.drawAround(b);
-    if (this.v.ride > 0.01) this.drawLine(b);
     if (this.v.move > 0.01) {
       this.drawFar();
       this.drawShadow();
@@ -1914,65 +1794,6 @@ export class Clouds {
       lit: lit[k],
       dim: any - lit[k],
     }));
-  }
-
-  // Riding the band: the group and the web under it as weather. The band
-  // was a row of app names and now names kinds of groups (SURF_KINDS in
-  // copy.ts). Two lines run from under the cloud down into the band, with
-  // the group's own color running along them. On the right, under the
-  // account, it runs down out of the cloud into the band; on the left it runs
-  // up out of the band into the cloud. The band drifts from right to left,
-  // so each name gets something from the cloud as it comes in under it, and
-  // sends something back up as it goes. The dots are evenly spaced and run at an even speed,
-  // counted from the band so the cloud's bob doesn't move them, and they show
-  // only between the cloud and the band, so none starts, stops or jumps where
-  // it can be seen. Each line starts a little inside the cloud, which is
-  // drawn over it, so it meets the cloud's base with no gap.
-  private drawLine(b: Beat) {
-    const c = this.ctx;
-    const P = this.P;
-    if (!P?.ride) return;
-    const g = this.groups[0];
-    const a = this.v.ride * g.a;
-    const foot = g.y + g.hh * g.s;
-    const band = P.ride.y + P.ride.h;
-    if (band - foot < 6) return;
-    // The left line stands under the back sheet, halfway from the middle of
-    // the cloud to the foot of its first lobe; the right one under the
-    // account, wherever the front sheet has leaned to.
-    const first = (g.shape.lobes[0].x - g.shape.cx) * g.unit * g.s;
-    const lines = [
-      { x: g.x + first * 0.5, up: true },
-      { x: this.account(g).x, up: false },
-    ];
-    const spacing = SPACING[this.small ? 0 : 1];
-    const run = this.opts.reduced ? 0 : (this.t * RUN) % spacing;
-    const ink = this.inkAt(g.y, b);
-    for (const { x, up } of lines) {
-      c.globalAlpha = a * 0.6;
-      c.strokeStyle = ink;
-      c.lineWidth = 1;
-      c.beginPath();
-      c.moveTo(x + 0.5, foot - 2);
-      c.lineTo(x + 0.5, band + 2);
-      c.stroke();
-
-      c.save();
-      c.beginPath();
-      c.rect(x - BEAD - 2, foot, BEAD * 2 + 5, band - foot);
-      c.clip();
-      c.fillStyle = COLORS[SIGNAL];
-      c.globalAlpha = a;
-      // The ones going up are half a space out of step with the ones coming
-      // down, so the two sides take turns.
-      const from = band + BEAD + 1 + (up ? spacing / 2 - run : run);
-      for (let y = from; y > foot - BEAD; y -= spacing) {
-        c.beginPath();
-        c.arc(x + 0.5, y, BEAD, 0, TAU);
-        c.fill();
-      }
-      c.restore();
-    }
   }
 
   // Moving day: the groups on the hosts further off, behind the book club,

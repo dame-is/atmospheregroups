@@ -26,8 +26,7 @@ import {
   ITSELF,
   LASTING_WORDS,
   OPENING,
-  SURF_KINDS_NOTE,
-  SURF_LINE,
+  SURF,
   WAYS,
 } from "@/components/landing/copy";
 import { buildPrompt, fullHref } from "@/content/build";
@@ -91,8 +90,8 @@ export function homeMarkdown(): string {
     LASTING_WORDS.note,
     `## ${ITSELF.flat} ${ITSELF.loud}`,
     ITSELF.note,
-    `## ${SURF_LINE}`,
-    SURF_KINDS_NOTE,
+    `## ${SURF.line}`,
+    SURF.note,
     `## ${BRING.title}`,
     BRING.lede,
     `## ${WAYS.title}.`,

@@ -29,7 +29,8 @@
   --night: 1;
   /* By night the sky has stars: one tile of them, made by
      scripts/stars.mjs, laid under the sky wherever it's drawn (the
-     landing page's opening and "Surf the web, together.", and the foot).
+     landing page's opening, the windows of "Surf the web, together.", and
+     the foot).
      Only the sky's blue, not the night paper. Still, so nothing moves for
      them. By day it's none. */
   --night-stars: url("/night-stars.svg");
