@@ -121,8 +121,8 @@
   color: rgb(241 238 230 / 0.72);
 }
 
-.bottom a,
-.bottom span {
+.bottom > a,
+.bottom > span {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
@@ -160,7 +160,8 @@
 
 /* The color bar printed along the edge of a press sheet: the site's colors
    as flat squares, then a registration mark. The day's colors, by day and
-   night. */
+   night. One hairline frames the whole strip, as on the share pictures
+   (Paper.tsx), so Paper has the same edge as the rest. */
 .colorbar {
   display: inline-flex;
   align-items: center;
@@ -171,11 +172,11 @@
   display: block;
   width: 14px;
   height: 14px;
-  box-shadow: inset 0 0 0 1px rgb(241 238 230 / 0.28);
 }
 
 .swatches {
   display: flex;
+  border: 1px solid rgb(241 238 230 / 0.28);
 }
 
 .colorbar svg {
