@@ -84,7 +84,7 @@ export function brief(): Brief {
     sections: [
       {
         id: "what-a-group-is",
-        heading: "What a group is",
+        heading: "What is a group?",
         paragraphs: [
           `${site.name} is an open spec for groups on atproto, the network Bluesky runs on. A group is an account of its own, a DID with permissioned spaces under it, so it keeps its name, members and roles in every app that supports the spec.`,
           "A group host does for group accounts what a PDS does for people: it hosts the group's repositories and is the OAuth server for its account. An app acts as the group through an OAuth session for the group account, and the host decides what that session may do from the roles of the person who signed in.",

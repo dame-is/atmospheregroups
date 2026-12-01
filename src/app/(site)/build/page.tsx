@@ -26,8 +26,9 @@ export const metadata: Metadata = pageMeta({
 // going where it names. The copy button was at the foot until Dame moved it up
 // on 2026-12-01, so the page leads with it. The same day, the address lost
 // its own copy button, which with the prompt's boxed the words in between
-// them; a tap on the address selects all of it. The lede and the words
-// around the button are a draft for Dame.
+// them; a tap on the address selects all of it. The lede, the part's
+// heading and the button's words are Dame's (2026-12-01); the line under the
+// button and what the button says once it has copied are drafts for Dame.
 export default function BuildPage() {
   const { title, sections } = brief();
   const address = fullHref(PAGES.build.href);
@@ -38,13 +39,14 @@ export default function BuildPage() {
           <Breath>{title}</Breath>
         </h1>
         <p className={s.lede}>
-          This page is also the prompt. Copy it for your AI agent, or read it yourself first.
+          Whether you're a seasoned developer or brand new to making software, this page has you
+          covered. Copy it for an AI agent in one click, or read it yourself.
         </p>
       </header>
 
       <section className={`${s.part} ${s.give}`} aria-labelledby="prompt">
         <h2 id="prompt" className={s.heading}>
-          Give it to an agent
+          Pass it to your agent
         </h2>
         <div className={s.body}>
           <CopyPrompt
@@ -58,8 +60,8 @@ export default function BuildPage() {
               </>
             }
           >
-            <span data-ai="title">Copy prompt</span>
-            <span data-ai="note">This page as Markdown, for any AI app</span>
+            <span data-ai="title">Copy page</span>
+            <span data-ai="note">Formatted as markdown, for any AI app</span>
             <Icon name="copy" size={26} />
           </CopyPrompt>
           <p className={s.note}>

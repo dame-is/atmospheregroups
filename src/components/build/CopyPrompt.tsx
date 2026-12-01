@@ -25,8 +25,8 @@ type State = "idle" | "copied" | "failed";
 
 const SAYS: Record<State, string> = {
   idle: "",
-  copied: "Prompt copied. Paste it into your AI app.",
-  failed: "Your browser didn't let the prompt be copied.",
+  copied: "Page copied as Markdown. Paste it into your AI app.",
+  failed: "Your browser didn't let the page be copied.",
 };
 
 // How long the result shows before the button goes back to how it was.
