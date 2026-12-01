@@ -333,9 +333,9 @@ function Def({ name, def, ctx }: { name: string; def: LexDef; ctx: Ctx }) {
         "space",
         "permission-set",
       ].includes(def.type) && (
-        <p>
+        <div className={s.typeLine}>
           <TypeLabel schema={def} ctx={ctx} />
-        </p>
+        </div>
       )}
     </section>
   );
@@ -359,9 +359,9 @@ function Body({ title, body, ctx }: { title: string; body: LexDef; ctx: Ctx }) {
         <Fields schema={body.schema} ctx={ctx} />
       ) : (
         body.schema && (
-          <p>
+          <div className={s.typeLine}>
             <TypeLabel schema={body.schema} ctx={ctx} />
-          </p>
+          </div>
         )
       )}
     </>
