@@ -345,11 +345,12 @@ export const WAYS = {
   // (their titles on the spec's lexicons page, draftGroups in
   // src/lib/proposal.ts), each a link to its page, and a link to all of them.
   // Dame picked it on 2026-11-29 from five mockups for the room beside the
-  // card. The words are a draft for Dame.
+  // card. The heading and the link's words are Dame's (2026-12-01), in place of
+  // "The lexicons it defines" and "All its lexicons".
   lexicons: {
-    title: "The lexicons it defines",
+    title: "Lexicons for Groups",
     kinds: ["Records", "Methods"],
-    all: "All its lexicons",
+    all: "View all lexicons",
   },
 } as const;
 
