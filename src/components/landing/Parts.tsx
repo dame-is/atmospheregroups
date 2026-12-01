@@ -124,7 +124,7 @@ export function makeWriter(): Put {
 
 interface Spec {
   /** Which of the clouds' scenes the part is (clouds.ts). */
-  scene: 2 | 3 | 4;
+  scene: 2 | 4;
   /** What is behind the cloud. */
   ground: Ground;
   /** How long its own type takes to play, in ms (in part four, the group's
