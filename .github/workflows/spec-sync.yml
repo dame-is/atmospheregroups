@@ -1,0 +1,96 @@
+# Brings the site's copy of the spec and the published lexicons up to date (`pnpm sync`), checks and
+# builds the result, and opens a pull request with it, or keeps the open one current. Builds never
+# touch the network, which is why this runs here and not in `pnpm build`. See docs/proposal.md.
+
+name: Spec sync
+
+on:
+  schedule:
+    - cron: "23 13 * * *"
+  workflow_dispatch:
+  # Main taking in the spec or lexicons some other way closes a pull request that's no longer needed.
+  push:
+    branches: [main]
+    paths: [proposal/**, lexicons/**, lexicons.json]
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+
+concurrency:
+  group: spec-sync
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      # Always main, even when started by hand from another branch, since that's what the pull
+      # request goes into. The full history lets sync-pr.sh compare with the spec-sync branch.
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      # Needs only Node and git; the install below is for the checks. Exit codes: 0 when everything
+      # was fetched, 1 when part of it couldn't be (and was left as it was).
+      - name: Fetch the spec and the lexicons
+        id: sync
+        run: |
+          set +e
+          node scripts/sync.mjs > "$RUNNER_TEMP/summary.md"
+          echo "status=$?" >> "$GITHUB_OUTPUT"
+          tee -a "$GITHUB_STEP_SUMMARY" < "$RUNNER_TEMP/summary.md"
+          if [ -n "$(git status --porcelain -- proposal lexicons lexicons.json)" ]; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Install
+        if: steps.sync.outputs.status == '0' && steps.sync.outputs.changed == 'true'
+        run: pnpm install --frozen-lockfile
+
+      - name: Check and build
+        id: build
+        if: steps.sync.outputs.status == '0' && steps.sync.outputs.changed == 'true'
+        run: |
+          set +e
+          { pnpm check && pnpm typecheck && pnpm build; } > "$RUNNER_TEMP/build.log" 2>&1
+          status=$?
+          cat "$RUNNER_TEMP/build.log"
+          if [ "$status" -eq 0 ]; then
+            echo "result=pass" >> "$GITHUB_OUTPUT"
+          else
+            echo "result=fail" >> "$GITHUB_OUTPUT"
+          fi
+
+      # A sync that couldn't fetch everything leaves the pull request as it was, so a passing
+      # failure on the network never takes changes out of it.
+      - name: Open, update or close the pull request
+        if: steps.sync.outputs.status == '0'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          SUMMARY: ${{ runner.temp }}/summary.md
+          BUILD: ${{ steps.build.outputs.result }}
+          BUILD_LOG: ${{ runner.temp }}/build.log
+        run: bash scripts/sync-pr.sh
+
+      - name: Fail the run if a step above did
+        if: steps.sync.outputs.status != '0' || steps.build.outputs.result == 'fail'
+        run: |
+          if [ "${{ steps.sync.outputs.status }}" != "0" ]; then
+            echo "::error::Part of the sync couldn't be fetched. The run's summary says which."
+          fi
+          if [ "${{ steps.build.outputs.result }}" = "fail" ]; then
+            echo "::error::The checks or the build failed on the synced copy. The pull request has the end of the log."
+          fi
+          exit 1

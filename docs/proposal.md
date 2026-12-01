@@ -29,33 +29,57 @@ without asking them.
 touch the network, as with the published lexicons (`docs/lexicons.md`).
 
 ```sh
-pnpm proposal update          # the latest commit on the spec's main branch
-pnpm proposal update <rev>    # a branch, tag or commit
+pnpm sync                     # the spec at the head of main, and the published lexicons
+pnpm sync <rev>               # the spec at a branch, tag or commit, and the published lexicons
+pnpm proposal update [rev]    # the spec alone
 pnpm proposal check           # whether main has moved on since the copy
 ```
 
 `scripts/proposal.mjs` clones the repository into a temporary folder and replaces `proposal/`
 with the new copy. Don't edit anything in `proposal/` by hand. Commit it whole, then run
 `pnpm build`, which stops if the new copy has a link the site can't place (below) or if the
-README no longer has its "Read the spec" section. lex.atgrp.org publishes the spec's lexicons,
-so update the published ones too (`pnpm lexicons update`, `docs/lexicons.md`), so the two sets
-match where they should; each lexicon page says whether they do.
+README no longer has its "Read the spec" section.
 
-## Knowing when the copy is behind
+lex.atgrp.org publishes the spec's lexicons, so the two sets should match, and `pnpm sync`
+takes in both at once. It runs `pnpm proposal update`, then `pnpm lexicons update`, then
+`pnpm lexicons add` with the standard's prefix (`STANDARD_PREFIX`), which picks up schemas
+published since the last fetch (`docs/lexicons.md`). It prints what changed in Markdown: the
+spec's commits since the copy, the schemas that changed or are new, and whether the spec's
+lexicons are the same as the ones published under their names, as each lexicon page also
+says. A part it can't fetch is left as it was, and it exits 1. It won't start while
+`proposal/`, `lexicons/` or `lexicons.json` has uncommitted changes, since it replaces them.
+To see a branch of the spec on the site before it's merged on tangled, run
+`pnpm sync <branch>` and `pnpm dev`.
 
 `pnpm proposal check` compares `proposal/source.json` with the latest commit on the spec's
 main branch. It exits 0 when they're the same, 1 when main has moved on, with the commits
 since the copy listed in Markdown, and 2 when it can't tell, as when tangled can't be reached.
 It never changes anything.
 
-`.github/workflows/spec-check.yml` runs it once a day (13:23 UTC), when someone starts it by
-hand, and when a change to `proposal/source.json` lands on main. It keeps one issue, "The
-site's copy of the spec is behind tangled": opened when the copy falls behind, its list of
-commits kept current while it stays behind, and closed with a comment once the copy catches
-up. A run that can't reach tangled fails, which GitHub shows as a failed run rather than an
-issue. Two things about GitHub's schedules: they only run from the default branch, and in a
-public repository GitHub turns a schedule off after 60 days without activity in the
-repository, so it may need turning back on in the Actions tab.
+## Keeping it current
+
+`.github/workflows/spec-sync.yml` runs `pnpm sync` once a day (13:23 UTC), when someone starts
+it from the Actions tab (Spec sync, then Run workflow), and when a change to `proposal/` or the
+lexicons lands on main. It always takes in the head of the spec's main branch. When something
+changed, it runs `pnpm check`, `pnpm typecheck` and `pnpm build`, and opens a pull request from
+the `spec-sync` branch with the sync's summary and whether the checks passed
+(`scripts/sync-pr.sh`). Merging that pull request is the whole update.
+
+- While the pull request is open, each run brings it up to date with whatever has landed
+  since, and closes it if main gets the same changes another way.
+- When the checks fail, the run fails and the pull request shows the end of the log. Fix it on
+  the `spec-sync` branch. Once anyone other than the workflow commits there, the sync leaves
+  the branch alone, and the first run after it merges takes in anything newer.
+- A run that can't fetch part of it, as when tangled or a PDS can't be reached, fails and
+  leaves the pull request as it was, so a network failure never takes changes out of it.
+- Opening pull requests needs a repository setting: Settings, Actions, General, "Allow GitHub
+  Actions to create and approve pull requests". Without it, the run pushes the branch and
+  opens an issue, "The spec sync couldn't open its pull request", with a link to open it by
+  hand. The issue closes itself once there's a pull request.
+
+Two things about GitHub's schedules: they only run from the default branch, and in a public
+repository GitHub turns a schedule off after 60 days without activity in the repository, so it
+may need turning back on in the Actions tab.
 
 ## What the site does to it
 

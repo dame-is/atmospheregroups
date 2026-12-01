@@ -15,7 +15,8 @@
     "check": "biome check .",
     "format": "biome check --write .",
     "lexicons": "node scripts/lexicons.mjs",
-    "proposal": "node scripts/proposal.mjs"
+    "proposal": "node scripts/proposal.mjs",
+    "sync": "node scripts/sync.mjs"
   },
   "dependencies": {
     "@mdx-js/loader": "^3.1.1",
