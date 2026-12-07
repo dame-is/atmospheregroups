@@ -4,7 +4,7 @@
 
 import { GET_STARTED } from "@/lib/nav";
 import { site } from "@/lib/site";
-import { BOOK_CLUB, type ExampleGroup } from "./groups";
+import { BOOK_CLUB, COFFEE_SHOP, type ExampleGroup, GAME_NIGHT, RUN_CLUB } from "./groups";
 
 /** How a project uses a schema. Shown beside its name on the schema's page. */
 export type Use = "reads" | "writes" | "calls" | "serves";
@@ -92,6 +92,29 @@ export const PROJECTS: Project[] = [
         note: "Starts a group for someone without sending them to sign in again.",
       },
     ],
+  },
+  {
+    name: "Zeens",
+    url: "https://zeens.app",
+    kind: "App",
+    summary: "Photography groups with discussions, photos and events.",
+    landing: true,
+    screen: { sketch: "photos", group: RUN_CLUB },
+  },
+  {
+    name: "cusee.me",
+    url: "https://cusee.me",
+    kind: "App",
+    summary: "Grayscale video calls and chat for your groups, like it's 1995.",
+    landing: true,
+    screen: { sketch: "desktop", group: GAME_NIGHT },
+  },
+  {
+    name: "Waystation",
+    url: "https://waystation.cruftmanor.com",
+    kind: "App",
+    summary: "Chat rooms for your groups, in public and private spaces.",
+    screen: { sketch: "desktop", group: COFFEE_SHOP },
   },
 ];
 
