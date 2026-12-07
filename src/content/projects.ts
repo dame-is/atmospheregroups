@@ -116,6 +116,13 @@ export const PROJECTS: Project[] = [
     summary: "Chat rooms for your groups, in public and private spaces.",
     screen: { sketch: "desktop", group: COFFEE_SHOP },
   },
+  {
+    name: "Afterm.at",
+    url: "https://afterm.at",
+    kind: "App",
+    summary: "Split shared costs with your groups and see who owes what.",
+    screen: { sketch: "desktop", group: BOOK_CLUB },
+  },
 ];
 
 /** How many places the landing page has for projects. */
