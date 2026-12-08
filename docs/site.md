@@ -86,8 +86,9 @@ and the foot close the page. Behind it:
   the landing page there (`GET_STARTED` in `src/lib/nav.ts`). On a phone the menu has the way to
   Start building instead.
 - **The projects directory** (`/projects/`), from `src/content/projects.ts`, which the
-  maintainers curate. Only confirmed projects are listed, Grain so far; a project can be marked
-  `draft` until it's confirmed, and the page then says the list is a draft. After them come the
+  maintainers curate. Only confirmed projects are listed: Grain, Zeens, cusee.me, Waystation and
+  Afterm.at so far. A project can be marked `draft` until it's confirmed, and the page then says
+  the list is a draft. After them come the
   two empty places the landing page has, "Your app here" and "Your project here" (`OPENINGS` in
   `src/content/projects.ts`), each a row that goes to the landing page's Get started, with a dashed
   rule under it and its name in the softer ink. The same list shows in two other places: up to

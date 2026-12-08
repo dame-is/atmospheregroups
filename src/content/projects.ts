@@ -4,7 +4,7 @@
 
 import { GET_STARTED } from "@/lib/nav";
 import { site } from "@/lib/site";
-import { BOOK_CLUB, type ExampleGroup } from "./groups";
+import { BOOK_CLUB, COFFEE_SHOP, type ExampleGroup, GAME_NIGHT, RUN_CLUB } from "./groups";
 
 /** How a project uses a schema. Shown beside its name on the schema's page. */
 export type Use = "reads" | "writes" | "calls" | "serves";
@@ -92,6 +92,56 @@ export const PROJECTS: Project[] = [
         note: "Starts a group for someone without sending them to sign in again.",
       },
     ],
+  },
+  {
+    name: "Zeens",
+    url: "https://zeens.app",
+    kind: "App",
+    summary: "Photography groups with discussions, photos and events.",
+    landing: true,
+    screen: {
+      // Cropped above the members' photos on the home page, which aren't Zeens' to lend.
+      image: {
+        src: "/projects/zeens.webp",
+        alt: 'Zeens\' home page: a side menu with Home, Search, Groups, Events and Feeds, and the heading "Photography, undiluted." over "Share your photos, curate your work and connect with people who love the craft."',
+        width: 946,
+        height: 532,
+      },
+      sketch: "photos",
+      group: RUN_CLUB,
+    },
+  },
+  {
+    name: "cusee.me",
+    url: "https://cusee.me",
+    kind: "App",
+    summary: "Grayscale video calls and chat for your groups, like it's 1995.",
+    landing: true,
+    screen: {
+      // Its demo room, whose members are made up, rather than anyone's real call.
+      image: {
+        src: "/projects/cusee-me.webp",
+        alt: "cusee.me's demo room, drawn like a 1995 Macintosh: three grayscale video windows, an audio panel and a talk window with two messages.",
+        width: 960,
+        height: 540,
+      },
+      sketch: "desktop",
+      group: GAME_NIGHT,
+    },
+  },
+  {
+    name: "Waystation",
+    url: "https://waystation.cruftmanor.com",
+    kind: "App",
+    summary: "Chat rooms for your groups, in public and private spaces.",
+    screen: { sketch: "desktop", group: COFFEE_SHOP },
+  },
+  {
+    name: "Afterm.at",
+    url: "https://afterm.at",
+    kind: "App",
+    summary: "Split shared costs with your groups and see who owes what.",
+    screen: { sketch: "desktop", group: BOOK_CLUB },
   },
 ];
 
