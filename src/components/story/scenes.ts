@@ -518,10 +518,10 @@ const layers: Make = (w, o, k) => {
   const A = win(w, { x: 16, y: 190, w: 328, h: 426, bar: 0, sky: 426 });
   const cl = { x: 180, y: 410, w: 250 };
   const PARTS = [
-    { key: "members", words: "Members", at: [46, 276] as Pt, to: [-0.62, -0.22] as Pt | null },
-    { key: "roles", words: "Roles", at: [300, 292] as Pt, to: [0.05, 0.12] as Pt | null },
-    { key: "account", words: "Account", at: [300, 540] as Pt, to: null },
-    { key: "rules", words: "Rules", at: [46, 548] as Pt, to: [-1.18, 0.4] as Pt | null },
+    { key: "members", words: "Members", at: [66, 284] as Pt, to: [-0.62, -0.22] as Pt | null },
+    { key: "roles", words: "Roles", at: [300, 284] as Pt, to: [0.05, 0.12] as Pt | null },
+    { key: "account", words: "Account", at: [292, 548] as Pt, to: null },
+    { key: "rules", words: "Rules", at: [60, 548] as Pt, to: [-1.18, 0.4] as Pt | null },
   ];
   const L = PARTS.map((l) => {
     const g = el("g", { class: "hot", "data-hot": l.key }, o);
@@ -529,6 +529,8 @@ const layers: Make = (w, o, k) => {
     const box = tag(g, l.at[0], l.at[1], l.words.length * 7.4 + 24, 26, l.words, "paper part", 12);
     const to = l.to ? k.onCloud(cl, l.to) : k.acct(cl);
     sa(ln, "d", `M${l.at[0]} ${l.at[1]}L${fl(to[0])} ${fl(to[1])}`);
+    // A dot where the line lands, but the account has its own.
+    if (l.to) el("circle", { cx: fl(to[0]), cy: fl(to[1]), r: 2.6, style: "fill:#f1eee6" }, g);
     return { g, box: box.box };
   });
   const beats = [0.3, 2.6, 5.0, 7.4];

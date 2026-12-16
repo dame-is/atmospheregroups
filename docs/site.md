@@ -25,13 +25,13 @@ and the foot close the page. Behind it:
   EveryApp's beside its title and a list of scenes, and on a phone it fills the screen. The last
   scene links to the landing page, Start building and the spec. Each scene plays by itself and moves
   on to the next. One button between Back and Next plays and pauses; while paused, stepping plays
-  that scene once and holds. The reader can also step with the bars along the top, the chapter list
-  beside the phone, a tap on either side or the arrow keys. With less motion set, the story starts
-  paused and each scene shows its last frame. The scenes and their
-  words are in `src/content/story.ts`; the drawing is in `src/components/story/`, which reuses the
-  landing page's clouds. It's unlisted: nothing links to it, it's marked noindex and left out of the
-  sitemap, and it has no Markdown copy, so it's shared by its address alone. Its note names the spec
-  commit it was checked against (`STORY_PAGE.checked`).
+  that scene once and holds, and Next fills in once a scene has played out. The reader can also step
+  with the bars along the top, the chapter list beside the phone, a tap on either side or the arrow
+  keys. With less motion set, the story starts paused and each scene shows its last frame. The
+  scenes and their words are in `src/content/story.ts`; the drawing is in `src/components/story/`,
+  which reuses the landing page's clouds. It's unlisted: nothing links to it, it's marked noindex
+  and left out of the sitemap, and it has no Markdown copy, so it's shared by its address alone. Its
+  note names the spec commit it was checked against (`STORY_PAGE.checked`).
 - **The spec** (`/spec/`): the spec for the standard in full, from a copy of its repository on
   tangled (`proposal/`, made by `pnpm proposal update`), as written: its README and `spec.md` on
   one page, with its sections numbered the way a spec numbers them and each lexicon's name linked

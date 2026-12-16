@@ -81,11 +81,7 @@ export function mountStory(root: HTMLElement, clouds: StoryClouds): () => void {
     const g = el("g", {}, p);
     const cp = el("clipPath", { id, clipPathUnits: "userSpaceOnUse" }, defs);
     el("path", { d: c.back }, cp);
-    const rules = el(
-      "path",
-      { d: c.back, class: "rules", transform: "scale(1.12) translate(0 0.03)" },
-      g,
-    );
+    const rules = el("path", { d: c.back, class: "rules" }, g);
     const back = el(
       "path",
       { d: c.back, class: c.fills ? undefined : "far-b", fill: c.fills?.[0] },
@@ -147,6 +143,26 @@ export function mountStory(root: HTMLElement, clouds: StoryClouds): () => void {
     },
   };
 
+  // The rules ring the back sheet at an even gap. Scaling about the cloud's own origin would
+  // throw it off to one side, so it scales about the middle of the sheet's box, once it can
+  // be measured.
+  let rulesFit = false;
+  const f4 = (n: number) => n.toFixed(4);
+  const fitRules = () => {
+    const b = club.back.getBBox();
+    if (!b.width) return false;
+    const cx = b.x + b.width / 2;
+    const cy = b.y + b.height / 2;
+    const sx = (b.width + 0.22) / b.width;
+    const sy = (b.height + 0.18) / b.height;
+    sa(
+      club.rules,
+      "transform",
+      `translate(${f4(cx)} ${f4(cy)}) scale(${f4(sx)} ${f4(sy)}) translate(${f4(-cx)} ${f4(-cy)})`,
+    );
+    return true;
+  };
+
   // Seconds of play since the page opened, for the clouds that drift whatever the scene does.
   let T = 0;
   const drawCloud = (cl: CloudPose | null | undefined) => {
@@ -169,6 +185,7 @@ export function mountStory(root: HTMLElement, clouds: StoryClouds): () => void {
       sa(n, "opacity", hi[3]);
     }
     show(club.rules, cl.rules ?? 0);
+    if ((cl.rules ?? 0) > 0 && !rulesFit) rulesFit = fitRules();
     sa(club.rules, "stroke-dashoffset", fl(-T * 0.03));
   };
 
