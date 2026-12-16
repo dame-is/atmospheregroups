@@ -6,7 +6,7 @@ export const STORY_PAGE = {
   href: "/story/",
   title: "How a group works",
   description:
-    "Nine short scenes that follow one made-up book club: its own account, its members' files, and the same group in every app.",
+    "Nine short scenes that follow one made-up book club: its own account, its members' data, and the same group in every app.",
   lede: "Nine short scenes follow one made-up book club. Each plays by itself, or step through them at your own pace.",
   note: "A made-up book club and made-up apps. The standard and atproto spaces are both in beta.",
   // The spec's commit the scenes were checked against, which stays put when the site's copy of
@@ -42,36 +42,39 @@ export const STORY_SCENES: readonly StoryScene[] = [
   },
   {
     id: "files",
-    title: "Your data is a folder of files",
-    alt: "Nia's PDS shown as a file browser, with folders for her profile, posts and likes, then a folder for the book club marked as a space.",
+    title: "Your data is like a folder of files",
+    alt: "Nia's PDS pictured as a file browser, with folders for her profile, posts and likes, then a folder for the book club marked as a space.",
     dur: 9.5,
     subs: [
       [
         0,
-        "On atproto, what you post is saved as records, kept like files on your own server, your PDS.",
+        "What you post is saved as records on your own server, your PDS. It's like a folder of files.",
       ],
-      [4.4, "Records for a group go in a folder of their own. That folder is the group's space."],
+      [
+        4.4,
+        "Any compatible app can read those records. A group's records get a folder of their own, its space.",
+      ],
     ],
   },
   {
     id: "post",
-    title: "Posting saves a new file",
-    alt: "Nia writes a post in an app called Dogear. It flies down into the book club folder of Nia's PDS as a new file, and the folder is marked members only.",
+    title: "Posting adds a new record",
+    alt: "Nia writes a post in an app called Dogear. It flies down into the book club folder of Nia's PDS as a new record, and the folder is marked members only.",
     dur: 10,
     subs: [
       [0, "Nia posts the club's next book from an app called Dogear."],
-      [3.4, "The post is saved as a file in the club's folder, on Nia's own PDS."],
+      [3.4, "The post is saved as a record in the club's folder, on Nia's own PDS."],
       [6.6, "Only people the club lets in can open that folder. The group host keeps that list."],
     ],
   },
   {
     id: "gather",
     title: "The app gathers it from everyone",
-    alt: "Sam opens the club in Dogear. The group host hands Sam's app a pass, the pass goes to Nia's, Rosa's and Sam's PDS, and their files fly up into one feed.",
+    alt: "Sam opens the club in Dogear. The group host hands Sam's app a pass, the pass goes to Nia's, Rosa's and Sam's PDS, and their records fly up into one feed.",
     dur: 11.5,
     subs: [
       [0, "Sam opens the club. The group host checks Sam is a member and hands over a pass."],
-      [3.8, "Sam's app shows that pass to each member's PDS and collects the club's files."],
+      [3.8, "Sam's app shows that pass to each member's PDS and collects the club's records."],
       [7.6, "Put together, they make one feed. None of it was copied to the group."],
     ],
     hint: { t: 9.4, text: "Tap a post to see where it lives" },
