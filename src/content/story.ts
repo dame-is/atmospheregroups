@@ -140,8 +140,8 @@ export const STORY_SCENES: readonly StoryScene[] = [
 
 // The last scene's ways onward.
 export const STORY_ONWARD = {
+  site: { title: "Atmosphere Groups", line: "The main site" },
   build: { title: "Start building", line: "Where to begin, for you or your AI agent" },
   spec: { title: "The spec", line: "All of it, on one page" },
-  host: { title: "group-host", line: "An open source host" },
   again: { title: "Watch again", line: "From the start" },
 } as const;

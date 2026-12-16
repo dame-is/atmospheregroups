@@ -7,8 +7,8 @@ import { SHARED } from "@/lib/meta";
 import { proposalSource } from "@/lib/proposal";
 import { pictureOf } from "@/lib/share/cards";
 
-// Shared by link for now, so it stays out of search, the sitemap and the running head. It has no
-// Markdown copy, since it's a drawing. Its link preview uses the landing page's picture.
+// Shared by link for now, so it stays out of search and the sitemap. It sits outside the (site)
+// layout, with no running head or foot, and has no Markdown copy, since it's a drawing.
 export const metadata: Metadata = {
   title: STORY_PAGE.title,
   description: STORY_PAGE.description,
@@ -39,5 +39,12 @@ const CLOUDS: StoryClouds = {
 
 export default function StoryPage() {
   const { repo } = proposalSource();
-  return <Story clouds={CLOUDS} specUrl={`${repo}/commit/${STORY_PAGE.checked.commit}`} />;
+  // .site gives the page the site's tokens and paper without its frame.
+  return (
+    <div className="site">
+      <main id="content">
+        <Story clouds={CLOUDS} specUrl={`${repo}/commit/${STORY_PAGE.checked.commit}`} />
+      </main>
+    </div>
+  );
 }

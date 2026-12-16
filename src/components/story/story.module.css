@@ -1,6 +1,6 @@
-/* The story page. On a wide screen the words sit beside a phone, with the controls under it; on a
-   phone the story takes the screen and the controls float at its foot. Corners are square, as
-   everywhere on the site; the phone's bezel is EveryApp's (everyapp.module.css). */
+/* The story page, with no running head or foot. On a wide screen the words sit beside a phone, with
+   the controls under it; on a phone the story alone takes the screen. Corners are square, as on the
+   rest of the site; the phone's bezel is EveryApp's (everyapp.module.css). */
 
 .stage {
   --card: light-dark(#fbfaf6, #121729);
@@ -9,7 +9,9 @@
   --sam: #c2417a;
   --dock-h: 48px;
   --pad: clamp(24px, 3vw, 48px);
-  /* The phone, as tall as the screen allows under the head and over the controls. */
+  /* No running head on this page, so nothing to clear above. */
+  --head: 0px;
+  /* The phone, as tall as the screen allows over the controls. */
   --ph: clamp(460px, calc(100svh - var(--head) - 2 * var(--pad) - var(--dock-h) - 16px), 860px);
 
   display: grid;
@@ -26,6 +28,26 @@
   grid-row: 1;
   align-self: center;
   padding-right: clamp(16px, 3vw, 48px);
+}
+
+.home {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  margin-bottom: clamp(16px, 3vh, 32px);
+  color: var(--ink);
+  font-size: 15px;
+  font-variation-settings:
+    "wdth" 110,
+    "wght" 700;
+  text-decoration: none;
+}
+
+@media (hover: hover) {
+  .home:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
 }
 
 .title {
@@ -65,8 +87,8 @@
   align-items: center;
   gap: 12px;
   width: 100%;
-  min-height: 44px;
-  padding: 6px 0;
+  min-height: 40px;
+  padding: 4px 0;
   border: 0;
   background: none;
   color: var(--ink-soft);
@@ -404,6 +426,15 @@
   background: var(--paper-2);
 }
 
+/* The made-up note, which the words beside the phone carry on a wide screen. */
+.endNote {
+  display: none;
+  margin: 2px 2px 0;
+  font-size: 12px;
+  line-height: 1.35;
+  color: var(--ink-soft);
+}
+
 @media (hover: hover) {
   .end a:hover,
   .end button:hover {
@@ -722,10 +753,11 @@
   }
 }
 
-/* A phone: the story takes the screen under the head, the controls float at its foot, and the
-   words follow below. */
+/* A phone: the story alone takes the screen and the controls float at its foot. The words beside
+   it stay for screen readers only. */
 @media (max-width: 640px) {
   .stage {
+    position: relative;
     display: flex;
     flex-direction: column;
     padding: 0;
@@ -733,9 +765,10 @@
 
   .device {
     position: relative;
+    top: 0;
     order: -1;
     width: 100%;
-    height: calc(100svh - var(--head));
+    height: 100svh;
     min-height: 520px;
   }
 
@@ -751,19 +784,19 @@
   }
 
   .bars {
-    top: 2px;
+    top: calc(2px + env(safe-area-inset-top, 0px));
     right: 12px;
     left: 12px;
   }
 
   .top {
-    top: 18px;
+    top: calc(18px + env(safe-area-inset-top, 0px));
     right: 8px;
     left: 16px;
   }
 
   .cap {
-    top: 62px;
+    top: calc(62px + env(safe-area-inset-top, 0px));
     right: 18px;
     left: 18px;
   }
@@ -789,10 +822,17 @@
   }
 
   .intro {
-    padding: 40px var(--m) 56px;
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 
-  .chapters {
+  .endNote {
     display: block;
   }
 }

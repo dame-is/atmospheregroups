@@ -3,15 +3,17 @@
 import Link from "next/link";
 import { useEffect, useRef } from "react";
 import { Breath } from "@/components/motion/Breath";
+import { Mark } from "@/components/site/Mark";
 import { out } from "@/components/site/NewTab";
 import { STORY_ONWARD, STORY_PAGE, STORY_SCENES } from "@/content/story";
-import { BUILD_HREF, EXTERNAL, SPEC_HREF } from "@/lib/nav";
+import { BUILD_HREF, SPEC_HREF } from "@/lib/nav";
+import { site } from "@/lib/site";
 import { mountStory, type StoryClouds } from "./player";
 import s from "./story.module.css";
 
-// The page around the story: words and a list of scenes beside a phone on a wide screen, the story
-// across the whole screen on a phone. The markup is fixed; player.ts draws into it and wires it up,
-// and finds its parts by data-s. The two links side by side at the end have no arrow, for room.
+// The story on a page of its own, without the site's head and foot: words and a list of scenes
+// beside a phone on a wide screen, the story alone across the screen on a phone. The markup is
+// fixed; player.ts draws into it and finds its parts by data-s. The paired links have no arrow.
 export function Story({ clouds, specUrl }: { clouds: StoryClouds; specUrl: string }) {
   const root = useRef<HTMLElement>(null);
   useEffect(() => {
@@ -28,6 +30,10 @@ export function Story({ clouds, specUrl }: { clouds: StoryClouds; specUrl: strin
   return (
     <section ref={root} className={s.stage} aria-labelledby="story-title">
       <div className={s.intro}>
+        <Link href="/" className={s.home}>
+          <Mark />
+          {site.name}
+        </Link>
         <h1 id="story-title" className={s.title}>
           <Breath>{STORY_PAGE.title}</Breath>
         </h1>
@@ -86,20 +92,20 @@ export function Story({ clouds, specUrl }: { clouds: StoryClouds; specUrl: strin
               <span data-s="hint-text" />
             </p>
             <div className={s.end} data-s="end" hidden>
-              <Link href={BUILD_HREF} className={s.go}>
-                <b>{STORY_ONWARD.build.title}</b>
-                <small>{STORY_ONWARD.build.line}</small>
+              <Link href="/" className={s.go}>
+                <b>{STORY_ONWARD.site.title}</b>
+                <small>{STORY_ONWARD.site.line}</small>
                 {arrow}
               </Link>
               <div className={s.pair}>
+                <Link href={BUILD_HREF}>
+                  <b>{STORY_ONWARD.build.title}</b>
+                  <small>{STORY_ONWARD.build.line}</small>
+                </Link>
                 <Link href={SPEC_HREF}>
                   <b>{STORY_ONWARD.spec.title}</b>
                   <small>{STORY_ONWARD.spec.line}</small>
                 </Link>
-                <a {...out(EXTERNAL.groupHost)}>
-                  <b>{STORY_ONWARD.host.title}</b>
-                  <small>{STORY_ONWARD.host.line}</small>
-                </a>
               </div>
               <button className={s.again} data-s="again" type="button">
                 <b>{STORY_ONWARD.again.title}</b>
@@ -108,6 +114,7 @@ export function Story({ clouds, specUrl }: { clouds: StoryClouds; specUrl: strin
                   ↺
                 </span>
               </button>
+              <p className={s.endNote}>{STORY_PAGE.note}</p>
             </div>
           </div>
         </div>
