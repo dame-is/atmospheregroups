@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { cloudArt } from "@/components/cloud/Cloud";
+import { cloudArt, cloudRound } from "@/components/cloud/Cloud";
 import type { CloudShape, StoryClouds } from "@/components/story/player";
 import { Story } from "@/components/story/Story";
 import { STORY_PAGE } from "@/content/story";
@@ -29,6 +29,7 @@ function shape(members: number, seed: number, tint?: string): CloudShape {
     ring: a.ring.r,
     dot: a.dot.r,
     fills: tint ? [a.back.fill, a.front[0].fill, a.front[1].fill] : undefined,
+    rules: cloudRound(members, seed, 0.09),
   };
 }
 

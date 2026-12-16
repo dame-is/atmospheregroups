@@ -23,11 +23,11 @@ and the foot close the page. Behind it:
   from a group being its own account to starting to build. It's a page of its own, outside the
   (site) layout, with no running head or foot: on a wide screen the story plays in a phone like
   EveryApp's beside its title and a list of scenes, and on a phone it fills the screen. The last
-  scene links to the landing page, Start building and the spec. Each scene plays by itself and moves
-  on to the next. One button between Back and Next plays and pauses; while paused, stepping plays
-  that scene once and holds, and Next fills in once a scene has played out. The reader can also step
-  with the bars along the top, the chapter list beside the phone, a tap on either side or the arrow
-  keys. With less motion set, the story starts paused and each scene shows its last frame. The
+  scene links to the landing page, Start building and the spec. Each scene plays once and holds;
+  the reader moves on with Back and Next. Next fills up as the scene plays, in step with its bar
+  along the top, and goes solid once it has played out. The reader can also step with the bars,
+  the chapter list beside the phone, a tap on either side or the arrow keys. With less motion set,
+  each scene shows its last frame. The
   scenes and their words are in `src/content/story.ts`; the drawing is in `src/components/story/`,
   which reuses the landing page's clouds. It's unlisted: nothing links to it, it's marked noindex
   and left out of the sitemap, and it has no Markdown copy, so it's shared by its address alone. Its

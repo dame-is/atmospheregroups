@@ -63,8 +63,9 @@ function deeper(hex: string, dl: number, ds: number) {
 }
 
 // The outline in units where the cloud is about two wide, centered on its middle: the arc of each
-// lobe between where it crosses its neighbors.
-function outline(lobes: Lobe[]) {
+// lobe between where it crosses its neighbors. `pad` grows each lobe and lowers the base, for a
+// line that rings the cloud at an even gap.
+function outline(lobes: Lobe[], pad = 0) {
   let x0 = Number.POSITIVE_INFINITY;
   let x1 = Number.NEGATIVE_INFINITY;
   let top = 0;
@@ -75,8 +76,8 @@ function outline(lobes: Lobe[]) {
   }
   const cx = (x0 + x1) / 2;
   const cy = top / 2;
-  const arcs = arcsOf(lobes.map((l) => ({ x: l.x - cx, y: -l.r * l.lift - cy, r: l.r })));
-  return { arcs, base: -cy, hw: (x1 - x0) / 2, hh: -top / 2 };
+  const arcs = arcsOf(lobes.map((l) => ({ x: l.x - cx, y: -l.r * l.lift - cy, r: l.r + pad })));
+  return { arcs, base: -cy + pad, hw: (x1 - x0) / 2, hh: -top / 2 };
 }
 
 type Shape = ReturnType<typeof outline>;
@@ -124,6 +125,11 @@ export function cloudBox(members = 58, seed = 40) {
     aspect: box.w / box.h,
     account: { x: (account.x - box.x) / box.w, y: (account.y - box.y) / box.h },
   };
+}
+
+/** A line round the cloud at an even gap of `pad`, in the same units as cloudArt's paths. */
+export function cloudRound(members: number, seed: number, pad: number) {
+  return path(outline(lobesFor(members, seed), pad));
 }
 
 /**

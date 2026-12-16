@@ -1,6 +1,6 @@
 // Plays the story: draws the shared sky, clouds and host, steps through the scenes in
-// src/content/story.ts, and wires the controls. It draws only while something moves, so a paused
-// or finished scene costs nothing.
+// src/content/story.ts, and wires the controls. Each scene plays once and holds; Back and Next
+// move on. It draws only while something moves, so a finished scene costs nothing.
 
 import { STORY_SCENES } from "@/content/story";
 import { prefersReducedMotion, subscribeMotion } from "@/lib/motion";
@@ -17,6 +17,8 @@ export interface CloudShape {
   dot: number;
   /** Back, middle and front. The far clouds leave them to the page's colors. */
   fills?: readonly [string, string, string];
+  /** The group's rules, a dashed line round the cloud at an even gap. */
+  rules: string;
 }
 
 export interface StoryClouds {
@@ -24,7 +26,6 @@ export interface StoryClouds {
   far: readonly CloudShape[];
 }
 
-// Remembered between visits. Off by default when the device asks for less motion.
 // The scene is 360 wide, and what has to show runs from 186 to 632 of its height.
 const DESIGN_W = 360;
 const TOP = 186;
@@ -41,7 +42,6 @@ export function mountStory(root: HTMLElement, clouds: StoryClouds): () => void {
   const svg = part<SVGSVGElement>(root, "scene");
   const bars = part<HTMLElement>(root, "bars");
   const count = part<HTMLElement>(root, "count");
-  const pp = part<HTMLButtonElement>(root, "pp");
   const title = part<HTMLElement>(root, "title");
   const subEl = part<HTMLElement>(root, "sub");
   const cap = part<HTMLElement>(root, "cap");
@@ -81,7 +81,7 @@ export function mountStory(root: HTMLElement, clouds: StoryClouds): () => void {
     const g = el("g", {}, p);
     const cp = el("clipPath", { id, clipPathUnits: "userSpaceOnUse" }, defs);
     el("path", { d: c.back }, cp);
-    const rules = el("path", { d: c.back, class: "rules" }, g);
+    const rules = el("path", { d: c.rules, class: "rules" }, g);
     const back = el(
       "path",
       { d: c.back, class: c.fills ? undefined : "far-b", fill: c.fills?.[0] },
@@ -143,26 +143,6 @@ export function mountStory(root: HTMLElement, clouds: StoryClouds): () => void {
     },
   };
 
-  // The rules ring the back sheet at an even gap. Scaling about the cloud's own origin would
-  // throw it off to one side, so it scales about the middle of the sheet's box, once it can
-  // be measured.
-  let rulesFit = false;
-  const f4 = (n: number) => n.toFixed(4);
-  const fitRules = () => {
-    const b = club.back.getBBox();
-    if (!b.width) return false;
-    const cx = b.x + b.width / 2;
-    const cy = b.y + b.height / 2;
-    const sx = (b.width + 0.22) / b.width;
-    const sy = (b.height + 0.18) / b.height;
-    sa(
-      club.rules,
-      "transform",
-      `translate(${f4(cx)} ${f4(cy)}) scale(${f4(sx)} ${f4(sy)}) translate(${f4(-cx)} ${f4(-cy)})`,
-    );
-    return true;
-  };
-
   // Seconds of play since the page opened, for the clouds that drift whatever the scene does.
   let T = 0;
   const drawCloud = (cl: CloudPose | null | undefined) => {
@@ -185,8 +165,8 @@ export function mountStory(root: HTMLElement, clouds: StoryClouds): () => void {
       sa(n, "opacity", hi[3]);
     }
     show(club.rules, cl.rules ?? 0);
-    if ((cl.rules ?? 0) > 0 && !rulesFit) rulesFit = fitRules();
-    sa(club.rules, "stroke-dashoffset", fl(-T * 0.03));
+    // Unrounded: the dashes are a few hundredths of a unit, so rounding made them step.
+    sa(club.rules, "stroke-dashoffset", (-T * 0.03).toFixed(4));
   };
 
   // ------------------------------------------------------------ the player
@@ -195,9 +175,8 @@ export function mountStory(root: HTMLElement, clouds: StoryClouds): () => void {
   let idx = 0;
   let t = 0;
   let live: Live = { draw: () => ({ clips: [] }) };
-  let playing = !reduce;
-  // Stepping while paused plays that one scene and stops at its end.
-  let stepping = false;
+  // Whether the scene is still playing. It stops at its end and waits for Next.
+  let running = !reduce;
   let holding = false;
   let dirty = true;
   let last = performance.now();
@@ -286,25 +265,27 @@ export function mountStory(root: HTMLElement, clouds: StoryClouds): () => void {
         b.style.setProperty("--p", v);
       }
     });
-    story.classList.toggle("paused", !playing && !stepping);
-    sa(pp, "aria-label", playing ? "Pause" : "Play");
-    sa(pp, "data-state", playing ? "playing" : "paused");
     backBtn.disabled = idx === 0 && t < 0.01;
-    // Once a scene has played out, or reached the part to tap, Next fills in: a good time to go on.
-    sa(nextBtn, "data-ready", t >= (S.hint ? S.hint.t : S.dur) - 0.001 ? "1" : "0");
+    // Next fills up with the scene, in step with its bar, and goes solid once it has played out.
+    const rest = S.hint ? S.hint.t : S.dur;
+    const np = String(Math.round(clamp(t / rest) * 400) / 400);
+    if (nextBtn.dataset.p !== np) {
+      nextBtn.dataset.p = np;
+      nextBtn.style.setProperty("--p", np);
+    }
+    sa(nextBtn, "data-ready", t >= rest - 0.001 ? "1" : "0");
     dirty = false;
   };
 
-  const go = (i: number, play?: boolean) => {
+  const go = (i: number) => {
     idx = clamp(i, 0, STORY_SCENES.length - 1);
     const S = STORY_SCENES[idx];
     wl.replaceChildren();
     ol.replaceChildren();
     live = MAKERS[S.id](wl, ol, kit);
-    // Paused, a scene plays once and holds; with less motion set it opens on its last frame.
-    if (play !== undefined) playing = play;
-    stepping = !playing && !reduce;
-    t = playing || stepping ? 0 : S.dur;
+    // A scene plays once and holds; with less motion set it opens on its last frame.
+    running = !reduce;
+    t = running ? 0 : S.dur;
     title.textContent = S.title;
     count.textContent = `${idx + 1} of ${STORY_SCENES.length}`;
     sa(svg, "aria-label", S.alt);
@@ -324,17 +305,14 @@ export function mountStory(root: HTMLElement, clouds: StoryClouds): () => void {
     const dt = Math.min(0.05, (now - last) / 1000);
     last = now;
     const S = STORY_SCENES[idx];
-    const moving = (playing || stepping) && !holding && !document.hidden;
+    const moving = running && !holding && !document.hidden;
     if (moving) {
       T += dt;
       t += dt;
       if (t >= S.dur) {
-        if (playing && idx < STORY_SCENES.length - 1) go(idx + 1);
-        else {
-          t = S.dur;
-          playing = stepping = false;
-          dirty = true;
-        }
+        t = S.dur;
+        running = false;
+        dirty = true;
       }
     }
     if (moving || dirty) draw();
@@ -392,15 +370,9 @@ export function mountStory(root: HTMLElement, clouds: StoryClouds): () => void {
     go(Math.floor(clamp((e.clientX - r.left) / r.width, 0, 0.999) * STORY_SCENES.length));
   });
   for (const c of chapters) listen(c, "click", () => go(Number(c.dataset.go)));
-  listen(pp, "click", () => {
-    if (!playing && t >= STORY_SCENES[idx].dur) t = 0;
-    playing = !playing;
-    stepping = false;
-    dirty = true;
-  });
   listen(again, "click", (e) => {
     e.stopPropagation();
-    go(0, true);
+    go(0);
   });
   listen(svg, "click", (e) => {
     const h = (e.target as Element).closest<SVGElement>("[data-hot]");
@@ -408,7 +380,7 @@ export function mountStory(root: HTMLElement, clouds: StoryClouds): () => void {
     const k = h?.dataset.hot;
     if (!k || !live.tap) return;
     live.tap(k);
-    playing = stepping = false;
+    running = false;
     const rest = S.hint ? S.hint.t : S.dur;
     if (t < rest) t = rest;
     draw();
@@ -423,7 +395,7 @@ export function mountStory(root: HTMLElement, clouds: StoryClouds): () => void {
   off.push(
     subscribeMotion(() => {
       reduce = prefersReducedMotion();
-      go(idx, !reduce);
+      go(idx);
     }),
   );
   const ro = new ResizeObserver(() => {
@@ -452,7 +424,8 @@ export function mountStory(root: HTMLElement, clouds: StoryClouds): () => void {
   // For checking a scene at a moment in tests: __storySeek(scene, seconds).
   const w = window as unknown as { __storySeek?: (i: number, s: number) => void };
   w.__storySeek = (i, s) => {
-    go(i, false);
+    go(i);
+    running = false;
     t = s;
     T = s;
     draw();

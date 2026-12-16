@@ -518,7 +518,7 @@ const layers: Make = (w, o, k) => {
   const A = win(w, { x: 16, y: 190, w: 328, h: 426, bar: 0, sky: 426 });
   const cl = { x: 180, y: 410, w: 250 };
   const PARTS = [
-    { key: "members", words: "Members", at: [66, 284] as Pt, to: [-0.62, -0.22] as Pt | null },
+    { key: "members", words: "Members", at: [66, 284] as Pt, to: [-0.3, -0.36] as Pt | null },
     { key: "roles", words: "Roles", at: [300, 284] as Pt, to: [0.05, 0.12] as Pt | null },
     { key: "account", words: "Account", at: [292, 548] as Pt, to: null },
     { key: "rules", words: "Rules", at: [60, 548] as Pt, to: [-1.18, 0.4] as Pt | null },

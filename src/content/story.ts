@@ -7,7 +7,7 @@ export const STORY_PAGE = {
   title: "How a group works",
   description:
     "Nine short scenes that follow one made-up book club: its own account, its members' data, and the same group in every app.",
-  lede: "Nine short scenes follow one made-up book club. Each plays by itself, or step through them at your own pace.",
+  lede: "Nine short scenes follow one made-up book club. Step through them at your own pace.",
   note: "A made-up book club and made-up apps. The standard and atproto spaces are both in beta.",
   // The spec's commit the scenes were checked against, which stays put when the site's copy of
   // the spec moves on.
