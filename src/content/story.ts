@@ -77,7 +77,6 @@ export const STORY_SCENES: readonly StoryScene[] = [
       [3.8, "Sam's app shows that pass to each member's PDS and collects the club's records."],
       [7.6, "Put together, they make one feed. None of it was copied to the group."],
     ],
-    hint: { t: 9.4, text: "Tap a post to see where it lives" },
   },
   {
     id: "apps",
@@ -85,18 +84,18 @@ export const STORY_SCENES: readonly StoryScene[] = [
     alt: "Three app windows cut into the page, Dogear, Natter and Showbill, all looking out on one sky. The club's cloud drifts from one window to the next, and each app shows the club's name, members and roles.",
     dur: 11.5,
     subs: [
-      [0, "Open the club in any app that supports the standard."],
+      [0, "Like your own account, the club works in any app that supports the standard."],
       [3.6, "Its name, members and roles are already there. Nothing to set up again."],
       [7.6, "Each app keeps its own kind of posts in a space of its own."],
     ],
   },
   {
     id: "move",
-    title: "A group can move hosts",
+    title: "A group can move hosts, just like you",
     alt: "The club's cloud is joined to one group host. A bundle of the group's own records moves to a new host and the thread joins there, while the members' PDSes below stay as they were.",
     dur: 10,
     subs: [
-      [0, "The group's account points to the host that keeps it."],
+      [0, "Its account points to its host, the way yours points to your PDS."],
       [2.6, "Moving takes the group's own records, its members, roles and rules, to a new host."],
       [
         6.0,
@@ -115,7 +114,6 @@ export const STORY_SCENES: readonly StoryScene[] = [
       [5.0, "Account: the group's own handle, @overduebooks.example."],
       [7.4, "Rules: the group writes its own. A report can point to one."],
     ],
-    hint: { t: 9.6, text: "Tap a part to see it again" },
   },
   {
     id: "roles",
@@ -129,7 +127,6 @@ export const STORY_SCENES: readonly StoryScene[] = [
         "A post is saved as Nia, on Nia's PDS. A pin is saved as the group, on its host, if Nia's roles allow it.",
       ],
     ],
-    hint: { t: 10.6, text: "Tap a role to try it" },
   },
   {
     id: "build",

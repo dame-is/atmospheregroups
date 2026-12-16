@@ -235,12 +235,14 @@ export function win(
     who?: Who;
     right?: string;
     small?: boolean;
+    /** The bar's color, where an app wants its own: teal or signal yellow. */
+    tone?: "teal" | "sig";
   },
 ): Win {
   const { x, y, w, h } = o;
   const bar = o.bar ?? 24;
   const sky = o.sky ?? 0;
-  const g = el("g", {}, p);
+  const g = el("g", o.tone ? { class: `tone-${o.tone}` } : {}, p);
   const top = y + bar + sky;
   if (top < y + h) el("rect", { x, y: top, width: w, height: y + h - top, class: "win" }, g);
   if (bar) {

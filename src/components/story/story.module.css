@@ -435,6 +435,22 @@
   background: var(--paper);
 }
 
+.dock .step[data-s="next"] {
+  transition:
+    background-color 0.6s ease,
+    border-color 0.6s ease;
+}
+
+.dock .step[data-ready="1"]:not(:disabled) {
+  background: var(--signal);
+  border-color: #121211;
+  color: #121211;
+}
+
+:where(:root[data-motion="reduce"]) .dock .step[data-s="next"] {
+  transition: none;
+}
+
 .step:disabled {
   opacity: 0.35;
   cursor: default;
@@ -548,6 +564,26 @@
 .scene :global(.bar-t) {
   fill: var(--paper);
   font-size: 10.5px;
+}
+
+/* Apps that keep their own colors, so three apps don't read as one. Fixed text colors, as the
+   bars stay the same in both themes. */
+.scene :global(.tone-teal .bar) {
+  fill: var(--rosa);
+}
+
+.scene :global(.tone-sig .bar) {
+  fill: var(--signal);
+}
+
+.scene :global(.tone-teal .bar-t),
+.scene :global(.tone-teal .bar-dot) {
+  fill: #f1eee6;
+}
+
+.scene :global(.tone-sig .bar-t),
+.scene :global(.tone-sig .bar-dot) {
+  fill: #121211;
 }
 
 .scene :global(.bar-r) {

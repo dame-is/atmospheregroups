@@ -381,35 +381,64 @@ const gather: Make = (w, o) => {
 };
 
 const apps: Make = (w) => {
-  const SPEC = [
-    { x: 16, y: 196, title: "Dogear", own: "Now reading: The Lighthouse" },
-    { x: 184, y: 274, title: "Natter", own: "Rosa: snacks are on me" },
-    { x: 16, y: 418, title: "Showbill", own: "Meetup, Thursday 7 PM" },
-  ];
-  const W = SPEC.map((s) => {
-    const A = win(w, { x: s.x, y: s.y, w: 160, h: 192, bar: 22, title: s.title, sky: 76 });
-    const ui = el("g", {}, A.c);
-    el(
-      "rect",
-      { x: 10, y: 10, width: 22, height: 22, class: "sig", style: "stroke:#121211;stroke-width:1" },
-      ui,
-    );
-    el(
-      "path",
-      { d: "M16 15h10v12h-10z M21 15v12", fill: "none", style: "stroke:#121211;stroke-width:1.3" },
-      ui,
-    );
-    txt(ui, 40, 19, CLUB, "t-b", undefined, 10);
-    txt(ui, 40, 31, "214 members", "t-s");
-    MEMBERS.forEach((p, i) => {
-      avatar(ui, 18 + i * 12, 50, 7, p);
+  // Each app draws the same group its own way; only the name, members and roles carry over.
+  const shell = (x: number, y: number, title: string, tone?: "teal" | "sig") => {
+    const A = win(w, { x, y, w: 160, h: 192, bar: 22, title, sky: 76, tone });
+    return { A, ui: el("g", {}, A.c), own: el("g", {}, A.c) };
+  };
+  const faces = (p: Element, x: number, y: number, r: number) => {
+    MEMBERS.forEach((who, i) => {
+      avatar(p, x + i * (r * 2 - 2), y, r, who);
     });
-    tag(ui, 118, 50, 56, 16, "You: Admin", "chip", 9);
-    const own = el("g", { transform: "translate(10 74)" }, ui);
-    el("rect", { x: 1, y: -6.5, width: 6, height: 6, class: "sig" }, own);
-    txt(own, 12, 0, s.own, "t-s", undefined, 9.5);
-    return { A, ui, own };
-  });
+  };
+
+  // Dogear, a book tracker: the club as a card, and the book it's on.
+  const dog = shell(16, 196, "Dogear");
+  el(
+    "rect",
+    { x: 10, y: 10, width: 22, height: 22, class: "sig", style: "stroke:#121211;stroke-width:1" },
+    dog.ui,
+  );
+  el(
+    "path",
+    { d: "M16 15h10v12h-10z M21 15v12", fill: "none", style: "stroke:#121211;stroke-width:1.3" },
+    dog.ui,
+  );
+  txt(dog.ui, 40, 19, CLUB, "t-b", undefined, 10);
+  txt(dog.ui, 40, 31, "214 members", "t-s");
+  faces(dog.ui, 18, 48, 7);
+  tag(dog.ui, 118, 48, 56, 16, "You: Admin", "chip", 9);
+  el(
+    "rect",
+    { x: 10, y: 63, width: 13, height: 19, class: "sig", style: "stroke:#121211" },
+    dog.own,
+  );
+  txt(dog.own, 30, 71, "Now reading", "t-s", undefined, 8.5);
+  txt(dog.own, 30, 82, "The Lighthouse", "t-b", undefined, 9.5);
+
+  // Natter, a chat app: the club as a channel, and a message in it.
+  const nat = shell(184, 274, "Natter", "teal");
+  txt(nat.ui, 10, 16, `# ${CLUB}`, "t-b", undefined, 9.5);
+  faces(nat.ui, 15, 31, 5);
+  txt(nat.ui, 40, 34, "214", "t-s", undefined, 8.5);
+  tag(nat.ui, 128, 31, 44, 14, "Admin", "chip", 8.5);
+  avatar(nat.own, 16, 62, 6.5, "rosa");
+  el("rect", { x: 27, y: 52, width: 122, height: 20, rx: 10, class: "chip" }, nat.own);
+  txt(nat.own, 36, 65.5, "Snacks are on me", undefined, undefined, 9.5);
+
+  // Showbill, an events app: the club as a host, and its next meetup.
+  const show_ = shell(16, 418, "Showbill", "sig");
+  txt(show_.ui, 10, 16, CLUB, "t-b", undefined, 10);
+  faces(show_.ui, 15, 31, 5);
+  txt(show_.ui, 40, 34, "214 members", "t-s", undefined, 8.5);
+  tag(show_.ui, 132, 31, 40, 14, "Admin", "chip", 8.5);
+  el("rect", { x: 10, y: 46, width: 32, height: 38, class: "ink" }, show_.own);
+  txt(show_.own, 26, 60, "Thu", "t-on-ink", "middle", 8.5);
+  txt(show_.own, 26, 75, "7 PM", "t-on-ink t-b", "middle", 9.5);
+  txt(show_.own, 50, 61, "Meetup", "t-b", undefined, 10);
+  txt(show_.own, 50, 74, "3 going", "t-s", undefined, 8.5);
+
+  const W = [dog, nat, show_];
   const arrive = [0.9, 4.5, 8.4];
   const P0: Pt = [96, 254];
   const P1: Pt = [264, 332];

@@ -273,6 +273,8 @@ export function mountStory(root: HTMLElement, clouds: StoryClouds): () => void {
     sa(pp, "aria-label", playing ? "Pause" : "Play");
     sa(pp, "data-state", playing ? "playing" : "paused");
     backBtn.disabled = idx === 0 && t < 0.01;
+    // Once a scene has played out, or reached the part to tap, Next fills in: a good time to go on.
+    sa(nextBtn, "data-ready", t >= (S.hint ? S.hint.t : S.dur) - 0.001 ? "1" : "0");
     dirty = false;
   };
 
