@@ -19,6 +19,16 @@ and the foot close the page. Behind it:
   drawn in the same place in every one, so it's the one thing on the screen that doesn't move.
   Labels beside the phone point at the group and the app. It plays while it's in view, with a bar
   under each app's name. The apps' names haven't been checked against real apps yet.
+- **How a group works** (`/story/`): nine short animated scenes that follow one made-up book
+  club, from a group being its own account to starting to build, played in a phone like
+  EveryApp's. Each scene plays by itself and moves on to the next while Autoplay is on, or the
+  reader steps through with Back and Next, the bars along the top, the chapter list beside the
+  phone, a tap on either side or the arrow keys. With less motion set, Autoplay starts off and
+  each scene shows its last frame. The scenes and their words are in `src/content/story.ts`; the
+  drawing is in `src/components/story/`, which reuses the landing page's clouds. It's unlisted:
+  nothing links to it, it's marked noindex and left out of the sitemap, and it has no Markdown
+  copy, so it's shared by its address alone. Its note names the spec commit it was checked
+  against (`STORY_PAGE.checked`).
 - **The spec** (`/spec/`): the spec for the standard in full, from a copy of its repository on
   tangled (`proposal/`, made by `pnpm proposal update`), as written: its README and `spec.md` on
   one page, with its sections numbered the way a spec numbers them and each lexicon's name linked
@@ -221,6 +231,7 @@ src/app/                       routes
     projects/                  the directory
     reference/lexicons/        the lexicon reference, generated from lexicons/
     spec/                      the spec, and its lexicons under spec/lexicons/, from proposal/
+    story/                     How a group works, the unlisted walkthrough
   proposal/                    the spec's old addresses, sending people on to /spec/
   llms.txt/, llms-full.txt/    the spec and the docs as plain Markdown, for agents
   prompt.txt/                  Start building's prompt as a plain file
@@ -236,6 +247,7 @@ src/components/
   motion/                      titles, the horizon between pages, rolling numbers, the grid's light
   projects/                    a project's picture: its own, or a drawing until there is one
   cloud/                       a group drawn as Liftoff's cloud, standing still, in SVG
+  story/                       How a group works: its scenes, their marks, and the player
   share/                       the share pictures' designs, and what they're drawn with
   LexiconDoc.tsx               one schema as a reference page, published or the spec's
   HoverPrefetchLink.tsx        a link that prefetches on hover, focus or touch, for long lists

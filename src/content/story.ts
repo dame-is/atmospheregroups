@@ -1,0 +1,147 @@
+// The words for the story at /story/: nine short scenes that follow one made-up book club
+// (src/components/story/). Each scene's captions change at the given second, in step with the
+// drawing, so a change of timing here goes with one in its scenes.ts. Every name here is made up.
+
+export const STORY_PAGE = {
+  href: "/story/",
+  title: "How a group works",
+  description:
+    "Nine short scenes that follow one made-up book club: its own account, its members' files, and the same group in every app.",
+  lede: "Nine short scenes follow one made-up book club. Each plays by itself, or step through them at your own pace.",
+  note: "A made-up book club and made-up apps. The standard and atproto spaces are both in beta.",
+  // The spec's commit the scenes were checked against, which stays put when the site's copy of
+  // the spec moves on.
+  checked: { commit: "6bb0f3a81381722e627432a0d3473cc12e31f0a1", date: "1 December 2026" },
+} as const;
+
+export interface StoryScene {
+  id: string;
+  title: string;
+  /** What the scene shows, for anyone who can't see it. */
+  alt: string;
+  /** How long it plays, in seconds. */
+  dur: number;
+  /** The caption under the title, from the given second on. */
+  subs: readonly (readonly [number, string])[];
+  /** A note at the bottom, from the given second on, where the scene can be tapped. */
+  hint?: { t: number; text: string };
+  /** The last scene, which shows the ways onward. */
+  end?: boolean;
+}
+
+export const STORY_SCENES: readonly StoryScene[] = [
+  {
+    id: "account",
+    title: "A group is its own account",
+    alt: "The Overdue Book Club rises as a cloud into an open sky, with its handle under it, joined by a thread to a group host on the ground.",
+    dur: 8.5,
+    subs: [
+      [0, "The Overdue Book Club has its own ID and handle, just like a person."],
+      [4.2, "It lives on a group host. Nobody signs in as the group."],
+    ],
+  },
+  {
+    id: "files",
+    title: "Your data is a folder of files",
+    alt: "Nia's PDS shown as a file browser, with folders for her profile, posts and likes, then a folder for the book club marked as a space.",
+    dur: 9.5,
+    subs: [
+      [
+        0,
+        "On atproto, what you post is saved as records, kept like files on your own server, your PDS.",
+      ],
+      [4.4, "Records for a group go in a folder of their own. That folder is the group's space."],
+    ],
+  },
+  {
+    id: "post",
+    title: "Posting saves a new file",
+    alt: "Nia writes a post in an app called Dogear. It flies down into the book club folder of Nia's PDS as a new file, and the folder is marked members only.",
+    dur: 10,
+    subs: [
+      [0, "Nia posts the club's next book from an app called Dogear."],
+      [3.4, "The post is saved as a file in the club's folder, on Nia's own PDS."],
+      [6.6, "Only people the club lets in can open that folder. The group host keeps that list."],
+    ],
+  },
+  {
+    id: "gather",
+    title: "The app gathers it from everyone",
+    alt: "Sam opens the club in Dogear. The group host hands Sam's app a pass, the pass goes to Nia's, Rosa's and Sam's PDS, and their files fly up into one feed.",
+    dur: 11.5,
+    subs: [
+      [0, "Sam opens the club. The group host checks Sam is a member and hands over a pass."],
+      [3.8, "Sam's app shows that pass to each member's PDS and collects the club's files."],
+      [7.6, "Put together, they make one feed. None of it was copied to the group."],
+    ],
+    hint: { t: 9.4, text: "Tap a post to see where it lives" },
+  },
+  {
+    id: "apps",
+    title: "Same group, every app",
+    alt: "Three app windows cut into the page, Dogear, Natter and Showbill, all looking out on one sky. The club's cloud drifts from one window to the next, and each app shows the club's name, members and roles.",
+    dur: 11.5,
+    subs: [
+      [0, "Open the club in any app that supports the standard."],
+      [3.6, "Its name, members and roles are already there. Nothing to set up again."],
+      [7.6, "Each app keeps its own kind of posts in a space of its own."],
+    ],
+  },
+  {
+    id: "move",
+    title: "A group can move hosts",
+    alt: "The club's cloud is joined to one group host. A bundle of the group's own records moves to a new host and the thread joins there, while the members' PDSes below stay as they were.",
+    dur: 10,
+    subs: [
+      [0, "The group's account points to the host that keeps it."],
+      [2.6, "Moving takes the group's own records, its members, roles and rules, to a new host."],
+      [
+        6.0,
+        "Same handle, same members. The posts never moved. They were in members' PDSes all along.",
+      ],
+    ],
+  },
+  {
+    id: "layers",
+    title: "Every group is made the same way",
+    alt: "The club's cloud, large, with four parts named in turn: members as the back sheet, roles as the middle sheet, the account as the front sheet with its dot, and rules as a dashed line around it.",
+    dur: 11,
+    subs: [
+      [0, "Members: people the group let in, who said yes."],
+      [2.6, "Roles: who can do what. New groups start with admins and members."],
+      [5.0, "Account: the group's own handle, @overduebooks.example."],
+      [7.4, "Rules: the group writes its own. A report can point to one."],
+    ],
+    hint: { t: 9.6, text: "Tap a part to see it again" },
+  },
+  {
+    id: "roles",
+    title: "Roles decide what you can do",
+    alt: "Nia's roles in the club add up from member to moderator to admin, ticking more things she can do. Then a post goes to Nia's PDS, saved as Nia, and a pin goes to the group host, saved as the group.",
+    dur: 12,
+    subs: [
+      [0, "Roles add up, a bit like sharing settings on a shared folder."],
+      [
+        6.4,
+        "A post is saved as Nia, on Nia's PDS. A pin is saved as the group, on its host, if Nia's roles allow it.",
+      ],
+    ],
+    hint: { t: 10.6, text: "Tap a role to try it" },
+  },
+  {
+    id: "build",
+    title: "Start building",
+    alt: "The club's cloud in the open sky, with ways to start building below.",
+    dur: 4,
+    subs: [[0, "Your app brings its own space. The group brings everything else."]],
+    end: true,
+  },
+];
+
+// The last scene's ways onward.
+export const STORY_ONWARD = {
+  build: { title: "Start building", line: "Where to begin, for you or your AI agent" },
+  spec: { title: "The spec", line: "All of it, on one page" },
+  host: { title: "group-host", line: "An open source host" },
+  again: { title: "Watch again", line: "From the start" },
+} as const;

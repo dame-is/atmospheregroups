@@ -1,0 +1,798 @@
+/* The story page. On a wide screen the words sit beside a phone, with the controls under it; on a
+   phone the story takes the screen and the controls float at its foot. Corners are square, as
+   everywhere on the site; the phone's bezel is EveryApp's (everyapp.module.css). */
+
+.stage {
+  --card: light-dark(#fbfaf6, #121729);
+  --nia: #e2642e;
+  --rosa: #14857f;
+  --sam: #c2417a;
+  --dock-h: 48px;
+  --pad: clamp(24px, 3vw, 48px);
+  /* The phone, as tall as the screen allows under the head and over the controls. */
+  --ph: clamp(460px, calc(100svh - var(--head) - 2 * var(--pad) - var(--dock-h) - 16px), 860px);
+
+  display: grid;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  align-items: center;
+  min-height: calc(100svh - var(--head));
+  padding: var(--pad) var(--m);
+}
+
+/* ---------------------------------------------------------------- the words */
+
+.intro {
+  grid-column: 1 / span 6;
+  grid-row: 1;
+  align-self: center;
+  padding-right: clamp(16px, 3vw, 48px);
+}
+
+.title {
+  margin: 0;
+  font-size: clamp(40px, 5.2vw, 84px);
+  font-weight: 860;
+  line-height: 0.94;
+  letter-spacing: -0.02em;
+  font-variation-settings:
+    "wdth" 120,
+    "wght" 860;
+  text-wrap: balance;
+}
+
+.lede {
+  max-width: 36ch;
+  margin: 20px 0 0;
+  font-size: clamp(17px, 1.4vw, 20px);
+  line-height: 1.3;
+  color: var(--ink-soft);
+}
+
+.chapters {
+  max-width: 460px;
+  margin: clamp(24px, 3vw, 40px) 0 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--edge);
+}
+
+.chapters li {
+  border-bottom: 1px solid var(--edge);
+}
+
+.chapters button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 44px;
+  padding: 6px 0;
+  border: 0;
+  background: none;
+  color: var(--ink-soft);
+  font: inherit;
+  font-size: 15px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.num {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 26px;
+  height: 26px;
+  border: 1px solid currentColor;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.chapters button[aria-current] {
+  color: var(--ink);
+  font-variation-settings:
+    "wdth" 100,
+    "wght" 620;
+}
+
+.chapters button[aria-current] .num {
+  border-color: #121211;
+  background: var(--signal);
+  color: #121211;
+}
+
+@media (hover: hover) {
+  .chapters button:hover {
+    color: var(--ink);
+  }
+}
+
+.note {
+  max-width: 460px;
+  margin: 20px 0 0;
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: var(--ink-soft);
+}
+
+.note a {
+  color: inherit;
+}
+
+/* ---------------------------------------------------------------- the phone */
+
+.device {
+  grid-column: 7 / -1;
+  grid-row: 1;
+  justify-self: center;
+  /* When the words run longer than the screen, the phone and its controls stay in view. */
+  align-self: start;
+  position: sticky;
+  top: calc(var(--head) + var(--pad));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  width: calc(var(--ph) * 316 / 612);
+}
+
+.phone {
+  box-sizing: border-box;
+  width: 100%;
+  height: var(--ph);
+  padding: 9px;
+  border-radius: 46px;
+  background: #121211;
+}
+
+.story {
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  isolation: isolate;
+  border-radius: 37px;
+  container-type: size;
+  background:
+    linear-gradient(to right, var(--rule) 0 1px, transparent 1px) 0 0 / calc(100% / 6) 100%,
+    var(--paper-2);
+  color: var(--ink);
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+  /* How far the hint and the last scene's links sit off the bottom. */
+  --below: 20px;
+}
+
+.bars {
+  position: absolute;
+  z-index: 5;
+  top: 10px;
+  right: 22px;
+  left: 22px;
+  display: flex;
+  gap: 4px;
+  padding: 6px 0;
+  cursor: pointer;
+}
+
+.bars i {
+  position: relative;
+  flex: 1;
+  height: 3px;
+  overflow: hidden;
+  background: color-mix(in srgb, currentColor 22%, transparent);
+}
+
+.bars i::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: currentColor;
+  transform: scaleX(var(--p, 0));
+  transform-origin: left;
+}
+
+.top {
+  position: absolute;
+  z-index: 5;
+  top: 26px;
+  right: 14px;
+  left: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.count {
+  font-size: 13.5px;
+  font-variation-settings:
+    "wdth" 100,
+    "wght" 560;
+  font-variant-numeric: tabular-nums;
+}
+
+.pp {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+.pp svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+}
+
+.iPlay {
+  display: none;
+  fill: currentColor;
+  stroke-width: 1.5;
+}
+
+.story:global(.paused) .iPause {
+  display: none;
+}
+
+.story:global(.paused) .iPlay {
+  display: inline;
+}
+
+.cap {
+  position: absolute;
+  z-index: 4;
+  top: 70px;
+  right: 22px;
+  left: 22px;
+  pointer-events: none;
+}
+
+.cap h2 {
+  margin: 0;
+  font-size: clamp(23px, 8.2cqw, 31px);
+  font-weight: 800;
+  line-height: 1.02;
+  letter-spacing: -0.01em;
+  font-variation-settings:
+    "wdth" 120,
+    "wght" 800;
+  text-wrap: balance;
+}
+
+.cap p {
+  min-height: calc(3 * 1.35em);
+  margin: 10px 0 0;
+  font-size: clamp(14.5px, 4.4cqw, 16.5px);
+  line-height: 1.35;
+  color: var(--ink-soft);
+  text-wrap: pretty;
+}
+
+:where(:root:not([data-motion="reduce"])) .cap p:global(.in) {
+  animation: sub-in 0.45s ease both;
+}
+
+@keyframes sub-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+/* On the open sky the words turn to paper. */
+.story:global(.on-sky) {
+  color: var(--on-color);
+}
+
+.story:global(.on-sky) .cap p {
+  color: rgb(241 238 230 / 0.86);
+}
+
+.tap {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+}
+
+.hint {
+  position: absolute;
+  z-index: 4;
+  bottom: var(--below);
+  left: 50%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 7px 12px 7px 10px;
+  background: var(--ink);
+  color: var(--paper);
+  font-size: 13px;
+  font-variation-settings:
+    "wdth" 100,
+    "wght" 600;
+  white-space: nowrap;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.hint::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  background: var(--signal);
+}
+
+.hint[hidden],
+.end[hidden] {
+  display: none;
+}
+
+/* ---------------------------------------------------------------- the last scene's links */
+
+.end {
+  position: absolute;
+  z-index: 6;
+  right: 16px;
+  bottom: var(--below);
+  left: 16px;
+  display: grid;
+  gap: 8px;
+}
+
+.end a,
+.end button {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 2px 10px;
+  padding: 11px 12px;
+  border: 1px solid var(--ink);
+  background: var(--card);
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.end b {
+  font-size: 15.5px;
+  font-variation-settings:
+    "wdth" 110,
+    "wght" 700;
+}
+
+.end small {
+  grid-column: 1;
+  font-size: 12.5px;
+  line-height: 1.3;
+  color: var(--ink-soft);
+}
+
+.end :global(.arrow) {
+  grid-row: 1 / span 2;
+  grid-column: 2;
+}
+
+.end .go {
+  border-color: #121211;
+  background: var(--signal);
+  color: #121211;
+}
+
+.end .go small {
+  color: rgb(18 18 17 / 0.72);
+}
+
+.pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.end .pair a {
+  grid-template-columns: 1fr;
+}
+
+.end .again {
+  border-style: dashed;
+  background: var(--paper-2);
+}
+
+@media (hover: hover) {
+  .end a:hover,
+  .end button:hover {
+    background: color-mix(in oklab, var(--card) 86%, var(--ink));
+  }
+
+  .end .go:hover {
+    background: color-mix(in oklab, #eeb111 88%, #121211);
+  }
+}
+
+/* ---------------------------------------------------------------- the controls */
+
+.dock {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap: 8px;
+  width: 100%;
+  height: var(--dock-h);
+}
+
+.dock button {
+  min-height: var(--dock-h);
+  cursor: pointer;
+}
+
+.step {
+  gap: 8px;
+  background: var(--paper);
+}
+
+.step:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.auto {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 12px;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-size: 15px;
+}
+
+/* The switch: a square track and knob, mustard when on. */
+.sw {
+  position: relative;
+  width: 36px;
+  height: 20px;
+  border: 1px solid var(--ink);
+  background: var(--ink);
+}
+
+.sw::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 14px;
+  height: 14px;
+  background: var(--signal);
+  transform: translateX(16px);
+}
+
+:where(:root:not([data-motion="reduce"])) .sw,
+:where(:root:not([data-motion="reduce"])) .sw::after {
+  transition:
+    background 0.2s,
+    transform 0.2s;
+}
+
+:global(.auto-off) .sw {
+  background: none;
+}
+
+:global(.auto-off) .sw::after {
+  background: var(--ink);
+  transform: none;
+}
+
+/* ---------------------------------------------------------------- the drawing */
+
+.scene {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  pointer-events: none;
+  font-family: var(--flex);
+}
+
+.scene :global(.hot) {
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+/* Text in the drawing sets its own weight, as .site sets one through font-variation-settings.
+   No width axis: it's slow to draw in SVG on some phones. */
+.scene text {
+  fill: var(--ink);
+  font-size: 11px;
+  font-weight: 440;
+  font-variation-settings: "wght" 440;
+}
+
+.scene :global(.t-b),
+.scene :global(.bar-t) {
+  font-weight: 700;
+  font-variation-settings: "wght" 700;
+}
+
+.scene :global(.t-s) {
+  fill: var(--ink-soft);
+  font-size: 9.5px;
+}
+
+.scene :global(.t-p) {
+  fill: #f1eee6;
+}
+
+.scene :global(.t-ps) {
+  fill: rgb(241 238 230 / 0.82);
+  font-size: 10px;
+}
+
+.scene :global(.t-k) {
+  fill: #121211;
+}
+
+.scene :global(.t-on-ink) {
+  fill: var(--paper);
+}
+
+.scene :global(.win) {
+  fill: var(--card);
+  stroke: var(--ink);
+  stroke-width: 1.5;
+}
+
+.scene :global(.win-edge) {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.5;
+}
+
+.scene :global(.bar) {
+  fill: var(--ink);
+}
+
+.scene :global(.bar-dot) {
+  fill: var(--paper);
+  opacity: 0.45;
+}
+
+.scene :global(.bar-t) {
+  fill: var(--paper);
+  font-size: 10.5px;
+}
+
+.scene :global(.bar-r) {
+  font-weight: 440;
+  font-variation-settings: "wght" 440;
+}
+
+.scene :global(.row-hi) {
+  fill: color-mix(in srgb, var(--signal) 38%, transparent);
+}
+
+.scene :global(.rule) {
+  stroke: var(--line);
+  stroke-width: 1;
+}
+
+.scene :global(.fold) {
+  fill: var(--signal);
+}
+
+.scene :global(.fold-g) {
+  fill: var(--ink-faint);
+}
+
+.scene :global(.doc) {
+  fill: var(--card);
+  stroke: var(--ink);
+  stroke-width: 1.1;
+}
+
+.scene :global(.doc-on) {
+  fill: var(--signal);
+  stroke: #121211;
+}
+
+.scene :global(.ink) {
+  fill: var(--ink);
+}
+
+.scene :global(.paper) {
+  fill: var(--paper);
+}
+
+.scene :global(.part) {
+  stroke: #121211;
+  stroke-width: 1.2;
+}
+
+.scene :global(.sk) {
+  fill: var(--sky);
+}
+
+.scene :global(.fd) {
+  fill: var(--field);
+}
+
+.scene :global(.sig) {
+  fill: var(--signal);
+}
+
+.scene :global(.line) {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.3;
+}
+
+.scene :global(.thread) {
+  fill: none;
+  stroke: #f1eee6;
+  stroke-width: 1.4;
+  stroke-dasharray: 3 3;
+}
+
+.scene :global(.beam) {
+  fill: none;
+  stroke: var(--signal);
+  stroke-width: 2;
+  stroke-dasharray: 2 5;
+}
+
+.scene :global(.beam-ink) {
+  stroke: var(--ink);
+  stroke-width: 1.4;
+  stroke-dasharray: 3 3;
+}
+
+.scene :global(.rules) {
+  fill: none;
+  stroke: #f1eee6;
+  stroke-width: 0.012;
+  stroke-dasharray: 0.04 0.03;
+}
+
+.scene :global(.chip) {
+  fill: var(--paper);
+  stroke: var(--ink);
+  stroke-width: 1.2;
+}
+
+.scene :global(.chip-on) {
+  fill: var(--ink);
+}
+
+.scene :global(.acct-ring) {
+  fill: none;
+  stroke: var(--sky);
+  stroke-width: 0.008;
+}
+
+/* The far clouds: paper on the sky, the back sheets faded toward it (FADE in clouds.ts). */
+.scene :global(.far-b) {
+  fill: color-mix(in srgb, #f1eee6 42%, var(--sky));
+}
+
+.scene :global(.far-m) {
+  fill: color-mix(in srgb, #f1eee6 70%, var(--sky));
+}
+
+.scene :global(.far-f) {
+  fill: #f1eee6;
+}
+
+.scene :global(.night) {
+  display: none;
+}
+
+:global(:root[data-theme="dark"]) .scene :global(.night) {
+  display: inline;
+}
+
+/* ---------------------------------------------------------------- narrower screens */
+
+/* Too narrow for the two side by side: the words go above the phone. */
+@media (max-width: 960px) {
+  .stage {
+    display: flex;
+    flex-direction: column;
+    gap: 40px;
+  }
+
+  .intro {
+    padding-right: 0;
+  }
+
+  .device {
+    position: static;
+    align-self: center;
+  }
+
+  .chapters {
+    display: none;
+  }
+}
+
+/* A phone: the story takes the screen under the head, the controls float at its foot, and the
+   words follow below. */
+@media (max-width: 640px) {
+  .stage {
+    display: flex;
+    flex-direction: column;
+    padding: 0;
+  }
+
+  .device {
+    position: relative;
+    order: -1;
+    width: 100%;
+    height: calc(100svh - var(--head));
+    min-height: 520px;
+  }
+
+  .phone {
+    height: 100%;
+    padding: 0;
+    border-radius: 0;
+  }
+
+  .story {
+    border-radius: 0;
+    --below: calc(var(--dock-h) + 24px);
+  }
+
+  .bars {
+    top: 2px;
+    right: 12px;
+    left: 12px;
+  }
+
+  .top {
+    top: 18px;
+    right: 8px;
+    left: 16px;
+  }
+
+  .cap {
+    top: 62px;
+    right: 18px;
+    left: 18px;
+  }
+
+  .dock {
+    position: absolute;
+    z-index: 7;
+    right: 12px;
+    bottom: max(12px, env(safe-area-inset-bottom));
+    left: 12px;
+    width: auto;
+    padding: 4px;
+    border: 1px solid var(--ink);
+    background: var(--card);
+    height: calc(var(--dock-h) + 10px);
+  }
+
+  .dock .step {
+    min-height: var(--dock-h);
+    padding: 0 12px;
+    border-color: transparent;
+    background: var(--paper-3);
+  }
+
+  .intro {
+    padding: 40px var(--m) 56px;
+  }
+
+  .chapters {
+    display: block;
+  }
+}
