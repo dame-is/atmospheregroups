@@ -7,7 +7,7 @@
   --nia: #e2642e;
   --rosa: #14857f;
   --sam: #c2417a;
-  --dock-h: 48px;
+  --dock-h: 40px;
   --pad: clamp(24px, 3vw, 48px);
   /* No running head on this page, so nothing to clear above. */
   --head: 0px;
@@ -232,39 +232,6 @@
   font-variant-numeric: tabular-nums;
 }
 
-.pp {
-  display: grid;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  border: 0;
-  background: none;
-  color: inherit;
-  cursor: pointer;
-}
-
-.pp svg {
-  width: 20px;
-  height: 20px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2.4;
-}
-
-.iPlay {
-  display: none;
-  fill: currentColor;
-  stroke-width: 1.5;
-}
-
-.story:global(.paused) .iPause {
-  display: none;
-}
-
-.story:global(.paused) .iPlay {
-  display: inline;
-}
-
 .cap {
   position: absolute;
   z-index: 4;
@@ -456,8 +423,10 @@
   height: var(--dock-h);
 }
 
-.dock button {
+/* .stage outranks the site's .btn, which is 44px tall. */
+.stage .dock button {
   min-height: var(--dock-h);
+  font-size: 14px;
   cursor: pointer;
 }
 
@@ -471,52 +440,32 @@
   cursor: default;
 }
 
-.auto {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  padding: 0 12px;
-  border: 0;
-  background: none;
-  color: var(--ink);
-  font: inherit;
-  font-size: 15px;
+/* Play and pause in one square button: pausing holds the scene, playing goes on to the next. */
+.stage .dock .pp {
+  width: var(--dock-h);
+  padding: 0;
 }
 
-/* The switch: a square track and knob, mustard when on. */
-.sw {
-  position: relative;
-  width: 36px;
+.pp svg {
+  width: 20px;
   height: 20px;
-  border: 1px solid var(--ink);
-  background: var(--ink);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.6;
 }
 
-.sw::after {
-  content: "";
-  position: absolute;
-  top: 2px;
-  left: 2px;
-  width: 14px;
-  height: 14px;
-  background: var(--signal);
-  transform: translateX(16px);
+.iPlay {
+  display: none;
+  fill: currentColor;
+  stroke-width: 1.5;
 }
 
-:where(:root:not([data-motion="reduce"])) .sw,
-:where(:root:not([data-motion="reduce"])) .sw::after {
-  transition:
-    background 0.2s,
-    transform 0.2s;
+.pp[data-state="paused"] .iPause {
+  display: none;
 }
 
-:global(.auto-off) .sw {
-  background: none;
-}
-
-:global(.auto-off) .sw::after {
-  background: var(--ink);
-  transform: none;
+.pp[data-state="paused"] .iPlay {
+  display: inline;
 }
 
 /* ---------------------------------------------------------------- the drawing */
@@ -780,7 +729,7 @@
 
   .story {
     border-radius: 0;
-    --below: calc(var(--dock-h) + 24px);
+    --below: calc(var(--dock-h) + 22px);
   }
 
   .bars {
@@ -808,10 +757,11 @@
     bottom: max(12px, env(safe-area-inset-bottom));
     left: 12px;
     width: auto;
-    padding: 4px;
+    gap: 4px;
+    padding: 3px;
     border: 1px solid var(--ink);
     background: var(--card);
-    height: calc(var(--dock-h) + 10px);
+    height: calc(var(--dock-h) + 8px);
   }
 
   .dock .step {

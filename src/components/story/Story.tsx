@@ -67,12 +67,6 @@ export function Story({ clouds, specUrl }: { clouds: StoryClouds; specUrl: strin
               <span className={s.count} data-s="count">
                 1 of {STORY_SCENES.length}
               </span>
-              <button className={s.pp} data-s="pp" type="button" aria-label="Pause">
-                <svg viewBox="0 0 24 24" aria-hidden="true">
-                  <path className={s.iPause} d="M8 5v14M16 5v14" />
-                  <path className={s.iPlay} d="M8 5l11 7-11 7z" />
-                </svg>
-              </button>
             </div>
             <div className={s.cap} data-s="cap">
               <h2 data-s="title">{first.title}</h2>
@@ -122,9 +116,11 @@ export function Story({ clouds, specUrl }: { clouds: StoryClouds; specUrl: strin
           <button className={`btn ${s.step}`} data-s="back" type="button" disabled>
             <span aria-hidden="true">←</span> Back
           </button>
-          <button className={s.auto} data-s="auto" type="button" role="switch" aria-checked="true">
-            <span className={s.sw} aria-hidden="true" />
-            Autoplay
+          <button className={`btn btn-solid ${s.pp}`} data-s="pp" type="button" aria-label="Pause">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path className={s.iPause} d="M8 5v14M16 5v14" />
+              <path className={s.iPlay} d="M8 5l11 7-11 7z" />
+            </svg>
           </button>
           <button className={`btn ${s.step}`} data-s="next" type="button">
             Next <span aria-hidden="true">→</span>

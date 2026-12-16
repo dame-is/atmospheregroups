@@ -25,7 +25,6 @@ export interface StoryClouds {
 }
 
 // Remembered between visits. Off by default when the device asks for less motion.
-const AUTO_KEY = "groups-story-autoplay";
 // The scene is 360 wide, and what has to show runs from 186 to 632 of its height.
 const DESIGN_W = 360;
 const TOP = 186;
@@ -54,7 +53,6 @@ export function mountStory(root: HTMLElement, clouds: StoryClouds): () => void {
   const dock = part<HTMLElement>(root, "dock");
   const backBtn = part<HTMLButtonElement>(root, "back");
   const nextBtn = part<HTMLButtonElement>(root, "next");
-  const autoBtn = part<HTMLButtonElement>(root, "auto");
   const chapters = [...root.querySelectorAll<HTMLButtonElement>("[data-go]")];
   const barEls = [...bars.querySelectorAll<HTMLElement>("i")];
 
@@ -177,17 +175,12 @@ export function mountStory(root: HTMLElement, clouds: StoryClouds): () => void {
   // ------------------------------------------------------------ the player
 
   let reduce = prefersReducedMotion();
-  let auto = !reduce;
-  try {
-    const v = localStorage.getItem(AUTO_KEY);
-    if (v !== null) auto = v === "1";
-  } catch {
-    // Storage can be off; autoplay then just isn't remembered.
-  }
   let idx = 0;
   let t = 0;
   let live: Live = { draw: () => ({ clips: [] }) };
   let playing = !reduce;
+  // Stepping while paused plays that one scene and stops at its end.
+  let stepping = false;
   let holding = false;
   let dirty = true;
   let last = performance.now();
@@ -276,8 +269,9 @@ export function mountStory(root: HTMLElement, clouds: StoryClouds): () => void {
         b.style.setProperty("--p", v);
       }
     });
-    story.classList.toggle("paused", !playing);
+    story.classList.toggle("paused", !playing && !stepping);
     sa(pp, "aria-label", playing ? "Pause" : "Play");
+    sa(pp, "data-state", playing ? "playing" : "paused");
     backBtn.disabled = idx === 0 && t < 0.01;
     dirty = false;
   };
@@ -288,8 +282,10 @@ export function mountStory(root: HTMLElement, clouds: StoryClouds): () => void {
     wl.replaceChildren();
     ol.replaceChildren();
     live = MAKERS[S.id](wl, ol, kit);
-    t = reduce && !auto ? S.dur : 0;
-    playing = (play ?? true) && (!reduce || auto);
+    // Paused, a scene plays once and holds; with less motion set it opens on its last frame.
+    if (play !== undefined) playing = play;
+    stepping = !playing && !reduce;
+    t = playing || stepping ? 0 : S.dur;
     title.textContent = S.title;
     count.textContent = `${idx + 1} of ${STORY_SCENES.length}`;
     sa(svg, "aria-label", S.alt);
@@ -309,15 +305,15 @@ export function mountStory(root: HTMLElement, clouds: StoryClouds): () => void {
     const dt = Math.min(0.05, (now - last) / 1000);
     last = now;
     const S = STORY_SCENES[idx];
-    const moving = playing && !holding && !document.hidden;
+    const moving = (playing || stepping) && !holding && !document.hidden;
     if (moving) {
       T += dt;
       t += dt;
       if (t >= S.dur) {
-        if (auto && idx < STORY_SCENES.length - 1) go(idx + 1);
+        if (playing && idx < STORY_SCENES.length - 1) go(idx + 1);
         else {
           t = S.dur;
-          playing = false;
+          playing = stepping = false;
           dirty = true;
         }
       }
@@ -334,11 +330,7 @@ export function mountStory(root: HTMLElement, clouds: StoryClouds): () => void {
     }
   };
   const back = () => {
-    if (idx === 0) {
-      t = 0;
-      playing = !reduce || auto;
-      dirty = true;
-    } else go(idx - 1);
+    go(Math.max(0, idx - 1));
   };
 
   const off: (() => void)[] = [];
@@ -376,25 +368,6 @@ export function mountStory(root: HTMLElement, clouds: StoryClouds): () => void {
 
   listen(nextBtn, "click", on);
   listen(backBtn, "click", back);
-  const showAuto = () => {
-    sa(autoBtn, "aria-checked", auto ? "true" : "false");
-    story.classList.toggle("auto-off", !auto);
-    root.classList.toggle("auto-off", !auto);
-  };
-  showAuto();
-  listen(autoBtn, "click", () => {
-    auto = !auto;
-    try {
-      localStorage.setItem(AUTO_KEY, auto ? "1" : "0");
-    } catch {
-      // Not remembered, as above.
-    }
-    showAuto();
-    // Turning it on where a scene has already finished moves on at once.
-    if (auto && t >= STORY_SCENES[idx].dur && idx < STORY_SCENES.length - 1) go(idx + 1, true);
-    else if (auto && !playing && !STORY_SCENES[idx].end) playing = true;
-    dirty = true;
-  });
   listen<MouseEvent>(bars, "click", (e) => {
     const r = bars.getBoundingClientRect();
     go(Math.floor(clamp((e.clientX - r.left) / r.width, 0, 0.999) * STORY_SCENES.length));
@@ -403,6 +376,7 @@ export function mountStory(root: HTMLElement, clouds: StoryClouds): () => void {
   listen(pp, "click", () => {
     if (!playing && t >= STORY_SCENES[idx].dur) t = 0;
     playing = !playing;
+    stepping = false;
     dirty = true;
   });
   listen(again, "click", (e) => {
@@ -415,7 +389,7 @@ export function mountStory(root: HTMLElement, clouds: StoryClouds): () => void {
     const k = h?.dataset.hot;
     if (!k || !live.tap) return;
     live.tap(k);
-    playing = false;
+    playing = stepping = false;
     const rest = S.hint ? S.hint.t : S.dur;
     if (t < rest) t = rest;
     draw();

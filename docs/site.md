@@ -24,9 +24,10 @@ and the foot close the page. Behind it:
   (site) layout, with no running head or foot: on a wide screen the story plays in a phone like
   EveryApp's beside its title and a list of scenes, and on a phone it fills the screen. The last
   scene links to the landing page, Start building and the spec. Each scene plays by itself and moves
-  on to the next while Autoplay is on, or the reader steps through with Back and Next, the bars
-  along the top, the chapter list beside the phone, a tap on either side or the arrow keys. With
-  less motion set, Autoplay starts off and each scene shows its last frame. The scenes and their
+  on to the next. One button between Back and Next plays and pauses; while paused, stepping plays
+  that scene once and holds. The reader can also step with the bars along the top, the chapter list
+  beside the phone, a tap on either side or the arrow keys. With less motion set, the story starts
+  paused and each scene shows its last frame. The scenes and their
   words are in `src/content/story.ts`; the drawing is in `src/components/story/`, which reuses the
   landing page's clouds. It's unlisted: nothing links to it, it's marked noindex and left out of the
   sitemap, and it has no Markdown copy, so it's shared by its address alone. Its note names the spec
