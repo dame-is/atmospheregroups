@@ -458,6 +458,32 @@
   transition: none;
 }
 
+/* A small sideways nudge every few seconds, once a finished scene has sat a while. */
+.dock .step[data-nudge="1"]:not(:disabled) {
+  animation: nudge 3.2s ease-in-out infinite;
+}
+
+@keyframes nudge {
+  0%,
+  16%,
+  100% {
+    transform: translateX(0);
+  }
+  4% {
+    transform: translateX(4px);
+  }
+  8% {
+    transform: translateX(-1px);
+  }
+  12% {
+    transform: translateX(3px);
+  }
+}
+
+:where(:root[data-motion="reduce"]) .dock .step[data-nudge="1"] {
+  animation: none;
+}
+
 .dock .step[data-s="next"]:disabled {
   background-image: none;
 }

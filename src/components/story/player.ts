@@ -178,6 +178,9 @@ export function mountStory(root: HTMLElement, clouds: StoryClouds): () => void {
   // Whether the scene is still playing. It stops at its end and waits for Next.
   let running = !reduce;
   let holding = false;
+  // When the scene came to rest, by the clock, so Next can nudge after a few idle seconds.
+  let restAt = 0;
+  const NUDGE_AFTER = 4000;
   let dirty = true;
   let last = performance.now();
   let raf = 0;
@@ -273,7 +276,10 @@ export function mountStory(root: HTMLElement, clouds: StoryClouds): () => void {
       nextBtn.dataset.p = np;
       nextBtn.style.setProperty("--p", np);
     }
-    sa(nextBtn, "data-ready", t >= rest - 0.001 ? "1" : "0");
+    const ready = t >= rest - 0.001;
+    sa(nextBtn, "data-ready", ready ? "1" : "0");
+    if (!ready) restAt = 0;
+    else if (!restAt) restAt = performance.now();
     dirty = false;
   };
 
@@ -285,6 +291,8 @@ export function mountStory(root: HTMLElement, clouds: StoryClouds): () => void {
     live = MAKERS[S.id](wl, ol, kit);
     // A scene plays once and holds; with less motion set it opens on its last frame.
     running = !reduce;
+    restAt = 0;
+    sa(nextBtn, "data-nudge", "0");
     t = running ? 0 : S.dur;
     title.textContent = S.title;
     count.textContent = `${idx + 1} of ${STORY_SCENES.length}`;
@@ -316,6 +324,9 @@ export function mountStory(root: HTMLElement, clouds: StoryClouds): () => void {
       }
     }
     if (moving || dirty) draw();
+    // Left on a finished scene a while, Next nudges now and then: there's more to see.
+    const nudge = restAt > 0 && !reduce && !holding && now - restAt > NUDGE_AFTER;
+    if ((nextBtn.dataset.nudge === "1") !== nudge) sa(nextBtn, "data-nudge", nudge ? "1" : "0");
     raf = requestAnimationFrame(frame);
   };
 

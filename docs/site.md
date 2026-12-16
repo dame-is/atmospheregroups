@@ -25,7 +25,8 @@ and the foot close the page. Behind it:
   EveryApp's beside its title and a list of scenes, and on a phone it fills the screen. The last
   scene links to the landing page, Start building and the spec. Each scene plays once and holds;
   the reader moves on with Back and Next. Next fills up as the scene plays, in step with its bar
-  along the top, and goes solid once it has played out. The reader can also step with the bars,
+  along the top, and goes solid once it has played out; left a few seconds after that, it gives
+  a small nudge now and then. The reader can also step with the bars,
   the chapter list beside the phone, a tap on either side or the arrow keys. With less motion set,
   each scene shows its last frame. The
   scenes and their words are in `src/content/story.ts`; the drawing is in `src/components/story/`,
