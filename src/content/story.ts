@@ -121,7 +121,10 @@ export const STORY_SCENES: readonly StoryScene[] = [
     alt: "Nia's roles in the club add up from member to moderator to admin, ticking more things she can do. Then a post goes to Nia's PDS, saved as Nia, and a pin goes to the group host, saved as the group.",
     dur: 12,
     subs: [
-      [0, "Roles add up, a bit like sharing settings on a shared folder."],
+      [
+        0,
+        "Roles add up, a bit like sharing settings on a shared folder. Each space says which roles can read it.",
+      ],
       [
         6.4,
         "A post is saved as Nia, on Nia's PDS. A pin is saved as the group, on its host, if Nia's roles allow it.",
