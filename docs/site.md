@@ -30,9 +30,7 @@ and the foot close the page. Behind it:
   along the top, and goes solid once it has played out; left a few seconds after that, it gives
   a small nudge now and then. The reader can also step with the bars,
   the chapter list beside the phone, a tap on either side or the arrow keys. With less motion set,
-  each scene shows its last frame. Two endings are on trial: by default the chat app the club
-  meets in shuts down and a new app picks the club up, and `?end=walled` swaps that scene for one
-  where the club breaks out of a walled garden (`storyScenes` in `src/content/story.ts`). The
+  each scene shows its last frame. The
   scenes and their words are in `src/content/story.ts`; the drawing is in `src/components/story/`,
   which reuses the landing page's clouds. It's unlisted: nothing links to it, it's marked noindex
   and left out of the sitemap, and it has no Markdown copy, so it's shared by its address alone. Its

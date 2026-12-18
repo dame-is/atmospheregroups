@@ -176,23 +176,6 @@ export const STORY_SCENES: readonly StoryScene[] = [
   },
 ];
 
-// The other ending, to compare with "owned": /story/?end=walled plays it in its place.
-export const STORY_WALLED: StoryScene = {
-  id: "walled",
-  title: "Owned by people, not by apps",
-  alt: "The book club shut in FriendCorp's app, its members, roles and Nia's post behind the app's walls. The walls come down: Nia's post goes to her PDS, and the club's members and roles to its own group host. Then three apps open onto the same club, reading from both.",
-  dur: 13,
-  subs: [
-    [0, "In a walled garden, the app holds the club: its members, its roles, its posts."],
-    [4.4, "Out here, Nia keeps her posts, and the club keeps its members and roles."],
-    [9, "So any app can open the same club, and none of them owns it."],
-  ],
-};
-
-/** The scenes in order, with the ending that `end` names. */
-export const storyScenes = (end: string | null): readonly StoryScene[] =>
-  end === "walled" ? STORY_SCENES.map((s) => (s.id === "owned" ? STORY_WALLED : s)) : STORY_SCENES;
-
 // What FriendCorp's app says in "looks", and the six groups it shows there, as on the homepage
 // (src/components/landing/copy.ts and groups.ts).
 export const STORY_LOOKS = {

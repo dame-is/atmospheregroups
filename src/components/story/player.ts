@@ -2,10 +2,10 @@
 // src/content/story.ts, and wires the controls. Each scene plays once and holds; Back and Next
 // move on. It draws only while something moves, so a finished scene costs nothing.
 
-import { storyScenes } from "@/content/story";
+import { STORY_SCENES } from "@/content/story";
 import { prefersReducedMotion, subscribeMotion } from "@/lib/motion";
 import { at, clamp, el, fl, lerp, type Pt, sa, server, show, st, txt } from "./marks";
-import { type CloudPose, type Frame, type Kit, type Live, MAKERS, setEnding } from "./scenes";
+import { type CloudPose, type Frame, type Kit, type Live, MAKERS } from "./scenes";
 
 /** A cloud's shapes, from cloudArt, in its own units (about 2.24 wide, centered on 0, 0). */
 export interface CloudShape {
@@ -38,10 +38,6 @@ function part<T extends Element>(root: Element, name: string): T {
 }
 
 export function mountStory(root: HTMLElement, clouds: StoryClouds): () => void {
-  // /story/?end=walled swaps in the other ending, to compare the two.
-  const ending = new URLSearchParams(location.search).get("end");
-  setEnding(ending);
-  const STORY_SCENES = storyScenes(ending);
   const story = part<HTMLElement>(root, "story");
   const svg = part<SVGSVGElement>(root, "scene");
   const bars = part<HTMLElement>(root, "bars");

@@ -3,7 +3,7 @@
 // 360 wide frame (player.ts fits it to the screen), and the captions' timings are in
 // src/content/story.ts.
 
-import { STORY_LOOKS, STORY_SCENES, STORY_WALLED } from "@/content/story";
+import { STORY_LOOKS, STORY_SCENES } from "@/content/story";
 import {
   arc,
   at,
@@ -154,7 +154,7 @@ const flash = (t: number, a: number, hold: number) =>
   fl(E(t, a, 0.2) * (1 - E(t, a + hold, 0.8)) * 0.9);
 
 const FULL: Rect = { x: -2000, y: -3000, w: 4400, h: 6000 };
-const durOf = (id: string) => [...STORY_SCENES, STORY_WALLED].find((s) => s.id === id)?.dur ?? 0;
+const durOf = (id: string) => STORY_SCENES.find((s) => s.id === id)?.dur ?? 0;
 const mixRect = (a: Rect, b: Rect, u: number): Rect => ({
   x: lerp(a.x, b.x, u),
   y: lerp(a.y, b.y, u),
@@ -1146,7 +1146,7 @@ function seg(n: SVGElement, a: Pt, b: Pt, p: number) {
   show(n, p > 0.01 ? 1 : 0);
 }
 
-// What both endings leave on the open sky: Nia and her PDS at the left, the club and its group
+// What the ending leaves on the open sky: Nia and her PDS at the left, the club and its group
 // host at the right, and under each what it keeps.
 function owners(o: SVGGElement, k: Kit) {
   const NX = 70;
@@ -1302,145 +1302,8 @@ const owned: Make = (w, o, k) => {
   };
 };
 
-// The club shut in FriendCorp's app with everything in it. The walls come down, Nia's post goes
-// to her PDS and the members and roles to the club's host, and then any app can open the club.
-const walled: Make = (w, o, k) => {
-  const prev = before(looks, w, o, k, "looks");
-  const S = owners(o, k);
-  const { NX, HX, TOP } = S;
-  const BOX: Rect = { x: 30, y: 206, w: 300, h: 222 };
-  const A = win(w, { x: BOX.x, y: BOX.y, w: BOX.w, h: BOX.h, bar: 24, title: STORY_LOOKS.app });
-  lock(A.g, BOX.x + BOX.w - 22, BOX.y + 5);
-  const floor = el("g", {}, w);
-  el("rect", { x: BOX.x, y: BOX.y + BOX.h - 22, width: BOX.w, height: 22, class: "ink" }, floor);
-  txt(floor, BOX.x + 12, BOX.y + BOX.h - 7.5, STORY_LOOKS.walls, "t-on-ink", undefined, 9.5);
-  // The walls, thick, so they can fall away one by one.
-  const T = 6;
-  const walls = [
-    { r: { x: BOX.x - T / 2, y: BOX.y - T / 2, w: BOX.w + T, h: T }, d: [0, -36] },
-    { r: { x: BOX.x + BOX.w - T / 2, y: BOX.y - T / 2, w: T, h: BOX.h + T }, d: [36, 0] },
-    { r: { x: BOX.x - T / 2, y: BOX.y + BOX.h - T / 2, w: BOX.w + T, h: T }, d: [0, 36] },
-    { r: { x: BOX.x - T / 2, y: BOX.y - T / 2, w: T, h: BOX.h + T }, d: [-36, 0] },
-  ].map(({ r, d }) => {
-    const g = el("g", {}, w);
-    el("rect", { x: r.x, y: r.y, width: r.w, height: r.h, class: "ink" }, g);
-    return { g, d };
-  });
-  // Inside: the club, Nia's post, the members and their roles. In the top layer, so it stays put
-  // while the window around it goes.
-  const X = BOX.x;
-  const Y = BOX.y + 24;
-  const head = el("g", {}, o);
-  txt(head, X + 16, Y + 26, CLUB, "t-b", undefined, 13);
-  txt(head, X + 16, Y + 41, "214 members", "t-s");
-  const postLabel = txt(o, X + 16, Y + 70, "Posts", "t-s");
-  const post = el("g", {}, o);
-  avatar(post, X + 26, Y + 89, 9, "nia");
-  el("rect", { x: X + 38, y: Y + 80, width: 92, height: 18, rx: 9, class: "chip" }, post);
-  txt(post, X + 46, Y + 92.5, "December pick", undefined, undefined, 9);
-  const memLabel = txt(o, X + 160, Y + 70, "Members and roles", "t-s");
-  const ROLE = ["Admin", "Member", "Member"];
-  const people = MEMBERS.map((who, i) => {
-    const g = el("g", {}, o);
-    const y = Y + 89 + i * 26;
-    avatar(g, X + 170, y, 9, who);
-    txt(g, X + 184, y + 3.5, PEOPLE[who].name, "t-b", undefined, 9.5);
-    tag(g, X + 258, y, 50, 16, ROLE[i], "chip", 8.5);
-    return { g, at: [X + 170, y] as Pt };
-  });
-  const docs = [0, 1, 2, 3, 4, 5, 6].map(() => doc(o, 0, 0, "doc doc-on"));
-  // Then any app can open the club: three, stacked, each reading from both.
-  const STACK = [
-    { x: 108, y: 364, title: "Showbill", tone: "sig" as const },
-    { x: 116, y: 377, title: "Dogear", tone: undefined },
-    { x: 124, y: 390, title: "Natter", tone: "teal" as const },
-  ];
-  const AW = 120;
-  const apps_ = STACK.map((s) => {
-    const W = win(w, {
-      x: s.x,
-      y: s.y,
-      w: AW,
-      h: 80,
-      bar: 20,
-      title: s.title,
-      small: true,
-      tone: s.tone,
-    });
-    return { W, in: clubIn(W, AW) };
-  });
-  const LEFT: Pt = [108, 440];
-  const RIGHT: Pt = [124 + AW, 452];
-  const beams = [
-    el("path", { class: "beam beam-ink" }, o),
-    el("path", { class: "beam beam-ink" }, o),
-  ];
-  const fromNia: Pt = [NX + 10, TOP];
-  const fromHost: Pt = [HX - 10, TOP];
-  return {
-    draw(t) {
-      prev.fade(E(t, 0, 0.5));
-      // The app, shut tight.
-      const box = E(t, 0.2, 0.5);
-      const gone = E(t, 4.6, 0.7);
-      A.set(box * (1 - gone), 14);
-      show(floor, box * (1 - gone));
-      walls.forEach((wl_, i) => {
-        const u = E(t, 4.4 + i * 0.12, 0.7);
-        at(wl_.g, wl_.d[0] * u, wl_.d[1] * u + (1 - box) * 14);
-        show(wl_.g, box * (1 - u));
-      });
-      show(head, E(t, 0.6, 0.4) * (1 - E(t, 5.0, 0.4)));
-      show(postLabel, E(t, 0.9, 0.4) * (1 - E(t, 5.0, 0.4)));
-      show(memLabel, E(t, 0.9, 0.4) * (1 - E(t, 5.0, 0.4)));
-      show(post, E(t, 1.1, 0.4) * (1 - E(t, 5.2, 0.3)));
-      people.forEach((p, i) => {
-        show(p.g, P(t, 1.4 + i * 0.2, 0.4) * (1 - E(t, 5.3 + i * 0.1, 0.3)));
-      });
-      // Out in the open: the post to Nia's PDS, the members and roles to the club's host.
-      const open = E(t, 4.6, 1.0);
-      S.nia(t, 5.0);
-      fly(docs[0], [X + 84, Y + 89], fromNia, 30, lin(t, 5.3, 0.9));
-      people.forEach((p, i) => {
-        fly(docs[1 + i], p.at, fromHost, 24, lin(t, 5.5 + i * 0.15, 0.9));
-      });
-      show(S.posts.g, P(t, 6.3, 0.5));
-      S.keeps.forEach((kp, i) => {
-        show(kp.g, P(t, 6.6 + i * 0.3, 0.5));
-      });
-      // Any app can open the same club.
-      apps_.forEach((a, i) => {
-        a.W.set(E(t, 9.0 + i * 0.35, 0.5));
-        show(a.in.head, E(t, 9.3 + i * 0.35, 0.4));
-        a.in.faces.forEach((f) => {
-          show(f, E(t, 9.4 + i * 0.35, 0.4));
-        });
-        show(a.in.count, E(t, 9.5 + i * 0.35, 0.4));
-        show(a.in.post, E(t, 9.6 + i * 0.35, 0.4));
-      });
-      seg(beams[0], fromNia, LEFT, E(t, 10.0, 0.5));
-      seg(beams[1], fromHost, RIGHT, E(t, 10.15, 0.5));
-      fly(docs[4], fromNia, LEFT, 8, lin(t, 10.5, 0.7));
-      fly(docs[5], fromHost, RIGHT, 8, lin(t, 10.65, 0.7));
-      fly(docs[6], fromHost, RIGHT, 8, lin(t, 10.9, 0.7));
-      return {
-        onSky: t > 4.9,
-        clips: [open > 0 ? mixRect(BOX, FULL, open) : null],
-        hz: lerp(BOX.y + BOX.h, 470, open),
-        ...S.club(t, 5.2),
-      };
-    },
-  };
-};
-
-// Which ending plays before Start building: "owned", or "walled" with /story/?end=walled.
-let END: "owned" | "walled" = "owned";
-export const setEnding = (end: string | null) => {
-  END = end === "walled" ? "walled" : "owned";
-};
-
 const build: Make = (w, o, k) => {
-  const prev = before(END === "walled" ? walled : owned, w, o, k, END);
+  const prev = before(owned, w, o, k, "owned");
   const A = win(w, { x: 16, y: 190, w: 328, h: 150, bar: 0, sky: 150 });
   const from = prev.F.cloud ?? { x: 180, y: 258, w: 130 };
   return {
@@ -1476,7 +1339,6 @@ export const MAKERS: Record<string, Make> = {
   roles,
   looks,
   owned,
-  walled,
   build,
 };
 
