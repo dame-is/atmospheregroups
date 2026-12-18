@@ -674,55 +674,6 @@ const move: Make = (w, o, k) => {
   };
 };
 
-const layers: Make = (w, o, k) => {
-  const A = win(w, { x: 16, y: 190, w: 328, h: 426, bar: 0, sky: 426 });
-  const cl = { x: 180, y: 410, w: 250 };
-  const PARTS = [
-    { key: "members", words: "Members", at: [66, 284] as Pt, to: [-0.3, -0.36] as Pt | null },
-    { key: "roles", words: "Roles", at: [300, 284] as Pt, to: [0.05, 0.12] as Pt | null },
-    { key: "account", words: "Account", at: [292, 548] as Pt, to: null },
-    { key: "rules", words: "Rules", at: [60, 548] as Pt, to: [-1.18, 0.4] as Pt | null },
-  ];
-  const L = PARTS.map((l) => {
-    const g = el("g", { class: "hot", "data-hot": l.key }, o);
-    const ln = el("path", { class: "line", style: "stroke:#f1eee6;stroke-width:1.2" }, g);
-    const box = tag(g, l.at[0], l.at[1], l.words.length * 7.4 + 24, 26, l.words, "paper part", 12);
-    const to = l.to ? k.onCloud(cl, l.to) : k.acct(cl);
-    sa(ln, "d", `M${l.at[0]} ${l.at[1]}L${fl(to[0])} ${fl(to[1])}`);
-    // A dot where the line lands, but the account has its own.
-    if (l.to) el("circle", { cx: fl(to[0]), cy: fl(to[1]), r: 2.6, style: "fill:#f1eee6" }, g);
-    return { g, box: box.box };
-  });
-  const beats = [0.3, 2.6, 5.0, 7.4];
-  const subs = STORY_SCENES.find((s) => s.id === "layers")?.subs ?? [];
-  let pick = -1;
-  return {
-    draw(t) {
-      A.set(E(t, 0, 0.5), 0);
-      const all = t >= 9.6 && pick < 0;
-      const on = pick >= 0 ? pick : beats.reduce((n, b, i) => (t >= b ? i : n), 0);
-      L.forEach((l, i) => {
-        show(l.g, E(t, beats[i], 0.4) * (on === i || all ? 1 : 0.55));
-        sa(l.box, "class", on === i && !all ? "sig part" : "paper part");
-      });
-      const dim = (i: number) => (all || on === i ? 1 : 0.16);
-      return {
-        clips: [A.clipNow],
-        hz: 640,
-        cloud: {
-          ...cl,
-          hi: [dim(0), dim(1), dim(2), dim(2)],
-          rules: E(t, 7.4, 0.5) * (all || on === 3 ? 1 : 0.4),
-        },
-      };
-    },
-    tap(key) {
-      pick = PARTS.findIndex((p) => p.key === key);
-    },
-    sub: () => (pick >= 0 ? (subs[pick]?.[1] ?? null) : null),
-  };
-};
-
 const roles: Make = (w, o) => {
   const A = win(w, { x: 16, y: 190, w: 328, h: 270, title: `Roles in ${CLUB}` });
   avatar(A.c, 24, 22, 11, "nia");
@@ -810,12 +761,19 @@ const roles: Make = (w, o) => {
   };
 };
 
-// Both kinds of account side by side, then a new app that gets the whole club at once.
+// Both kinds of account side by side, joined by Nia's membership, then a new app between them that
+// reads from both at once.
 const owned: Make = (w, o, k) => {
   const prev = before(roles, w, o, k, "roles");
   // The roles window opens up into the sky.
   const ROLES: Rect = { x: 16, y: 214, w: 328, h: 246 };
-  const NX = 96;
+  const NX = 70;
+  const cl = { x: 270, y: 300, w: 140 };
+  const [HX] = k.acct(cl);
+  const TOP = 474;
+  // Her membership: a dashed line from her to the club, under its tag.
+  const link = el("path", { class: "beam beam-ink", style: "stroke-dasharray:4 4" }, o);
+  const member = tag(o, 150, 280, 58, 20, "Member", "sig part", 10);
   const face = avatar(o, 0, 0, 26, "nia");
   const nm = el("g", {}, o);
   txt(nm, 0, 0, "Nia", "t-p t-b", "middle", 13);
@@ -823,17 +781,27 @@ const owned: Make = (w, o, k) => {
   const thr = el("path", { class: "thread" }, o);
   const pds = server(o, "Nia's PDS", "t-p");
   const toks = [0, 1, 2].map(() => doc(o, 0, 0, "doc doc-on"));
-  const posts = tag(o, NX, 562, 60, 22, "Posts", "paper part", 10.5);
-  const cl = { x: 256, y: 300, w: 150 };
-  const [ax] = k.acct(cl);
+  const posts = tag(o, NX, 562, 56, 22, "Posts", "paper part", 10.5);
   const keeps = ["Members", "Roles"].map((label, i) =>
-    tag(o, ax - 34 + i * 68, 562, 64, 22, label, "paper part", 10.5),
+    tag(o, HX - 32 + i * 64, 562, 60, 22, label, "paper part", 10.5),
   );
-  const A = win(w, { x: 118, y: 372, w: 124, h: 100, bar: 22, title: "New app", small: true });
+  // The new app, reading Nia's posts from her PDS and the club from its host.
+  const A = win(w, { x: 124, y: 380, w: 112, h: 88, bar: 22, title: "New app", small: true });
+  const LEFT: Pt = [124, 444];
+  const RIGHT: Pt = [236, 444];
+  const beams = [
+    el("path", { class: "beam beam-ink" }, o),
+    el("path", { class: "beam beam-ink" }, o),
+  ];
+  const reads = [doc(o, 0, 0, "doc doc-on"), doc(o, 0, 0, "doc doc-on")];
   const club = el("g", {}, A.c);
-  txt(club, 10, 16, CLUB, "t-b", undefined, 9);
-  const faces = MEMBERS.map((who, i) => avatar(A.c, 18 + i * 20, 38, 8, who));
-  const count = txt(A.c, 10, 64, "3 members, with roles", "t-s", undefined, 8.5);
+  txt(club, 8, 15, CLUB, "t-b", undefined, 8.5);
+  const faces = MEMBERS.map((who, i) => avatar(A.c, 16 + i * 19, 34, 7.5, who));
+  const count = txt(A.c, 8, 57, "3 members, with roles", "t-s", undefined, 8);
+  const line = (n: SVGElement, a: Pt, b: Pt, p: number) => {
+    sa(n, "d", `M${fl(a[0])} ${fl(a[1])}L${fl(lerp(a[0], b[0], p))} ${fl(lerp(a[1], b[1], p))}`);
+    show(n, p > 0.01 ? 1 : 0);
+  };
   return {
     draw(t) {
       prev.fade(E(t, 0.1, 0.6));
@@ -845,30 +813,36 @@ const owned: Make = (w, o, k) => {
       // Rising where Nia's PDS window was.
       at(pds.g, NX, lerp(560, 512, P(t, 0.5, 0.8)));
       show(pds.g, E(t, 0.5, 0.3));
-      const th = E(t, 2.0, 0.8);
-      sa(thr, "d", `M${NX} 364L${NX} ${fl(lerp(364, 470, th))}`);
-      show(thr, th > 0.01 ? 1 : 0);
+      line(thr, [NX, 364], [NX, 470], E(t, 2.0, 0.8));
       toks.forEach((tok, i) => {
-        fly(tok, [NX - 36 + i * 36, 300], [NX, 478], 10, lin(t, 2.6 + i * 0.35, 0.8));
+        fly(tok, [NX - 30 + i * 30, 300], [NX, 478], 10, lin(t, 2.6 + i * 0.35, 0.8));
       });
       show(posts.g, P(t, 3.7, 0.5));
+      // The club, its host, and Nia joined to it as a member.
+      line(link, [100, 293], [200, 302], E(t, 5.4, 0.7));
+      show(member.g, P(t, 5.9, 0.5));
       keeps.forEach((kp, i) => {
         show(kp.g, P(t, 6.9 + i * 0.3, 0.5));
       });
+      // Day one in a new app: it reads from both, and the whole club is there.
       A.set(E(t, 8.6, 0.6));
-      show(club, E(t, 9.0, 0.4));
+      line(beams[0], [NX + 10, TOP], LEFT, E(t, 9.0, 0.6));
+      line(beams[1], [HX - 10, TOP], RIGHT, E(t, 9.15, 0.6));
+      fly(reads[0], [NX + 10, TOP - 2], LEFT, 8, lin(t, 9.5, 0.7));
+      fly(reads[1], [HX - 10, TOP - 2], RIGHT, 8, lin(t, 9.65, 0.7));
+      show(club, E(t, 9.4, 0.4));
       faces.forEach((f, i) => {
-        show(f, P(t, 9.3 + i * 0.3, 0.5));
+        show(f, P(t, 10.0 + i * 0.25, 0.5));
       });
-      show(count, E(t, 10.3, 0.4));
+      show(count, E(t, 10.8, 0.4));
       return {
         onSky: t > 0.5,
         clips: [open > 0 ? mixRect(ROLES, FULL, open) : null],
         hz: 470,
         cloud: { ...cl, rise: [P(t, 4.2, 1), P(t, 4.38, 1), P(t, 4.56, 1)] },
-        name: { x: cl.x, y: lerp(220, 228, E(t, 5.0, 0.6)), o: E(t, 5.0, 0.6) },
-        host: { x: ax, y: lerp(560, 512, P(t, 5.6, 0.8)), o: E(t, 5.6, 0.3), label: true },
-        thread: { p: E(t, 6.2, 0.8), to: [ax, 470] },
+        name: { x: cl.x, y: lerp(222, 230, E(t, 4.8, 0.6)), o: E(t, 4.8, 0.6) },
+        host: { x: HX, y: lerp(560, 512, P(t, 5.0, 0.8)), o: E(t, 5.0, 0.3), label: true },
+        thread: { p: E(t, 5.6, 0.8), to: [HX, 470] },
       };
     },
   };
@@ -908,7 +882,6 @@ export const MAKERS: Record<string, Make> = {
   gather,
   apps,
   move,
-  layers,
   roles,
   owned,
   build,

@@ -1,4 +1,4 @@
-// The words for the story at /story/: two short scenes on one person's account, then ten that
+// The words for the story at /story/: two short scenes on one person's account, then nine that
 // follow one made-up book club (src/components/story/). Each scene's captions change at the given second, in step with the
 // drawing, so a change of timing here goes with one in its scenes.ts. Every name here is made up.
 
@@ -6,8 +6,8 @@ export const STORY_PAGE = {
   href: "/story/",
   title: "How a group works",
   description:
-    "Twelve short scenes, from one person's account to a made-up book club: its own account, its members' data, the same group in every app, and what everyone keeps.",
-  lede: "Twelve short scenes, from one person's account to a made-up book club. Step through them at your own pace.",
+    "Eleven short scenes, from one person's account to a made-up book club: its own account, its members' data, the same group in every app, and what everyone keeps.",
+  lede: "Eleven short scenes, from one person's account to a made-up book club. Step through them at your own pace.",
   note: "A made-up person, book club and apps. The standard and atproto spaces are both in beta.",
   // The spec's commit the scenes were checked against, which stays put when the site's copy of
   // the spec moves on.
@@ -125,18 +125,6 @@ export const STORY_SCENES: readonly StoryScene[] = [
     ],
   },
   {
-    id: "layers",
-    title: "Every group is made the same way",
-    alt: "The club's cloud, large, with four parts named in turn: members as the back sheet, roles as the middle sheet, the account as the front sheet with its dot, and rules as a dashed line around it.",
-    dur: 11,
-    subs: [
-      [0, "Members: people the group let in, who said yes."],
-      [2.6, "Roles: who can do what. New groups start with admins and members."],
-      [5.0, "Account: the group's own handle, @overduebooks.example."],
-      [7.4, "Rules: the group writes its own. A report can point to one."],
-    ],
-  },
-  {
     id: "roles",
     title: "Roles decide what you can do",
     alt: "Nia's roles in the club add up from member to moderator to admin, ticking more things she can do. Then a post goes to Nia's PDS, saved as Nia, and a pin goes to the group host, saved as the group.",
@@ -155,7 +143,7 @@ export const STORY_SCENES: readonly StoryScene[] = [
   {
     id: "owned",
     title: "Owned by people, not by apps",
-    alt: "Nia and her PDS on one side, the club and its group host on the other, each keeping what's theirs. Then a new app opens with the whole club in it: its name, its three members and their roles.",
+    alt: "Nia and her PDS on one side, the club and its group host on the other, joined by her membership. Then a new app opens between them, reading Nia's posts from her PDS and the club's members and roles from its host.",
     dur: 12,
     subs: [
       [0, "Nia's posts stay on her own PDS, whatever app she used."],

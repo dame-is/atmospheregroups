@@ -20,7 +20,7 @@ and the foot close the page. Behind it:
   Labels beside the phone point at the group and the app. It plays while it's in view, with a bar
   under each app's name. The apps' names haven't been checked against real apps yet.
 - **How a group works** (`/story/`): short animated scenes, two on one made-up person's account
-  and the apps she signs in to, then ten that follow one made-up book club, from a group being
+  and the apps she signs in to, then nine that follow one made-up book club, from a group being
   its own account to what the person and the group each keep, and starting to build. It's a page of its own, outside the
   (site) layout, with no running head or foot: on a wide screen the story plays in a phone like
   EveryApp's beside its title and a list of scenes, and on a phone it fills the screen. The last
