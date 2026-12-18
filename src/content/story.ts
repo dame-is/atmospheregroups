@@ -143,26 +143,27 @@ export const STORY_SCENES: readonly StoryScene[] = [
   {
     id: "looks",
     title: "Each group can look like itself",
-    alt: "Three groups, a book club, a choir and a game night, shown as the same plain card in one company's app. A line sweeps across, and each becomes its own thing on the open sky: a mustard library book, a concert poster and a playing card.",
-    dur: 11,
+    alt: "Six groups, from a book club to a tenants' association, each the same grey card in FriendCorp's app. A line sweeps across, and on the open sky each becomes its own thing: a mustard library book, a concert poster, a playing card, a race bib, a matchbox and a yard sign.",
+    dur: 12,
     subs: [
-      [0, "In one company's app, every group looks the same."],
-      [4.2, "Out here, each group can look like itself."],
+      [0, "In FriendCorp's app, every group looks the same."],
+      [4.4, "Out here, each one shows up its own way, in the apps and sites it uses."],
       [
-        7.4,
-        "The club owns its data, so it can have a site of its own, or an app made for the way it meets.",
+        8.4,
+        "Each group owns its data, so it can have a site of its own, or an app made for the way it meets.",
       ],
     ],
   },
   {
     id: "owned",
     title: "Owned by people, not by apps",
-    alt: "Nia and her PDS on one side, the club and its group host on the other, joined by her membership. Then a new app opens between them, reading Nia's posts from her PDS and the club's members and roles from its host.",
-    dur: 12,
+    alt: "The book club meets in a chat app, and Nia posts there. The app shuts down. Nia's post is still on her PDS, and the club's members and roles are still on its group host. A new app opens in the same place and picks up the whole club.",
+    dur: 13,
     subs: [
-      [0, "Nia's posts stay on her own PDS, whatever app she used."],
-      [4.2, "The club keeps its name, members and roles, whatever host or app it moves to."],
-      [8.6, "And a new app gets the whole group on day one."],
+      [0, "The club meets in a chat app, and Nia posts there."],
+      [4.4, "Then the app shuts down."],
+      [6.2, "Nia's post is still on her PDS. The club's members and roles are still on its host."],
+      [9.4, "So a new app can pick up the whole club right away."],
     ],
   },
   {
@@ -174,6 +175,39 @@ export const STORY_SCENES: readonly StoryScene[] = [
     end: true,
   },
 ];
+
+// The other ending, to compare with "owned": /story/?end=walled plays it in its place.
+export const STORY_WALLED: StoryScene = {
+  id: "walled",
+  title: "Owned by people, not by apps",
+  alt: "The book club shut in FriendCorp's app, its members, roles and Nia's post behind the app's walls. The walls come down: Nia's post goes to her PDS, and the club's members and roles to its own group host. Then three apps open onto the same club, reading from both.",
+  dur: 13,
+  subs: [
+    [0, "In a walled garden, the app holds the club: its members, its roles, its posts."],
+    [4.4, "Out here, Nia keeps her posts, and the club keeps its members and roles."],
+    [9, "So any app can open the same club, and none of them owns it."],
+  ],
+};
+
+/** The scenes in order, with the ending that `end` names. */
+export const storyScenes = (end: string | null): readonly StoryScene[] =>
+  end === "walled" ? STORY_SCENES.map((s) => (s.id === "owned" ? STORY_WALLED : s)) : STORY_SCENES;
+
+// What FriendCorp's app says in "looks", and the six groups it shows there, as on the homepage
+// (src/components/landing/copy.ts and groups.ts).
+export const STORY_LOOKS = {
+  app: "FriendCorp",
+  print: "Photos may be used to train our models.",
+  walls: "Leaving deletes everything.",
+  groups: [
+    { key: "book", name: "Overdue Book Club", members: 214, place: "In a reading app" },
+    { key: "choir", name: "Tuesday Night Choir", members: 45, place: "In a calendar" },
+    { key: "game", name: "Sam's Game Night", members: 23, place: "In a group chat" },
+    { key: "run", name: "Austin Run Club", members: 38, place: "In a running app" },
+    { key: "coffee", name: "Matchbox Coffee Shop", members: 52, place: "On its own site" },
+    { key: "tenants", name: "Maple Ave Tenants", members: 140, place: "In a neighborhood app" },
+  ],
+} as const;
 
 // The last scene's ways onward.
 export const STORY_ONWARD = {

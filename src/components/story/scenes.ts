@@ -3,7 +3,7 @@
 // 360 wide frame (player.ts fits it to the screen), and the captions' timings are in
 // src/content/story.ts.
 
-import { STORY_SCENES } from "@/content/story";
+import { STORY_LOOKS, STORY_SCENES, STORY_WALLED } from "@/content/story";
 import {
   arc,
   at,
@@ -154,7 +154,7 @@ const flash = (t: number, a: number, hold: number) =>
   fl(E(t, a, 0.2) * (1 - E(t, a + hold, 0.8)) * 0.9);
 
 const FULL: Rect = { x: -2000, y: -3000, w: 4400, h: 6000 };
-const durOf = (id: string) => STORY_SCENES.find((s) => s.id === id)?.dur ?? 0;
+const durOf = (id: string) => [...STORY_SCENES, STORY_WALLED].find((s) => s.id === id)?.dur ?? 0;
 const mixRect = (a: Rect, b: Rect, u: number): Rect => ({
   x: lerp(a.x, b.x, u),
   y: lerp(a.y, b.y, u),
@@ -761,9 +761,9 @@ const roles: Make = (w, o) => {
   };
 };
 
-// The homepage's before and after, played once: three groups that look alike in one company's
-// app, then a line sweeps across and each looks like itself on the open sky. The drawings follow
-// the landing page's (Looks.tsx), with its fixed colors, so they read the same in both themes.
+// The homepage's before and after (landing/Itself.tsx), played once: six groups as the same card
+// in FriendCorp's app, then a line sweeps across and each looks like itself on the open sky. The
+// drawings follow landing/Looks.tsx with its fixed colors, so they read the same in both themes.
 const INK = "#121211";
 const LOOK = {
   paper: "#f1eee6",
@@ -772,263 +772,675 @@ const LOOK = {
   goldDeep: "#c08a00",
   lilac: "#c9b8ff",
   lilacDeep: "#a48fe8",
+  mint: "#93e6bb",
   pink: "#ffa3c9",
+  pinkHot: "#ff6fae",
 };
 const fill = (c: string) => ({ style: `fill:${c}` });
-const word = (
+const line_ = (c: string, w: number, more = "") => ({
+  style: `fill:none;stroke:${c};stroke-width:${w}${more}`,
+});
+// Text with its own size and weight. The weight goes in font-variation-settings, which the
+// scene's text rule sets; no width axis, so sizes stand in for the homepage's wide and narrow cuts.
+function word(
   p: Element,
   x: number,
   y: number,
   s: string,
   size: number,
   color: string,
-  w = 700,
-) => {
-  const n = txt(p, x, y, s, "", undefined, size);
-  sa(n, "style", `fill:${color};font-weight:${w}`);
+  wght = 700,
+  anchor?: "middle",
+  more = "",
+) {
+  const n = txt(p, x, y, s, "", anchor);
+  sa(
+    n,
+    "style",
+    `fill:${color};font-size:${size}px;font-weight:${wght};font-variation-settings:"wght" ${wght}${more}`,
+  );
   return n;
+}
+const hole = (x: number, y: number, r: number) =>
+  `M${x - r} ${y}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0Z`;
+
+function lattice(w: number, h: number, step: number) {
+  const d: string[] = [];
+  const reach = (w + h) / 2;
+  for (let c = -reach + step / 2; c < reach; c += step) {
+    const [a, b] = [fl(c - h / 2), fl(c + h / 2)];
+    d.push(`M${a} ${-h / 2}L${b} ${h / 2}M${b} ${-h / 2}L${a} ${h / 2}`);
+  }
+  return d.join("");
+}
+
+// Each drawing in its own box, w by h, turned by `turn` degrees about its middle.
+const DRAWN: Record<string, { w: number; h: number; turn: number; draw: (p: Element) => void }> = {
+  book: {
+    w: 75,
+    h: 98,
+    turn: -4,
+    draw(p) {
+      el("path", { d: "M66 1 73 6.5V90.5H9L2 85Z", ...fill(LOOK.goldDeep) }, p);
+      el("path", { d: "M66 3.7 70.5 7.2V88.2H8L3.9 85H66Z", ...fill(LOOK.paper) }, p);
+      el("path", { d: "M67.5 4.9V86.1H5.3M69 6V87.2H6.7", ...line_(LOOK.paperDeep, 0.7) }, p);
+      el("path", { d: "M49 86.5h6V98l-3-3.2-3 3.2Z", ...fill(LOOK.pink) }, p);
+      el("rect", { x: 2, y: 1, width: 64, height: 84, ...fill(LOOK.gold) }, p);
+      el("rect", { x: 2, y: 1, width: 10, height: 84, ...fill(INK) }, p);
+      word(p, 16, 24, "Over", 20, INK, 800);
+      word(p, 16, 44, "due", 20, INK, 800);
+      word(p, 16.6, 77.6, "Book Club", 8.4, INK, 640);
+      const st_ = el("g", { transform: "rotate(12 51 60)" }, p);
+      el("circle", { cx: 51, cy: 60, r: 10.5, ...fill(LOOK.paper) }, st_);
+      word(st_, 51, 58.6, "Due", 5.8, INK, 760, "middle");
+      word(st_, 51, 64.9, "Thu", 5.8, INK, 760, "middle");
+    },
+  },
+  choir: {
+    w: 80,
+    h: 98,
+    turn: 2,
+    draw(p) {
+      el("path", { d: "M0 0H80V87L69 98H0Z", ...fill(INK) }, p);
+      el("path", { d: "M69 98V87H80Z", ...fill(LOOK.paper) }, p);
+      el(
+        "path",
+        {
+          d: "M0 18H80M0 25H80M0 32H80M0 39H80M0 46H80",
+          ...line_(LOOK.lilac, 0.7, ";opacity:0.6"),
+        },
+        p,
+      );
+      const g = el("g", fill(LOOK.gold), p);
+      for (const [x, y, top] of [
+        [13, 42.5, 18.5],
+        [28, 35.5, 14.5],
+        [47, 32, 11.5],
+        [62, 25, 7.5],
+      ]) {
+        el("ellipse", { cx: x, cy: y, rx: 4.5, ry: 3.2, transform: `rotate(-22 ${x} ${y})` }, g);
+        el("rect", { x: fl(x + 3.05), y: top, width: 1.25, height: fl(y - top - 0.8) }, g);
+      }
+      el("path", { d: "M16.05 18.5 32.3 14.5v3.6L16.05 22.1Z" }, g);
+      el("path", { d: "M50.05 11.5 66.3 7.5v3.6L50.05 15.1Z" }, g);
+      word(p, 7, 68, "Tuesday night", 8.6, LOOK.lilac, 520);
+      word(p, 6, 89.5, "Choir", 25, LOOK.lilac, 700);
+    },
+  },
+  game: {
+    w: 90,
+    h: 100,
+    turn: 0,
+    draw(p) {
+      const back = el("g", { transform: "translate(40 51.5) rotate(-11)" }, p);
+      el("rect", { x: -31, y: -43.5, width: 62, height: 87, rx: 5, ...fill(LOOK.paper) }, back);
+      el(
+        "rect",
+        { x: -27.8, y: -40.3, width: 55.6, height: 80.6, rx: 2.4, ...fill(LOOK.lilac) },
+        back,
+      );
+      const cp = el("clipPath", { id: "story-look-back" }, back);
+      el("rect", { x: -27.8, y: -40.3, width: 55.6, height: 80.6, rx: 2.4 }, cp);
+      el(
+        "path",
+        { d: lattice(55.6, 80.6, 6.2), "clip-path": "url(#story-look-back)", ...line_(INK, 0.6) },
+        back,
+      );
+      const front = el("g", { transform: "translate(54 50) rotate(6)" }, p);
+      el("rect", { x: -31, y: -43.5, width: 62, height: 87, rx: 5, ...fill(LOOK.paper) }, front);
+      el("path", { d: "M0 -34 25 0 0 34-25 0Z", ...fill(LOOK.pink) }, front);
+      for (const turn of [0, 180]) {
+        const ix = el("g", { transform: `rotate(${turn})` }, front);
+        word(ix, -23.6, -28.6, "S", 10.5, INK, 800, "middle");
+        el("path", { d: "M-23.6 -25.6l2.9 3.9-2.9 3.9-2.9-3.9Z", ...fill(LOOK.pinkHot) }, ix);
+      }
+      word(front, 0, -12.5, "Sam's", 8.4, INK, 620, "middle");
+      word(front, 0, 3.6, "Game", 17, INK, 800, "middle");
+      word(front, 0, 19, "Night", 17, INK, 800, "middle");
+    },
+  },
+  run: {
+    w: 106,
+    h: 78,
+    turn: -3,
+    draw(p) {
+      const holes = hole(7, 7, 2.1) + hole(99, 7, 2.1);
+      const foot = hole(7, 71, 2.1) + hole(99, 71, 2.1);
+      el(
+        "path",
+        {
+          "fill-rule": "evenodd",
+          d: `M2.5 0H103.5a2.5 2.5 0 0 1 2.5 2.5V75.5a2.5 2.5 0 0 1-2.5 2.5H2.5A2.5 2.5 0 0 1 0 75.5V2.5A2.5 2.5 0 0 1 2.5 0Z${holes}${foot}`,
+          ...fill(LOOK.paper),
+        },
+        p,
+      );
+      el(
+        "path",
+        {
+          "fill-rule": "evenodd",
+          d: `M2.5 0H103.5a2.5 2.5 0 0 1 2.5 2.5V16H0V2.5A2.5 2.5 0 0 1 2.5 0Z${holes}`,
+          ...fill(INK),
+        },
+        p,
+      );
+      word(p, 53, 11.2, "Austin Run Club", 8.6, LOOK.paper, 720, "middle");
+      word(p, 53, 55, "38", 46, INK, 900, "middle", ";letter-spacing:-0.02em");
+      el(
+        "path",
+        {
+          "fill-rule": "evenodd",
+          d: `M0 62.5H106V75.5a2.5 2.5 0 0 1-2.5 2.5H2.5A2.5 2.5 0 0 1 0 75.5Z${foot}`,
+          ...fill(LOOK.pink),
+        },
+        p,
+      );
+      el("path", { d: "M0 62.5H106", ...line_(INK, 0.6, ";stroke-dasharray:1.6 2") }, p);
+      word(p, 53, 72.6, "Saturdays, 7 am", 6.6, INK, 560, "middle");
+    },
+  },
+  coffee: {
+    w: 110,
+    h: 68,
+    turn: 4,
+    draw(p) {
+      el("rect", { x: 70, y: 51, width: 40, height: 12.5, ...fill(LOOK.paperDeep) }, p);
+      el("rect", { x: 70, y: 3, width: 40, height: 48, ...fill(LOOK.paper) }, p);
+      el("rect", { x: 70, y: 5.4, width: 37.6, height: 43.2, ...fill(INK) }, p);
+      const ends = [95.6, 93.4, 96.6, 94.2, 96, 93.8];
+      ends.forEach((to, k) => {
+        const y = fl(6.3 + k * 7.08);
+        el("rect", { x: 70, y, width: fl(to - 70), height: 6, ...fill(LOOK.paper) }, p);
+        el(
+          "rect",
+          { x: fl(to - 2.8), y: fl(y - 0.4), width: 8.8, height: 6.8, rx: 3.4, ...fill(LOOK.gold) },
+          p,
+        );
+      });
+      el("rect", { x: 0, y: 54, width: 72, height: 14, ...fill(LOOK.lilacDeep) }, p);
+      el("rect", { x: 3.4, y: 57.2, width: 65.2, height: 7.6, ...fill(INK) }, p);
+      el("rect", { x: 0, y: 0, width: 72, height: 54, ...fill(LOOK.lilac) }, p);
+      el("rect", { x: 3.8, y: 3.8, width: 64.4, height: 46.4, ...line_(INK, 0.8) }, p);
+      word(p, 36, 29.6, "Matchbox", 12.6, INK, 760, "middle");
+      word(p, 36, 41.2, "Coffee", 8.6, INK, 500, "middle", ";letter-spacing:0.06em");
+    },
+  },
+  tenants: {
+    w: 108,
+    h: 98,
+    turn: -2,
+    draw(p) {
+      el("path", { d: "M30 60V98M78 60V98M30 76H78", ...line_(INK, 2.2) }, p);
+      el("rect", { x: 0, y: 0, width: 108, height: 66, ...fill(LOOK.mint) }, p);
+      el("rect", { x: 0, y: 0, width: 108, height: 17, ...fill(INK) }, p);
+      word(p, 8, 12, "Maple Ave", 9.4, LOOK.mint, 700);
+      word(p, 7, 47.5, "Tenants", 23, INK, 800, undefined, ";letter-spacing:-0.01em");
+      word(p, 8, 59, "We meet Mondays", 6.8, INK, 560);
+    },
+  },
 };
 
-function bookLook(p: Element) {
-  el("path", { d: "M66 1 73 6.5V90.5H9L2 85Z", ...fill(LOOK.goldDeep) }, p);
-  el("path", { d: "M66 3.7 70.5 7.2V88.2H8L3.9 85H66Z", ...fill(LOOK.paper) }, p);
-  el("path", { d: "M49 86.5h6V98l-3-3.2-3 3.2Z", ...fill(LOOK.pink) }, p);
-  el("rect", { x: 2, y: 1, width: 64, height: 84, ...fill(LOOK.gold) }, p);
-  el("rect", { x: 2, y: 1, width: 10, height: 84, ...fill(INK) }, p);
-  word(p, 17, 25, "Over", 22, INK, 800);
-  word(p, 17, 45.5, "due", 22, INK, 800);
-  word(p, 17.4, 77.6, "Book Club", 7.4, INK, 600);
-  const st = el("g", { transform: "rotate(12 51 60)" }, p);
-  el("circle", { cx: 51, cy: 60, r: 10.5, ...fill(LOOK.paper) }, st);
-  for (const [y, s] of [
-    [58.6, "Due"],
-    [64.9, "Thu"],
-  ] as const)
-    sa(word(st, 51, y, s, 6.2, INK, 700), "text-anchor", "middle");
-}
-
-function choirLook(p: Element) {
-  el("path", { d: "M0 0H80V87L69 98H0Z", ...fill(INK) }, p);
-  el("path", { d: "M69 98V87H80Z", ...fill(LOOK.paper) }, p);
-  el(
-    "path",
-    {
-      d: "M0 18H80M0 25H80M0 32H80M0 39H80M0 46H80",
-      style: `fill:none;stroke:${LOOK.lilac};stroke-width:0.8`,
-    },
-    p,
-  );
-  for (const [x, y, top] of [
-    [13, 42.5, 18.5],
-    [28, 35.5, 14.5],
-    [47, 32, 11.5],
-    [62, 25, 7.5],
-  ]) {
-    el("ellipse", { cx: x, cy: y, rx: 4, ry: 3, ...fill(LOOK.gold) }, p);
-    el("rect", { x: x + 2.6, y: top, width: 1.4, height: y - top, ...fill(LOOK.gold) }, p);
-  }
-  word(p, 7, 68, "Tuesday night", 7.4, LOOK.paper, 500);
-  word(p, 6, 89.5, "Choir", 20, LOOK.gold, 800);
-}
-
-function gameLook(p: Element) {
-  const back = el("g", { transform: "translate(40 51.5) rotate(-11)" }, p);
-  el("rect", { x: -31, y: -43.5, width: 62, height: 87, rx: 5, ...fill(LOOK.paper) }, back);
-  el("rect", { x: -27.8, y: -40.3, width: 55.6, height: 80.6, rx: 2.4, ...fill(LOOK.lilac) }, back);
-  const front = el("g", { transform: "translate(54 50) rotate(6)" }, p);
-  el(
-    "rect",
-    {
-      x: -31,
-      y: -43.5,
-      width: 62,
-      height: 87,
-      rx: 5,
-      style: `fill:${LOOK.paper};stroke:${INK};stroke-width:0.8`,
-    },
-    front,
-  );
-  el("path", { d: "M0 -34 25 0 0 34-25 0Z", ...fill(LOOK.pink) }, front);
-  word(front, -26, -30, "S", 10, INK, 800);
-}
+// FriendCorp's window as the homepage draws it on a phone: a bar with the app's name, a band of
+// ad spaces, the groups two across and three down, and a line of small print. The open side keeps
+// the same cells, sky over field, with the horizon two thirds down.
+const LF: Rect = { x: 6, y: 192, w: 348, h: 436 };
+const LID = 22;
+const BAND = 26;
+const FLOOR = 22;
+const GAP = 8;
+const THEME = {
+  paper2: "var(--paper-2)",
+  cover: "color-mix(in oklab, var(--paper-2), var(--ink) 9%)",
+  face: "color-mix(in oklab, var(--paper-2), var(--ink) 16%)",
+  soft: "color-mix(in srgb, var(--ink) 45%, transparent)",
+  onInk: "color-mix(in srgb, var(--paper) 86%, transparent)",
+};
+const squeeze = (n: string) => (n.length > 16 ? `${n.slice(0, 15).trimEnd()}…` : n);
 
 const looks: Make = (w, o, k) => {
   const prev = before(roles, w, o, k, "roles");
-  const A = win(w, { x: 16, y: 202, w: 328, h: 236, bar: 0 });
-  const NAMES = ["Overdue Book Club", "Tuesday Night Choir", "Sam's Game Night"];
-  const COL = [58, 164, 270];
-  // Each group in one company's app: the same card three times.
-  const plain = NAMES.map((n, i) => {
-    const g = el("g", { transform: `translate(${COL[i]} 0)` }, A.c);
+  const { w: FW, h: FH } = LF;
+  const frame = el("g", {}, w);
+  const cellsTop = LID + BAND + GAP;
+  const colW = (FW - 2 * (2 + GAP) - GAP) / 2;
+  const rowH = (FH - cellsTop - FLOOR - 2 - GAP - 2 * GAP) / 3;
+  const cell = (i: number) => ({
+    x: 2 + GAP + (i % 2) * (colW + GAP),
+    y: cellsTop + Math.floor(i / 2) * (rowH + GAP),
+  });
+
+  // The open side, under FriendCorp's window.
+  const horizon = LID + BAND + ((FH - LID - BAND - FLOOR) * 2) / 3;
+  const open = el("g", {}, frame);
+  el("rect", { x: 0, y: 0, width: FW, height: horizon, class: "sk" }, open);
+  el("rect", { x: 0, y: horizon, width: FW, height: FH - horizon, class: "fd" }, open);
+  const u = Math.min((rowH - 18) / 10.4, colW / 11.6);
+  STORY_LOOKS.groups.forEach((g, i) => {
+    const c = cell(i);
+    const box = u * 10;
+    const top = c.y + (rowH - (box + 16)) / 2;
+    const d = DRAWN[g.key];
+    const s = u / 10;
+    const it = el(
+      "g",
+      {
+        transform: `translate(${fl(c.x + colW / 2)} ${fl(top + box / 2)}) rotate(${d.turn}) scale(${fl(s)}) translate(${-d.w / 2} ${-d.h / 2})`,
+      },
+      open,
+    );
+    d.draw(it);
+    word(open, fl(c.x + colW / 2), fl(top + box + 13), g.place, 10, LOOK.paper, 540, "middle");
+  });
+
+  // FriendCorp's window, cut back from the right as the line moves.
+  const cut = el("clipPath", { id: "story-looks-cut" }, w);
+  const cutR = el("rect", { x: 0, y: -10, width: FW, height: FH + 20 }, cut);
+  const corp = el("g", { "clip-path": "url(#story-looks-cut)" }, frame);
+  el("rect", { x: 0, y: 0, width: FW, height: FH, style: `fill:${THEME.paper2}` }, corp);
+  el("rect", { x: 0, y: 0, width: FW, height: LID, class: "ink" }, corp);
+  word(corp, 12, 15, STORY_LOOKS.app, 10.5, THEME.onInk, 520);
+  for (let i = 0; i < 3; i++)
     el(
       "rect",
       {
-        x: -48,
-        y: 18,
-        width: 96,
-        height: 176,
-        rx: 8,
-        style: `fill:#e6e2d8;stroke:${INK};stroke-width:1`,
+        x: FW - 12 - 6 - i * 11,
+        y: LID / 2 - 3,
+        width: 6,
+        height: 6,
+        style: `fill:none;stroke:${THEME.onInk};stroke-width:1.4`,
       },
-      g,
+      corp,
     );
-    el("circle", { cx: 0, cy: 72, r: 26, ...fill("#c4bfb2") }, g);
-    sa(word(g, 0, 124, n, 8.6, INK, 700), "text-anchor", "middle");
-    sa(word(g, 0, 140, "Group, 12 members", 8, "#6b675f", 400), "text-anchor", "middle");
-    el("rect", { x: -26, y: 154, width: 52, height: 20, rx: 10, class: "chip" }, g);
-    sa(word(g, 0, 167.5, "Join", 9, INK, 700), "text-anchor", "middle");
-    return g;
-  });
-  // The same three groups as themselves, on the open sky, revealed from the right.
-  const cut = el("clipPath", { id: "story-looks-cut" }, w);
-  const cutR = el("rect", { x: 328, y: 0, width: 0, height: 236 }, cut);
-  const own = el("g", { "clip-path": "url(#story-looks-cut)" }, A.c);
-  el("rect", { x: 0, y: 0, width: 328, height: 236, class: "sk" }, own);
-  const DRAW = [bookLook, choirLook, gameLook];
-  const SIZE = [
-    [75, 98, -4],
-    [80, 98, 2],
-    [90, 100, 0],
-  ];
-  DRAW.forEach((d, i) => {
-    const [dw, dh, turn] = SIZE[i];
-    const s = 1.12;
-    const g = el(
-      "g",
-      {
-        transform: `translate(${fl(COL[i] - (dw * s) / 2)} 30) scale(${s}) rotate(${turn} ${dw / 2} ${dh / 2})`,
-      },
-      own,
-    );
-    d(g);
-  });
-  const labels = NAMES.map((n, i) => {
-    const t = txt(own, COL[i], 172, n, "t-b", "middle", 9);
-    sa(t, "style", `fill:${LOOK.paper}`);
-    return t;
-  });
-  // The line that sweeps across, with its handle.
-  const bar = el("g", {}, A.c);
-  el("rect", { x: -1, y: 0, width: 2, height: 236, ...fill(INK) }, bar);
-  el(
-    "circle",
-    { cx: 0, cy: 118, r: 12, style: `fill:${LOOK.paper};stroke:${INK};stroke-width:1.4` },
-    bar,
+  el("rect", { x: 0, y: LID, width: FW, height: BAND, class: "paper" }, corp);
+  el("line", { x1: 0, x2: FW, y1: LID + BAND, y2: LID + BAND, class: "line" }, corp);
+  const pat = el(
+    "pattern",
+    {
+      id: "story-hatch",
+      width: 7,
+      height: 7,
+      patternUnits: "userSpaceOnUse",
+      patternTransform: "rotate(45)",
+    },
+    corp,
   );
+  el("rect", { width: 7, height: 7, style: `fill:${THEME.paper2}` }, pat);
+  el("line", { x1: 0, y1: 0, x2: 0, y2: 7, style: "stroke:var(--ink);stroke-width:1.4" }, pat);
+  const adW = (FW - 24 - 2 * 5) / 3;
+  for (let i = 0; i < 3; i++) {
+    const ax = 12 + i * (adW + 5);
+    el(
+      "rect",
+      {
+        x: fl(ax),
+        y: LID + 4,
+        width: fl(adW),
+        height: BAND - 8,
+        style: "fill:url(#story-hatch);stroke:var(--ink);stroke-width:1",
+      },
+      corp,
+    );
+    el("rect", { x: fl(ax), y: LID + 4, width: 13, height: 10, class: "ink" }, corp);
+    word(corp, fl(ax + 2.5), LID + 11.6, "Ad", 7.4, "var(--paper)", 600);
+  }
+  STORY_LOOKS.groups.forEach((g, i) => {
+    const c = cell(i);
+    const cg = el("g", { transform: `translate(${fl(c.x)} ${fl(c.y)})` }, corp);
+    el("rect", { x: 0, y: 0, width: fl(colW), height: fl(rowH), class: "paper" }, cg);
+    const coverH = rowH - 6 - 6 - 6 - 24;
+    el(
+      "rect",
+      { x: 6, y: 6, width: fl(colW - 12), height: fl(coverH), style: `fill:${THEME.cover}` },
+      cg,
+    );
+    const ry = 6 + coverH + 6 + 12;
+    el("circle", { cx: 16, cy: fl(ry), r: 10, style: `fill:${THEME.face}` }, cg);
+    word(cg, 32, fl(ry - 2), squeeze(g.name), 10.5, "var(--ink-soft)", 600);
+    word(cg, 32, fl(ry + 9.5), `Group · ${g.members} members`, 9, THEME.soft, 440);
+  });
+  el("rect", { x: 0, y: FH - FLOOR, width: FW, height: FLOOR, class: "ink" }, corp);
+  word(corp, 12, FH - FLOOR + 14.5, STORY_LOOKS.print, 9.5, THEME.onInk, 480);
+  el(
+    "rect",
+    {
+      x: 1,
+      y: 1,
+      width: FW - 2,
+      height: FH - 2,
+      style: "fill:none;stroke:var(--ink);stroke-width:2",
+    },
+    corp,
+  );
+
+  // The line, in signal yellow, with its knob held inside the picture.
+  const bar = el("g", {}, frame);
+  const rule = el("rect", { x: -1.5, y: 0, width: 3, height: FH, class: "sig" }, bar);
+  const knob = el("g", {}, bar);
+  el("rect", { x: -17, y: -17, width: 34, height: 34, class: "sig" }, knob);
   el(
     "path",
-    { d: "M-3 113l-4 5 4 5M3 113l4 5-4 5", style: `fill:none;stroke:${INK};stroke-width:1.4` },
-    bar,
+    { d: "M-2.5 -4-6.5 0l4 4M2.5 -4l4 4-4 4", style: `fill:none;stroke:${INK};stroke-width:1.6` },
+    knob,
   );
   return {
     draw(t) {
       prev.fade(E(t, 0, 0.5));
-      A.set(E(t, 0.2, 0.5));
-      plain.forEach((g, i) => {
-        show(g, E(t, 0.5 + i * 0.25, 0.4));
-      });
-      const d = lerp(328, 0, E(t, 4.2, 2.2));
-      sa(cutR, "x", fl(d));
-      sa(cutR, "width", fl(328 - d));
-      at(bar, d, 0);
-      show(bar, E(t, 3.8, 0.3) * (1 - E(t, 6.4, 0.4)));
-      labels.forEach((l, i) => {
-        show(l, E(t, 6.8 + i * 0.2, 0.4));
-      });
+      const a = E(t, 0.2, 0.5);
+      at(frame, LF.x, LF.y + (1 - a) * 14);
+      show(frame, a);
+      // From 97% to the middle, a pause with both sides showing, then all the way across.
+      const pct = lerp(lerp(97, 50, E(t, 4.4, 1.6)), 0, E(t, 6.8, 1.2));
+      const d = (FW * pct) / 100;
+      sa(cutR, "width", fl(d));
+      at(rule, d, 0);
+      at(knob, clamp(d, 17, FW - 17), FH / 2);
+      show(bar, E(t, 3.6, 0.4) * (1 - E(t, 8.0, 0.4)));
       return { clips: [], cloud: null };
     },
   };
 };
 
-// Both kinds of account side by side, joined by Nia's membership, then a new app between them that
-// reads from both at once.
-const owned: Make = (w, o, k) => {
-  const prev = before(looks, w, o, k, "looks");
-  // The last scene's window opens up into the sky.
-  const ROLES: Rect = { x: 16, y: 202, w: 328, h: 236 };
+// A straight line from a to b, drawn p of the way.
+function seg(n: SVGElement, a: Pt, b: Pt, p: number) {
+  sa(n, "d", `M${fl(a[0])} ${fl(a[1])}L${fl(lerp(a[0], b[0], p))} ${fl(lerp(a[1], b[1], p))}`);
+  show(n, p > 0.01 ? 1 : 0);
+}
+
+// What both endings leave on the open sky: Nia and her PDS at the left, the club and its group
+// host at the right, and under each what it keeps.
+function owners(o: SVGGElement, k: Kit) {
   const NX = 70;
   const cl = { x: 270, y: 300, w: 140 };
   const [HX] = k.acct(cl);
-  const TOP = 474;
-  // Her membership: a dashed line from her to the club, under its tag.
-  const link = el("path", { class: "beam beam-ink", style: "stroke-dasharray:4 4" }, o);
-  const member = tag(o, 150, 280, 58, 20, "Member", "sig part", 10);
   const face = avatar(o, 0, 0, 26, "nia");
   const nm = el("g", {}, o);
   txt(nm, 0, 0, "Nia", "t-p t-b", "middle", 13);
   txt(nm, 0, 15, "@nia.example", "t-ps", "middle");
   const thr = el("path", { class: "thread" }, o);
   const pds = server(o, "Nia's PDS", "t-p");
-  const toks = [0, 1, 2].map(() => doc(o, 0, 0, "doc doc-on"));
   const posts = tag(o, NX, 562, 56, 22, "Posts", "paper part", 10.5);
   const keeps = ["Members", "Roles"].map((label, i) =>
     tag(o, HX - 32 + i * 64, 562, 60, 22, label, "paper part", 10.5),
   );
-  // The new app, reading Nia's posts from her PDS and the club from its host.
-  const A = win(w, { x: 124, y: 380, w: 112, h: 88, bar: 22, title: "New app", small: true });
-  const LEFT: Pt = [124, 444];
-  const RIGHT: Pt = [236, 444];
+  const TOP = 474;
+  return {
+    NX,
+    HX,
+    TOP,
+    cl,
+    posts,
+    keeps,
+    /** Nia and her PDS, coming in from `a` seconds. */
+    nia(t: number, a: number) {
+      at(face, NX, lerp(306, 292, E(t, a + 0.2, 0.9)), Math.max(0.01, P(t, a + 0.2, 0.9)));
+      show(face, E(t, a + 0.2, 0.3));
+      at(nm, NX, lerp(346, 338, E(t, a + 0.6, 0.6)));
+      show(nm, E(t, a + 0.6, 0.6));
+      at(pds.g, NX, lerp(560, 512, P(t, a, 0.8)));
+      show(pds.g, E(t, a, 0.3));
+      seg(thr, [NX, 364], [NX, 470], E(t, a + 0.9, 0.7));
+    },
+    /** The club's cloud, name, host and thread, coming in from `a` seconds. */
+    club(t: number, a: number): Pick<Frame, "cloud" | "name" | "host" | "thread"> {
+      return {
+        cloud: { ...cl, rise: [P(t, a, 1), P(t, a + 0.18, 1), P(t, a + 0.36, 1)] },
+        name: { x: cl.x, y: lerp(222, 230, E(t, a + 0.6, 0.6)), o: E(t, a + 0.6, 0.6) },
+        host: { x: HX, y: lerp(560, 512, P(t, a + 0.6, 0.8)), o: E(t, a + 0.6, 0.3), label: true },
+        thread: { p: E(t, a + 1.2, 0.8), to: [HX, 470] },
+      };
+    },
+  };
+}
+
+// A tag that pops when what it holds comes back into view.
+function pulse(g: SVGGElement, x: number, y: number, t: number, a: number) {
+  at(g, x, y, 1 + Math.sin(Math.PI * lin(t, a, 0.5)) * 0.22);
+}
+
+// The club in an app's window: its name, its members and Nia's post.
+function clubIn(A: Win, wide: number) {
+  const head = el("g", {}, A.c);
+  txt(head, 8, 14, `# ${CLUB}`, "t-b", undefined, 8.5);
+  const faces = MEMBERS.map((who, i) => avatar(A.c, 13 + i * 9, 29, 5, who));
+  const count = txt(A.c, 44, 32, "3 members", "t-s", undefined, 8);
+  const post = el("g", {}, A.c);
+  avatar(post, 14, 56, 6, "nia");
+  el("rect", { x: 24, y: 47, width: wide - 32, height: 18, rx: 9, class: "chip" }, post);
+  txt(post, 32, 59, "December pick", undefined, undefined, 9);
+  return { head, faces, count, post };
+}
+
+// The club meets in a chat app, the app shuts down, and nothing is lost: Nia's post is on her
+// PDS, the members and roles on the club's host, and a new app picks it all up.
+const owned: Make = (w, o, k) => {
+  const prev = before(looks, w, o, k, "looks");
+  const S = owners(o, k);
+  const { NX, HX, TOP } = S;
+  const AX = 112;
+  const AW = 136;
+  const chat = win(w, {
+    x: AX,
+    y: 370,
+    w: AW,
+    h: 100,
+    bar: 22,
+    title: "Natter",
+    small: true,
+    tone: "teal",
+  });
+  const inChat = clubIn(chat, AW);
+  const shut = el("g", {}, chat.c);
+  el("rect", { x: 0, y: 0, width: AW, height: 78, class: "ink" }, shut);
+  txt(shut, AW / 2, 36, "Natter is shutting down", "t-on-ink t-b", "middle", 9);
+  txt(shut, AW / 2, 50, "Thanks for chatting", "t-on-ink", "middle", 8.5);
+  const next = win(w, { x: AX, y: 370, w: AW, h: 100, bar: 22, title: "Dogear", small: true });
+  const inNext = clubIn(next, AW);
+  const LEFT: Pt = [AX, 452];
+  const RIGHT: Pt = [AX + AW, 452];
   const beams = [
     el("path", { class: "beam beam-ink" }, o),
     el("path", { class: "beam beam-ink" }, o),
   ];
-  const reads = [doc(o, 0, 0, "doc doc-on"), doc(o, 0, 0, "doc doc-on")];
-  const club = el("g", {}, A.c);
-  txt(club, 8, 15, CLUB, "t-b", undefined, 8.5);
-  const faces = MEMBERS.map((who, i) => avatar(A.c, 16 + i * 19, 34, 7.5, who));
-  const count = txt(A.c, 8, 57, "3 members, with roles", "t-s", undefined, 8);
-  const line = (n: SVGElement, a: Pt, b: Pt, p: number) => {
-    sa(n, "d", `M${fl(a[0])} ${fl(a[1])}L${fl(lerp(a[0], b[0], p))} ${fl(lerp(a[1], b[1], p))}`);
-    show(n, p > 0.01 ? 1 : 0);
-  };
+  const docs = [0, 1, 2, 3, 4].map(() => doc(o, 0, 0, "doc doc-on"));
+  const fromNia: Pt = [NX + 10, TOP];
+  const fromHost: Pt = [HX - 10, TOP];
   return {
     draw(t) {
       prev.fade(E(t, 0.1, 0.6));
       const open = E(t, 0.1, 1);
-      at(face, NX, lerp(306, 292, E(t, 0.7, 0.9)), Math.max(0.01, P(t, 0.7, 0.9)));
-      show(face, E(t, 0.7, 0.3));
-      at(nm, NX, lerp(346, 338, E(t, 1.3, 0.6)));
-      show(nm, E(t, 1.3, 0.6));
-      // Rising where Nia's PDS window was.
-      at(pds.g, NX, lerp(560, 512, P(t, 0.5, 0.8)));
-      show(pds.g, E(t, 0.5, 0.3));
-      line(thr, [NX, 364], [NX, 470], E(t, 2.0, 0.8));
-      toks.forEach((tok, i) => {
-        fly(tok, [NX - 30 + i * 30, 300], [NX, 478], 10, lin(t, 2.6 + i * 0.35, 0.8));
+      S.nia(t, 0.5);
+      // The club in the chat app, reading its members and roles from the host.
+      const on = E(t, 1.6, 0.6) * (1 - E(t, 5.2, 0.8));
+      chat.set(on, E(t, 5.2, 0.8) > 0 ? 30 : 14);
+      const linked = E(t, 2.2, 0.5) * (1 - E(t, 5.0, 0.5));
+      const relinked = E(t, 9.6, 0.5);
+      seg(beams[0], fromNia, LEFT, Math.max(linked, relinked));
+      seg(
+        beams[1],
+        fromHost,
+        RIGHT,
+        Math.max(E(t, 2.35, 0.5) * (1 - E(t, 5.0, 0.5)), E(t, 9.75, 0.5)),
+      );
+      fly(docs[0], fromHost, RIGHT, 8, lin(t, 2.6, 0.7));
+      show(inChat.head, E(t, 2.6, 0.4));
+      inChat.faces.forEach((f, i) => {
+        show(f, P(t, 3.0 + i * 0.15, 0.4));
       });
-      show(posts.g, P(t, 3.7, 0.5));
-      // The club, its host, and Nia joined to it as a member.
-      line(link, [100, 293], [200, 302], E(t, 5.4, 0.7));
-      show(member.g, P(t, 5.9, 0.5));
-      keeps.forEach((kp, i) => {
-        show(kp.g, P(t, 6.9 + i * 0.3, 0.5));
+      show(inChat.count, E(t, 3.3, 0.4));
+      // Nia posts, and the post goes to her own PDS.
+      show(inChat.post, E(t, 3.4, 0.4));
+      fly(docs[1], LEFT, fromNia, 8, lin(t, 3.6, 0.7));
+      show(S.posts.g, P(t, 4.2, 0.5));
+      S.keeps.forEach((kp, i) => {
+        show(kp.g, P(t, 2.4 + i * 0.2, 0.5));
       });
-      // Day one in a new app: it reads from both, and the whole club is there.
-      A.set(E(t, 8.6, 0.6));
-      line(beams[0], [NX + 10, TOP], LEFT, E(t, 9.0, 0.6));
-      line(beams[1], [HX - 10, TOP], RIGHT, E(t, 9.15, 0.6));
-      fly(reads[0], [NX + 10, TOP - 2], LEFT, 8, lin(t, 9.5, 0.7));
-      fly(reads[1], [HX - 10, TOP - 2], RIGHT, 8, lin(t, 9.65, 0.7));
-      show(club, E(t, 9.4, 0.4));
-      faces.forEach((f, i) => {
-        show(f, P(t, 10.0 + i * 0.25, 0.5));
+      // The app shuts down.
+      show(shut, E(t, 4.6, 0.3));
+      // What's left: everything still where it was kept.
+      pulse(S.posts.g, NX, 562, t, 6.4);
+      S.keeps.forEach((kp, i) => {
+        pulse(kp.g, HX - 32 + i * 64, 562, t, 6.8 + i * 0.3);
       });
-      show(count, E(t, 10.8, 0.4));
+      // A new app, in the same place, picks the club up.
+      next.set(E(t, 9.0, 0.6));
+      fly(docs[2], fromHost, RIGHT, 8, lin(t, 10.0, 0.7));
+      fly(docs[3], fromNia, LEFT, 8, lin(t, 10.15, 0.7));
+      fly(docs[4], fromHost, RIGHT, 8, lin(t, 10.4, 0.7));
+      show(inNext.head, E(t, 10.3, 0.4));
+      inNext.faces.forEach((f, i) => {
+        show(f, P(t, 10.6 + i * 0.15, 0.4));
+      });
+      show(inNext.count, E(t, 10.9, 0.4));
+      show(inNext.post, E(t, 11.0, 0.4));
       return {
         onSky: t > 0.5,
-        clips: [open > 0 ? mixRect(ROLES, FULL, open) : null],
+        clips: [open > 0 ? mixRect(LF, FULL, open) : null],
         hz: 470,
-        cloud: { ...cl, rise: [P(t, 4.2, 1), P(t, 4.38, 1), P(t, 4.56, 1)] },
-        name: { x: cl.x, y: lerp(222, 230, E(t, 4.8, 0.6)), o: E(t, 4.8, 0.6) },
-        host: { x: HX, y: lerp(560, 512, P(t, 5.0, 0.8)), o: E(t, 5.0, 0.3), label: true },
-        thread: { p: E(t, 5.6, 0.8), to: [HX, 470] },
+        ...S.club(t, 0.8),
       };
     },
   };
 };
 
+// The club shut in FriendCorp's app with everything in it. The walls come down, Nia's post goes
+// to her PDS and the members and roles to the club's host, and then any app can open the club.
+const walled: Make = (w, o, k) => {
+  const prev = before(looks, w, o, k, "looks");
+  const S = owners(o, k);
+  const { NX, HX, TOP } = S;
+  const BOX: Rect = { x: 30, y: 206, w: 300, h: 222 };
+  const A = win(w, { x: BOX.x, y: BOX.y, w: BOX.w, h: BOX.h, bar: 24, title: STORY_LOOKS.app });
+  lock(A.g, BOX.x + BOX.w - 22, BOX.y + 5);
+  const floor = el("g", {}, w);
+  el("rect", { x: BOX.x, y: BOX.y + BOX.h - 22, width: BOX.w, height: 22, class: "ink" }, floor);
+  txt(floor, BOX.x + 12, BOX.y + BOX.h - 7.5, STORY_LOOKS.walls, "t-on-ink", undefined, 9.5);
+  // The walls, thick, so they can fall away one by one.
+  const T = 6;
+  const walls = [
+    { r: { x: BOX.x - T / 2, y: BOX.y - T / 2, w: BOX.w + T, h: T }, d: [0, -36] },
+    { r: { x: BOX.x + BOX.w - T / 2, y: BOX.y - T / 2, w: T, h: BOX.h + T }, d: [36, 0] },
+    { r: { x: BOX.x - T / 2, y: BOX.y + BOX.h - T / 2, w: BOX.w + T, h: T }, d: [0, 36] },
+    { r: { x: BOX.x - T / 2, y: BOX.y - T / 2, w: T, h: BOX.h + T }, d: [-36, 0] },
+  ].map(({ r, d }) => {
+    const g = el("g", {}, w);
+    el("rect", { x: r.x, y: r.y, width: r.w, height: r.h, class: "ink" }, g);
+    return { g, d };
+  });
+  // Inside: the club, Nia's post, the members and their roles. In the top layer, so it stays put
+  // while the window around it goes.
+  const X = BOX.x;
+  const Y = BOX.y + 24;
+  const head = el("g", {}, o);
+  txt(head, X + 16, Y + 26, CLUB, "t-b", undefined, 13);
+  txt(head, X + 16, Y + 41, "214 members", "t-s");
+  const postLabel = txt(o, X + 16, Y + 70, "Posts", "t-s");
+  const post = el("g", {}, o);
+  avatar(post, X + 26, Y + 89, 9, "nia");
+  el("rect", { x: X + 38, y: Y + 80, width: 92, height: 18, rx: 9, class: "chip" }, post);
+  txt(post, X + 46, Y + 92.5, "December pick", undefined, undefined, 9);
+  const memLabel = txt(o, X + 160, Y + 70, "Members and roles", "t-s");
+  const ROLE = ["Admin", "Member", "Member"];
+  const people = MEMBERS.map((who, i) => {
+    const g = el("g", {}, o);
+    const y = Y + 89 + i * 26;
+    avatar(g, X + 170, y, 9, who);
+    txt(g, X + 184, y + 3.5, PEOPLE[who].name, "t-b", undefined, 9.5);
+    tag(g, X + 258, y, 50, 16, ROLE[i], "chip", 8.5);
+    return { g, at: [X + 170, y] as Pt };
+  });
+  const docs = [0, 1, 2, 3, 4, 5, 6].map(() => doc(o, 0, 0, "doc doc-on"));
+  // Then any app can open the club: three, stacked, each reading from both.
+  const STACK = [
+    { x: 108, y: 364, title: "Showbill", tone: "sig" as const },
+    { x: 116, y: 377, title: "Dogear", tone: undefined },
+    { x: 124, y: 390, title: "Natter", tone: "teal" as const },
+  ];
+  const AW = 120;
+  const apps_ = STACK.map((s) => {
+    const W = win(w, {
+      x: s.x,
+      y: s.y,
+      w: AW,
+      h: 80,
+      bar: 20,
+      title: s.title,
+      small: true,
+      tone: s.tone,
+    });
+    return { W, in: clubIn(W, AW) };
+  });
+  const LEFT: Pt = [108, 440];
+  const RIGHT: Pt = [124 + AW, 452];
+  const beams = [
+    el("path", { class: "beam beam-ink" }, o),
+    el("path", { class: "beam beam-ink" }, o),
+  ];
+  const fromNia: Pt = [NX + 10, TOP];
+  const fromHost: Pt = [HX - 10, TOP];
+  return {
+    draw(t) {
+      prev.fade(E(t, 0, 0.5));
+      // The app, shut tight.
+      const box = E(t, 0.2, 0.5);
+      const gone = E(t, 4.6, 0.7);
+      A.set(box * (1 - gone), 14);
+      show(floor, box * (1 - gone));
+      walls.forEach((wl_, i) => {
+        const u = E(t, 4.4 + i * 0.12, 0.7);
+        at(wl_.g, wl_.d[0] * u, wl_.d[1] * u + (1 - box) * 14);
+        show(wl_.g, box * (1 - u));
+      });
+      show(head, E(t, 0.6, 0.4) * (1 - E(t, 5.0, 0.4)));
+      show(postLabel, E(t, 0.9, 0.4) * (1 - E(t, 5.0, 0.4)));
+      show(memLabel, E(t, 0.9, 0.4) * (1 - E(t, 5.0, 0.4)));
+      show(post, E(t, 1.1, 0.4) * (1 - E(t, 5.2, 0.3)));
+      people.forEach((p, i) => {
+        show(p.g, P(t, 1.4 + i * 0.2, 0.4) * (1 - E(t, 5.3 + i * 0.1, 0.3)));
+      });
+      // Out in the open: the post to Nia's PDS, the members and roles to the club's host.
+      const open = E(t, 4.6, 1.0);
+      S.nia(t, 5.0);
+      fly(docs[0], [X + 84, Y + 89], fromNia, 30, lin(t, 5.3, 0.9));
+      people.forEach((p, i) => {
+        fly(docs[1 + i], p.at, fromHost, 24, lin(t, 5.5 + i * 0.15, 0.9));
+      });
+      show(S.posts.g, P(t, 6.3, 0.5));
+      S.keeps.forEach((kp, i) => {
+        show(kp.g, P(t, 6.6 + i * 0.3, 0.5));
+      });
+      // Any app can open the same club.
+      apps_.forEach((a, i) => {
+        a.W.set(E(t, 9.0 + i * 0.35, 0.5));
+        show(a.in.head, E(t, 9.3 + i * 0.35, 0.4));
+        a.in.faces.forEach((f) => {
+          show(f, E(t, 9.4 + i * 0.35, 0.4));
+        });
+        show(a.in.count, E(t, 9.5 + i * 0.35, 0.4));
+        show(a.in.post, E(t, 9.6 + i * 0.35, 0.4));
+      });
+      seg(beams[0], fromNia, LEFT, E(t, 10.0, 0.5));
+      seg(beams[1], fromHost, RIGHT, E(t, 10.15, 0.5));
+      fly(docs[4], fromNia, LEFT, 8, lin(t, 10.5, 0.7));
+      fly(docs[5], fromHost, RIGHT, 8, lin(t, 10.65, 0.7));
+      fly(docs[6], fromHost, RIGHT, 8, lin(t, 10.9, 0.7));
+      return {
+        onSky: t > 4.9,
+        clips: [open > 0 ? mixRect(BOX, FULL, open) : null],
+        hz: lerp(BOX.y + BOX.h, 470, open),
+        ...S.club(t, 5.2),
+      };
+    },
+  };
+};
+
+// Which ending plays before Start building: "owned", or "walled" with /story/?end=walled.
+let END: "owned" | "walled" = "owned";
+export const setEnding = (end: string | null) => {
+  END = end === "walled" ? "walled" : "owned";
+};
+
 const build: Make = (w, o, k) => {
-  const prev = before(owned, w, o, k, "owned");
+  const prev = before(END === "walled" ? walled : owned, w, o, k, END);
   const A = win(w, { x: 16, y: 190, w: 328, h: 150, bar: 0, sky: 150 });
   const from = prev.F.cloud ?? { x: 180, y: 258, w: 130 };
   return {
@@ -1064,6 +1476,7 @@ export const MAKERS: Record<string, Make> = {
   roles,
   looks,
   owned,
+  walled,
   build,
 };
 
