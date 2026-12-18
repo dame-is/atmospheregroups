@@ -1,4 +1,4 @@
-// What each of the story's nine scenes draws. A scene builds its marks once and then sets them for
+// What each of the story's scenes draws. A scene builds its marks once and then sets them for
 // any moment t seconds in, so it can pause, go back or show its last frame. Positions are in a
 // 360 wide frame (player.ts fits it to the screen), and the captions' timings are in
 // src/content/story.ts.
@@ -154,6 +154,127 @@ const flash = (t: number, a: number, hold: number) =>
   fl(E(t, a, 0.2) * (1 - E(t, a + hold, 0.8)) * 0.9);
 
 // ---------------------------------------------------------------- the scenes
+
+// Nia on her own first, so the group's scenes can say "just like Nia".
+const you: Make = (_w, o) => {
+  const face = avatar(o, 0, 0, 30, "nia");
+  const nm = el("g", {}, o);
+  txt(nm, 0, 0, "Nia", "t-p t-b", "middle", 13);
+  txt(nm, 0, 15, "@nia.example", "t-ps", "middle");
+  const thr = el("path", { class: "thread" }, o);
+  const pds = server(o, "Nia's PDS", "t-p");
+  const keeps = ["Posts", "Likes", "Follows"].map((k, i) =>
+    tag(o, 110 + i * 70, 566, 60, 22, k, "paper part", 10.5),
+  );
+  return {
+    draw(t) {
+      at(face, 180, lerp(316, 300, E(t, 0.2, 0.9)), Math.max(0.01, P(t, 0.2, 0.9)));
+      show(face, E(t, 0.2, 0.3));
+      at(nm, 180, lerp(358, 350, E(t, 1.2, 0.6)));
+      show(nm, E(t, 1.2, 0.6));
+      at(pds.g, 180, lerp(560, 512, P(t, 3.4, 0.8)));
+      show(pds.g, E(t, 3.4, 0.3));
+      const th = E(t, 4.1, 0.9);
+      sa(thr, "d", `M180 376L180 ${fl(lerp(376, 470, th))}`);
+      show(thr, th > 0.01 ? 1 : 0);
+      keeps.forEach((k, i) => {
+        show(k.g, P(t, 5.4 + i * 0.3, 0.5));
+      });
+      return {
+        onSky: true,
+        clips: [{ x: -2000, y: -3000, w: 4400, h: 6000 }],
+        hz: 470,
+        cloud: null,
+      };
+    },
+  };
+};
+
+const everywhere: Make = (w, o) => {
+  const APPS = [
+    { title: "Dogear", tone: undefined },
+    { title: "Natter", tone: "teal" as const },
+    { title: "Showbill", tone: "sig" as const },
+  ];
+  const apps = APPS.map((a, i) => {
+    const x = 16 + i * 112;
+    const A = win(w, {
+      x,
+      y: 196,
+      w: 104,
+      h: 150,
+      bar: 22,
+      title: a.title,
+      small: true,
+      tone: a.tone,
+    });
+    const sign = el("g", {}, A.c);
+    txt(sign, 10, 16, "Signed in as", "t-s", undefined, 8.5);
+    avatar(sign, 18, 33, 8, "nia");
+    txt(sign, 30, 36, "@nia.example", "t-b", undefined, 8.5);
+    el("line", { x1: 8, x2: 96, y1: 52, y2: 52, class: "rule" }, sign);
+    return { A, sign, own: el("g", {}, A.c), mid: x + 52 };
+  });
+  // What Nia does in each app: a book she's on, a message, a meetup she's going to.
+  const [dog, nat, bill] = apps;
+  el(
+    "rect",
+    { x: 10, y: 64, width: 13, height: 19, class: "sig", style: "stroke:#121211" },
+    dog.own,
+  );
+  txt(dog.own, 28, 72, "Reading", "t-s", undefined, 8.5);
+  txt(dog.own, 28, 83, "The Lighthouse", "t-b", undefined, 8);
+  el("rect", { x: 10, y: 64, width: 84, height: 20, rx: 10, class: "chip" }, nat.own);
+  txt(nat.own, 20, 77.5, "Hi, all", undefined, undefined, 9.5);
+  el("rect", { x: 10, y: 62, width: 30, height: 34, class: "ink" }, bill.own);
+  txt(bill.own, 25, 75, "Thu", "t-on-ink", "middle", 8.5);
+  txt(bill.own, 25, 88, "7 PM", "t-on-ink t-b", "middle", 9);
+  txt(bill.own, 48, 76, "Meetup", "t-b", undefined, 9.5);
+  txt(bill.own, 48, 88, "Going", "t-s", undefined, 8.5);
+
+  const oldH = server(o, "Nia's PDS");
+  const newH = server(o, "Her new host");
+  const beams = apps.map(() => el("path", { class: "beam beam-ink" }, o));
+  const toks = apps.map(() => doc(o, 0, 0, "doc doc-on"));
+  const pack = el("g", {}, o);
+  for (const i of [0, 1, 2]) doc(pack, i * 4, -i * 3, "doc doc-on");
+  const BOTTOM = 346;
+  const TOP_H = 478;
+  return {
+    draw(t) {
+      apps.forEach((a, i) => {
+        a.A.set(E(t, 0.1 + i * 0.15, 0.6));
+        show(a.sign, E(t, 0.9 + i * 0.9, 0.4));
+        show(a.own, E(t, 5.0 + i * 0.4, 0.4));
+      });
+      // Her PDS, joined to every app; then it moves and the apps join the new host.
+      const xOld = lerp(180, 90, E(t, 8.4, 0.8));
+      at(oldH.g, xOld, lerp(560, 520, P(t, 3.6, 0.8)));
+      show(oldH.g, E(t, 3.6, 0.3) * (1 - E(t, 9.8, 0.6)));
+      at(newH.g, 270, lerp(560, 520, P(t, 8.6, 0.8)));
+      show(newH.g, E(t, 8.6, 0.3));
+      const moved = t >= 9.9;
+      beams.forEach((bm, i) => {
+        const a = apps[i];
+        const b = moved
+          ? E(t, 10.1 + i * 0.15, 0.6)
+          : E(t, 4.4 + i * 0.15, 0.6) * (1 - E(t, 8.3, 0.4));
+        const sx = moved ? 270 : xOld;
+        sa(bm, "d", `M${fl(sx)} ${TOP_H}L${fl(lerp(sx, a.mid, b))} ${fl(lerp(TOP_H, BOTTOM, b))}`);
+        show(bm, b > 0.01 ? 1 : 0);
+      });
+      // What she does is saved to her PDS.
+      toks.forEach((tok, i) => {
+        fly(tok, [apps[i].mid, BOTTOM - 4], [180, TOP_H + 4], 6, lin(t, 5.2 + i * 0.4, 0.9));
+      });
+      const q = lin(t, 9.0, 1.1);
+      const [px, py] = arc([90, 470], [270, 470], 30, ease(q));
+      at(pack, px - 8, py - 8, 1 + Math.sin(q * Math.PI) * 0.4);
+      show(pack, q > 0 && q < 1 ? 1 : 0);
+      return { clips: [], cloud: null };
+    },
+  };
+};
 
 const account: Make = () => ({
   draw: (t) => ({
@@ -666,6 +787,8 @@ const build: Make = (w) => {
 
 /** Each scene's drawing, by its id in src/content/story.ts. */
 export const MAKERS: Record<string, Make> = {
+  you,
+  everywhere,
   account,
   files,
   post,

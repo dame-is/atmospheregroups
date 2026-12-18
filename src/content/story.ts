@@ -1,14 +1,14 @@
-// The words for the story at /story/: nine short scenes that follow one made-up book club
-// (src/components/story/). Each scene's captions change at the given second, in step with the
+// The words for the story at /story/: two short scenes on one person's account, then nine that
+// follow one made-up book club (src/components/story/). Each scene's captions change at the given second, in step with the
 // drawing, so a change of timing here goes with one in its scenes.ts. Every name here is made up.
 
 export const STORY_PAGE = {
   href: "/story/",
   title: "How a group works",
   description:
-    "Nine short scenes that follow one made-up book club: its own account, its members' data, and the same group in every app.",
-  lede: "Nine short scenes follow one made-up book club. Step through them at your own pace.",
-  note: "A made-up book club and made-up apps. The standard and atproto spaces are both in beta.",
+    "Eleven short scenes, from one person's account to a made-up book club: its own account, its members' data, and the same group in every app.",
+  lede: "Eleven short scenes, from one person's account to a made-up book club. Step through them at your own pace.",
+  note: "A made-up person, book club and apps. The standard and atproto spaces are both in beta.",
   // The spec's commit the scenes were checked against, which stays put when the site's copy of
   // the spec moves on.
   checked: { commit: "6bb0f3a81381722e627432a0d3473cc12e31f0a1", date: "1 December 2026" },
@@ -31,12 +31,33 @@ export interface StoryScene {
 
 export const STORY_SCENES: readonly StoryScene[] = [
   {
+    id: "you",
+    title: "You have an account, and a host keeps it",
+    alt: "Nia appears in an open sky with her handle under it, joined by a thread to her PDS on the ground, which keeps her posts, likes and follows.",
+    dur: 9,
+    subs: [
+      [0, "Nia has her own ID and handle, @nia.example."],
+      [3.6, "Her account lives on a host, her PDS. It keeps her posts, likes and follows."],
+    ],
+  },
+  {
+    id: "everywhere",
+    title: "Same you, every app",
+    alt: "Nia is signed in to three apps, Dogear, Natter and Showbill, with the same account. What she does in each is saved to her PDS below. Then her PDS moves to a new host, and the apps join it there.",
+    dur: 12,
+    subs: [
+      [0, "Nia signs in to a book app, a chat app and an events app with the same account."],
+      [4.4, "Each app saves what she does to her PDS, so she doesn't start over in each one."],
+      [8.2, "If she moves to another host, her handle and data move with her."],
+    ],
+  },
+  {
     id: "account",
-    title: "A group is its own account",
+    title: "A group is an account too",
     alt: "The Overdue Book Club rises as a cloud into an open sky, with its handle under it, joined by a thread to a group host on the ground.",
     dur: 8.5,
     subs: [
-      [0, "The Overdue Book Club has its own ID and handle, just like a person."],
+      [0, "The Overdue Book Club has its own ID and handle, just like Nia."],
       [4.2, "It lives on a group host. Nobody signs in as the group."],
     ],
   },
