@@ -761,12 +761,191 @@ const roles: Make = (w, o) => {
   };
 };
 
+// The homepage's before and after, played once: three groups that look alike in one company's
+// app, then a line sweeps across and each looks like itself on the open sky. The drawings follow
+// the landing page's (Looks.tsx), with its fixed colors, so they read the same in both themes.
+const INK = "#121211";
+const LOOK = {
+  paper: "#f1eee6",
+  paperDeep: "#d5d0c2",
+  gold: "#eeb111",
+  goldDeep: "#c08a00",
+  lilac: "#c9b8ff",
+  lilacDeep: "#a48fe8",
+  pink: "#ffa3c9",
+};
+const fill = (c: string) => ({ style: `fill:${c}` });
+const word = (
+  p: Element,
+  x: number,
+  y: number,
+  s: string,
+  size: number,
+  color: string,
+  w = 700,
+) => {
+  const n = txt(p, x, y, s, "", undefined, size);
+  sa(n, "style", `fill:${color};font-weight:${w}`);
+  return n;
+};
+
+function bookLook(p: Element) {
+  el("path", { d: "M66 1 73 6.5V90.5H9L2 85Z", ...fill(LOOK.goldDeep) }, p);
+  el("path", { d: "M66 3.7 70.5 7.2V88.2H8L3.9 85H66Z", ...fill(LOOK.paper) }, p);
+  el("path", { d: "M49 86.5h6V98l-3-3.2-3 3.2Z", ...fill(LOOK.pink) }, p);
+  el("rect", { x: 2, y: 1, width: 64, height: 84, ...fill(LOOK.gold) }, p);
+  el("rect", { x: 2, y: 1, width: 10, height: 84, ...fill(INK) }, p);
+  word(p, 17, 25, "Over", 22, INK, 800);
+  word(p, 17, 45.5, "due", 22, INK, 800);
+  word(p, 17.4, 77.6, "Book Club", 7.4, INK, 600);
+  const st = el("g", { transform: "rotate(12 51 60)" }, p);
+  el("circle", { cx: 51, cy: 60, r: 10.5, ...fill(LOOK.paper) }, st);
+  for (const [y, s] of [
+    [58.6, "Due"],
+    [64.9, "Thu"],
+  ] as const)
+    sa(word(st, 51, y, s, 6.2, INK, 700), "text-anchor", "middle");
+}
+
+function choirLook(p: Element) {
+  el("path", { d: "M0 0H80V87L69 98H0Z", ...fill(INK) }, p);
+  el("path", { d: "M69 98V87H80Z", ...fill(LOOK.paper) }, p);
+  el(
+    "path",
+    {
+      d: "M0 18H80M0 25H80M0 32H80M0 39H80M0 46H80",
+      style: `fill:none;stroke:${LOOK.lilac};stroke-width:0.8`,
+    },
+    p,
+  );
+  for (const [x, y, top] of [
+    [13, 42.5, 18.5],
+    [28, 35.5, 14.5],
+    [47, 32, 11.5],
+    [62, 25, 7.5],
+  ]) {
+    el("ellipse", { cx: x, cy: y, rx: 4, ry: 3, ...fill(LOOK.gold) }, p);
+    el("rect", { x: x + 2.6, y: top, width: 1.4, height: y - top, ...fill(LOOK.gold) }, p);
+  }
+  word(p, 7, 68, "Tuesday night", 7.4, LOOK.paper, 500);
+  word(p, 6, 89.5, "Choir", 20, LOOK.gold, 800);
+}
+
+function gameLook(p: Element) {
+  const back = el("g", { transform: "translate(40 51.5) rotate(-11)" }, p);
+  el("rect", { x: -31, y: -43.5, width: 62, height: 87, rx: 5, ...fill(LOOK.paper) }, back);
+  el("rect", { x: -27.8, y: -40.3, width: 55.6, height: 80.6, rx: 2.4, ...fill(LOOK.lilac) }, back);
+  const front = el("g", { transform: "translate(54 50) rotate(6)" }, p);
+  el(
+    "rect",
+    {
+      x: -31,
+      y: -43.5,
+      width: 62,
+      height: 87,
+      rx: 5,
+      style: `fill:${LOOK.paper};stroke:${INK};stroke-width:0.8`,
+    },
+    front,
+  );
+  el("path", { d: "M0 -34 25 0 0 34-25 0Z", ...fill(LOOK.pink) }, front);
+  word(front, -26, -30, "S", 10, INK, 800);
+}
+
+const looks: Make = (w, o, k) => {
+  const prev = before(roles, w, o, k, "roles");
+  const A = win(w, { x: 16, y: 202, w: 328, h: 236, bar: 0 });
+  const NAMES = ["Overdue Book Club", "Tuesday Night Choir", "Sam's Game Night"];
+  const COL = [58, 164, 270];
+  // Each group in one company's app: the same card three times.
+  const plain = NAMES.map((n, i) => {
+    const g = el("g", { transform: `translate(${COL[i]} 0)` }, A.c);
+    el(
+      "rect",
+      {
+        x: -48,
+        y: 18,
+        width: 96,
+        height: 176,
+        rx: 8,
+        style: `fill:#e6e2d8;stroke:${INK};stroke-width:1`,
+      },
+      g,
+    );
+    el("circle", { cx: 0, cy: 72, r: 26, ...fill("#c4bfb2") }, g);
+    sa(word(g, 0, 124, n, 8.6, INK, 700), "text-anchor", "middle");
+    sa(word(g, 0, 140, "Group, 12 members", 8, "#6b675f", 400), "text-anchor", "middle");
+    el("rect", { x: -26, y: 154, width: 52, height: 20, rx: 10, class: "chip" }, g);
+    sa(word(g, 0, 167.5, "Join", 9, INK, 700), "text-anchor", "middle");
+    return g;
+  });
+  // The same three groups as themselves, on the open sky, revealed from the right.
+  const cut = el("clipPath", { id: "story-looks-cut" }, w);
+  const cutR = el("rect", { x: 328, y: 0, width: 0, height: 236 }, cut);
+  const own = el("g", { "clip-path": "url(#story-looks-cut)" }, A.c);
+  el("rect", { x: 0, y: 0, width: 328, height: 236, class: "sk" }, own);
+  const DRAW = [bookLook, choirLook, gameLook];
+  const SIZE = [
+    [75, 98, -4],
+    [80, 98, 2],
+    [90, 100, 0],
+  ];
+  DRAW.forEach((d, i) => {
+    const [dw, dh, turn] = SIZE[i];
+    const s = 1.12;
+    const g = el(
+      "g",
+      {
+        transform: `translate(${fl(COL[i] - (dw * s) / 2)} 30) scale(${s}) rotate(${turn} ${dw / 2} ${dh / 2})`,
+      },
+      own,
+    );
+    d(g);
+  });
+  const labels = NAMES.map((n, i) => {
+    const t = txt(own, COL[i], 172, n, "t-b", "middle", 9);
+    sa(t, "style", `fill:${LOOK.paper}`);
+    return t;
+  });
+  // The line that sweeps across, with its handle.
+  const bar = el("g", {}, A.c);
+  el("rect", { x: -1, y: 0, width: 2, height: 236, ...fill(INK) }, bar);
+  el(
+    "circle",
+    { cx: 0, cy: 118, r: 12, style: `fill:${LOOK.paper};stroke:${INK};stroke-width:1.4` },
+    bar,
+  );
+  el(
+    "path",
+    { d: "M-3 113l-4 5 4 5M3 113l4 5-4 5", style: `fill:none;stroke:${INK};stroke-width:1.4` },
+    bar,
+  );
+  return {
+    draw(t) {
+      prev.fade(E(t, 0, 0.5));
+      A.set(E(t, 0.2, 0.5));
+      plain.forEach((g, i) => {
+        show(g, E(t, 0.5 + i * 0.25, 0.4));
+      });
+      const d = lerp(328, 0, E(t, 4.2, 2.2));
+      sa(cutR, "x", fl(d));
+      sa(cutR, "width", fl(328 - d));
+      at(bar, d, 0);
+      show(bar, E(t, 3.8, 0.3) * (1 - E(t, 6.4, 0.4)));
+      labels.forEach((l, i) => {
+        show(l, E(t, 6.8 + i * 0.2, 0.4));
+      });
+      return { clips: [], cloud: null };
+    },
+  };
+};
+
 // Both kinds of account side by side, joined by Nia's membership, then a new app between them that
 // reads from both at once.
 const owned: Make = (w, o, k) => {
-  const prev = before(roles, w, o, k, "roles");
-  // The roles window opens up into the sky.
-  const ROLES: Rect = { x: 16, y: 214, w: 328, h: 246 };
+  const prev = before(looks, w, o, k, "looks");
+  // The last scene's window opens up into the sky.
+  const ROLES: Rect = { x: 16, y: 202, w: 328, h: 236 };
   const NX = 70;
   const cl = { x: 270, y: 300, w: 140 };
   const [HX] = k.acct(cl);
@@ -883,6 +1062,7 @@ export const MAKERS: Record<string, Make> = {
   apps,
   move,
   roles,
+  looks,
   owned,
   build,
 };

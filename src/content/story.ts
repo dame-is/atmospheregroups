@@ -1,4 +1,4 @@
-// The words for the story at /story/: two short scenes on one person's account, then nine that
+// The words for the story at /story/: two short scenes on one person's account, then ten that
 // follow one made-up book club (src/components/story/). Each scene's captions change at the given second, in step with the
 // drawing, so a change of timing here goes with one in its scenes.ts. Every name here is made up.
 
@@ -6,8 +6,8 @@ export const STORY_PAGE = {
   href: "/story/",
   title: "How a group works",
   description:
-    "Eleven short scenes, from one person's account to a made-up book club: its own account, its members' data, the same group in every app, and what everyone keeps.",
-  lede: "Eleven short scenes, from one person's account to a made-up book club. Step through them at your own pace.",
+    "Twelve short scenes, from one person's account to a made-up book club: its own account, its members' data, the same group in every app, and what everyone keeps.",
+  lede: "Twelve short scenes, from one person's account to a made-up book club. Step through them at your own pace.",
   note: "A made-up person, book club and apps. The standard and atproto spaces are both in beta.",
   // The spec's commit the scenes were checked against, which stays put when the site's copy of
   // the spec moves on.
@@ -137,6 +137,20 @@ export const STORY_SCENES: readonly StoryScene[] = [
       [
         6.4,
         "A post is saved as Nia, on Nia's PDS. A pin is saved as the group, on its host, if Nia's roles allow it.",
+      ],
+    ],
+  },
+  {
+    id: "looks",
+    title: "Each group can look like itself",
+    alt: "Three groups, a book club, a choir and a game night, shown as the same plain card in one company's app. A line sweeps across, and each becomes its own thing on the open sky: a mustard library book, a concert poster and a playing card.",
+    dur: 11,
+    subs: [
+      [0, "In one company's app, every group looks the same."],
+      [4.2, "Out here, each group can look like itself."],
+      [
+        7.4,
+        "The club owns its data, so it can have a site of its own, or an app made for the way it meets.",
       ],
     ],
   },
