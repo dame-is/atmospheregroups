@@ -153,6 +153,30 @@ function fly(n: SVGGElement, from: Pt, to: Pt, lift: number, q: number, grow = 0
 const flash = (t: number, a: number, hold: number) =>
   fl(E(t, a, 0.2) * (1 - E(t, a + hold, 0.8)) * 0.9);
 
+const FULL: Rect = { x: -2000, y: -3000, w: 4400, h: 6000 };
+const durOf = (id: string) => STORY_SCENES.find((s) => s.id === id)?.dur ?? 0;
+const mixRect = (a: Rect, b: Rect, u: number): Rect => ({
+  x: lerp(a.x, b.x, u),
+  y: lerp(a.y, b.y, u),
+  w: lerp(a.w, b.w, u),
+  h: lerp(a.h, b.h, u),
+});
+
+// The scene before, held at its last frame under this one, so a scene can open where the last
+// one stopped and fade what it doesn't keep.
+function before(make: Make, w: SVGGElement, o: SVGGElement, k: Kit, id: string) {
+  const gw = el("g", {}, w);
+  const go = el("g", {}, o);
+  const F = make(gw, go, k).draw(durOf(id));
+  return {
+    F,
+    fade(u: number) {
+      show(gw, 1 - u);
+      show(go, 1 - u);
+    },
+  };
+}
+
 // ---------------------------------------------------------------- the scenes
 
 // Nia on her own first, so the group's scenes can say "just like Nia".
@@ -190,7 +214,8 @@ const you: Make = (_w, o) => {
   };
 };
 
-const everywhere: Make = (w, o) => {
+const everywhere: Make = (w, o, k) => {
+  const prev = before(you, w, o, k, "you");
   const APPS = [
     { title: "Dogear", tone: undefined },
     { title: "Natter", tone: "teal" as const },
@@ -232,26 +257,34 @@ const everywhere: Make = (w, o) => {
   txt(bill.own, 48, 76, "Meetup", "t-b", undefined, 9.5);
   txt(bill.own, 48, 88, "Going", "t-s", undefined, 8.5);
 
-  const oldH = server(o, "Nia's PDS");
-  const newH = server(o, "Her new host");
+  // Nia herself, signing in to each app in turn.
+  const goes = apps.map(() => avatar(o, 0, 0, 30, "nia"));
+  const oldH = server(o, "Nia's PDS", "t-p");
+  const newH = server(o, "Her new host", "t-p");
   const beams = apps.map(() => el("path", { class: "beam beam-ink" }, o));
   const toks = apps.map(() => doc(o, 0, 0, "doc doc-on"));
   const pack = el("g", {}, o);
   for (const i of [0, 1, 2]) doc(pack, i * 4, -i * 3, "doc doc-on");
   const BOTTOM = 346;
-  const TOP_H = 478;
+  const TOP_H = 470;
   return {
     draw(t) {
+      prev.fade(E(t, 0.2, 0.7));
       apps.forEach((a, i) => {
-        a.A.set(E(t, 0.1 + i * 0.15, 0.6));
-        show(a.sign, E(t, 0.9 + i * 0.9, 0.4));
+        a.A.set(E(t, 0.3 + i * 0.15, 0.6));
+        // Out of the open sky and into the window's "Signed in as" line.
+        const q = E(t, 0.3 + i * 0.8, 0.8);
+        at(goes[i], lerp(180, a.mid - 34, q), lerp(300, 251, q), lerp(1, 8 / 30, q));
+        show(goes[i], t < 1.1 + i * 0.8 ? 1 : 0);
+        show(a.sign, E(t, 1.05 + i * 0.8, 0.3));
         show(a.own, E(t, 5.0 + i * 0.4, 0.4));
       });
-      // Her PDS, joined to every app; then it moves and the apps join the new host.
+      // Her PDS stays where the last scene left it, joined to every app; then it moves and the
+      // apps join the new host.
       const xOld = lerp(180, 90, E(t, 8.4, 0.8));
-      at(oldH.g, xOld, lerp(560, 520, P(t, 3.6, 0.8)));
-      show(oldH.g, E(t, 3.6, 0.3) * (1 - E(t, 9.8, 0.6)));
-      at(newH.g, 270, lerp(560, 520, P(t, 8.6, 0.8)));
+      at(oldH.g, xOld, 512);
+      show(oldH.g, 1 - E(t, 9.8, 0.6));
+      at(newH.g, 270, lerp(552, 512, P(t, 8.6, 0.8)));
       show(newH.g, E(t, 8.6, 0.3));
       const moved = t >= 9.9;
       beams.forEach((bm, i) => {
@@ -268,25 +301,31 @@ const everywhere: Make = (w, o) => {
         fly(tok, [apps[i].mid, BOTTOM - 4], [180, TOP_H + 4], 6, lin(t, 5.2 + i * 0.4, 0.9));
       });
       const q = lin(t, 9.0, 1.1);
-      const [px, py] = arc([90, 470], [270, 470], 30, ease(q));
+      const [px, py] = arc([90, 462], [270, 462], 30, ease(q));
       at(pack, px - 8, py - 8, 1 + Math.sin(q * Math.PI) * 0.4);
       show(pack, q > 0 && q < 1 ? 1 : 0);
-      return { clips: [], cloud: null };
+      return { onSky: true, clips: [FULL], hz: 470, cloud: null };
     },
   };
 };
 
-const account: Make = () => ({
-  draw: (t) => ({
-    onSky: true,
-    clips: [{ x: -2000, y: -3000, w: 4400, h: 6000 }],
-    hz: 470,
-    cloud: { x: 180, y: 318, w: 210, rise: [P(t, 0.2, 1), P(t, 0.38, 1), P(t, 0.56, 1)] },
-    name: { x: 180, y: lerp(214, 222, E(t, 1.5, 0.6)), o: E(t, 1.5, 0.6) },
-    host: { x: 180, y: lerp(560, 512, P(t, 3.3, 0.8)), o: E(t, 3.3, 0.3), label: true },
-    thread: { p: E(t, 4.1, 0.9), to: [180, 470] },
-  }),
-});
+const account: Make = (w, o, k) => {
+  const prev = before(everywhere, w, o, k, "everywhere");
+  return {
+    draw: (t) => {
+      prev.fade(E(t, 0, 0.6));
+      return {
+        onSky: true,
+        clips: [FULL],
+        hz: 470,
+        cloud: { x: 180, y: 318, w: 210, rise: [P(t, 0.5, 1), P(t, 0.68, 1), P(t, 0.86, 1)] },
+        name: { x: 180, y: lerp(214, 222, E(t, 1.5, 0.6)), o: E(t, 1.5, 0.6) },
+        host: { x: 180, y: lerp(560, 512, P(t, 3.3, 0.8)), o: E(t, 3.3, 0.3), label: true },
+        thread: { p: E(t, 4.1, 0.9), to: [180, 470] },
+      };
+    },
+  };
+};
 
 const files: Make = (w) => {
   const c = bigPDS(w, 354);
@@ -771,15 +810,89 @@ const roles: Make = (w, o) => {
   };
 };
 
-const build: Make = (w) => {
-  const A = win(w, { x: 16, y: 190, w: 328, h: 150, bar: 0, sky: 150 });
+// Both kinds of account side by side, then a new app that gets the whole club at once.
+const owned: Make = (w, o, k) => {
+  const prev = before(roles, w, o, k, "roles");
+  // The roles window opens up into the sky.
+  const ROLES: Rect = { x: 16, y: 214, w: 328, h: 246 };
+  const NX = 96;
+  const face = avatar(o, 0, 0, 26, "nia");
+  const nm = el("g", {}, o);
+  txt(nm, 0, 0, "Nia", "t-p t-b", "middle", 13);
+  txt(nm, 0, 15, "@nia.example", "t-ps", "middle");
+  const thr = el("path", { class: "thread" }, o);
+  const pds = server(o, "Nia's PDS", "t-p");
+  const toks = [0, 1, 2].map(() => doc(o, 0, 0, "doc doc-on"));
+  const posts = tag(o, NX, 562, 60, 22, "Posts", "paper part", 10.5);
+  const cl = { x: 256, y: 300, w: 150 };
+  const [ax] = k.acct(cl);
+  const keeps = ["Members", "Roles"].map((label, i) =>
+    tag(o, ax - 34 + i * 68, 562, 64, 22, label, "paper part", 10.5),
+  );
+  const A = win(w, { x: 118, y: 372, w: 124, h: 100, bar: 22, title: "New app", small: true });
+  const club = el("g", {}, A.c);
+  txt(club, 10, 16, CLUB, "t-b", undefined, 9);
+  const faces = MEMBERS.map((who, i) => avatar(A.c, 18 + i * 20, 38, 8, who));
+  const count = txt(A.c, 10, 64, "3 members, with roles", "t-s", undefined, 8.5);
   return {
     draw(t) {
-      A.set(E(t, 0, 0.5), 0);
+      prev.fade(E(t, 0.1, 0.6));
+      const open = E(t, 0.1, 1);
+      at(face, NX, lerp(306, 292, E(t, 0.7, 0.9)), Math.max(0.01, P(t, 0.7, 0.9)));
+      show(face, E(t, 0.7, 0.3));
+      at(nm, NX, lerp(346, 338, E(t, 1.3, 0.6)));
+      show(nm, E(t, 1.3, 0.6));
+      // Rising where Nia's PDS window was.
+      at(pds.g, NX, lerp(560, 512, P(t, 0.5, 0.8)));
+      show(pds.g, E(t, 0.5, 0.3));
+      const th = E(t, 2.0, 0.8);
+      sa(thr, "d", `M${NX} 364L${NX} ${fl(lerp(364, 470, th))}`);
+      show(thr, th > 0.01 ? 1 : 0);
+      toks.forEach((tok, i) => {
+        fly(tok, [NX - 36 + i * 36, 300], [NX, 478], 10, lin(t, 2.6 + i * 0.35, 0.8));
+      });
+      show(posts.g, P(t, 3.7, 0.5));
+      keeps.forEach((kp, i) => {
+        show(kp.g, P(t, 6.9 + i * 0.3, 0.5));
+      });
+      A.set(E(t, 8.6, 0.6));
+      show(club, E(t, 9.0, 0.4));
+      faces.forEach((f, i) => {
+        show(f, P(t, 9.3 + i * 0.3, 0.5));
+      });
+      show(count, E(t, 10.3, 0.4));
       return {
-        clips: [A.clipNow],
-        hz: 330,
-        cloud: { x: 180, y: 258, w: 130, rise: [P(t, 0.1, 0.9), P(t, 0.25, 0.9), P(t, 0.4, 0.9)] },
+        onSky: t > 0.5,
+        clips: [open > 0 ? mixRect(ROLES, FULL, open) : null],
+        hz: 470,
+        cloud: { ...cl, rise: [P(t, 4.2, 1), P(t, 4.38, 1), P(t, 4.56, 1)] },
+        name: { x: cl.x, y: lerp(220, 228, E(t, 5.0, 0.6)), o: E(t, 5.0, 0.6) },
+        host: { x: ax, y: lerp(560, 512, P(t, 5.6, 0.8)), o: E(t, 5.6, 0.3), label: true },
+        thread: { p: E(t, 6.2, 0.8), to: [ax, 470] },
+      };
+    },
+  };
+};
+
+const build: Make = (w, o, k) => {
+  const prev = before(owned, w, o, k, "owned");
+  const A = win(w, { x: 16, y: 190, w: 328, h: 150, bar: 0, sky: 150 });
+  const from = prev.F.cloud ?? { x: 180, y: 258, w: 130 };
+  return {
+    draw(t) {
+      // The open sky narrows to a window again, and the club's cloud settles into it.
+      prev.fade(E(t, 0, 0.5));
+      const u = E(t, 0, 0.9);
+      const gone = 1 - E(t, 0, 0.4);
+      A.set(E(t, 0.5, 0.4), 0);
+      return {
+        onSky: t < 0.35,
+        clips: [mixRect(FULL, { x: 16, y: 190, w: 328, h: 150 }, u)],
+        hz: lerp(470, 330, u),
+        cloud: { x: lerp(from.x, 180, u), y: lerp(from.y, 258, u), w: lerp(from.w, 130, u) },
+        name: prev.F.name ? { ...prev.F.name, o: gone } : undefined,
+        host: prev.F.host ? { ...prev.F.host, o: gone } : undefined,
+        thread: prev.F.thread ? { ...prev.F.thread, p: gone } : undefined,
       };
     },
   };
@@ -797,6 +910,7 @@ export const MAKERS: Record<string, Make> = {
   move,
   layers,
   roles,
+  owned,
   build,
 };
 

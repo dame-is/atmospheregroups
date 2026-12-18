@@ -1,4 +1,4 @@
-// The words for the story at /story/: two short scenes on one person's account, then nine that
+// The words for the story at /story/: two short scenes on one person's account, then ten that
 // follow one made-up book club (src/components/story/). Each scene's captions change at the given second, in step with the
 // drawing, so a change of timing here goes with one in its scenes.ts. Every name here is made up.
 
@@ -6,8 +6,8 @@ export const STORY_PAGE = {
   href: "/story/",
   title: "How a group works",
   description:
-    "Eleven short scenes, from one person's account to a made-up book club: its own account, its members' data, and the same group in every app.",
-  lede: "Eleven short scenes, from one person's account to a made-up book club. Step through them at your own pace.",
+    "Twelve short scenes, from one person's account to a made-up book club: its own account, its members' data, the same group in every app, and what everyone keeps.",
+  lede: "Twelve short scenes, from one person's account to a made-up book club. Step through them at your own pace.",
   note: "A made-up person, book club and apps. The standard and atproto spaces are both in beta.",
   // The spec's commit the scenes were checked against, which stays put when the site's copy of
   // the spec moves on.
@@ -150,6 +150,17 @@ export const STORY_SCENES: readonly StoryScene[] = [
         6.4,
         "A post is saved as Nia, on Nia's PDS. A pin is saved as the group, on its host, if Nia's roles allow it.",
       ],
+    ],
+  },
+  {
+    id: "owned",
+    title: "Owned by people, not by apps",
+    alt: "Nia and her PDS on one side, the club and its group host on the other, each keeping what's theirs. Then a new app opens with the whole club in it: its name, its three members and their roles.",
+    dur: 12,
+    subs: [
+      [0, "Nia's posts stay on her own PDS, whatever app she used."],
+      [4.2, "The club keeps its name, members and roles, whatever host or app it moves to."],
+      [8.6, "And a new app gets the whole group on day one."],
     ],
   },
   {
