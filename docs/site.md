@@ -19,6 +19,22 @@ and the foot close the page. Behind it:
   drawn in the same place in every one, so it's the one thing on the screen that doesn't move.
   Labels beside the phone point at the group and the app. It plays while it's in view, with a bar
   under each app's name. The apps' names haven't been checked against real apps yet.
+- **How a group works** (`/story/`): short animated scenes, two on one made-up person's account
+  and the apps she signs in to, then ten that follow one made-up book club, from a group being
+  its own account to looking like itself, what the person and the group each keep, and starting
+  to build. It's a page of its own, outside the
+  (site) layout, with no running head or foot: on a wide screen the story plays in a phone like
+  EveryApp's beside its title and a list of scenes, and on a phone it fills the screen. The last
+  scene links to the landing page, Start building and the spec. Each scene plays once and holds;
+  the reader moves on with Back and Next. Next fills up as the scene plays, in step with its bar
+  along the top, and goes solid once it has played out; left a few seconds after that, it gives
+  a small nudge now and then. The reader can also step with the bars,
+  the chapter list beside the phone, a tap on either side or the arrow keys. With less motion set,
+  each scene shows its last frame. The
+  scenes and their words are in `src/content/story.ts`; the drawing is in `src/components/story/`,
+  which reuses the landing page's clouds. It's unlisted: nothing links to it, it's marked noindex
+  and left out of the sitemap, and it has no Markdown copy, so it's shared by its address alone. Its
+  note names the spec commit it was checked against (`STORY_PAGE.checked`).
 - **The spec** (`/spec/`): the spec for the standard in full, from a copy of its repository on
   tangled (`proposal/`, made by `pnpm proposal update`), as written: its README and `spec.md` on
   one page, with its sections numbered the way a spec numbers them and each lexicon's name linked
@@ -222,6 +238,7 @@ src/app/                       routes
     reference/lexicons/        the lexicon reference, generated from lexicons/
     spec/                      the spec, and its lexicons under spec/lexicons/, from proposal/
   proposal/                    the spec's old addresses, sending people on to /spec/
+  story/                       How a group works, unlisted, with no head or foot
   llms.txt/, llms-full.txt/    the spec and the docs as plain Markdown, for agents
   prompt.txt/                  Start building's prompt as a plain file
   share.png/, share/[name]/    the share pictures: the landing page's, and every other page's
@@ -236,6 +253,7 @@ src/components/
   motion/                      titles, the horizon between pages, rolling numbers, the grid's light
   projects/                    a project's picture: its own, or a drawing until there is one
   cloud/                       a group drawn as Liftoff's cloud, standing still, in SVG
+  story/                       How a group works: its scenes, their marks, and the player
   share/                       the share pictures' designs, and what they're drawn with
   LexiconDoc.tsx               one schema as a reference page, published or the spec's
   HoverPrefetchLink.tsx        a link that prefetches on hover, focus or touch, for long lists
