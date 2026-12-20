@@ -9,7 +9,7 @@ import type { DraftNames } from "@/lib/proposal";
 import { site } from "@/lib/site";
 import { Box } from "./Box";
 import { Bring } from "./Bring";
-import { Built, SHOWN } from "./Built";
+import { Built, HAS_PROJECTS } from "./Built";
 import { Clouds, type Ground, SKY_IN, setNight } from "./clouds";
 import { EVERY, OPENING, START } from "./copy";
 import { EveryApp } from "./EveryApp";
@@ -463,7 +463,7 @@ const Below = memo(function Below({ lexicons }: { lexicons?: DraftNames[] }) {
         <Bring next="lo-ways" />
       </Suspense>
       <Suspense>
-        <Ways next={SHOWN.length ? "lo-built" : "foot"} lexicons={lexicons} />
+        <Ways next={HAS_PROJECTS ? "lo-built" : "foot"} lexicons={lexicons} />
       </Suspense>
       <Suspense>
         <Built />

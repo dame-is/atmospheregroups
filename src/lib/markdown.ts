@@ -16,7 +16,13 @@ import {
 } from "@/components/landing/copy";
 import { buildPrompt, fullHref } from "@/content/build";
 import { PAGES } from "@/content/pages";
-import { landingPlaces, OPENINGS, PROJECTS } from "@/content/projects";
+import {
+  LANDING_PLACES,
+  LANDING_POOL,
+  landingPlaces,
+  OPENINGS,
+  PROJECTS,
+} from "@/content/projects";
 import {
   isExtension,
   isHost,
@@ -58,7 +64,9 @@ const link = (name: string, path: string, note?: string) =>
 
 /** The landing page: its statements in order, the ways in and the projects. */
 export function homeMarkdown(): string {
-  const { shown, open } = landingPlaces();
+  // Every project the page picks from, since it shows a different few on each visit.
+  const { shown, open } = landingPlaces(LANDING_POOL);
+  const places = ["no", "one", "two", "three", "four", "five"][LANDING_PLACES] ?? LANDING_PLACES;
   return [
     `# ${site.name}`,
     site.about,
@@ -89,6 +97,9 @@ export function homeMarkdown(): string {
       ...shown.map((p) => `- [${p.name}](${p.url}): ${p.kind}. ${p.summary}`),
       ...open.map((o) => link(o.name, o.href, o.meta)),
     ].join("\n"),
+    ...(shown.length > LANDING_PLACES
+      ? [`The page shows ${places} of these at a time, picked at random on each visit.`]
+      : []),
   ].join("\n\n");
 }
 

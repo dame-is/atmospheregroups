@@ -107,12 +107,18 @@ and the foot close the page. Behind it:
   page then says the list is a draft. After them come the
   two empty places the landing page has, "Your app here" and "Your project here" (`OPENINGS` in
   `src/content/projects.ts`), each a row that goes to the landing page's Get started, with a dashed
-  rule under it and its name in the softer ink. The same list shows in two other places: up to
-  three of the projects marked `landing` on the landing page under Get started, each a picture
-  standing on the horizon, under a heading of its own; and on each lexicon's page, the projects that
-  use that schema and what each does with it, with a card down the right. A project's picture is a
-  file in `public/projects/` (`screen.image`): a screenshot, or a picture of its own, like Grain's
-  picture for its groups. One without either gets a drawn picture
+  rule under it and its name in the softer ink. The same list shows in two other places: three of
+  the projects, picked at random on each visit, on the landing page under Get started, each a
+  picture standing on the horizon, under a heading of its own; and on each lexicon's page, the
+  projects that use that schema and what each does with it, with a card down the right. A project's
+  picture is a file in `public/projects/` (`screen.image`): a screenshot, or a picture of its own,
+  like Grain's picture for its groups. Every project has one, since any of them can come up on the
+  landing page. Where a project has a clear logo (Zeens, redthat, Waystation and Afterm.at), its
+  picture is that logo, large, as its own site or share picture draws it, on its own colors, over a
+  screenshot of a public page in a frame that runs off the bottom. Nothing is added beyond the
+  logo. cusee.me, which has none, has a screenshot of its demo room. The screenshots show no one's
+  posts or faces: Zeens' home page is cropped above its members' photos, redthat shows its circles
+  and Waystation its sign-in. One without a picture gets a drawn one
   (`src/components/projects/Screen.tsx`). What Grain does with each schema is taken from the docs
   (Adding groups to an existing app).
 - **`/llms.txt` and `/llms-full.txt`**: the spec and the docs as one Markdown file, and the same
