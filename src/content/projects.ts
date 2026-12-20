@@ -94,6 +94,13 @@ export const PROJECTS: Project[] = [
     ],
   },
   {
+    name: "redthat",
+    url: "https://redth.at",
+    kind: "App",
+    summary: "Forums for your groups to post, comment, vote and share articles.",
+    screen: { sketch: "desktop", group: RUN_CLUB },
+  },
+  {
     name: "Zeens",
     url: "https://zeens.app",
     kind: "App",
