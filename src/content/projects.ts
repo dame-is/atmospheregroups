@@ -130,6 +130,13 @@ export const PROJECTS: Project[] = [
     },
   },
   {
+    name: "redthat",
+    url: "https://redth.at",
+    kind: "App",
+    summary: "Forums for your groups to post, comment, vote and share articles.",
+    screen: { sketch: "desktop", group: RUN_CLUB },
+  },
+  {
     name: "Waystation",
     url: "https://waystation.cruftmanor.com",
     kind: "App",
