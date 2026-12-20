@@ -113,9 +113,12 @@ and the foot close the page. Behind it:
   projects that use that schema and what each does with it, with a card down the right. A project's
   picture is a file in `public/projects/` (`screen.image`): a screenshot, or a picture of its own,
   like Grain's picture for its groups. Every project has one, since any of them can come up on the
-  landing page. The screenshots are of public pages that show no one's posts or faces: Zeens' home
-  page cropped above its members' photos, cusee.me's demo room, redthat's circles, Waystation's
-  sign-in and Afterm.at's home page. One without a picture gets a drawn one
+  landing page. Where a project has a clear logo (Zeens, redthat, Waystation and Afterm.at), its
+  picture is that logo, large, as its own site or share picture draws it, on its own colors, over a
+  screenshot of a public page in a frame that runs off the bottom. Nothing is added beyond the
+  logo. cusee.me, which has none, has a screenshot of its demo room. The screenshots show no one's
+  posts or faces: Zeens' home page is cropped above its members' photos, redthat shows its circles
+  and Waystation its sign-in. One without a picture gets a drawn one
   (`src/components/projects/Screen.tsx`). What Grain does with each schema is taken from the docs
   (Adding groups to an existing app).
 - **`/llms.txt` and `/llms-full.txt`**: the spec and the docs as one Markdown file, and the same

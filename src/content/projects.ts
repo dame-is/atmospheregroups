@@ -96,10 +96,11 @@ export const PROJECTS: Project[] = [
     kind: "App",
     summary: "Forums for your groups to post, comment, vote and share articles.",
     screen: {
-      // Its circles page, which shows its groups rather than anyone's posts.
+      // Its logo over its circles page, which shows its groups rather than anyone's posts, on the
+      // white and yellow of its own share picture.
       image: {
         src: "/projects/redthat.webp",
-        alt: 'redthat\'s circles page, under the heading "Find your people": two columns of circles, among them Building the Atmosphere, redthat chatter, Zines and Cats, each with its picture, a line about it and how many posts and people it has.',
+        alt: 'redthat\'s name in hand-drawn letters, each a different color, over its circles page, under the heading "Find your people": circles such as Building the Atmosphere, redthat chatter, Zines and Cats, each with its picture and a line about it.',
         width: 1600,
         height: 900,
       },
@@ -113,12 +114,12 @@ export const PROJECTS: Project[] = [
     kind: "App",
     summary: "Photography groups with discussions, photos and events.",
     screen: {
-      // Cropped above the members' photos on the home page, which aren't Zeens' to lend.
+      // Its logo over its home page, cropped above the members' photos, which aren't Zeens' to lend.
       image: {
         src: "/projects/zeens.webp",
-        alt: 'Zeens\' home page: a side menu with Home, Search, Groups, Events and Feeds, and the heading "Photography, undiluted." over "Share your photos, curate your work and connect with people who love the craft."',
-        width: 946,
-        height: 532,
+        alt: 'Zeens\' logo, two tilted black cards beside its name, over its home page: a side menu with Home, Search, Groups and Events, and the heading "Photography, undiluted." over "Share your photos, curate your work and connect with people who love the craft."',
+        width: 1600,
+        height: 900,
       },
       sketch: "photos",
       group: RUN_CLUB,
@@ -147,11 +148,12 @@ export const PROJECTS: Project[] = [
     kind: "App",
     summary: "Chat rooms for your groups, in public and private spaces.",
     screen: {
-      // Its sign-in page, since a chat room would show other people's messages. The alt text quotes
-      // its words as drawn, whatever the site's name.
+      // Its logo, the armchair and its name as its own share picture draws them, over its sign-in
+      // page, since a chat room would show other people's messages. The alt text quotes its words as
+      // drawn, whatever the site's name.
       image: {
         src: "/projects/waystation.webp",
-        alt: 'Waystation\'s sign-in page: a box that asks for your handle, with three choices to check, "I want to host spaces (create spaces and manage members)", "I want to open Atmosphere Groups" and "I want to join or leave Atmosphere Groups".',
+        alt: 'Waystation\'s logo, a brown armchair over its name, above its sign-in page: a box that asks for your handle, with three choices to check, "I want to host spaces (create spaces and manage members)", "I want to open Atmosphere Groups" and "I want to join or leave Atmosphere Groups".',
         width: 1600,
         height: 900,
       },
@@ -165,9 +167,10 @@ export const PROJECTS: Project[] = [
     kind: "App",
     summary: "Split shared costs with your groups and see who owes what.",
     screen: {
+      // Its logo on the pink of its own share picture, over its home page.
       image: {
         src: "/projects/afterm-at.webp",
-        alt: 'Afterm.at\'s home page: the heading "A simple way to share expenses with your group" beside a box to sign in with your handle, over four cards, "No ads", "No usage limits", "Your data stays yours" and "Works with ChatGPT and Claude".',
+        alt: 'Afterm.at\'s name in round dark letters, with ".at" in pink, over its home page: the heading "A simple way to share expenses with your group" beside a box to sign in with your handle.',
         width: 1600,
         height: 900,
       },
