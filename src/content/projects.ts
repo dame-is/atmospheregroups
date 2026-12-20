@@ -15,8 +15,6 @@ export interface Project {
   kind: "App" | "Group host" | "Experiment";
   summary: string;
   draft?: boolean;
-  /** Shown on the landing page, in this order. */
-  landing?: boolean;
   /**
    * The picture of it: `image`, a screenshot or the project's own picture in public/ by its path
    * (like "/projects/grain.webp"), or else a drawn window with the host in its bar and `group`
@@ -41,7 +39,6 @@ export const PROJECTS: Project[] = [
     url: "https://grain.social",
     kind: "App",
     summary: `Photo sharing on the Atmosphere, with ${site.name}.`,
-    landing: true,
     screen: {
       // Grain's own picture, so the alt text quotes its words as drawn, whatever the site's name.
       image: {
@@ -98,14 +95,23 @@ export const PROJECTS: Project[] = [
     url: "https://redth.at",
     kind: "App",
     summary: "Forums for your groups to post, comment, vote and share articles.",
-    screen: { sketch: "desktop", group: RUN_CLUB },
+    screen: {
+      // Its circles page, which shows its groups rather than anyone's posts.
+      image: {
+        src: "/projects/redthat.webp",
+        alt: 'redthat\'s circles page, under the heading "Find your people": two columns of circles, among them Building the Atmosphere, redthat chatter, Zines and Cats, each with its picture, a line about it and how many posts and people it has.',
+        width: 1600,
+        height: 900,
+      },
+      sketch: "desktop",
+      group: RUN_CLUB,
+    },
   },
   {
     name: "Zeens",
     url: "https://zeens.app",
     kind: "App",
     summary: "Photography groups with discussions, photos and events.",
-    landing: true,
     screen: {
       // Cropped above the members' photos on the home page, which aren't Zeens' to lend.
       image: {
@@ -123,7 +129,6 @@ export const PROJECTS: Project[] = [
     url: "https://cusee.me",
     kind: "App",
     summary: "Grayscale video calls and chat for your groups, like it's 1995.",
-    landing: true,
     screen: {
       // Its demo room, whose members are made up, rather than anyone's real call.
       image: {
@@ -141,24 +146,47 @@ export const PROJECTS: Project[] = [
     url: "https://waystation.cruftmanor.com",
     kind: "App",
     summary: "Chat rooms for your groups, in public and private spaces.",
-    screen: { sketch: "desktop", group: COFFEE_SHOP },
+    screen: {
+      // Its sign-in page, since a chat room would show other people's messages. The alt text quotes
+      // its words as drawn, whatever the site's name.
+      image: {
+        src: "/projects/waystation.webp",
+        alt: 'Waystation\'s sign-in page: a box that asks for your handle, with three choices to check, "I want to host spaces (create spaces and manage members)", "I want to open Atmosphere Groups" and "I want to join or leave Atmosphere Groups".',
+        width: 1600,
+        height: 900,
+      },
+      sketch: "desktop",
+      group: COFFEE_SHOP,
+    },
   },
   {
     name: "Afterm.at",
     url: "https://afterm.at",
     kind: "App",
     summary: "Split shared costs with your groups and see who owes what.",
-    screen: { sketch: "desktop", group: BOOK_CLUB },
+    screen: {
+      image: {
+        src: "/projects/afterm-at.webp",
+        alt: 'Afterm.at\'s home page: the heading "A simple way to share expenses with your group" beside a box to sign in with your handle, over four cards, "No ads", "No usage limits", "Your data stays yours" and "Works with ChatGPT and Claude".',
+        width: 1600,
+        height: 900,
+      },
+      sketch: "desktop",
+      group: BOOK_CLUB,
+    },
   },
 ];
 
 /** How many places the landing page has for projects. */
 export const LANDING_PLACES = 3;
 
+/** The projects the landing page picks from: every confirmed one. */
+export const LANDING_POOL = PROJECTS.filter((p) => !p.draft);
+
 /**
- * An empty place that asks the next project in: on the landing page after the projects marked
- * `landing`, in this order, as many as fill LANDING_PLACES, and all of them at the end of the
- * directory. `to` names where it goes, shown where a project's row has its address.
+ * An empty place that asks the next project in: on the landing page after its projects, in this
+ * order, as many as fill LANDING_PLACES, and all of them at the end of the directory. `to` names
+ * where it goes, shown where a project's row has its address.
  */
 export interface Opening {
   name: string;
@@ -182,11 +210,23 @@ export const OPENINGS: Opening[] = [
   },
 ];
 
-/** The landing page's places: the projects marked `landing`, then openings. */
-export function landingPlaces() {
-  const shown = PROJECTS.filter((p) => p.landing).slice(0, LANDING_PLACES);
+/**
+ * The landing page's places: its projects, then openings to fill the row. Without `shown`, the
+ * first of the pool in the directory's order, which the static HTML has before a pick is made.
+ */
+export function landingPlaces(shown: Project[] = LANDING_POOL.slice(0, LANDING_PLACES)) {
   const open = OPENINGS.slice(0, Math.max(0, LANDING_PLACES - shown.length));
   return { shown, open };
+}
+
+/** LANDING_PLACES projects from the pool at random, in random order (a Fisher-Yates shuffle). */
+export function pickLanding(random: () => number = Math.random): Project[] {
+  const pool = [...LANDING_POOL];
+  for (let i = pool.length - 1; i > 0; i--) {
+    const j = Math.floor(random() * (i + 1));
+    [pool[i], pool[j]] = [pool[j], pool[i]];
+  }
+  return pool.slice(0, LANDING_PLACES);
 }
 
 /** The projects that use a schema, by its published NSID, each with how. */

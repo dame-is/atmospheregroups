@@ -297,12 +297,16 @@ The lines under Start building and Read the spec are also what those pages' shar
 
 ### 7. The projects
 
-`Built.tsx`, on the deeper paper, with its heading in `BUILT`. Up to three projects marked `landing`
-in `src/content/projects.ts`, each a picture standing on the horizon (`Picture` in
-`src/components/projects/Screen.tsx`), then as many openings ("Your app here", "Your project here")
-as it takes to fill the row of three. It has no way down of its own, since the foot is right under
-it. If no project is marked `landing`, the row isn't there and Get started's way down goes to the
-foot.
+`Built.tsx`, on the deeper paper, with its heading in `BUILT`. Three projects from
+`src/content/projects.ts`, picked at random from every one that isn't a draft (`LANDING_POOL` and
+`pickLanding` there), each a picture standing on the horizon (`Picture` in
+`src/components/projects/Screen.tsx`). If there are fewer than three, openings ("Your app here",
+"Your project here") fill the row. A static page can't pick, so its HTML has the directory's first
+three, and the browser swaps in its pick once the page runs, before most readers have scrolled that
+far. The pick is made once per load: it holds while someone moves around the site and changes when
+they come back. The page's Markdown copy lists every project it picks from. It has no way down of
+its own, since the foot is right under it. If there are no projects, the row isn't there and Get
+started's way down goes to the foot.
 
 ### The foot
 
